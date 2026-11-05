@@ -8,8 +8,7 @@ import type { SizeLimitConfig } from 'size-limit';
  * up to a whole kB: the production entry with every export (61.37 kB now; `@internationalized/date`
  * and valibot included), what an app importing only `createGanttCore` ships (57.99 kB), and,
  * loosely, the development build with the full issue messages and the hints for unknown options
- * (66.63 kB; its limit went from 66 to 67 for plan step 7.6). `pnpm size:report`
- * breaks a build down by core module and dependency.
+ * (66.63 kB). `pnpm size:report` breaks a build down by core module and dependency.
  *
  * The single-utility entries (plan step 6.2) are set the same way, but rounded up to 0.1 kB: a
  * whole kB would leave `createTimeScale` (0.43 kB) a margin of 130 %, and the point of these entries
@@ -20,13 +19,17 @@ import type { SizeLimitConfig } from 'size-limit';
  * `@ganttlane/dom` and `@ganttlane/react` are "on top of what they are built on": the packages
  * below them are marked external via `ignore` (core for dom; core, dom with all its subpaths
  * (`/facade`, `/dom-utils`) and React for react), so the number is what the package adds to an app
- * that already ships those. dom is 23.63 kB of 24 (raised in Q14 for the disposal contract of
- * ADR-029, `DisposableNode`, and again for keyboard editing and the live region of plan step 7.11);
- * its subpath `task-list` is 5.38 kB of 6 (ADR-031, raised for the cell navigation of 7.11);
- * react is 8.94 kB of 10 (an app that imports only `<Gantt>` ships 6.67 of it, see the entry
- * below); the stylesheet is 7.47 kB of 8. `pnpm size:report --package dom` breaks the
- * dom number down by layer, shared helper and file (plan step 4.5); `pnpm bench` prints every
- * entry next to its limit with the performance numbers (`docs/perf.md`).
+ * that already ships those. dom is 23.63 kB of 29.5; its subpath `task-list` is 5.38 kB of 6
+ * (ADR-031, raised for the cell navigation of 7.11); react is 8.94 kB of 10 (an app that imports
+ * only `<Gantt>` ships 6.67 of it, see the entry below); the stylesheet is 7.47 kB of 8.5.
+ * `pnpm size:report --package dom` breaks the dom number down by layer, shared helper and file
+ * (plan step 4.5); `pnpm bench` prints every entry next to its limit with the performance numbers
+ * (`docs/perf.md`).
+ *
+ * The limits of the core, dom, the `<Gantt>` entry, the stylesheets and the script-tag file leave
+ * room for the steps left before 1.0 (ADR-038). Until then they only stop a runaway: each step has
+ * a ceiling of its own in the plan and stops at it. Plan step 7.15 brings them down to the sizes
+ * measured then plus a small margin.
  */
 const REACT_EXTERNALS = ['react', 'react-dom'];
 
@@ -34,14 +37,14 @@ const config: SizeLimitConfig = [
   {
     name: '@ganttlane/core',
     path: 'packages/core/dist/index.js',
-    limit: '62 kB',
+    limit: '63 kB',
     gzip: true,
   },
   {
     name: '@ganttlane/core: createGanttCore only',
     path: 'packages/core/dist/index.js',
     import: '{ createGanttCore }',
-    limit: '58 kB',
+    limit: '59.5 kB',
     gzip: true,
   },
   // Single utilities (plan step 6.2, ADR-019): what an app pays for importing one function of the
@@ -94,7 +97,7 @@ const config: SizeLimitConfig = [
   {
     name: '@ganttlane/core development build (export condition `development`)',
     path: 'packages/core/dist/index.development.js',
-    limit: '67 kB',
+    limit: '68.5 kB',
     gzip: true,
   },
   // Subpaths of their own (plan step 7.6): what an app pays for them, valibot included (schema
@@ -117,7 +120,7 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/dom (on top of core)',
     path: 'packages/dom/dist/index.js',
     ignore: ['@ganttlane/core'],
-    limit: '24 kB',
+    limit: '29.5 kB',
     gzip: true,
   },
   {
@@ -142,7 +145,7 @@ const config: SizeLimitConfig = [
     path: 'packages/react/dist/index.js',
     import: '{ Gantt }',
     ignore: ['@ganttlane/core', '@ganttlane/dom', ...REACT_EXTERNALS],
-    limit: '6.8 kB',
+    limit: '7 kB',
     gzip: true,
   },
   {
@@ -150,7 +153,7 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/dom/styles.css',
     path: 'packages/dom/dist/styles.css',
     rolldown: false,
-    limit: '8 kB',
+    limit: '8.5 kB',
     gzip: true,
   },
   {
@@ -158,7 +161,7 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/dom/dist/styles.min.css',
     path: 'packages/dom/dist/styles.min.css',
     rolldown: false,
-    limit: '4 kB',
+    limit: '4.5 kB',
     gzip: true,
   },
   {
@@ -168,7 +171,7 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/dom/dist/ganttlane.global.prod.js (everything, for a <script> tag)',
     path: 'packages/dom/dist/ganttlane.global.prod.js',
     rolldown: false,
-    limit: '98 kB',
+    limit: '100 kB',
     gzip: true,
   },
   {
@@ -177,7 +180,7 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/react/styles.css (a copy of the one above)',
     path: 'packages/react/dist/styles.css',
     rolldown: false,
-    limit: '8 kB',
+    limit: '8.5 kB',
     gzip: true,
   },
 ];

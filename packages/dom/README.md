@@ -1590,11 +1590,11 @@ input is tested in Chromium only, and iOS momentum scrolling is not tested autom
 
 ## Size
 
-Minified and gzipped, the JavaScript of this package is about 20 kB on top of
-[`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 56 kB for the part `createGantt` uses.
-The [task list](#task-list), a subpath of its own, adds about 4.7 kB when you import it.
-The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 30 kB, which is
-7.3 kB gzipped. A build that minifies your CSS brings it to about 18 kB, under 4 kB gzipped.
+Minified and gzipped, the JavaScript of this package is about 24 kB on top of
+[`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 58 kB for the part `createGantt` uses.
+The [task list](#task-list), a subpath of its own, adds about 5.4 kB when you import it.
+The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 31 kB, which is
+7.5 kB gzipped. A build that minifies your CSS brings it to about 18 kB, under 4 kB gzipped.
 `pnpm size` in the repository checks the budgets, `pnpm size:report --package dom` breaks the
 package down by layer, and `pnpm bench` measures the performance numbers.
 

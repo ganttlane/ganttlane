@@ -972,8 +972,9 @@ browser hydrates (`/react-ssr/`). What differs on 18.3:
 
 ## Size
 
-`@ganttlane/react` adds about 8 kB (min + gzip) to what an application already ships of
-`@ganttlane/core` and `@ganttlane/dom` (budget 10 kB), React excluded.
+`@ganttlane/react` adds about 9 kB (min + gzip) to what an application already ships of
+`@ganttlane/core` and `@ganttlane/dom` (budget 10 kB), React excluded; about 7 kB with `<Gantt>`
+alone.
 
 ## Limits and roadmap
 

@@ -151,8 +151,8 @@ page: `/vanilla/`, `/edit/`, `/scroll/`, `/bench/`, `/task-list/`, `/react/`, `/
 
 The last two versions of Chrome, Edge, Firefox and Safari, and iOS Safari 16.4 or newer. Node 20 or
 newer for `@ganttlane/core`. React 18.3 and 19. ESM only. The sizes (minified and gzipped) are about
-58 kB for the core, 21 kB on top of it for the renderer and 8 kB more for the React bindings; the
-task list adds about 5 kB where it is used. The stylesheet is shipped as written, 30 kB or 7.3 kB
+58 kB for the core, 24 kB on top of it for the renderer and 9 kB more for the React bindings; the
+task list adds about 5.4 kB where it is used. The stylesheet is shipped as written, 31 kB or 7.5 kB
 gzipped; a build that minifies CSS brings it to about 18 kB, under 4 kB gzipped. `pnpm size` has the
 current numbers.
 

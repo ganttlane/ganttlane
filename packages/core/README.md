@@ -908,7 +908,7 @@ so it runs in a worker as it is.
 ## Size
 
 Minified and gzipped, with its dependencies (`@internationalized/date`, `valibot`), the production
-build is about 60 kB for the whole entry and about 56 kB for an application that imports only
+build is about 61 kB for the whole entry and about 58 kB for an application that imports only
 `createGanttCore`; the development build adds about 5 kB. The entry points `@ganttlane/core/schema` and `@ganttlane/core/migrate` are about 2 kB and 3 kB on their own. `pnpm size` measures the current numbers
 against the budgets, and `pnpm size:report` breaks a build down by module and
 dependency. `pnpm bench` measures the performance numbers.

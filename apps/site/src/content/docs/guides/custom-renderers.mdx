@@ -503,7 +503,7 @@ development build:** the difference is the `message` of an issue.
 | Development | `dist/index.development.js` | `development`    | A full English explanation, with the offending value and a hint |
 
 The explanatory texts exist only in the development build: the bundler folds a build-time constant
-(`__GANTTLANE_DEV__`), so the production build has none of them. The development build is about 4 kB
+(`__GANTTLANE_DEV__`), so the production build has none of them. The development build is about 5 kB
 gzipped larger. Branch on `code` and `path`, never on `message`.
 
 Vite and webpack choose the `development` condition in development mode on their own. This is why
