@@ -251,21 +251,19 @@ the details are in [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/bl
 `createGantt(container, options)` takes one flat object: the core's options and the renderer's.
 `gantt.setOptions(patch)` changes any of them later without recreating the chart.
 
-| Option                                                                       | Goes to      | What it is                                                                                          |
-| ---------------------------------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------- |
-| `tasks`, `links`, `dataMode`, `dates`, `calendar`, `scheduling`, `hierarchy` | the core     | The data and the rules that schedule it                                                             |
-| `viewMode`, `viewModes`, `locale`, `now`, `timeline`, `scroll`, `direction`  | the core     | The view: scale, range, scrolling                                                                   |
-| `layout` (but `height`), `editing`, `selection`, `history`, `interaction`    | the core     | Sizes, editing from the UI, undo, gestures                                                          |
-| `on<Event>`, `onBeforeTaskChange`, `onBeforeLinkCreate`                      | the core     | One handler per event (see [Events](#events)); `gantt.on` adds more                                 |
-| `onIssues`                                                                   | the chart    | Problems with the data and the options, the renderer's included (see [Issues](#issues)); a function |
-| `zoom.wheel`                                                                 | `boolean`    | `false`                                                                                             |
-| `zoom.pinch`                                                                 | `boolean`    | `false`                                                                                             |
-| `theme`                                                                      | the renderer | `'auto'` (default), `'light'` or `'dark'` (see [Themes](#themes))                                   |
-| `strings`                                                                    | the renderer | The words of the chart (see [Locale and strings](#locale-and-strings))                              |
-| `layout.height`                                                              | the renderer | `'auto'`, a number of px, or the container's (see [Height](#height))                                |
-| `display`, `highlights`, `tooltip`, `linkMenu`, `highlightTooltip`           | the renderer | Grid lines, today line, non-working days, bar labels, … and popovers (see below)                    |
-| `toolbar`, `direction: 'rtl'`                                                | nobody yet   | Planned: accepted and reported as `unsupported-option`                                              |
-| `renderer: { idPrefix, layers, frames }`                                     | the renderer | How the renderer is mounted (stable ids, replacement layers, a frame source); at creation only      |
+| Option                                                                              | Goes to      | What it is                                                                                          |
+| ----------------------------------------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------- |
+| `tasks`, `links`, `dataMode`, `dates`, `calendar`, `scheduling`, `hierarchy`        | the core     | The data and the rules that schedule it                                                             |
+| `viewMode`, `viewModes`, `locale`, `now`, `timeline`, `zoom`, `scroll`, `direction` | the core     | The view: scale, range, scrolling                                                                   |
+| `layout` (but `height`), `editing`, `selection`, `history`, `interaction`           | the core     | Sizes, editing from the UI, undo, gestures                                                          |
+| `on<Event>`, `onBeforeTaskChange`, `onBeforeLinkCreate`                             | the core     | One handler per event (see [Events](#events)); `gantt.on` adds more                                 |
+| `onIssues`                                                                          | the chart    | Problems with the data and the options, the renderer's included (see [Issues](#issues)); a function |
+| `theme`                                                                             | the renderer | `'auto'` (default), `'light'` or `'dark'` (see [Themes](#themes))                                   |
+| `strings`                                                                           | the renderer | The words of the chart (see [Locale and strings](#locale-and-strings))                              |
+| `layout.height`                                                                     | the renderer | `'auto'`, a number of px, or the container's (see [Height](#height))                                |
+| `display`, `highlights`, `tooltip`, `linkMenu`, `highlightTooltip`                  | the renderer | Grid lines, today line, non-working days, bar labels, … and popovers (see below)                    |
+| `toolbar`, `direction: 'rtl'`                                                       | nobody yet   | Planned: accepted and reported as `unsupported-option`                                              |
+| `renderer: { idPrefix, layers, frames }`                                            | the renderer | How the renderer is mounted (stable ids, replacement layers, a frame source); at creation only      |
 
 The **core's options** (the first four rows) are listed with their types and defaults in
 [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#options): `tasks`, `links`, `dataMode`, `dates.endInclusive`,
@@ -301,6 +299,8 @@ type argument it is inferred from `tasks`.
 
 | Option                         | Type / values                                                            | Default                                                                                                                       | Meaning                                                                                                                |
 | ------------------------------ | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `zoom.wheel`                   | `boolean`                                                                | `false`                                                                                                                       |
+| `zoom.pinch`                   | `boolean`                                                                | `false`                                                                                                                       |
 | `theme`                        | `'auto'` \| `'light'` \| `'dark'`                                        | `'auto'`                                                                                                                      | The `data-theme` of the chart; changes at runtime without a redraw                                                     |
 | `strings`                      | partial `GanttStrings`                                                   | English                                                                                                                       | Every text the chart writes itself: [Locale and strings](#locale-and-strings)                                          |
 | `layout.height`                | `number` \| `'auto'`                                                     | the container's                                                                                                               | [Height](#height): a number of px, or as tall as the rows with the page scrolling                                      |

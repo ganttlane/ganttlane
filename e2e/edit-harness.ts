@@ -144,6 +144,20 @@ export const linkHandle = (page: Page, id: string, side: 'start' | 'end'): Locat
 export const linkPreview = (page: Page): Locator =>
   page.locator('#gantt .gantt__overlay path.gantt__link-preview');
 
+/** The date the user sees at a page x: by the scroller's own offset. */
+export const dateUnder = (page: Page, pageX: number): Promise<number> =>
+  scroller(page).evaluate((element, x) => {
+    const hook = (
+      window as unknown as {
+        __ganttEdit: {
+          core: { getSnapshot(): { timeline: { scale: { xToDate(x: number): number } } } };
+        };
+      }
+    ).__ganttEdit;
+    const { scale } = hook.core.getSnapshot().timeline;
+    return scale.xToDate(element.scrollLeft + x - element.getBoundingClientRect().left);
+  }, pageX);
+
 /** The box of an element on the page. */
 export async function boxOf(locator: Locator): Promise<Box> {
   const box = await locator.boundingBox();

@@ -644,7 +644,7 @@ and linked and shows its tooltip, and keyboard editing (`keyboard.edit`) still c
 enough and the handles are back. A milestone and a zero-length task are not widened.
 
 With `strict: true` no bar of a task that takes time is widened, because the scale stops where one
-data step reaches `minBarWidth` px. That is far in when the data step is fine:
+data step reaches `minBarWidth` px, whatever `zoom.max` says. That is far in when the data step is fine:
 
 | Data step | Lowest scale with the default `minBarWidth` of 4 |
 | --------- | ------------------------------------------------ |
@@ -653,7 +653,7 @@ data step reaches `minBarWidth` px. That is far in when the data step is fine:
 | `'1h'`    | 96 px per day                                    |
 | `'15min'` | 384 px per day                                   |
 
-A view mode that asks for less (with an hour step: `day`, `week`, `month` and `year`) is shown at
+A view mode that asks for less (with an hour step: `half-day`, `day`, `week`, `month` and `year`) is shown at
 that floor.
 
 ### Gestures

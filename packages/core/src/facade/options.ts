@@ -459,13 +459,12 @@ function checkZoom(
   const next: Record<string, unknown> = { ...checkFields('zoom', value, issues) };
   for (const field of ['minBarWidth', 'min', 'max']) {
     const given = next[field];
-    if (given === undefined) continue;
-    const number = isFiniteNumber(given) ? given : undefined;
     const bar = field === 'minBarWidth';
     const usable =
-      number === undefined || (bar ? Math.max(Math.round(number), 2) : number > 0 && number);
+      (isFiniteNumber(given) && (bar ? Math.max(Math.round(given), 2) : given > 0 && given)) ||
+      undefined;
     if (usable === given) continue;
-    next[field] = typeof usable === 'number' ? usable : undefined;
+    next[field] = usable;
     const message = !DEV ? '' : bar ? 'is not a whole number, 2 or more' : 'is not above 0';
     report(issues, `zoom.${field}`, message, given, next[field]);
   }

@@ -148,6 +148,18 @@ describe('zoom.wheel: Ctrl + wheel (FR-SCALE-7)', () => {
     expect(scale()).toBeGreaterThan(400);
   });
 
+  it('FR-SCALE-12: the limits stay around the view mode after a zoom from code', () => {
+    const { scale, wheel, gantt, frames } = create({
+      viewMode: 'month',
+      scheduling: { granularity: '1h' },
+      zoom: { wheel: true, strict: true },
+    });
+    gantt.zoomTo(192);
+    frames.step();
+    for (let i = 0; i < 40; i++) wheel(-100);
+    expect(scale()).toBe(960);
+  });
+
   it('FR-SCALE-12: the limits are around the strict scale of the view mode', () => {
     const { scale, wheel } = create({
       viewMode: 'month',
@@ -185,6 +197,45 @@ describe('zoom.pinch: two fingers (FR-SCALE-7)', () => {
     touch('touchend', [100, 50]);
     touch('touchmove', [0, 50]);
     expect(scale()).toBe(40);
+  });
+
+  it('FR-SCALE-7: the date between the fingers goes with them', () => {
+    const { scale, dateAt, touch } = create();
+    const px = (a: number, b: number): number => (Math.abs(a - b) / 86_400_000) * scale();
+    // One finger stays, the other moves away: the content under the first one stays too.
+    const [still, between] = [dateAt(300), dateAt(350)];
+    touch('touchstart', [300, 50]);
+    touch('touchstart', [300, 50], [400, 50]);
+    touch('touchmove', [300, 50], [600, 50]);
+    expect(scale()).toBe(120);
+    expect(px(dateAt(450), between)).toBeLessThan(1);
+    expect(px(dateAt(300), still)).toBeLessThan(1);
+    // Two fingers moving together carry the chart with them.
+    touch('touchmove', [100, 50], [400, 50]);
+    expect(scale()).toBe(120);
+    expect(px(dateAt(250), between)).toBeLessThan(1);
+  });
+
+  it('FR-SCALE-7: a finger whose element is redrawn away keeps pinching', () => {
+    const { scale, root, scroller, frames } = create();
+    const cell = root.appendChild(document.createElement('div'));
+    const touches = (type: string, a: number, b: number): void => {
+      const event = new Event(type, { bubbles: true });
+      const points = [
+        { clientX: a, clientY: 50, target: cell },
+        { clientX: b, clientY: 50, target: scroller },
+      ];
+      Object.defineProperty(event, 'touches', { value: points });
+      scroller.dispatchEvent(event);
+      frames.step();
+    };
+    touches('touchstart', 100, 200);
+    cell.remove();
+    touches('touchmove', 50, 250);
+    expect(scale()).toBe(80);
+    // A new pair of fingers starts over, whatever was left of the last one.
+    touches('touchstart', 100, 200);
+    expect(scale()).toBe(80);
   });
 
   it('FR-SCALE-7: three fingers and a chart without the option do not zoom', () => {

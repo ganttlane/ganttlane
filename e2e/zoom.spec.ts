@@ -7,6 +7,7 @@ import {
   centre,
   changeOf,
   committed,
+  dateUnder,
   DAY,
   drag,
   HOUR,
@@ -37,20 +38,6 @@ const PLAN = {
   scroll: { initial: '2026-03-02' },
   width: 1000,
 } as const;
-
-/** The date the user sees at a page x: by the scroller's own offset. */
-const dateUnder = (page: Page, pageX: number): Promise<number> =>
-  scroller(page).evaluate((element, x) => {
-    const hook = (
-      window as unknown as {
-        __ganttEdit: {
-          core: { getSnapshot(): { timeline: { scale: { xToDate(x: number): number } } } };
-        };
-      }
-    ).__ganttEdit;
-    const { scale } = hook.core.getSnapshot().timeline;
-    return scale.xToDate(element.scrollLeft + x - element.getBoundingClientRect().left);
-  }, pageX);
 
 /** Calls a method of the chart in the page. */
 const call = (page: Page, method: 'zoomTo' | 'zoomToFit', argument?: number): Promise<void> =>

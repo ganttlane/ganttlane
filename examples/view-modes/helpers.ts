@@ -31,8 +31,8 @@ export function describe(viewMode: ViewMode, pxPerDay: number): string {
 
 /**
  * The zoom a step of the buttons leads to. `zoomTo` takes any positive number of pixels per day
- * and shows the nearest zoom level, so use a factor of 1.5 or more: a smaller step may round back
- * to the level in use. The buttons stay between a hairline year and a very wide hour.
+ * and shows the nearest zoom level, so use a factor of 2: a smaller step may round back to the
+ * level in use. The buttons stay between a hairline year and a very wide hour.
  *
  * @param pxPerDay - The zoom now in use.
  * @param factor - Above 1 to zoom in, below 1 to zoom out.

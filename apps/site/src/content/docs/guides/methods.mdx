@@ -399,10 +399,10 @@ chart shows the [zoom level](../options/#zoom-levels) nearest to the value, with
 | `anchor` | `number` | the centre | The x of the date that stays in place, in pixels from the viewport's left edge |
 
 A value that is not a finite number above zero does nothing. Another view mode drops the zoom.
-
-For zoom buttons, multiply or divide the scale by `1.5` or more: with the steps of the presets that
-always reaches another level, while a smaller step can round back to the one in use.
 Fires `rangeChange` with `'zoom'` when the range changes.
+
+For zoom buttons, multiply or divide the scale by `2`: with the steps of the presets that always
+reaches another level, while a smaller step can round back to the one in use.
 
 ```ts
 const { pxPerDay } = gantt.core.getSnapshot().timeline.scale;

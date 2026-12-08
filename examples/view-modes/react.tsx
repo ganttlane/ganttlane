@@ -41,10 +41,10 @@ export default function Example() {
             ))}
           </select>
         </label>
-        <button type="button" onClick={() => zoom(1.5)}>
+        <button type="button" onClick={() => zoom(2)}>
           Zoom in
         </button>
-        <button type="button" onClick={() => zoom(1 / 1.5)}>
+        <button type="button" onClick={() => zoom(0.5)}>
           Zoom out
         </button>
       </div>

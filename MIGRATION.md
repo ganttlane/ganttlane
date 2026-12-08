@@ -475,10 +475,10 @@ createGantt(container, {
 ```
 
 The chart shows the nearest **zoom level** to a `pxPerDay`, so that a drag of the same length always
-moves a task by the same time ([Zoom](packages/core/README.md#zoom)). With a data step of a day or a
-whole number of pixels per snap step you get the number you gave. With a data step of an hour or
-finer, `quarter-day` and `half-day` are drawn at 168 and 72. A bar of a task that takes time is never
-narrower than 4 px (`zoom.minBarWidth`).
+moves a task by the same time ([Zoom](packages/core/README.md#zoom)). A whole number of pixels per
+snap step stays as you gave it: with the default data step of a day, any whole `pxPerDay`. With a
+data step of an hour or finer, `quarter-day` and `half-day` are drawn at 168 and 72. A bar of a task
+that takes time is never narrower than 4 px (`zoom.minBarWidth`).
 
 A view mode of your own is an object with an `id`, a column `unit` (and `step`), `pxPerDay` and
 header rows. The fields map like this:

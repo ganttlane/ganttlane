@@ -62,6 +62,7 @@ export type RendererCore = Pick<
   | 'undo'
   | 'redo'
   | 'zoomTo'
+  | 'scrollTo'
 >;
 
 /**

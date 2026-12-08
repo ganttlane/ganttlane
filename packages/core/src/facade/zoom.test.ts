@@ -157,6 +157,17 @@ describe('createGanttCore: zoom levels', () => {
     expect(gantt.setOptions({ zoom: undefined })).toEqual([]);
     expect(gantt.setOptions({ zoom: 5 as never }).map((found) => found.path)).toEqual(['zoom']);
   });
+
+  it('FR-SCALE-11: a flag given for a number is reported, not read as one', () => {
+    const gantt = chart({ zoom: { minBarWidth: true, min: false, max: true } as never });
+    expect(gantt.getIssues().options.map((found) => found.path)).toEqual([
+      'zoom.minBarWidth',
+      'zoom.min',
+      'zoom.max',
+    ]);
+    expect(scaleOf(gantt)).toBe(40);
+    expect(gantt.getSnapshot().layout.getBarRect('design')!.width).toBeTypeOf('number');
+  });
 });
 
 describe('createGanttCore: zoom anchor', () => {

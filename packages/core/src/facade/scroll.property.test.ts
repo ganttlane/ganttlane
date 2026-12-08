@@ -66,6 +66,12 @@ const opArb: fc.Arbitrary<Op> = fc.oneof(
   },
 );
 
+/** What the renderer has applied, and where the last zoom left the scroller. */
+interface Seen {
+  id: number;
+  zoomedLeft: number;
+}
+
 /** The exact date (not rounded to ms) at a viewport x. */
 function dateAt(gantt: GanttCore, viewportX: number): number {
   const { range, scale, scrollLeft } = gantt.getSnapshot().timeline;
@@ -73,14 +79,20 @@ function dateAt(gantt: GanttCore, viewportX: number): number {
 }
 
 /** The anchor moved by less than the tolerance, in px of the current zoom. */
-function expectKept(gantt: GanttCore, viewportX: number, before: number, what: string): void {
+function expectKept(
+  gantt: GanttCore,
+  viewportX: number,
+  before: number,
+  what: string,
+  slack = 0,
+): void {
   const { pxPerDay } = gantt.getSnapshot().timeline.scale;
   const drift = Math.abs(dateAt(gantt, viewportX) - before) * (pxPerDay / DAY);
-  expect(drift, what).toBeLessThan(ANCHOR_TOLERANCE_PX);
+  expect(drift, what).toBeLessThan(ANCHOR_TOLERANCE_PX + slack);
 }
 
 /** The renderer: applies the scroll request of the snapshot, then reports the position. */
-function applyRequest(gantt: GanttCore, seen: { id: number }): void {
+function applyRequest(gantt: GanttCore, seen: Seen): void {
   const request = gantt.getSnapshot().scrollRequest;
   if (request === undefined || request.id === seen.id) return;
   seen.id = request.id;
@@ -92,7 +104,7 @@ function applyRequest(gantt: GanttCore, seen: { id: number }): void {
   }
 }
 
-function run(gantt: GanttCore, op: Op, seen: { id: number }, width: { value: number }): void {
+function run(gantt: GanttCore, op: Op, seen: Seen, width: { value: number }): void {
   const vw = width.value;
   const { contentWidth } = gantt.getSnapshot();
   switch (op.kind) {
@@ -120,8 +132,15 @@ function run(gantt: GanttCore, op: Op, seen: { id: number }, width: { value: num
     case 'zoom': {
       const x = op.anchor * vw;
       const anchor = dateAt(gantt, x);
+      const { scale, scrollLeft } = gantt.getSnapshot().timeline;
       gantt.zoomTo(op.pxPerDay, { anchor: x });
-      expectKept(gantt, x, anchor, `zoom ${op.pxPerDay}`);
+      const shown = gantt.getSnapshot().timeline;
+      const ratio = shown.scale.pxPerDay / scale.pxPerDay;
+      // A position within a px of where the last zoom left the scroller counts as that one
+      // (scrollers round what they are asked for), so the anchor may be off by the difference.
+      const off = Math.abs(scrollLeft - seen.zoomedLeft);
+      expectKept(gantt, x, anchor, `zoom ${op.pxPerDay}`, off < 1 ? off * ratio : 0);
+      if (ratio !== 1) seen.zoomedLeft = shown.scrollLeft;
       break;
     }
     case 'resize':
@@ -157,7 +176,7 @@ describe('facade timeline properties', () => {
             scroll: { initial: '2026-03-09' },
           });
           const width = { value: 800 };
-          const seen = { id: 0 };
+          const seen = { id: 0, zoomedLeft: 0 };
           gantt.setViewport({ width: width.value, height: 400 });
           applyRequest(gantt, seen);
           for (const op of ops) {

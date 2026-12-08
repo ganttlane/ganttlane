@@ -134,6 +134,7 @@ export function createFakeCore(initial: GanttSnapshot = fakeSnapshot()): FakeCor
     nudge: vi.fn<RendererCore['nudge']>(() => Promise.resolve({ status: 'busy' })),
     undo: vi.fn<RendererCore['undo']>(() => ({ status: 'empty' })),
     zoomTo: vi.fn<RendererCore['zoomTo']>(() => undefined),
+    scrollTo: vi.fn<RendererCore['scrollTo']>(() => undefined),
     redo: vi.fn<RendererCore['redo']>(() => ({ status: 'empty' })),
     getSnapshot: () => snapshot,
     subscribe(listener) {
@@ -226,6 +227,7 @@ export function observeCore(inner: GanttCore): ObservedCore {
     nudge: (id, gesture, direction) => inner.nudge(id, gesture, direction),
     undo: () => inner.undo(),
     zoomTo: (pxPerDay, options) => inner.zoomTo(pxPerDay, options),
+    scrollTo: (position) => inner.scrollTo(position),
     redo: () => inner.redo(),
     getLink: (id) => inner.getLink(id),
   };

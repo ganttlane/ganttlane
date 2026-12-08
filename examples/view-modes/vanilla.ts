@@ -64,8 +64,8 @@ export function mount(container: HTMLElement): () => void {
     );
     toolbar.append(button);
   };
-  addZoom('Zoom in', 1.5);
-  addZoom('Zoom out', 1 / 1.5);
+  addZoom('Zoom in', 2);
+  addZoom('Zoom out', 0.5);
 
   return () => {
     controller.abort();
