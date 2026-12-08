@@ -5,7 +5,8 @@
  * - **Fixtures:** the picker covers the sample project, the 1k / 10k generated plans, the edge
  *   cases and the FR-SCH-7 scenarios; a new fixture destroys the chart and creates the next.
  * - **Runtime options through `setOptions`:** theme, locale (with a Ukrainian pack of strings),
- *   mode (`editing`); the view mode through `setViewMode`, and `scrollToTask`.
+ *   mode (`editing`); the view mode through `setViewMode`, `scrollToTask` and `zoomToFit`.
+ * - **Zoom:** Ctrl + wheel, a trackpad pinch and a touch pinch (`zoom.wheel`, `zoom.pinch`).
  * - **Edit mode:** "Begin editing" opens an edit session, "Save" commits it, "Cancel" rolls it
  *   back (`edit.begin` / `commit` / `rollback`), and the panel shows `edit.getChanges()`.
  * - **Life cycle:** "Destroy" and "Mount" show that nothing is left behind and that a chart can
@@ -14,7 +15,8 @@
  * Query string (all optional): `fixture`, `theme` (`light` | `dark` | `auto`), `mode` (`view` |
  * `edit`, default `edit`), `locale`, `strings` (`uk` or a JSON object), `display` (display
  * options as JSON, popover groups included), `infinite`, `height` (`auto` or px: `layout.height`),
- * `shadow` (mount the chart inside an open shadow root, as a web component would host it).
+ * `shadow` (mount the chart inside an open shadow root, as a web component would host it),
+ * `strict` (`zoom.strict`).
  *
  * The strings of the chart follow the locale picker: the Ukrainian pack goes with `uk`, and the
  * `?strings=` overrides stay on top of it whatever the locale, also when the chart is mounted
@@ -213,6 +215,7 @@ const saveButton = button('Save', () => closeSession('commit'), signal);
 const cancelButton = button('Cancel', () => closeSession('rollback'), signal);
 const destroyButton = button('Destroy', () => unmount(), signal);
 const mountButton = button('Mount', () => mount(), signal);
+const fitButton = button('Zoom to fit', () => gantt?.zoomToFit(), signal);
 const scrollButton = button(
   'Scroll to last task',
   () => {
@@ -254,6 +257,7 @@ container.append(
       labelled('View mode', viewModeSelect),
       labelled('Locale', localeSelect),
       scrollButton,
+      fitButton,
       destroyButton,
       mountButton,
     ),
@@ -416,6 +420,8 @@ function mount(): void {
     theme: themeOf(themeSelect.value),
     // View mode: `editing: false`, no drag, no session; edit mode: drag, and sessions on demand.
     editing: modeSelect.value === 'edit',
+    // Ctrl + wheel and a pinch zoom; `?strict` keeps one data step at whole px (FR-SCALE-12).
+    zoom: { wheel: true, pinch: true, strict: params.has('strict') },
     // `?infinite=1`: the infinite timeline, to watch the scroll compensation work.
     ...(params.has('infinite') && { timeline: { infinite: { extendBy: '2w' } } }),
     // `?height=auto` (the page scrolls the chart) or `?height=<px>`; otherwise the container's.
