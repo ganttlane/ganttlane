@@ -36,7 +36,8 @@ const WHEEL_STEP = 25;
  *   The second finger ends a drag the first one started. The chart takes the pinch from the browser with
  *   `touch-action` on the scroller (`data-pinch`), so the page does not zoom.
  * - **Limits.** Without `zoom.min` / `zoom.max` a gesture stays within a tenth and ten times the
- *   view mode's scale, and never pulls back a scale that is already outside.
+ *   view mode's scale (a chart mounted again while zoomed in counts from the scale it had), and
+ *   never pulls back a scale that is already outside.
  *
  * Listeners are added when an option is first on, so a chart without it has none.
  *
@@ -123,8 +124,10 @@ export function mountZoomInput(options: ZoomInputOptions): () => void {
     const { zoom: asked, viewMode } = core.getSnapshot();
     // While nothing is asked for, the scale shown is the view mode's own (a zoom level of it): what
     // the default limits are around. Read at every draw, so a zoom from code does not move them.
+    // A chart first drawn already zoomed (mounted again) has not shown that scale, and strict mode
+    // may put it far above the view mode's own number: count from what is shown, if that is more.
     if (asked === undefined) home = scale();
-    else if (mode !== viewMode) home = viewMode.pxPerDay;
+    else if (mode !== viewMode) home = Math.max(viewMode.pxPerDay, scale());
     mode = viewMode;
     const { zoomWheel, zoomPinch } = display();
     if (zoomWheel && !wheeled) {

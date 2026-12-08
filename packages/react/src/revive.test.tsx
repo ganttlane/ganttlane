@@ -143,6 +143,33 @@ describe('a chart made again after it was hidden: what it carries', () => {
     expect(instance.getSnapshot().timeline.scale.pxPerDay).toBe(168);
   });
 
+  it('FR-REACT-5, FR-SCALE-12: a chart made again while zoomed can still zoom in by gesture', async () => {
+    // Strict hour data in the month mode shows 96 px per day, far above the mode's own number. The
+    // new chart never shows that scale, so its limits count from the 192 it starts at.
+    const chart = commit(
+      options({
+        defaultViewMode: 'month',
+        scheduling: { granularity: '1h' },
+        zoom: { strict: true, wheel: true },
+      }),
+    );
+    const { instance } = chart.controller;
+    instance.zoomTo(192);
+
+    await chart.hide();
+    chart.show();
+    expect(instance.getSnapshot().timeline.scale.pxPerDay).toBe(192);
+
+    const scroller = chart.container.querySelector('.gantt__scroller')!;
+    for (let tick = 0; tick < 40; tick++) {
+      const event = new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true });
+      Object.defineProperties(event, { ctrlKey: { value: true }, clientX: { value: 200 } });
+      scroller.dispatchEvent(event);
+    }
+
+    expect(instance.getSnapshot().timeline.scale.pxPerDay).toBe(1920);
+  });
+
   it('FR-REACT-5: the selected link comes back, quietly, with the selected tasks', async () => {
     const onSelectionChange = vi.fn();
     const chart = commit(options({ onSelectionChange }));
