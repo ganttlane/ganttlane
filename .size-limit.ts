@@ -59,7 +59,7 @@ const config: SizeLimitConfig = [
   // minified bytes and names the subsystem that leaked. The numbers (kB gzip):
   // parseDuration 1.20, createWorkCalendar 7.06, createTimeScale 0.43, normalizeModel 10.90,
   // patchTasks 7.08. What is left in them is what the function needs: the date library (about
-  // 3.3 kB of the 7) and the core modules it calls.
+  // 3.4 kB of the 7) and the core modules it calls.
   {
     name: '@ganttlane/core: parseDuration only',
     path: 'packages/core/dist/index.js',

@@ -563,7 +563,8 @@ A [`GanttChart`](../../api/ganttlane/dom/facade/interfaces/ganttchart/) has `gan
 ### mountRenderer and layers
 
 [`mountRenderer(container, core, options)`](../../api/ganttlane/dom/functions/mountrenderer/) is the
-stock renderer alone, for a core you create and share yourself. It takes the renderer's options
+stock renderer alone, for a core you create and share yourself: one from `createGanttCore`, or any
+object with the methods of [`RendererCore`](../../api/ganttlane/dom/type-aliases/renderercore/). It takes the renderer's options
 (`theme`, `strings`, `height`, `display`, `idPrefix`, `layers`, `frames`), returns an object with
 `destroy`, `setDisplay`, `setStrings`, `setHeight`, `setTheme` and `hideTooltip`, and leaves the core
 alone on `destroy()`. Several renderers can share a page, and even a core.

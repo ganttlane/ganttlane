@@ -137,7 +137,7 @@ and fails on any that is not):
 | `patchTasks`         | 7.08 kB     | 7.8 kB |
 | `normalizeModel`     | 10.90 kB    | 12 kB  |
 
-Functions that need the date library (about 3.3 kB of the 7) cost about 7 kB. This is what a server
+Functions that need the date library (about 3.4 kB of the 7) cost about 7 kB. This is what a server
 pays that imports only `patchTasks` to apply a `ChangeSet`. See [Custom renderers](../custom-renderers/)
 for the building blocks.
 
@@ -152,7 +152,7 @@ about 5 kB larger, and your production bundle does not contain it. See
 elsewhere.
 
 <Aside type="tip" title="Where the weight is">
-  About 3.3 kB of the core is the date library and a good part of the rest is validation (the option
+  About 5.3 kB of the core is the date library and a good part of the rest is validation (the option
   and data checking that turns bad input into issues instead of exceptions). A renderer that only
   needs scheduling on a server (`patchTasks`, `createWorkCalendar`) pays for those parts alone.
 </Aside>

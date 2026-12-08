@@ -1517,7 +1517,8 @@ of `core.send` for a drag. An end-to-end test runs it in Chromium, Firefox and W
 ## Bindings and building blocks
 
 - **`mountRenderer(container, core, options)`** is the renderer alone, for a core you create and
-  share yourself (`createGanttCore` of `@ganttlane/core`). It takes the renderer's options (`theme`,
+  share yourself (`createGanttCore` of `@ganttlane/core`, or any object with the methods of
+  `RendererCore`). It takes the renderer's options (`theme`,
   `strings`, `height`, `display`, `idPrefix`, `layers`, `frames`), returns
   `{ destroy(), setDisplay, setStrings, setHeight, setTheme, hideTooltip, focusBar, display, strings, core }`
   and leaves the core alone on `destroy()`.
