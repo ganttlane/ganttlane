@@ -21,7 +21,8 @@ describe('updateTask with { snap: true }, any dates (FR-SNAP-11)', () => {
         fc.integer({ min: 1, max: 100 }),
         fc.option(minutes, { nil: undefined }),
         fc.option(minutes, { nil: undefined }),
-        async (mode, step, length, start, span) => {
+        fc.option(fc.integer({ min: 0, max: 100 }), { nil: undefined }),
+        async (mode, step, length, start, span, progress) => {
           const gantt = createGanttCore({
             tasks: [{ id: 'a', name: 'A', start: iso(600), duration: `${length}h` }],
             scheduling: { granularity: '1h', snap: { step, mode } },
@@ -32,17 +33,25 @@ describe('updateTask with { snap: true }, any dates (FR-SNAP-11)', () => {
             {
               ...(start === undefined ? {} : { start: iso(start) }),
               ...(span === undefined ? {} : { end: iso(from + Math.abs(span) + 1) }),
+              ...(progress === undefined ? {} : { progress }),
             },
             { snap: true },
           );
-          expect(['committed', 'unchanged']).toContain(result.status);
+          if (result.status !== 'committed' && result.status !== 'unchanged') {
+            throw new Error(result.status);
+          }
+          expect(result.issues).toEqual([]);
+          if (result.status === 'committed') {
+            for (const { after } of result.changeSet.changes) {
+              expect([after.start % HOUR, after.endExclusive % HOUR]).toEqual([0, 0]);
+            }
+          }
           const task = gantt.getTask('a')!;
           const begin = task.start!.getTime();
           const end = task.endExclusive!.getTime();
           expect(task.start!.getMinutes()).toBe(0);
           expect(task.endExclusive!.getMinutes()).toBe(0);
           expect(end - begin).toBeGreaterThanOrEqual(HOUR);
-          expect(gantt.getIssues().data).toEqual([]);
         },
       ),
     );

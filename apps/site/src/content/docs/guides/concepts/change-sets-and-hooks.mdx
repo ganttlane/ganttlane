@@ -105,7 +105,7 @@ five followers is one change set with six entries.
 | Operation                        | `reason`                             | Runs `onBeforeTaskChange` | What you receive                                |
 | -------------------------------- | ------------------------------------ | ------------------------- | ----------------------------------------------- |
 | Drag of a bar, an edge, progress | `'move'`, `'resize-*'`, `'progress'` | Yes                       | `tasksChange`, once                             |
-| `updateTask(id, update)`         | `'api'`                              | Yes                       | `tasksChange`, once; the result has `changeSet` |
+| `updateTask(id, update, opts?)`  | `'api'`                              | Yes                       | `tasksChange`, once; the result has `changeSet` |
 | `undo()`, `redo()`               | `'undo'`, `'redo'`                   | No                        | `tasksChange`, once                             |
 | `edit.commit()`                  | `'session'`                          | No                        | Returned as `changes`, not emitted              |
 | `edit.rollback()`                | `'rollback'`                         | No                        | `editRollback`, once, instead of `tasksChange`  |

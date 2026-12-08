@@ -42,14 +42,14 @@ and children move too, each task at most once.
 
 ## The options
 
-| Option                          | Values                                | Default                                         | What it decides                                                                                    |
-| ------------------------------- | ------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `scheduling.propagation`        | `'preserve-lag'` \| `'none'`          | `'preserve-lag'`                                | Whether edits travel along links. `'push-forward'` is reserved (see below).                        |
-| `hierarchy.moveChildren`        | `'all'` \| `'following'` \| `'none'`  | `'all'`                                         | Which children move with a moved parent: all, only those with `followParent`, or none.             |
-| `hierarchy.childAnchor`         | a link type, or a list of them        | `'SS'`                                          | The default `parentAnchor` of a child with `followParent`: which edges are pinned to the parent's. |
-| `scheduling.skipNonWorkingDays` | `{ move, resize, progress }` booleans | `{ move: true, resize: false, progress: true }` | Whether the edited edge of a **drag** skips days off. `updateTask` never does.                     |
-| `scheduling.durationMode`       | `'calendar'` \| `'working'`           | `'calendar'`                                    | Whether lengths and lags count all time or working time. `task.durationMode` overrides it.         |
-| `scheduling.keepDayPrecision`   | `boolean`                             | `true`                                          | Whether a day-precision task stays on whole days when edited.                                      |
+| Option                          | Values                                | Default                                         | What it decides                                                                                     |
+| ------------------------------- | ------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `scheduling.propagation`        | `'preserve-lag'` \| `'none'`          | `'preserve-lag'`                                | Whether edits travel along links. `'push-forward'` is reserved (see below).                         |
+| `hierarchy.moveChildren`        | `'all'` \| `'following'` \| `'none'`  | `'all'`                                         | Which children move with a moved parent: all, only those with `followParent`, or none.              |
+| `hierarchy.childAnchor`         | a link type, or a list of them        | `'SS'`                                          | The default `parentAnchor` of a child with `followParent`: which edges are pinned to the parent's.  |
+| `scheduling.skipNonWorkingDays` | `{ move, resize, progress }` booleans | `{ move: true, resize: false, progress: true }` | Whether the edited edge of a **drag** skips days off. `updateTask` does only with `{ snap: true }`. |
+| `scheduling.durationMode`       | `'calendar'` \| `'working'`           | `'calendar'`                                    | Whether lengths and lags count all time or working time. `task.durationMode` overrides it.          |
+| `scheduling.keepDayPrecision`   | `boolean`                             | `true`                                          | Whether a day-precision task stays on whole days when edited.                                       |
 
 Some fields of tasks and links take part as well:
 

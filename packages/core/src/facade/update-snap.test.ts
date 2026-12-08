@@ -208,12 +208,13 @@ describe('updateTask with { snap: true } (FR-SNAP-11)', () => {
   });
 
   it('FR-SNAP-11, FR-SNAP-14: one value is rounded once, as a pointer position is', async () => {
-    // `'expand'` would take 11:40 down to 11:00, a tie of the two-hour step.
-    expect(await snapped({ start: '2026-03-02T10:50' }, { snap: '2h' })).toBe(
+    // 09:10 is nearer to 10:00. Aligned first, `'expand'` would make it 09:00, a tie that goes to
+    // 08:00 with an edge dragged earlier.
+    expect(await snapped({ start: '2026-03-02T09:10' }, { snap: '2h' })).toBe(
       '03-02 10h/03-02 16h',
     );
-    expect(await snapped({ start: '2026-03-02T11:10' }, { snap: '2h' })).toBe(
-      '03-02 12h/03-02 18h',
+    expect(await snapped({ start: '2026-03-02T08:50' }, { snap: '2h' })).toBe(
+      '03-02 08h/03-02 14h',
     );
   });
 
@@ -271,6 +272,26 @@ describe('updateTask with { snap: true } (FR-SNAP-11)', () => {
     expect(gantt.getTask('design')?.progress).toBe(50);
   });
 
+  it('FR-SNAP-11, FR-SNAP-7: progress sent with dates keeps the task that became timed', async () => {
+    const scheduling = { granularity: '1h', snap: '6h', keepDayPrecision: false } as const;
+    for (const options of [SNAP, undefined]) {
+      const gantt = chart({ scheduling });
+      const start = options === undefined ? '2026-03-04T06:00' : '2026-03-04T07:00';
+      const result = await gantt.updateTask('design', { start, progress: 30 }, options);
+      expect(result).toMatchObject({ status: 'committed', issues: [] });
+      const task = gantt.getTask('design');
+      expect(task?.precision).toBe('time');
+      expect(task?.start).toEqual(new Date(2026, 2, 4, 6));
+      expect(task?.endExclusive).toEqual(new Date(2026, 2, 9, 6));
+    }
+  });
+
+  it('FR-SNAP-11: the progress the task has stays as given on new dates', async () => {
+    const gantt = chart();
+    await gantt.updateTask('design', { end: '2026-03-11', progress: 55 }, SNAP);
+    expect(gantt.getTask('design')?.progress).toBe(55);
+  });
+
   it('FR-SNAP-11: a milestone and a fixed-duration task only move', async () => {
     const gantt = chart({ scheduling: { snap: '2d' } });
     expect(await gantt.updateTask('fixed', { end: '2026-03-10' }, SNAP)).toMatchObject({
@@ -278,8 +299,10 @@ describe('updateTask with { snap: true } (FR-SNAP-11)', () => {
     });
     await gantt.updateTask('fixed', { start: '2026-03-10', end: '2026-03-20' }, SNAP);
     const moved = gantt.getTask('fixed');
+    expect(moved?.start).not.toEqual(new Date(2026, 2, 2));
     expect(moved?.endExclusive?.getTime()).toBe((moved?.start?.getTime() ?? 0) + 2 * 86_400_000);
     await gantt.updateTask('gate', { start: '2026-03-10', end: '2026-03-12' }, SNAP);
+    expect(gantt.getTask('gate')?.start).not.toEqual(new Date(2026, 2, 4));
     expect(gantt.getTask('gate')?.start).toEqual(gantt.getTask('gate')?.endExclusive);
   });
 
@@ -323,18 +346,35 @@ describe('updateTask with { snap: true } (FR-SNAP-11)', () => {
 
 describe('updateTask with { snap: true } lands where the same step of the UI does (FR-SNAP-11)', () => {
   const HOUR = 3_600_000;
+  // Twelve hours, so that either edge has room to shrink by a step.
+  const long: Task[] = [
+    { id: 'timed', name: 'Timed', start: '2026-03-02T10:00', end: '2026-03-02T22:00' },
+  ];
   for (const mode of ['grid', 'relative'] as const) {
-    for (const gesture of ['move', 'resize-end'] as const) {
+    for (const gesture of ['move', 'resize-start', 'resize-end'] as const) {
       for (const direction of [-1, 1] as const) {
         it(`FR-SNAP-11: ${mode} ${gesture} ${direction} equals nudge`, async () => {
-          const options = { snap: { step: '6h', mode } } as const;
-          const nudged = hourly(options);
-          await nudged.nudge('timed', gesture, direction);
-          const task = hourly(options).getTask('timed')!;
-          const origin = (gesture === 'move' ? task.start : task.endExclusive)!;
+          const options = {
+            tasks: long,
+            scheduling: { granularity: '1h', snap: { step: '6h', mode } },
+          } as const;
+          const nudged = chart(options);
+          expect(await nudged.nudge('timed', gesture, direction)).toMatchObject({
+            status: 'committed',
+          });
+          const gantt = chart(options);
+          const task = gantt.getTask('timed')!;
+          const origin = (gesture === 'resize-end' ? task.endExclusive : task.start)!;
           const to = new Date(origin.getTime() + direction * 3 * HOUR + direction);
-          const key = gesture === 'move' ? 'start' : 'end';
-          expect(await snapped({ [key]: to }, options)).toBe(span(nudged, 'timed'));
+          // A start edge on its own is both dates with the end as it is.
+          const update =
+            gesture === 'move'
+              ? { start: to }
+              : gesture === 'resize-end'
+                ? { end: to }
+                : { start: to, end: task.endExclusive! };
+          await gantt.updateTask('timed', update, SNAP);
+          expect(span(gantt, 'timed')).toBe(span(nudged, 'timed'));
         });
       }
     }

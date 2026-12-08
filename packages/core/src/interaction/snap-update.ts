@@ -3,6 +3,7 @@
  */
 
 import { dateToProgress, progressToDate } from '../progress';
+import type { TaskPatch } from '../schedule';
 import type { DateTimeMs, Granularity } from '../time';
 import { type DatedTask, type DateGesture, snapEdit, type SnappedTask } from './edit';
 import type { InteractionContext } from './types';
@@ -67,26 +68,27 @@ export function snapDates(
 }
 
 /**
- * Snaps an update's progress like the handle dragged to it. `0`, `100`, the current value, values
- * out of range and the progress of a zero-length task stay as asked.
+ * Snaps an update's progress like the handle dragged to it along `on`, the dates and progress the
+ * update gives the task. `0`, `100`, values out of range and the progress of a zero-length task
+ * stay as asked.
  */
 export function snapProgress(
-  task: SnappedTask,
+  task: DatedTask,
+  on: TaskPatch,
   progress: number,
   context: InteractionContext,
 ): number {
-  const { start, endExclusive } = task.span;
-  const kept = progress <= 0 || progress >= 100 || progress === task.progress;
-  if (kept || endExclusive <= start) return progress;
+  const { start, endExclusive } = on;
+  if (progress <= 0 || progress >= 100 || endExclusive <= start) return progress;
   const { calendar, granularity } = context.model.options;
   const span = { start, endExclusive, mode: task.durationMode, calendar };
   /** The date of a percentage, rounded down to `step`. */
   const dateOf = (percent: number, step: Granularity): DateTimeMs =>
     progressToDate({ ...span, progress: percent, granularity: step });
-  const handle = dateOf(task.progress, granularity);
+  const handle = dateOf(on.progress, granularity);
   // A drag back onto the handle keeps the task's own progress, because the pointer cannot say
   // more. A value from code can: it snaps to the handle's date like to any other.
-  const drawn = { ...task, progress: dateToProgress({ ...span, date: handle }) };
+  const drawn = { ...task, span: on, progress: dateToProgress({ ...span, date: handle }) };
   // Not rounded to the data step: the snap rounds it.
   const to = dateOf(progress, { ms: 1 } as Granularity);
   return snapEdit('progress', drawn, handle, to, context, false);

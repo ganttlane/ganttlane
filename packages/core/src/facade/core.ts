@@ -1468,8 +1468,8 @@ export function createGanttCore<TData = unknown>(
         }),
         cause: 'direct' as const,
       });
-    const snapping = snap && task.task.locked !== true ? context() : undefined;
-    if (snapping !== undefined) ({ start, endExclusive } = snapDates(dated, read, snapping));
+    const snapping = snap && task.task.locked !== true && context();
+    if (snapping) ({ start, endExclusive } = snapDates(dated, read, snapping));
     let command: PropagationCommand | undefined;
     if (start !== undefined && endExclusive !== undefined) {
       command = { kind: 'reschedule', id, start, endExclusive };
@@ -1482,21 +1482,26 @@ export function createGanttCore<TData = unknown>(
       // drops it with a `'locked-task'` issue, for dates as for progress.
       changes.push(direct({ start, endExclusive, progress }));
     } else {
-      const options =
-        snapping === undefined
-          ? { ...settings.propagation, skipNonWorkingDays: { move: false, resize: false } }
-          : settings.propagation;
+      const options = snapping
+        ? settings.propagation
+        : { ...settings.propagation, skipNonWorkingDays: { move: false, resize: false } };
       if (command !== undefined) {
         propagated = propagate(command, { model, hierarchy, graph, options });
         changes.push(...propagated.changes);
       }
       if (progress !== undefined) {
-        const after = { ...before, ...changes[0]?.after };
+        // The edited task's change as the dates made it: it may carry a new `precision`.
+        const edited = changes[0] ?? direct({});
+        const { after } = edited;
+        // The progress the task has now stays as given, also on new dates.
         const value =
-          snapping === undefined
+          !snapping || progress === task.progress
             ? progress
-            : snapProgress({ ...dated, span: after, progress: after.progress }, progress, snapping);
-        changes[0] = direct({ ...after, progress: value });
+            : snapProgress(dated, after, progress, snapping);
+        changes[0] = Object.freeze({
+          ...edited,
+          after: Object.freeze({ ...after, progress: value }),
+        });
       }
     }
     const changeSet: ChangeSet = Object.freeze({
