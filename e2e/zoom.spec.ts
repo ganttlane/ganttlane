@@ -185,6 +185,25 @@ test.describe('far out (FR-SCALE-11, FR-SCALE-13)', () => {
   });
 });
 
+test.describe('presets moved to a zoom level (FR-SCALE-11)', () => {
+  test('FR-SCALE-4: the hour labels fit the 36 px columns of half-day', async ({ page }) => {
+    // With hour data half-day shows 72 px per day instead of 80.
+    await openEdit(page, { ...PLAN, viewMode: 'half-day', scheduling: { granularity: '1h' } });
+    expect(await pxPerDay(page)).toBe(72);
+    const labels = page.locator('.gantt__header-row[data-unit="hour"] .gantt__header-label');
+    await expect(labels.first()).toBeVisible();
+    const cut = await labels.evaluateAll((all) =>
+      all
+        .filter((label) => {
+          label.parentElement!.setAttribute('data-current', '');
+          return label.scrollWidth > label.clientWidth;
+        })
+        .map((label) => label.textContent),
+    );
+    expect(cut).toEqual([]);
+  });
+});
+
 test.describe('zoomToFit (FR-SCALE-9)', () => {
   test('FR-SCALE-9: all tasks are on screen, in the middle', async ({ page }) => {
     const errors = trackErrors(page);

@@ -441,10 +441,10 @@ presets:
 | `month`       | 1 month  | 4          | `1d`         | `4mo`   |
 | `year`        | 1 year   | 1          | `1mo`        | `2y`    |
 
-The three hourly presets have 40 px columns, which have room for about two digits, so the hour row
-of their header shows the hour of the 24-hour clock in two digits in every locale (`00`, `06`,
-`12`, `17`): `5 PM` and `17 Uhr` do not fit, and the label would be cut to `5 …`, with noon and
-midnight reading the same in `half-day`. To show the clock of the locale instead, replace the row
+The three hourly presets have columns of about 40 px (36 to 42 on [zoom levels](#zoom)), which have
+room for about two digits, so the hour row of their header shows the hour of the 24-hour clock in
+two digits in every locale (`00`, `06`, `12`, `17`): `5 PM` and `17 Uhr` do not fit, and the label
+would be cut to `5 …`, with noon and midnight reading the same in `half-day`. To show the clock of the locale instead, replace the row
 (`headers` is replaced whole) and give the columns the room it needs:
 
 ```ts

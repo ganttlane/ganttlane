@@ -467,8 +467,8 @@ The presets are exported as
 The labels are English; override `label` to translate them.
 
 The hour row of the three hourly presets (`hour`, `quarter-day`, `half-day`) shows the hour of the
-24-hour clock in two digits, in every locale (`00`, `06`, `12`, `17`). Their columns are 40 px wide,
-which has room for about two digits: `5 PM` or `17 Uhr` would be cut to `5 …`, and noon and
+24-hour clock in two digits, in every locale (`00`, `06`, `12`, `17`). Their columns are about 40 px
+wide (36 to 42 once [zoom levels](#zoom-levels) apply), which has room for about two digits: `5 PM` or `17 Uhr` would be cut to `5 …`, and noon and
 midnight would read the same in `half-day`. To show the clock of the locale instead, replace the
 row (`headers` is replaced as a whole) and give the columns the room it needs, with a larger
 `pxPerDay`:
@@ -630,6 +630,8 @@ values are the **zoom levels**. With an hour step they include `24`, `48`, `168`
   up the levels are the same with `keepDayPrecision` off.
 - A step counts as the data step when snapping is off, a week as 7 days, and a month, a quarter or a
   year as 1 day.
+- Two drags are not even per pixel: by months, quarters or years under 1 px per day, since they
+  differ in length, and with `Alt` held, which snaps to the data step instead.
 - The `quarter-day` and `half-day` presets ask for `160` and `80`. With a data step of an hour or
   finer their snap is an hour, so they show `168` and `72`. With the default data step of a day they
   keep `160` and `80`.
@@ -644,6 +646,14 @@ drawn narrower than `minBarWidth`, and its element has `data-widened`. While it 
 resize or progress handle**, so its edges cannot be changed by mistake. It still moves, is selected
 and linked and shows its tooltip, and keyboard editing (`keyboard.edit`) still changes its dates. Zoom in until it is wide
 enough and the handles are back. A milestone and a zero-length task are not widened.
+
+The default theme draws such a bar like any other. To tell them apart, style the attribute:
+
+```css
+.gantt__bar[data-widened] {
+  opacity: 0.6;
+}
+```
 
 With `strict: true` no bar of a task that takes time is widened, because the scale stops where one
 data step reaches `minBarWidth` px, whatever `zoom.max` says. That is far in when the data step is fine:
@@ -661,7 +671,8 @@ that floor.
 ### Gestures
 
 - A gesture keeps the date under the pointer, or between the two fingers, where it is.
-- Without `min` and `max` a gesture stays within a tenth and ten times the view mode's scale.
+- Without `min` and `max` a gesture stays within a tenth and ten times the view mode's scale. A
+  chart that is mounted again while zoomed in counts from the scale it had.
 - With `wheel` on, the wheel with `Ctrl` over the chart is the chart's: the page does not zoom.
 - A pinch that starts during a drag cancels the drag.
 
