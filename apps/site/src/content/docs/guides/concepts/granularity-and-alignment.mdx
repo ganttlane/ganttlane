@@ -133,6 +133,12 @@ How the two combine:
 
 [Options: Scheduling](../../options/#scheduling) lists the forms of `scheduling.snap`.
 
+The steps also decide which scales the timeline takes: at every
+[zoom level](../../options/#zoom-levels) a snap step is a whole number of pixels, or a pixel a whole
+number of steps, so a drag of the same length always moves a task by the same time. That is why
+`quarter-day` and `half-day` are drawn at `168` and `72` px per day when the data step is an hour or
+finer.
+
 ## What a ChangeSet holds after a drag between steps
 
 A drag position is snapped **before** it becomes an edit. The pointer can be anywhere between two

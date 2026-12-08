@@ -92,13 +92,13 @@ except `renderer` ([mount options](#mount-options)), which is read when the char
 Nothing is recomputed that the keys you give do not affect: a new `locale` only re-labels the
 header, a new handler is swapped in without a redraw, a new `calendar` rebuilds the model.
 
-| Kind of option | Options                                                                                                                                      | What `setOptions` does                                                                            |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Groups         | `calendar`, `dates`, `scheduling`, `hierarchy`, `layout`, `timeline`, `scroll`, `selection`, `interaction`, `display`, `strings`, `keyboard` | Merges the fields you give into the group, one level deep. Fields you leave out keep their value. |
-| Taken whole    | `tasks`, `links`, `viewModes`, `editing`, `history`, `highlights`, `tooltip`, `linkMenu`, `highlightTooltip`, `toolbar`                      | Replaces the value. A field the new object leaves out is back to its default.                     |
-| Plain values   | `dataMode`, `viewMode`, `locale`, `direction`, `now`, `theme`                                                                                | Replaces the value.                                                                               |
-| Handlers       | `on<Event>`, `onBeforeTaskChange`, `onBeforeLinkCreate`                                                                                      | Swaps the handler; `undefined` removes it.                                                        |
-| Creation only  | `renderer`                                                                                                                                   | Ignored.                                                                                          |
+| Kind of option | Options                                                                                                                                              | What `setOptions` does                                                                            |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Groups         | `calendar`, `dates`, `scheduling`, `hierarchy`, `layout`, `timeline`, `scroll`, `zoom`, `selection`, `interaction`, `display`, `strings`, `keyboard` | Merges the fields you give into the group, one level deep. Fields you leave out keep their value. |
+| Taken whole    | `tasks`, `links`, `viewModes`, `editing`, `history`, `highlights`, `tooltip`, `linkMenu`, `highlightTooltip`, `toolbar`                              | Replaces the value. A field the new object leaves out is back to its default.                     |
+| Plain values   | `dataMode`, `viewMode`, `locale`, `direction`, `now`, `theme`                                                                                        | Replaces the value.                                                                               |
+| Handlers       | `on<Event>`, `onBeforeTaskChange`, `onBeforeLinkCreate`                                                                                              | Swaps the handler; `undefined` removes it.                                                        |
+| Creation only  | `renderer`                                                                                                                                           | Ignored.                                                                                          |
 
 ```ts
 gantt.setOptions({ theme: 'dark' }); // one key
@@ -527,7 +527,7 @@ type HeaderFormatter = (
 | `label`     | `string`                           | none            | Display name, for a view mode switcher.                                                                                                                                    |
 | `unit`      | see above                          | required        | The unit of one column.                                                                                                                                                    |
 | `step`      | positive integer                   | `1`             | Units per column: `unit: 'hour', step: 6` is a quarter day.                                                                                                                |
-| `pxPerDay`  | `number`                           | required        | The zoom: pixels per day. Finite and greater than `0`.                                                                                                                     |
+| `pxPerDay`  | `number`                           | required        | The zoom: pixels per day. Finite and greater than `0`. Shown at the nearest [zoom level](#zoom-levels).                                                                    |
 | `headers`   | `HeaderRowSpec[]`                  | required        | The header rows, top first; at least one. Each cell is `step` × `unit` wide and labelled by `format`.                                                                      |
 | `majorLine` | see above                          | none            | Major grid lines: at every start of a unit, or wherever the function returns `true` for a column start.                                                                    |
 | `minorLine` | `DurationInput \| false`           | none            | Minor grid lines every given duration (`'15min'`, `'1d 12h'`), a step of one kind: calendar (`'1mo'`) or fixed, not both. They are left out while they would be too dense. |
@@ -585,11 +585,87 @@ createGantt(container, {
 - A mode you add has no `snap` and no `padding` unless you give them: it snaps to the granularity and
   has no padding.
 - `viewModes` is taken whole by `setOptions`.
-- Switching the mode and zooming are methods: `setViewMode(id)` and `zoomTo(pxPerDay)` (see
-  [Methods](../methods/)).
+- Switching the mode and zooming are methods: `setViewMode(id)`, `zoomTo(pxPerDay)` and
+  `zoomToFit()` (see [Methods](../methods/)). [Zoom](#zoom) has the limits and the gestures.
 
 Examples: [view modes](../../examples/view-modes/),
 [a custom view mode](../../examples/custom-view-mode/).
+
+## Zoom
+
+The scale of the view mode in use, in pixels per day. [`zoomTo`](../methods/#zoomto) and
+[`zoomToFit`](../methods/#zoomtofit) change it from code, the gestures below from the pointer. The
+`zoom` group merges field by field with what was set before.
+
+| Option             | Type      | Default | What it does                                                                                           |
+| ------------------ | --------- | ------- | ------------------------------------------------------------------------------------------------------ |
+| `zoom.strict`      | `boolean` | `false` | One data step is a whole number of px, `minBarWidth` at least, so every bar is drawn to its true size. |
+| `zoom.minBarWidth` | `number`  | `4`     | The narrowest bar of a task that takes time, in px: a whole number, `2` or more.                       |
+| `zoom.min`         | `number`  | none    | The lowest scale, in px per day.                                                                       |
+| `zoom.max`         | `number`  | none    | The highest scale, in px per day. `min` wins over it.                                                  |
+| `zoom.wheel`       | `boolean` | `false` | `Ctrl` + wheel zooms around the pointer, and so does a pinch on a trackpad.                            |
+| `zoom.pinch`       | `boolean` | `false` | A pinch with two fingers on a touch screen zooms around the point between them.                        |
+
+```ts
+createGantt(container, {
+  tasks,
+  scheduling: { granularity: '1h' },
+  viewMode: 'week',
+  zoom: { wheel: true, pinch: true, max: 960 },
+});
+```
+
+### Zoom levels
+
+The scale only takes values at which a drag behaves the same everywhere: each snap step (`move`,
+`resize`, `progress`) is a whole number of pixels, or one pixel is a whole number of steps. These
+values are the **zoom levels**. With an hour step they include `24`, `48`, `168` and `960` px per day
+(a whole number of px per hour), and `4`, `6`, `8` and `12` (a whole number of hours per px).
+
+- Every scale goes to a level: the view mode's `pxPerDay`, `zoomTo`, a gesture. A view mode and
+  `zoomTo` take the nearest one, `min` the next one up, `max` and `zoomToFit` the next one down.
+- A step counts as the data step when snapping is off, a week as 7 days, and a month, a quarter or a
+  year as 1 day.
+- The `quarter-day` and `half-day` presets ask for `160` and `80`. With a data step of an hour or
+  finer their snap is an hour, so they show `168` and `72`. With the default data step of a day they
+  keep `160` and `80`.
+- The scale in use is `gantt.core.getSnapshot().timeline.scale.pxPerDay`.
+
+### Narrow bars
+
+Far enough out, a short task is thinner than a pixel. A bar of a task that takes time is never
+drawn narrower than `minBarWidth`, and its element has `data-widened`. While it does, it has **no
+resize or progress handle**, so its edges cannot be changed by mistake. It still moves, is selected
+and linked and shows its tooltip, and keyboard editing (`keyboard.edit`) still changes its dates. Zoom in until it is wide
+enough and the handles are back. A milestone and a zero-length task are not widened.
+
+With `strict: true` no bar of a task that takes time is widened, because the scale stops where one
+data step reaches `minBarWidth` px. That is far in when the data step is fine:
+
+| Data step | Lowest scale with the default `minBarWidth` of 4 |
+| --------- | ------------------------------------------------ |
+| `'1d'`    | 4 px per day                                     |
+| `'6h'`    | 16 px per day                                    |
+| `'1h'`    | 96 px per day                                    |
+| `'15min'` | 384 px per day                                   |
+
+A view mode that asks for less (with an hour step: `day`, `week`, `month` and `year`) is shown at
+that floor.
+
+### Gestures
+
+- A gesture keeps the date under the pointer, or between the two fingers, where it is.
+- Without `min` and `max` a gesture stays within a tenth and ten times the view mode's scale.
+- With `wheel` on, the wheel with `Ctrl` over the chart is the chart's: the page does not zoom.
+- A pinch that starts during a drag cancels the drag.
+
+### What zoom does not change
+
+- The header, the grid lines and the padding are those of the view mode. Far out the columns get
+  narrow and their labels are left out; switch the view mode (`setViewMode`) to change the units.
+- Another view mode drops the zoom.
+- A fixed `timeline.range` narrower than the viewport cannot keep a date in place: there is nothing
+  to scroll.
 
 ## Timeline
 

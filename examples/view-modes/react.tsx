@@ -41,10 +41,10 @@ export default function Example() {
             ))}
           </select>
         </label>
-        <button type="button" onClick={() => zoom(1.25)}>
+        <button type="button" onClick={() => zoom(1.5)}>
           Zoom in
         </button>
-        <button type="button" onClick={() => zoom(0.8)}>
+        <button type="button" onClick={() => zoom(1 / 1.5)}>
           Zoom out
         </button>
       </div>
@@ -57,9 +57,13 @@ export default function Example() {
         defaultLinks={links}
         {...options}
         viewMode={viewMode}
-        // The view mode in use changed: the handler gets the `ViewMode` itself.
+        // The view mode in use changed: the handler gets the `ViewMode` itself. The new scale is in
+        // the snapshot right after the handler.
         onViewModeChange={(mode) => {
-          setStatus(describe(mode, mode.pxPerDay));
+          queueMicrotask(() => {
+            const scale = chart.current?.core.getSnapshot().timeline.scale;
+            setStatus(describe(mode, scale?.pxPerDay ?? mode.pxPerDay));
+          });
         }}
       />
       <p>{status}</p>

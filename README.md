@@ -106,7 +106,8 @@ the [documentation site](https://ganttlane.github.io/ganttlane/).
 - **Editing.** Drag to move, resize and set progress; draw links by dragging or click-click; edit
   sessions with Save and Cancel; undo and redo (opt in with `history: true`); async before-hooks
   that confirm or rewrite a change; controlled and uncontrolled data.
-- **Scrolling.** An infinite timeline that extends without a visible jump, programmatic scrolling to a
+- **Scrolling and zoom.** Zoom by `Ctrl` + wheel, pinch or code (`zoomTo`, `zoomToFit`), on levels
+  where a drag moves evenly; an infinite timeline that extends without a visible jump; programmatic scrolling to a
   date, today or a task, and automatic or fixed height with a sticky header.
 - **Presentation.** Light and dark themes through `--gantt-*` custom properties in `@layer gantt`,
   an unstyled contract of stable classes and `data-*` attributes, tooltips and link menus with safe
@@ -115,7 +116,7 @@ the [documentation site](https://ganttlane.github.io/ganttlane/).
   data is never mutated, bad data and options are issues (never a throw), every instance cleans up after
   itself, and React server rendering and StrictMode are supported.
 
-What is not there yet (zoom gestures, a toolbar, right-to-left) is listed in each package's "Limits
+What is not there yet (a toolbar, right-to-left) is listed in each package's "Limits
 and roadmap".
 
 ## Documentation
@@ -151,7 +152,7 @@ page: `/vanilla/`, `/edit/`, `/scroll/`, `/bench/`, `/task-list/`, `/react/`, `/
 
 The last two versions of Chrome, Edge, Firefox and Safari, and iOS Safari 16.4 or newer. Node 20 or
 newer for `@ganttlane/core`. React 18.3 and 19. ESM only. The sizes (minified and gzipped) are about
-58 kB for the core, 24 kB on top of it for the renderer and 9 kB more for the React bindings; the
+59 kB for the core, 24 kB on top of it for the renderer and 9 kB more for the React bindings; the
 task list adds about 5.4 kB where it is used. The stylesheet is shipped as written, 31 kB or 7.5 kB
 gzipped; a build that minifies CSS brings it to about 18 kB, under 4 kB gzipped. `pnpm size` has the
 current numbers.

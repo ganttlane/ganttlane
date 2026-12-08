@@ -98,7 +98,7 @@ only `@ganttlane/react`. `npm install`, `yarn add` and `bun add` take the same a
   the version you tested, e.g. `0.4`) sets the global `Ganttlane` (`Ganttlane.createGantt`,
   `Ganttlane.fromFrappeGanttOptions`, `Ganttlane.createTaskList`), and `dist/styles.min.css` next to
   it is the stylesheet for a `<link>`. `dist/ganttlane.global.js` is the readable build with the
-  hints for old option names, handy while you convert. It is about 270 kB (91 kB gzipped) against
+  hints for old option names, handy while you convert. It is about 270 kB (92 kB gzipped) against
   25.6 kB for `frappe-gantt.umd.js`, because the calendar and the schedule are inside; with a
   bundler the npm packages cost less. See
   [Without a bundler](packages/dom/README.md#without-a-bundler) for the exact version, SRI and the
@@ -474,6 +474,12 @@ createGantt(container, {
 });
 ```
 
+The chart shows the nearest **zoom level** to a `pxPerDay`, so that a drag of the same length always
+moves a task by the same time ([Zoom](packages/core/README.md#zoom)). With a data step of a day or a
+whole number of pixels per snap step you get the number you gave. With a data step of an hour or
+finer, `quarter-day` and `half-day` are drawn at 168 and 72. A bar of a task that takes time is never
+narrower than 4 px (`zoom.minBarWidth`).
+
 A view mode of your own is an object with an `id`, a column `unit` (and `step`), `pxPerDay` and
 header rows. The fields map like this:
 
@@ -613,7 +619,7 @@ createGantt(container, {
 | `clear()`                                                          | `destroy()`                                                                      | Removes the DOM, every listener, observer and timer. Safe to call twice.                                                                                                                                                          |
 | the internal helpers, public upstream                              | none                                                                             | Use the queries: `getTask`, `getLink`, `getVisibleRange`, `getRowMetrics`, `getBarRect`, `getIssues`.                                                                                                                             |
 
-New methods: `addLink` and `removeLink`, `zoomTo`, `expand`, `collapse`, `expandAll`,
+New methods: `addLink` and `removeLink`, `zoomTo` and `zoomToFit`, `expand`, `collapse`, `expandAll`,
 `collapseAll`, the edit session (`edit.begin()`, `commit()`, `rollback()`, `getChanges()`),
 `undo()` and `redo()` (with `history: true`), and `on`. See
 [Methods](packages/dom/README.md#methods).
@@ -1422,9 +1428,9 @@ complete lists are in "Limits and roadmap" in the READMEs of
 - **The fork's "adjust" button** (back to the bars): `getVisibleRange()` and `scrollToTask(id)` are the
   pieces to build one. A left-hand task list is there now: `createTaskList` of
   `@ganttlane/dom/task-list`, `<TaskList>` of `@ganttlane/react`.
-- **A context menu, pinch and `Ctrl` + wheel zoom** (`zoomTo()` zooms from code): planned for 1.0.
-  Bars as focusable buttons, keyboard editing and undo and redo hotkeys are there: `keyboard.barFocus`,
-  `keyboard.edit` and `keyboard.undo`.
+- **A context menu:** planned for 1.0. Zoom gestures are there (`zoom.wheel`, `zoom.pinch`, and
+  `zoomToFit()` from code), and so are bars as focusable buttons, keyboard editing and the undo and
+  redo hotkeys (`keyboard.barFocus`, `keyboard.edit`, `keyboard.undo`).
 - **`on_date_click` and `hover_on_date`.** There is no date-click event.
 - **Right-to-left charts** and week-start and weekend defaults from the locale (`calendar.weekends` is
   explicit): planned for 1.0.

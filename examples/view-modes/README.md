@@ -40,12 +40,14 @@ pnpm add @ganttlane/react react react-dom   # React
 | `month`       | 1 month    | 4          | `1d`         | year, month         | 4 months |
 | `year`        | 1 year     | 1          | `1mo`        | decade, year        | 2 years  |
 
-`pxPerDay` is the zoom: how many pixels a day is wide. The **snap** is the step a bar moves, resizes
+`pxPerDay` is the zoom: how many pixels a day is wide. The chart shows the nearest
+[zoom level](../../packages/core/README.md#zoom), where a drag moves evenly: with
+the data step of 15 minutes used here, `quarter-day` is drawn at 168 and `half-day` at 72. The **snap** is the step a bar moves, resizes
 or changes progress by when it is dragged; `scheduling.snap` replaces it for every mode, and holding
 `Alt` while dragging snaps to the data step instead. The **padding** is the timeline the chart adds
 before the first task and after the last. The modes made of hours have minor grid lines as well
 (every 15 minutes in `hour`, every hour in `quarter-day` and `half-day`), which are drawn only while
-they are at least 6 px apart: in `half-day`, at 80 px a day, they are too close.
+they are at least 6 px apart: in `half-day`, at 72 px a day, they are too close.
 
 ## Options
 

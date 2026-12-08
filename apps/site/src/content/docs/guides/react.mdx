@@ -140,7 +140,7 @@ same `setOptions` costs on the vanilla chart.
   ```
 
 - **Groups go field by field,** the way `setOptions` merges them (`calendar`, `dates`,
-  `scheduling`, `hierarchy`, `layout`, `timeline`, `scroll`, `interaction`, `display`, `strings`).
+  `scheduling`, `hierarchy`, `layout`, `timeline`, `scroll`, `zoom`, `interaction`, `display`, `strings`).
   `scheduling={{ snap: '1h' }}` after `{ snap: '1h', propagation: 'none' }` sends
   `{ scheduling: { propagation: undefined } }`: `setOptions` alone would keep the old field, props do
   not. `tooltip`, `linkMenu`, `highlightTooltip`, `editing`, `history`, `viewModes` and every list are
@@ -766,7 +766,7 @@ is never committed, which nothing holds and which has no timer or listener, so i
 `<Activity mode="hidden">` (React 19.2) tears effects down for a hidden tree and sets them up again
 when it is shown, with the state kept. The core of a chart cannot be restarted, so when the tree is
 shown the chart is made again from the latest props and what the old core held: the uncontrolled
-tasks, links, view mode, expanded parents and selected tasks, the selected link, the zoom (`zoomTo`)
+tasks, links, view mode, expanded parents and selected tasks, the selected link, the zoom
 and the date at the left edge of the viewport. The chart opens where it was scrolled to; the vertical
 position is not kept. Listeners added with `instance.on` and `instance.core.on`, `useGanttState`
 subscribers and `instance.core.subscribe` move to the new core, and `instance.core` is the same

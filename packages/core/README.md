@@ -427,7 +427,7 @@ default is used.
 
 A **view mode** is `{ id, label?, unit, step?, pxPerDay, headers, majorLine?, minorLine?, snap?, padding? }`:
 one column is `step` of `unit` (`'hour'`, `'day'`, `'week'`, `'month'`, `'quarter'`, `'year'`),
-`pxPerDay` is the zoom, and `headers` are the header rows (top first), each with a `unit` and a
+`pxPerDay` is the scale (shown at the nearest [zoom level](#zoom)), and `headers` are the header rows (top first), each with a `unit` and a
 `format` (`Intl.DateTimeFormatOptions`, or a function of the cell's range and the locale). The
 presets:
 
@@ -484,6 +484,26 @@ createGanttCore({
   },
 });
 ```
+
+### Zoom
+
+| Option             | Type / values | Default | Meaning                                                                                  |
+| ------------------ | ------------- | ------- | ---------------------------------------------------------------------------------------- |
+| `zoom.strict`      | `boolean`     | `false` | One data step is a whole number of px, `minBarWidth` at least                            |
+| `zoom.minBarWidth` | `number` (px) | `4`     | The narrowest bar of a task that takes time: a whole number, `2` or more                 |
+| `zoom.min`         | `number`      | none    | The lowest scale, in px per day                                                          |
+| `zoom.max`         | `number`      | none    | The highest scale, in px per day; `min` wins over it                                     |
+| `zoom.wheel`       | `boolean`     | `false` | For renderers: `Ctrl` + wheel (and a trackpad pinch) zooms around the pointer            |
+| `zoom.pinch`       | `boolean`     | `false` | For renderers: a pinch with two fingers on a touch screen zooms around the point between |
+
+The scale only takes **zoom levels**: values at which each snap step is a whole number of px, or one
+px is a whole number of steps, so a drag of the same length always moves a task by the same time.
+The view mode's `pxPerDay`, `zoomTo` and `zoomToFit` all end on one. So `quarter-day` and `half-day`
+are drawn at `168` and `72` px per day when the data step is an hour or finer.
+
+A bar of a task that takes time is never narrower than `minBarWidth`. While it is drawn wider than
+its time (`BarGeometry.widened`) it has no resize or progress handle; it still moves, is selected
+and linked, and `nudge` changes its edges. With `strict` the scale stops before any bar is widened.
 
 ### Rules
 
@@ -606,7 +626,7 @@ the state the chart had.
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Data          | `setTasks(tasks)`, `setLinks(links)`, `updateTask(id, { start?, end?, progress? }, { snap? })`, `nudge(id, gesture, direction)`, `addLink(link)`, `removeLink(id)`                                                         |
 | Options       | `setOptions(patch)` returns the issues of the options now in use                                                                                                                                                           |
-| View          | `setViewMode(id, { keepScroll })`, `zoomTo(pxPerDay, { anchor })`                                                                                                                                                          |
+| View          | `setViewMode(id, { keepScroll })`, `zoomTo(pxPerDay, { anchor })`, `zoomToFit(target?, { behavior })`                                                                                                                      |
 | Scrolling     | `scrollToDate(date, { align, behavior })`, `scrollToToday(options)`, `scrollToTask(id, { align, alignY, behavior, expand })` (`align` and `alignY` also take `'nearest'` and `false`), `scrollTo({ left, top, behavior })` |
 | Rows          | `expand(id)`, `collapse(id)`, `toggle(id)`, `expandAll()`, `collapseAll()`, `setHoveredRow(id)`, `focusTask(id)`                                                                                                           |
 | Selection     | `select(ids)`, `selectLink(id)`, `clearSelection()`                                                                                                                                                                        |
@@ -642,9 +662,11 @@ the state the chart had.
 - **`undo()` and `redo()`** are synchronous and return a `status`: `'undone'` / `'redone'` (with the
   `entry`), `'empty'` (nothing to step through), `'stale'` (your data changed behind the history's
   back, and the history was cleared), `'busy'` or `'cancelled'`.
-- **`scrollTo*` and `setViewMode`/`zoomTo`** return a [`ScrollRequest`](#scroll-requests), or
-  `undefined`. A `scrollTo*` made before the viewport has a width is remembered, the latest one
-  wins, and it replaces `scroll.initial` when the chart mounts.
+- **`zoomToFit(target?, { behavior })`** zooms to the closest level that shows the target whole (a
+  day at least) and centres it. The target is all tasks, a list of ids or `{ start, end }`.
+- **`scrollTo*`, `setViewMode`, `zoomTo` and `zoomToFit`** return a [`ScrollRequest`](#scroll-requests), or
+  `undefined`. A `scrollTo*` or `zoomToFit` made before the viewport has a width is remembered,
+  the latest one wins, and it replaces `scroll.initial` when the chart mounts.
 - **`subscribe(listener)`** is called after every change of the snapshot and returns a function
   that stops it; with `getSnapshot` it is the contract of React's `useSyncExternalStore`.
 
@@ -709,7 +731,7 @@ const initial = core.setViewport({ width: 1200, height: 600 });
 ### Scroll requests
 
 The core cannot touch a scroller, so every scroll it wants is a **request**:
-`{ id, reason, from?, left?, top?, behavior }`, returned by `setViewMode`, `zoomTo`, `scrollTo*` and
+`{ id, reason, from?, left?, top?, behavior }`, returned by `setViewMode`, `zoomTo`, `zoomToFit`, `scrollTo*` and
 `setViewport`, and kept in the snapshot as `scrollRequest`. Perform each `id` once: if `from` is set,
 jump there instantly first, then scroll to `left` and `top` (content and body pixels; a missing one
 keeps its axis) with `behavior`. Values are absolute and already account for earlier requests, so
@@ -910,7 +932,7 @@ so it runs in a worker as it is.
 ## Size
 
 Minified and gzipped, with its dependencies (`@internationalized/date`, `valibot`), the production
-build is about 62 kB for the whole entry and about 58 kB for an application that imports only
+build is about 62 kB for the whole entry and about 59 kB for an application that imports only
 `createGanttCore`; the development build adds about 5 kB. The entry points `@ganttlane/core/schema` and `@ganttlane/core/migrate` are about 2 kB and 3 kB on their own. `pnpm size` measures the current numbers
 against the budgets, and `pnpm size:report` breaks a build down by module and
 dependency. `pnpm bench` measures the performance numbers.
@@ -940,7 +962,7 @@ Limits you should know about today:
 The [API reference](https://ganttlane.github.io/ganttlane/api/) is generated from the TSDoc of the
 sources and is on the documentation site.
 
-Planned for 1.0: zoom gestures and `zoomToFit`, `push-forward` propagation, week-start and weekend
+Planned for 1.0: `push-forward` propagation, week-start and weekend
 defaults from the locale, RTL. Later: zoned dates, working hours, baselines, critical path, rollup
 of parent dates.
 

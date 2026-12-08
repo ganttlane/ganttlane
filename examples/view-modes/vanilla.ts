@@ -22,9 +22,12 @@ export function mount(container: HTMLElement): () => void {
     tasks,
     links,
     ...options,
-    // The view mode in use changed: the handler gets the `ViewMode` itself.
+    // The view mode in use changed: the handler gets the `ViewMode` itself. The new scale is in the
+    // snapshot right after the handler.
     onViewModeChange: (viewMode) => {
-      status.textContent = describe(viewMode, viewMode.pxPerDay);
+      queueMicrotask(() => {
+        status.textContent = describe(viewMode, gantt.core.getSnapshot().timeline.scale.pxPerDay);
+      });
     },
   });
 
@@ -61,8 +64,8 @@ export function mount(container: HTMLElement): () => void {
     );
     toolbar.append(button);
   };
-  addZoom('Zoom in', 1.25);
-  addZoom('Zoom out', 0.8);
+  addZoom('Zoom in', 1.5);
+  addZoom('Zoom out', 1 / 1.5);
 
   return () => {
     controller.abort();

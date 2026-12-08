@@ -109,7 +109,7 @@ from 1.0) takes fixes and never a breaking change.
 - **`dist/styles.min.css`** is `styles.css` minified (3.6 kB gzipped).
 - **`dist/THIRD-PARTY-LICENSES.txt`** holds the licences of the code inside the scripts.
 - The files are not in `exports`: a bundler never picks them up, and `import '@ganttlane/dom'` is
-  unchanged. If you have a bundler, use the package: the script is about 270 kB (91 kB gzipped)
+  unchanged. If you have a bundler, use the package: the script is about 270 kB (92 kB gzipped)
   because it holds the whole library with its calendar, where frappe-gantt's file is 25.6 kB.
 - To load the package as a module instead, import it in a `<script type="module">` from
   `https://cdn.jsdelivr.net/npm/@ganttlane/dom@VERSION/+esm` (or `https://esm.sh/@ganttlane/dom@VERSION`).
@@ -258,6 +258,8 @@ the details are in [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/bl
 | `layout` (but `height`), `editing`, `selection`, `history`, `interaction`    | the core     | Sizes, editing from the UI, undo, gestures                                                          |
 | `on<Event>`, `onBeforeTaskChange`, `onBeforeLinkCreate`                      | the core     | One handler per event (see [Events](#events)); `gantt.on` adds more                                 |
 | `onIssues`                                                                   | the chart    | Problems with the data and the options, the renderer's included (see [Issues](#issues)); a function |
+| `zoom.wheel`                                                                 | `boolean`    | `false`                                                                                             |
+| `zoom.pinch`                                                                 | `boolean`    | `false`                                                                                             |
 | `theme`                                                                      | the renderer | `'auto'` (default), `'light'` or `'dark'` (see [Themes](#themes))                                   |
 | `strings`                                                                    | the renderer | The words of the chart (see [Locale and strings](#locale-and-strings))                              |
 | `layout.height`                                                              | the renderer | `'auto'`, a number of px, or the container's (see [Height](#height))                                |
@@ -322,6 +324,11 @@ type argument it is inferred from `tasks`.
 | `renderer.idPrefix`            | `string`                                                                 | `gantt-1`, `gantt-2`, …                                                                                                       | Prefix of every element id and the id of the root; give your own for ids that repeat across renders (server rendering) |
 | `renderer.layers`              | `{ [name]: factory }`                                                    | built in                                                                                                                      | Replaces built-in layers by name (advanced: custom renderers and tests)                                                |
 | `renderer.frames`              | `{ request, cancel }`                                                    | `requestAnimationFrame`                                                                                                       | Where frames come from; mainly for tests                                                                               |
+
+`zoom.wheel` turns on `Ctrl` + wheel (and a pinch on a trackpad) around the pointer, `zoom.pinch`
+a pinch with two fingers on a touch screen. Without `zoom.min` and `zoom.max` a gesture stays within
+a tenth and ten times the view mode's scale. The rest of the `zoom` group, and what zoom levels and
+widened bars are, is in [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#zoom).
 
 A **highlight** marks days without touching any schedule: `dates` are single days, `range` is
 `{ start, end }` with both ends inclusive, `match` is a predicate of a calendar day (`{ dayKey, date, weekday, year, month, day }`),
@@ -446,7 +453,7 @@ behind.
 |              | `nudge(id, gesture, direction)`                                                                                                                                                 | a promise of the commit's result, or `{ status: 'refused', reason }`: one snap step of `'move'`, `'resize-start'` or `'resize-end'`, `-1` or `1`, what an arrow key does                                            |
 |              | `addLink(link)`, `removeLink(id)`                                                                                                                                               | a promise of `{ status: 'created' \| 'deleted' }`, `{ status: 'rejected', reason }`, `{ status: 'cancelled', reason: 'hook' \| 'error' \| 'disposed' }` or `{ status: 'busy' }`                                     |
 | Options      | `setOptions(patch)`                                                                                                                                                             | the issues of the options now in use                                                                                                                                                                                |
-| View         | `setViewMode(id, { keepScroll })`, `zoomTo(pxPerDay, { anchor })`                                                                                                               | nothing                                                                                                                                                                                                             |
+| View         | `setViewMode(id, { keepScroll })`, `zoomTo(pxPerDay, { anchor })`, `zoomToFit(target?, { behavior })`                                                                           | nothing                                                                                                                                                                                                             |
 | Scrolling    | `scrollToDate(date, { align, behavior })`, `scrollToToday(options)`, `scrollToTask(id, { align, alignY, behavior, expand })`                                                    | nothing                                                                                                                                                                                                             |
 | Rows         | `expand(id)`, `collapse(id)`, `toggle(id)`, `expandAll()`, `collapseAll()`, `setHoveredRow(id)`, `focusTask(id)`, `focusBar(id)`                                                | nothing                                                                                                                                                                                                             |
 | Selection    | `select(ids)`, `selectLink(id)`, `clearSelection()`                                                                                                                             | nothing                                                                                                                                                                                                             |
@@ -457,14 +464,14 @@ behind.
 | Events       | `on(event, handler)`                                                                                                                                                            | a function that removes the listener                                                                                                                                                                                |
 | Life cycle   | `destroy()`; `core`                                                                                                                                                             | `core` is the chart's `GanttCore`, for what the facade leaves out                                                                                                                                                   |
 
-- **The view methods return nothing.** `setViewMode`, `zoomTo` and the `scrollTo*` methods make
+- **The view methods return nothing.** `setViewMode`, `zoomTo`, `zoomToFit` and the `scrollTo*` methods make
   the chart scroll in its next frame; the request that the core makes for the renderer is not
   yours to apply (`gantt.core.scrollToTask(…)` returns it, and the renderer still applies it).
   `scrollToTask` scrolls both axes and expands the collapsed parents of a hidden row unless
   `expand: false`. Its `align` (sideways) and `alignY` (vertically) also take `'nearest'`, the least
   scroll that shows it and none when it is in view, and `false`, which leaves that axis alone.
   `scrollTo({ left, top, behavior })` goes to a position on either axis or both: `top` is in body
-  pixels (the first row is at `0`), and both are clamped to the content. A `scrollTo*` made before
+  pixels (the first row is at `0`), and both are clamped to the content. A `scrollTo*` or `zoomToFit` made before
   the chart has a width is not lost: it replaces `scroll.initial` when the chart gets one.
 - **For what stands beside the chart.** `getRows()` is the visible rows in order, each with `id`,
   `index`, `name`, `depth`, `hasChildren`, `isExpanded`, `rootId`, the stripes, `setSize`, `position`
@@ -513,7 +520,7 @@ behind.
   `theme`, `strings`, `layout.height` and the display options to the renderer's own setters.
   Swapping an `on<Event>` handler is O(1) and redraws nothing. The groups the core and the
   renderer know (`calendar`, `dates`, `scheduling`, `hierarchy`, `layout`, `timeline`, `scroll`,
-  `interaction`, `display`, `strings`) are merged **one level deep** with what was set before: a
+  `zoom`, `interaction`, `display`, `strings`) are merged **one level deep** with what was set before: a
   field of the group is replaced, and a field that is itself an object or a list
   (`scheduling.skipNonWorkingDays`, `scheduling.snap`, `timeline.range`, `timeline.infinite`,
   `scroll.autoScroll`, `interaction.handles`, `calendar.holidays`, …) is replaced **whole**, so the
@@ -1379,7 +1386,7 @@ thing that writes its position.
   keep their nodes. The handler asks the core again at the new position until it has nothing
   more to do, so the trim that an extension makes necessary comes out of the same event.
 - **A request in flight comes first.** Between the moment the application asks for a scroll
-  (`scrollToDate`, `setViewMode`, `zoomTo`, …) and the frame that performs it, the scroller still
+  (`scrollToDate`, `setViewMode`, `zoomTo`, `zoomToFit`, …) and the frame that performs it, the scroller still
   shows the picture that is being replaced, and a smooth scroll or a momentum goes on firing
   `scroll` events in that picture's coordinates. The renderer never reports such a position to
   the core: a scroll event first renders the pending request (it moves the scroller to the
@@ -1594,7 +1601,7 @@ input is tested in Chromium only, and iOS momentum scrolling is not tested autom
 ## Size
 
 Minified and gzipped, the JavaScript of this package is about 24 kB on top of
-[`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 58 kB for the part `createGantt` uses.
+[`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 59 kB for the part `createGantt` uses.
 The [task list](#task-list), a subpath of its own, adds about 5.4 kB when you import it.
 The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 31 kB, which is
 7.5 kB gzipped. A build that minifies your CSS brings it to about 18 kB, under 4 kB gzipped.
@@ -1614,8 +1621,10 @@ Limits you should know about today (what is planned for 1.0 is listed at the end
 - **Left to right only.** `.gantt` sets `direction: ltr` whatever the page says; `direction: 'rtl'`
   is reported as unsupported.
 - **No toolbar:** its options are reserved.
-- **There is no** Shift + click range, context menu, pinch or `Ctrl` + wheel zoom (`zoomTo()` zooms
-  from code), sticky bar labels, expected-progress marker or markers.
+- **There is no** Shift + click range, context menu, sticky bar labels, expected-progress marker or
+  markers.
+- **Zoom keeps the view mode's units:** far out the header cells get narrow and their labels are
+  left out; `setViewMode` changes the units.
 - With `layout.height: 'auto'` no ancestor between the chart and what scrolls it may clip
   (`overflow: hidden`), and vertical autoscroll during a drag is not implemented.
 - The infinite timeline trims its content down to about 4 000 000 px and never grows past twice
@@ -1624,7 +1633,7 @@ Limits you should know about today (what is planned for 1.0 is listed at the end
   divides a day, a task spans at most 10 years (see
   [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#limits-and-roadmap)).
 
-Planned for 1.0: zoom gestures and a toolbar, markers, sticky labels and the expected-progress
+Planned for 1.0: a toolbar, markers, sticky labels and the expected-progress
 marker, right-to-left charts, week-start and weekend defaults from the locale, the `push-forward`
 propagation policy and a context menu.
 

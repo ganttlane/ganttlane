@@ -68,6 +68,7 @@ The methods are the members of the [`Gantt`](../../api/ganttlane/dom/interfaces/
 |              | [`removeLink(id)`](#removelink)                                       | `Promise<LinkDeleteResult>`           |
 | View         | [`setViewMode(id, options?)`](#setviewmode)                           | `void`                                |
 |              | [`zoomTo(pxPerDay, options?)`](#zoomto)                               | `void`                                |
+|              | [`zoomToFit(target?, options?)`](#zoomtofit)                          | `void`                                |
 | Scrolling    | [`scrollToDate(date, options?)`](#scrolltodate-and-scrolltotoday)     | `void`                                |
 |              | [`scrollToToday(options?)`](#scrolltodate-and-scrolltotoday)          | `void`                                |
 |              | [`scrollToTask(id, options?)`](#scrolltotask)                         | `void`                                |
@@ -117,7 +118,7 @@ Changes options without recreating the chart. `patch` takes any option of `creat
 
 - A key left out keeps its value. A key set to `undefined` goes back to its default.
 - The groups `calendar`, `dates`, `scheduling`, `hierarchy`, `layout`, `timeline`, `scroll`,
-  `interaction`, `display` and `strings` merge field by field with what was set before, **one level
+  `zoom`, `interaction`, `display` and `strings` merge field by field with what was set before, **one level
   deep**: a field that is itself an object or a list (`scheduling.skipNonWorkingDays`,
   `scheduling.snap`, `timeline.range`, `timeline.infinite`, `scroll.autoScroll`,
   `interaction.handles`, `calendar.holidays`) is replaced whole, so the keys it leaves out are back
@@ -389,19 +390,48 @@ gantt.setViewMode('month', { keepScroll: false }); // as at creation: scroll.ini
 zoomTo(pxPerDay: number, options?: ZoomToOptions): void
 ```
 
-Sets the zoom level of the current view mode, in pixels per day. The view mode stays the same.
+Sets the scale of the current view mode, in pixels per day. The view mode stays the same, and the
+chart shows the [zoom level](../options/#zoom-levels) nearest to the value, within `zoom.min` and
+`zoom.max`.
 
 | Option   | Type     | Default    | Meaning                                                                        |
 | -------- | -------- | ---------- | ------------------------------------------------------------------------------ |
 | `anchor` | `number` | the centre | The x of the date that stays in place, in pixels from the viewport's left edge |
 
 A value that is not a finite number above zero does nothing. Another view mode drops the zoom.
+
+For zoom buttons, multiply or divide the scale by `1.5` or more: with the steps of the presets that
+always reaches another level, while a smaller step can round back to the one in use.
 Fires `rangeChange` with `'zoom'` when the range changes.
 
 ```ts
 const { pxPerDay } = gantt.core.getSnapshot().timeline.scale;
 gantt.zoomTo(pxPerDay * 1.5); // zoom in, keeping the centre date
 gantt.zoomTo(pxPerDay / 2, { anchor: 0 }); // zoom out, keeping the left-edge date
+```
+
+### `zoomToFit`
+
+```ts
+zoomToFit(target?: ZoomToFitTarget, options?: ZoomToFitOptions): void
+```
+
+Zooms to the closest [zoom level](../options/#zoom-levels) that shows the target whole, and centres
+it. The target is all tasks (left out), a list of task ids, or `{ start, end }` dates.
+
+| Option     | Type                              | Default     | Meaning                          |
+| ---------- | --------------------------------- | ----------- | -------------------------------- |
+| `behavior` | `'smooth' \| 'instant' \| 'auto'` | `'instant'` | How to scroll to the fitted span |
+
+A span shorter than a day is fitted as a day. `zoom.min`, `zoom.max` and `zoom.strict` still apply,
+so a long plan may not fit whole; the middle of it is then shown. Ids without a bar are left out,
+and a target with nothing to show does nothing. Before the chart has a width the call is kept and
+performed at the first width. Fires `rangeChange` with `'zoom'` when the range changes.
+
+```ts
+gantt.zoomToFit(); // the whole plan
+gantt.zoomToFit(['design', 'build']); // two tasks
+gantt.zoomToFit({ start: '2026-03-01', end: '2026-03-31' }); // March
 ```
 
 ### `scrollToDate` and `scrollToToday`
@@ -474,7 +504,7 @@ Scrolling and view methods fire `scroll` and, with an infinite timeline, `rangeC
 
 ### Scroll requests
 
-On `GanttCore`, `setViewMode`, `zoomTo` and the `scrollTo*` methods return a `ScrollRequest`, or
+On `GanttCore`, `setViewMode`, `zoomTo`, `zoomToFit` and the `scrollTo*` methods return a `ScrollRequest`, or
 `undefined` when there is nothing to scroll: the chart is destroyed, the input is unusable (an
 unreadable date, a non-string view mode id, a zoom that is not above zero), the request would not move
 anything (the same view mode or zoom again), the task has no visible row, or the chart has no width
@@ -739,15 +769,15 @@ scroll requests and the input methods. See below.
 
 `Gantt` is `GanttCore` with a renderer on it, so most members are the same functions. These differ:
 
-| Member                                           | On `Gantt`                                                                       | On `GanttCore`                      |
-| ------------------------------------------------ | -------------------------------------------------------------------------------- | ----------------------------------- |
-| `setOptions`                                     | Takes the renderer's options too (`theme`, `strings`, `display`, `tooltip`, ...) | Core options only                   |
-| `setViewMode`, `zoomTo`, `scrollTo*`             | Return `void`; the renderer performs the scroll                                  | Return `ScrollRequest \| undefined` |
-| `getIssues`, `on('issues')`, `setOptions` result | Include the renderer's option issues                                             | The core's only                     |
-| `destroy`                                        | Removes the DOM, then destroys the core                                          | Destroys the core                   |
-| `hideTooltip`, `core`                            | Yes                                                                              | No                                  |
-| `setViewport`, `scroll`, `send`, `refreshNow`    | No: use `gantt.core.…`                                                           | Yes                                 |
-| `getSnapshot`, `subscribe`                       | No: use `gantt.core.…`                                                           | Yes                                 |
+| Member                                            | On `Gantt`                                                                       | On `GanttCore`                      |
+| ------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------- |
+| `setOptions`                                      | Takes the renderer's options too (`theme`, `strings`, `display`, `tooltip`, ...) | Core options only                   |
+| `setViewMode`, `zoomTo`, `zoomToFit`, `scrollTo*` | Return `void`; the renderer performs the scroll                                  | Return `ScrollRequest \| undefined` |
+| `getIssues`, `on('issues')`, `setOptions` result  | Include the renderer's option issues                                             | The core's only                     |
+| `destroy`                                         | Removes the DOM, then destroys the core                                          | Destroys the core                   |
+| `hideTooltip`, `core`                             | Yes                                                                              | No                                  |
+| `setViewport`, `scroll`, `send`, `refreshNow`     | No: use `gantt.core.…`                                                           | Yes                                 |
+| `getSnapshot`, `subscribe`                        | No: use `gantt.core.…`                                                           | Yes                                 |
 
 The members only the core has are for renderers and for state bindings. They are synchronous and,
 after they changed something, never throw because one of your listeners did: that error goes to the

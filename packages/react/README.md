@@ -176,7 +176,7 @@ changes costs what the same `setOptions` costs on the vanilla chart.
   `display.renderBarLabel`, `calendar.isWorkingDay`, `linkMenu.render`, `now`) changes on every
   render unless the function is memoized (`useCallback`, or defined outside the component).
 - **Groups go field by field, the way `setOptions` merges them** (`calendar`, `dates`,
-  `scheduling`, `hierarchy`, `layout`, `timeline`, `scroll`, `interaction`, `display`,
+  `scheduling`, `hierarchy`, `layout`, `timeline`, `scroll`, `zoom`, `interaction`, `display`,
   `strings`). `scheduling={{ snap: '1h' }}` after `{ snap: '1h', propagation: 'none' }` sends
   `{ scheduling: { propagation: undefined } }`: `setOptions` alone would keep the old field,
   props do not. A group you drop altogether is reset the same way, field by field (not as one
@@ -423,7 +423,7 @@ The methods of the chart are the ones of the vanilla [`Gantt`](https://github.co
 `destroy`, which React does for you, on two objects: the **`ref` handle** of `<Gantt>`
 (`useRef<GanttHandle>(null)`) and the **instance** `useGantt` returns. They are data
 (`setTasks`, `setLinks`, `updateTask`, `addLink`, `removeLink`), `setOptions` (an escape hatch: a prop
-that changes later wins over it), the view and scrolling (`setViewMode`, `zoomTo`, `scrollToDate`,
+that changes later wins over it), the view and scrolling (`setViewMode`, `zoomTo`, `zoomToFit`, `scrollToDate`,
 `scrollToToday`, `scrollToTask`, `scrollTo`), rows (`expand`, `collapse`, `toggle`, `expandAll`,
 `collapseAll`, `setHoveredRow`, `focusTask`, `focusBar`), selection (`select`, `selectLink`, `clearSelection`),
 queries (`getTask`, `getLink`, `getVisibleRange`, `getRowMetrics`, `getBarRect`, `getRows`,
@@ -868,7 +868,7 @@ in the README of `@ganttlane/dom`, which also has the keyboard.
   sets them up again when it is shown, with the state kept. The core of a chart cannot be
   restarted, so the chart is made again from the latest props and what the old core held: the
   uncontrolled tasks, links, view mode, expanded parents and selected tasks, the selected link, the
-  zoom (`zoomTo`) and the date at the left edge of the viewport (the chart opens where it was
+  zoom and the date at the left edge of the viewport (the chart opens where it was
   scrolled to, the vertical position is not kept). Listeners added with `instance.on` and
   `instance.core.on`, `useGanttState` subscribers and `instance.core.subscribe` move to the new
   core, and `instance.core` is the same object. What is **not** carried over is told to the
@@ -994,8 +994,7 @@ Limits you should know about today:
   its first rows.
 - Controlled `tasks` need `onTasksChange` while editing is on (development warns), and a new array
   with equal contents ends a pending draft.
-- The limits of the renderer and the core apply too: left to right only, no toolbar, no zoom
-  gestures, floating time without time zones,
+- The limits of the renderer and the core apply too: left to right only, no toolbar, floating time without time zones,
   and so on. See [`@ganttlane/dom`](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#limits-and-roadmap) and
   [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#limits-and-roadmap).
 

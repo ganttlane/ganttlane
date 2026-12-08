@@ -229,7 +229,7 @@ Which calls cause which events:
 | `undo`, `redo`                                             | `tasksChange` (reason `'undo'` or `'redo'`) and its per-task events, or `linkCreate` / `linkDelete`; `historyChange`, `dirtyChange`                             |
 | `setTasks`, `setLinks`                                     | No change events. `rangeChange` (`'data'`), `issues` (data), `selectionChange` (ids that left the data), `historyChange` (uncontrolled data clears the history) |
 | `setOptions`                                               | `rangeChange`, `viewModeChange`, `issues` (options), `selectionChange`, `historyChange`. Not `expandedChange`                                                   |
-| `setViewMode`, `zoomTo`                                    | `viewModeChange` (`setViewMode`), `rangeChange` (`'view-mode'`, `'zoom'`) when the range changes, `scroll`                                                      |
+| `setViewMode`, `zoomTo`, `zoomToFit`                       | `viewModeChange` (`setViewMode`), `rangeChange` (`'view-mode'`, `'zoom'`) when the range changes, `scroll`                                                      |
 | `scrollToDate`, `scrollToToday`, `scrollToTask`            | `scroll`; `rangeChange` (`'scroll-to'`) with an infinite timeline; `expandedChange` when `scrollToTask` expands ancestors                                       |
 | `expand`, `collapse`, `toggle`, `expandAll`, `collapseAll` | `expandedChange`                                                                                                                                                |
 | `select`, `selectLink`, `clearSelection`                   | `selectionChange`                                                                                                                                               |
@@ -551,8 +551,8 @@ onViewModeChange: (viewMode: ViewMode) => void
 of `viewModes` that changes the mode in use. An unknown id falls back to `'day'` with an
 `unknown-view-mode` issue and fires the event if that is a change.
 
-**Does not fire** when the chart is created, when the id is the one in use, or for `zoomTo` (the zoom
-changes the scale, not the view mode).
+**Does not fire** when the chart is created, when the id is the one in use, or for a zoom
+(`zoomTo`, `zoomToFit` and the gestures change the scale, not the view mode).
 
 ### `rangeChange`
 
@@ -573,18 +573,18 @@ gantt.on('rangeChange', ({ start, end }) => {
 **Fires** once when the chart first gets a non-zero width (reason `'initial'`, even though the range
 did not change), and afterwards whenever `start` or `end` change. `reason` says why:
 
-| `reason`                         | Meaning                                                                                                                                  |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `'initial'`                      | The first range                                                                                                                          |
-| `'data'`                         | New tasks or links, or a change that moves a task out of the range. A fixed range follows the data; an infinite timeline keeps its range |
-| `'options'`                      | New `timeline` options, `now`, `direction`, or options the tasks are read with (`calendar`, `dates`, ...)                                |
-| `'view-mode'`                    | Another view mode                                                                                                                        |
-| `'zoom'`                         | `zoomTo`                                                                                                                                 |
-| `'resize'`                       | The infinite timeline settled for a new viewport width                                                                                   |
-| `'extend-start'`, `'extend-end'` | The infinite timeline grew at an edge because the user scrolled near it                                                                  |
-| `'trim-start'`, `'trim-end'`     | The infinite timeline shrank at an edge                                                                                                  |
-| `'scroll-to'`                    | Grown for a `scrollTo*` target outside the range (infinite timeline)                                                                     |
-| `'drag'`                         | Grown for a bar dragged past the edge (infinite timeline)                                                                                |
+| `reason`                         | Meaning                                                                                                                                               |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `'initial'`                      | The first range                                                                                                                                       |
+| `'data'`                         | New tasks or links, or a change that moves a task out of the range. A fixed range follows the data; an infinite timeline keeps its range              |
+| `'options'`                      | New `timeline` options, `now`, `direction`, `zoom` or snap options that move the scale, or options the tasks are read with (`calendar`, `dates`, ...) |
+| `'view-mode'`                    | Another view mode                                                                                                                                     |
+| `'zoom'`                         | `zoomTo`, `zoomToFit` and the zoom gestures                                                                                                           |
+| `'resize'`                       | The infinite timeline settled for a new viewport width                                                                                                |
+| `'extend-start'`, `'extend-end'` | The infinite timeline grew at an edge because the user scrolled near it                                                                               |
+| `'trim-start'`, `'trim-end'`     | The infinite timeline shrank at an edge                                                                                                               |
+| `'scroll-to'`                    | Grown for a `scrollTo*` target outside the range (infinite timeline)                                                                                  |
+| `'drag'`                         | Grown for a bar dragged past the edge (infinite timeline)                                                                                             |
 
 A change that makes the infinite timeline settle (a new view mode, new options, a resize) is
 reported once, with the final range and its cause. If the container has no width yet (a hidden tab,
@@ -600,7 +600,7 @@ onScroll: (scroll: ScrollInfo) => void
 vertical offset in body pixels, and the date at the left edge of the viewport.
 
 **Fires** when the offset changes, whether the user scrolled or a call such as `scrollToTask`,
-`setViewMode` or `zoomTo` moved it, and once when the chart first gets a width. While the user
+`setViewMode` or a zoom moved it, and once when the chart first gets a width. While the user
 scrolls it fires at most once per animation frame, so keep the handler cheap.
 
 **Does not fire** before the chart has a width.
