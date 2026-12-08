@@ -92,15 +92,47 @@ jobs:
         timeout-minutes: 10
         run: pnpm test:perf
 
+  # The browser jobs below run in Playwright's own image, which has the browsers and every system
+  # package they need. Installing those packages with apt on each run made CI depend on the speed
+  # of the Ubuntu mirror (on 2026-12-08 it took more than the 30-minute job timeout). The image
+  # tag must be the Playwright version in the lockfile, so this job reads it for them.
+  playwright:
+    name: Playwright version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: pnpm-lock.yaml
+          sparse-checkout-cone-mode: false
+
+      - name: Read the version of @playwright/test from the lockfile
+        id: read
+        run: |
+          node -e "
+            const lock = require('fs').readFileSync('pnpm-lock.yaml', 'utf8');
+            const m = /'@playwright\/test':\n\s+specifier: [^\n]+\n\s+version: (\d+\.\d+\.\d+)/.exec(lock);
+            if (!m) { console.error('No @playwright/test in the lockfile importers'); process.exit(1); }
+            console.log('version=' + m[1]);
+          " >> "$GITHUB_OUTPUT"
+
   # The browser suite (`pnpm test:e2e`, playwright.config.ts) is a job of its own, one per engine:
   # a red check names the engine that failed, the engines run side by side, and `check` above stays
   # about code quality. Each job builds the playground and runs the whole suite in its engine.
   e2e:
     name: e2e (${{ matrix.browser }})
-    # Pinned: Playwright's browser builds target a given Ubuntu release (WebKit needs that
-    # release's ICU), and `ubuntu-latest` moves to a new one before Playwright supports it.
-    # Raise it together with Playwright.
+    needs: playwright
     runs-on: ubuntu-24.04
+    # `noble` is the Ubuntu release the browser builds target (WebKit needs its ICU). User 1001 is
+    # the runner's, which owns the workspace; Firefox also refuses to start as root in a home that
+    # is not its own.
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.playwright.outputs.version }}-noble
+      options: --user 1001
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -123,30 +155,6 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-
-      # Browser builds are tied to the Playwright version and to the runner image (`ImageOS`, for
-      # example `ubuntu24`: a build for one Ubuntu release does not start on another), so both are
-      # part of the cache key; each engine has a cache of its own, so a job restores only the
-      # browser it runs.
-      - name: Read Playwright version
-        id: playwright
-        run: echo "version=$(pnpm exec playwright --version | awk '{ print $2 }')" >> "$GITHUB_OUTPUT"
-
-      - name: Cache Playwright browsers
-        id: playwright-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ env.ImageOS }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}-${{ matrix.browser }}
-
-      - name: Install ${{ matrix.browser }} and its system dependencies
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
-
-      # Cached browsers still need their OS packages on a fresh runner.
-      - name: Install system dependencies of ${{ matrix.browser }}
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: pnpm exec playwright install-deps ${{ matrix.browser }}
 
       # Builds the playground and serves it with `vite preview` (see playwright.config.ts).
       - name: Run e2e tests in ${{ matrix.browser }}
@@ -172,8 +180,12 @@ jobs:
   # the same build from main.
   site:
     name: site (build and browser check)
-    # Pinned for the same reason as `e2e`.
+    needs: playwright
     runs-on: ubuntu-24.04
+    # The same image as `e2e`, for the same reasons.
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.playwright.outputs.version }}-noble
+      options: --user 1001
     timeout-minutes: 20
     steps:
       - name: Check out repository
@@ -195,25 +207,6 @@ jobs:
 
       - name: Build the site
         run: pnpm site:build
-
-      - name: Read Playwright version
-        id: playwright
-        run: echo "version=$(pnpm exec playwright --version | awk '{ print $2 }')" >> "$GITHUB_OUTPUT"
-
-      - name: Cache Playwright browsers
-        id: playwright-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ env.ImageOS }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}-chromium
-
-      - name: Install chromium and its system dependencies
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps chromium
-
-      - name: Install system dependencies of chromium
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: pnpm exec playwright install-deps chromium
 
       # Builds the site again and serves it with `astro preview` (see playwright.config.ts).
       - name: Check the built site in a browser
