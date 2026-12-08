@@ -336,6 +336,7 @@ export type {
   UnchangedResult,
   Unsubscribe,
   UpdateRejectedResult,
+  UpdateTaskOptions,
   UpdateTaskResult,
   ViewMode,
   ViewModeChangePayload,

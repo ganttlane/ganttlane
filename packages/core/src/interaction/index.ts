@@ -20,6 +20,7 @@ export type { NudgeGesture, NudgeOutcome } from './nudge';
 export { nudge } from './nudge';
 export type { PermissionSource, TaskPermissions } from './permissions';
 export { resolveEditing, resolvePermissions } from './permissions';
+export { snapDates, snapProgress } from './snap-update';
 export type {
   AutoScrollEffect,
   CancelInput,

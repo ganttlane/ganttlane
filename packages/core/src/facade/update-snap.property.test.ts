@@ -1,0 +1,50 @@
+import fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+
+import { createGanttCore } from './index';
+
+const HOUR = 3_600_000;
+const START = Date.UTC(2026, 2, 2);
+
+/** A time of March 2026 as `updateTask` takes it: floating, to the minute. */
+const iso = (minutes: number): string =>
+  new Date(START + minutes * 60_000).toISOString().slice(0, 16);
+
+const minutes = fc.integer({ min: -5000, max: 20_000 });
+
+describe('updateTask with { snap: true }, any dates (FR-SNAP-11)', () => {
+  it('FR-SNAP-11: the result is on the data step, one step long at least', async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.constantFrom('grid' as const, 'relative' as const),
+        fc.constantFrom('1h', '2h', '6h', '1d'),
+        fc.integer({ min: 1, max: 100 }),
+        fc.option(minutes, { nil: undefined }),
+        fc.option(minutes, { nil: undefined }),
+        async (mode, step, length, start, span) => {
+          const gantt = createGanttCore({
+            tasks: [{ id: 'a', name: 'A', start: iso(600), duration: `${length}h` }],
+            scheduling: { granularity: '1h', snap: { step, mode } },
+          });
+          const from = start ?? 600;
+          const result = await gantt.updateTask(
+            'a',
+            {
+              ...(start === undefined ? {} : { start: iso(start) }),
+              ...(span === undefined ? {} : { end: iso(from + Math.abs(span) + 1) }),
+            },
+            { snap: true },
+          );
+          expect(['committed', 'unchanged']).toContain(result.status);
+          const task = gantt.getTask('a')!;
+          const begin = task.start!.getTime();
+          const end = task.endExclusive!.getTime();
+          expect(task.start!.getMinutes()).toBe(0);
+          expect(task.endExclusive!.getMinutes()).toBe(0);
+          expect(end - begin).toBeGreaterThanOrEqual(HOUR);
+          expect(gantt.getIssues().data).toEqual([]);
+        },
+      ),
+    );
+  });
+});

@@ -161,6 +161,16 @@ describe('createGantt', () => {
     expect(gantt.canRedo).toBe(false);
   });
 
+  it('FR-SNAP-11: updateTask hands its options to the core', async () => {
+    const { gantt } = create({ scheduling: { snap: '1mo' } });
+
+    await gantt.updateTask('a', { start: '2026-03-25' }, { snap: true });
+
+    // The nearest month boundary, a Wednesday.
+    expect(gantt.getTask('a')?.start).toEqual(new Date(2026, 3, 1));
+    gantt.destroy();
+  });
+
   it('destroys the core it created when mounting fails', () => {
     const container = createContainer();
     const failure = new Error('cannot mount');

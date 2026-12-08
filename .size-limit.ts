@@ -5,10 +5,10 @@ import type { SizeLimitConfig } from 'size-limit';
  * numbers below are those of plan step 6.2; the budgets are the limits in the entries.
  *
  * Core budgets (plan step 3.9, ADR-019) were set at the size measured then plus about 10 %, rounded
- * up to a whole kB: the production entry with every export (61.37 kB now; `@internationalized/date`
- * and valibot included), what an app importing only `createGanttCore` ships (57.99 kB), and,
+ * up to a whole kB: the production entry with every export (61.79 kB now; `@internationalized/date`
+ * and valibot included), what an app importing only `createGanttCore` ships (58.39 kB), and,
  * loosely, the development build with the full issue messages and the hints for unknown options
- * (66.63 kB). `pnpm size:report` breaks a build down by core module and dependency.
+ * (67.06 kB). `pnpm size:report` breaks a build down by core module and dependency.
  *
  * The single-utility entries (plan step 6.2) are set the same way, but rounded up to 0.1 kB: a
  * whole kB would leave `createTimeScale` (0.43 kB) a margin of 130 %, and the point of these entries
@@ -37,14 +37,14 @@ const config: SizeLimitConfig = [
   {
     name: '@ganttlane/core',
     path: 'packages/core/dist/index.js',
-    limit: '63 kB',
+    limit: '63.3 kB',
     gzip: true,
   },
   {
     name: '@ganttlane/core: createGanttCore only',
     path: 'packages/core/dist/index.js',
     import: '{ createGanttCore }',
-    limit: '59.5 kB',
+    limit: '59.8 kB',
     gzip: true,
   },
   // Single utilities (plan step 6.2, ADR-019): what an app pays for importing one function of the

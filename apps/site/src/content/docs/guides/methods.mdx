@@ -171,7 +171,7 @@ selected task left the data) and `historyChange`. See
 ### `updateTask`
 
 ```ts
-updateTask(id: TaskId, update: TaskUpdate): Promise<UpdateTaskResult>
+updateTask(id: TaskId, update: TaskUpdate, options?: UpdateTaskOptions): Promise<UpdateTaskResult>
 ```
 
 Changes a task's dates or progress from code. `update` is `{ start?, end?, progress? }`; dates take
@@ -191,7 +191,7 @@ The update behaves like the drag it stands for:
   `ChangeSet` of the `tasksChange` event, whose `reason` is `'api'`.
 - It runs **`onBeforeTaskChange`**, which sees `reason: 'api'` and may pass, cancel or rewrite it.
 - Undo restores it like any other action.
-- Values are **exact**: no snapping to the view mode and no rolling onto working days. A value off
+- Values are **exact** unless you [ask for snapping](#snapping-an-update): no snapping to the view mode and no rolling onto working days. A value off
   `scheduling.granularity` is aligned as `scheduling.alignInput` says and reported as a
   `misaligned` issue (with `alignInput: 'reject'` the update is refused). A day-precision task
   stays on whole days unless `scheduling.keepDayPrecision` is `false`.
@@ -199,6 +199,33 @@ The update behaves like the drag it stands for:
   task has `precision: 'time'`. It must come after the start (a milestone may end at its start).
 - `editing: false` does not stop it: that option is about the UI. A `locked` task is the one thing
   it leaves alone.
+
+#### Snapping an update
+
+`updateTask(id, update, { snap: true })` puts the change where the drag it stands for would land,
+with the step of the view mode or of `scheduling.snap`:
+
+| You pass                                        | Snapped as                                              |
+| ----------------------------------------------- | ------------------------------------------------------- |
+| `start` alone                                   | A move, with the `move` step                            |
+| `end` alone                                     | An end-edge drag, with the `resize` step                |
+| `start` and `end`, shifted by the same amount   | A move: the length is the task's, as in a drag          |
+| `start` and `end`, changed by different amounts | Two edge drags, each with the `resize` step             |
+| `progress`                                      | The progress handle dragged there, with `progress` step |
+
+- The snap mode (`grid` or `relative`), `scheduling.keepDayPrecision` and
+  `scheduling.skipNonWorkingDays` apply as they do to a drag, and a resized task keeps one step at
+  least. A milestone and a `fixedDuration` task only move.
+- A value off `scheduling.granularity` is rounded by the snap: there is no `misaligned` issue, and
+  `alignInput: 'reject'` does not refuse it.
+- An edge you pass unchanged stays where it is, even off the snap grid. So do a `progress` of `0`,
+  `100` or the current value.
+- A change that lands where the task already is gives `'unchanged'`.
+
+```ts
+// Hourly data, the six-hour step: 14:00 is nearer to 12:00 than to 18:00.
+await gantt.updateTask('deploy', { start: '2026-03-02T14:00' }, { snap: true });
+```
 
 | `status`      | Other fields                                                | When                                                                                                                                                                                                                                                                                                                          |
 | ------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -252,7 +279,7 @@ of the step of that gesture (`scheduling.snap`, else the view mode's, else the d
 `direction` (`-1` earlier, `1` later), and nothing else differs from dragging it there: snapping,
 skipped non-working days, the minimum length of one step, the propagation through links and
 children, the before-hooks and the permissions (`editing`, `editable`, `locked`, `fixedDuration`).
-Where `updateTask` takes exact values from code and has the reason `'api'`, a nudge is a UI action:
+Where `updateTask` is a change from code with the reason `'api'` (even [snapped](#snapping-an-update)), a nudge is a UI action:
 its `ChangeSet` has the reason `'move'`, `'resize-start'` or `'resize-end'`, and a refusal is
 emitted as `editRefused`.
 

@@ -436,9 +436,9 @@ export type GanttCoreOptionsPatch<TData = unknown> = Partial<GanttCoreOptions<TD
  * `DateInput`; `end` is read in the input semantics, as the task's own `end` is: a
  * date-only `end` is the last day with `dates.endInclusive`, unless the task has
  * `precision: 'time'`. The end must come after the start (a milestone may end at its start).
- * Values are aligned to the granularity, not snapped; a day-precision task stays on
- * whole days unless `scheduling.keepDayPrecision` is `false`, which lets a value off midnight
- * make it timed.
+ * Values are aligned to the granularity and not snapped, unless {@link UpdateTaskOptions.snap} is
+ * asked for; a day-precision task stays on whole days unless `scheduling.keepDayPrecision` is
+ * `false`, which lets a value off midnight make it timed.
  */
 export interface TaskUpdate {
   /** The new start: alone, the task moves there and keeps its length (like a bar drag). */
@@ -447,6 +447,21 @@ export interface TaskUpdate {
   readonly end?: DateInput | undefined;
   /** The new progress in percent, `0` … `100`. */
   readonly progress?: number | undefined;
+}
+
+/** Options of `updateTask`. */
+export interface UpdateTaskOptions {
+  /**
+   * Snap the change like the drag it stands for, with the view mode's snap or
+   * `scheduling.snap`: `start` alone, or both edges shifted by the same amount, is a move; `end`
+   * alone is an end-edge drag; edges that change by different amounts are two edge drags, each
+   * with the resize step; `progress` takes the progress step. The snap mode,
+   * `keepDayPrecision` and `skipNonWorkingDays` apply as in a drag. The snap replaces the
+   * alignment of the input, so a value off the granularity is not reported or refused. An edge
+   * given as it is stays, as do a progress of `0`, `100` or the current value.
+   * Only `true` turns it on. Default `false`: the values are exact.
+   */
+  readonly snap?: boolean | undefined;
 }
 
 /**
@@ -753,7 +768,11 @@ export interface GanttCore<TData = unknown> {
    * Changes a task's dates or progress from code (reason `'api'`), see {@link createGanttCore}:
    * propagated like the same drag and passed through the before-hooks.
    */
-  readonly updateTask: (id: TaskId, update: TaskUpdate) => Promise<UpdateTaskResult>;
+  readonly updateTask: (
+    id: TaskId,
+    update: TaskUpdate,
+    options?: UpdateTaskOptions,
+  ) => Promise<UpdateTaskResult>;
   /**
    * Moves a task, or one of its edges, by one snap step: what an arrow key does. The edge goes to
    * the next boundary of the step of its gesture (`scheduling.snap`, else the view mode's, else the

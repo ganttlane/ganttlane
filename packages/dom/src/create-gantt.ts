@@ -91,7 +91,8 @@ export interface Gantt<TData = unknown> {
   readonly setLinks: GanttCore<TData>['setLinks'];
   /**
    * Changes a task's dates or progress from code (reason `'api'`): propagated like the same drag
-   * and passed through `onBeforeTaskChange`. See `GanttCore.updateTask`.
+   * and passed through `onBeforeTaskChange`; `{ snap: true }` snaps it like that drag. See
+   * `GanttCore.updateTask`.
    */
   readonly updateTask: GanttCore<TData>['updateTask'];
   /**

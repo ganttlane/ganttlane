@@ -133,7 +133,8 @@ moment after the bar:
 Step by step, this is what happened:
 
 1. **The edited task gets its new dates.** From a drag they are already snapped; from
-   `updateTask` they are exact (aligned to the granularity, never rolled onto working days). An
+   `updateTask` they are exact (aligned to the granularity, never rolled onto working days) unless
+   it is called with [`{ snap: true }`](../../methods/#snapping-an-update). An
    unknown task, a task without a bar, a `locked` task or an edit that changes nothing gives an
    empty ChangeSet, and nothing is committed.
 2. **The direction is decided.** An edit is _forward_ when either edge moves later, and _backward_
@@ -257,8 +258,9 @@ On release the computation runs once more at the final position. The result is r
 change. `Escape` during the drag cancels it and nothing is committed.
 
 `updateTask` takes the same path with two differences. Its values are exact: no snapping to the
-view mode's step and no rolling onto working days. And it has no preview, since nothing is being
-dragged.
+view mode's step and no rolling onto working days
+([`{ snap: true }`](../../methods/#snapping-an-update) asks for both). And it has no preview, since
+nothing is being dragged.
 
 ## Turning propagation off
 

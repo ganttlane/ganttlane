@@ -144,6 +144,25 @@ describe('<Gantt ref> (FR-REACT-3)', () => {
     await view.unmount();
   });
 
+  it('FR-SNAP-11: updateTask of the handle takes the snap option', async () => {
+    const ref = createRef<GanttHandle>();
+    const view = await renderInto(
+      <Gantt
+        ref={ref}
+        defaultTasks={TASKS}
+        now={NOW}
+        renderer={{ frames }}
+        scheduling={{ snap: '1mo' }}
+      />,
+    );
+    const handle = ref.current!;
+
+    await act(async () => handle.updateTask('a', { start: '2026-03-25' }, { snap: true }));
+
+    expect(handle.getTask('a')?.start).toEqual(new Date(2026, 3, 1));
+    await view.unmount();
+  });
+
   it('FR-REACT-3: it is the same object every render, and the instance useGantt makes', async () => {
     const seen: GanttHandle[] = [];
     function Plan({ count }: { count: number }): ReactElement {

@@ -133,7 +133,8 @@ For a **drag**, `scheduling.skipNonWorkingDays` decides whether the dragged edge
 | `progress` | `true`  | The progress boundary does not stop inside a stretch of days off                                   |
 
 A programmatic `updateTask` is **exact**: it does not roll onto working days, and a date on a day
-off shows up as a conflict.
+off shows up as a conflict. With [`{ snap: true }`](../../methods/#snapping-an-update) it rolls as
+a drag does.
 
 ```ts
 createGantt(container, {

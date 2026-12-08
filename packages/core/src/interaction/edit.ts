@@ -25,6 +25,14 @@ export type DateGesture = 'move' | 'resize-start' | 'resize-end' | 'progress';
 /** A task with a bar. */
 export type DatedTask = TaskModel & { readonly span: TaskSpan };
 
+/**
+ * What {@link snapEdit} reads of a task: of its span only the two edges, so that an update can
+ * snap progress along the dates it is about to give the task.
+ */
+export type SnappedTask = Omit<TaskModel, 'span'> & {
+  readonly span: Pick<TaskSpan, 'start' | 'endExclusive'>;
+};
+
 const NO_CONFLICTS: readonly Conflict[] = /* @__PURE__ */ Object.freeze([]);
 
 /**
@@ -51,7 +59,7 @@ const NO_CONFLICTS: readonly Conflict[] = /* @__PURE__ */ Object.freeze([]);
  */
 export function snapEdit(
   gesture: DateGesture,
-  task: DatedTask,
+  task: SnappedTask,
   origin: DateTimeMs,
   raw: DateTimeMs,
   context: InteractionContext,

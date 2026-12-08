@@ -109,7 +109,7 @@ from 1.0) takes fixes and never a breaking change.
 - **`dist/styles.min.css`** is `styles.css` minified (3.6 kB gzipped).
 - **`dist/THIRD-PARTY-LICENSES.txt`** holds the licences of the code inside the scripts.
 - The files are not in `exports`: a bundler never picks them up, and `import '@ganttlane/dom'` is
-  unchanged. If you have a bundler, use the package: the script is about 270 kB (90 kB gzipped)
+  unchanged. If you have a bundler, use the package: the script is about 270 kB (91 kB gzipped)
   because it holds the whole library with its calendar, where frappe-gantt's file is 25.6 kB.
 - To load the package as a module instead, import it in a `<script type="module">` from
   `https://cdn.jsdelivr.net/npm/@ganttlane/dom@VERSION/+esm` (or `https://esm.sh/@ganttlane/dom@VERSION`).
@@ -481,7 +481,8 @@ behind.
   the drag it stands for (`start` alone moves the task, `end` alone moves its end edge, both set
   both) and runs `onBeforeTaskChange` with `reason: 'api'`. Values are exact (no snapping to the
   view mode and no rolling onto working days), and a value off the granularity follows
-  `scheduling.alignInput`. A locked task is `'unchanged'`; an unknown task or an end that is not
+  `scheduling.alignInput`; pass `{ snap: true }` as the third argument to snap the change like that
+  drag instead. A locked task is `'unchanged'`; an unknown task or an end that is not
   after the start is `'rejected'` (`reason` `'unknown-task'` or `'invalid-value'`, with `issues`); a
   before-hook that answers `false` makes it `'cancelled'` with `reason: 'hook'`, one that throws,
   rejects or answers something else with `reason: 'error'`; while a controlled change waits for your

@@ -46,6 +46,7 @@ export type {
   TaskRecord,
   TaskUpdate,
   UpdateRejectedResult,
+  UpdateTaskOptions,
   UpdateTaskResult,
   ViewportSize,
   ZoomToOptions,

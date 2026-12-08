@@ -36,6 +36,8 @@ import {
   type ResolvedHandles,
   resolveEditing,
   resolveHandles,
+  snapDates,
+  snapProgress,
 } from '../interaction';
 import {
   type BarLookup,
@@ -87,6 +89,7 @@ import {
   type DateTimeMs,
   DAY,
   DEFAULT_GRANULARITY,
+  type Granularity,
   parseDateInput,
   type ParsedDate,
   toDate,
@@ -154,6 +157,7 @@ import type {
   SetViewModeOptions,
   TaskUpdate,
   UpdateRejectedResult,
+  UpdateTaskOptions,
   UpdateTaskResult,
   ViewportSize,
   ZoomToOptions,
@@ -283,7 +287,8 @@ const BEHAVIORS: ReadonlySet<unknown> = /* @__PURE__ */ new Set(['smooth', 'inst
  * both edges (`'reschedule'`), `progress` sets the progress. It **propagates** through links and
  * children exactly like the same drag (`scheduling.propagation`, `hierarchy.moveChildren`), and it
  * **runs the before-hooks** (`onBeforeTaskChange` sees `reason: 'api'` and may pass, veto or
- * modify it), so the app's rules hold for code and users alike. Values are exact: no snapping
+ * modify it), so the app's rules hold for code and users alike. Values are exact (unless
+ * `{ snap: true }` is passed, see {@link UpdateTaskOptions.snap}): no snapping
  * to the view mode's step and no rolling onto working days; a value off the
  * granularity is aligned per `scheduling.alignInput` with a `'misaligned'` issue (`'reject'`
  * refuses the update). A day-precision task's step is a whole day, unless
@@ -1426,6 +1431,7 @@ export function createGanttCore<TData = unknown>(
   const prepareUpdate = (
     id: TaskId,
     update: TaskUpdate,
+    snap: boolean,
   ):
     | UpdateRejectedResult
     | { readonly changeSet: ChangeSet; readonly issues: readonly ChangeSetIssue[] } => {
@@ -1439,12 +1445,13 @@ export function createGanttCore<TData = unknown>(
       return rejectUpdate('invalid-value', [found]);
     }
     const dated = task as TaskModel & { readonly span: TaskSpan };
-    const read = readUpdate(dated, update, model, settings.propagation.keepDayPrecision);
+    const read = readUpdate(dated, update, model, settings.propagation.keepDayPrecision, snap);
     const refused = read.notes.filter((note) => note.severity === 'error');
     if (read.errors.length > 0 || refused.length > 0) {
       return rejectUpdate('invalid-value', Object.freeze([...read.errors, ...read.notes]));
     }
-    const { start, endExclusive, progress } = read;
+    let { start, endExclusive } = read;
+    const { progress } = read;
     const { span } = task;
     const before = { start: span.start, endExclusive: span.endExclusive, progress: task.progress };
     /** The edited task's change; values left out keep their current value. */
@@ -1461,6 +1468,8 @@ export function createGanttCore<TData = unknown>(
         }),
         cause: 'direct' as const,
       });
+    const snapping = snap && task.task.locked !== true ? context() : undefined;
+    if (snapping !== undefined) ({ start, endExclusive } = snapDates(dated, read, snapping));
     let command: PropagationCommand | undefined;
     if (start !== undefined && endExclusive !== undefined) {
       command = { kind: 'reschedule', id, start, endExclusive };
@@ -1473,15 +1482,22 @@ export function createGanttCore<TData = unknown>(
       // drops it with a `'locked-task'` issue, for dates as for progress.
       changes.push(direct({ start, endExclusive, progress }));
     } else {
-      const options = {
-        ...settings.propagation,
-        skipNonWorkingDays: { move: false, resize: false },
-      };
+      const options =
+        snapping === undefined
+          ? { ...settings.propagation, skipNonWorkingDays: { move: false, resize: false } }
+          : settings.propagation;
       if (command !== undefined) {
         propagated = propagate(command, { model, hierarchy, graph, options });
         changes.push(...propagated.changes);
       }
-      if (progress !== undefined) changes[0] = direct({ ...changes[0]?.after, progress });
+      if (progress !== undefined) {
+        const after = { ...before, ...changes[0]?.after };
+        const value =
+          snapping === undefined
+            ? progress
+            : snapProgress({ ...dated, span: after, progress: after.progress }, progress, snapping);
+        changes[0] = direct({ ...after, progress: value });
+      }
     }
     const changeSet: ChangeSet = Object.freeze({
       reason: 'api',
@@ -1504,12 +1520,16 @@ export function createGanttCore<TData = unknown>(
     setLinks: (links: readonly Link[] | undefined): void => {
       if (!destroyed) batch(() => applyOptions(checkOptions({ links }, false)));
     },
-    updateTask: (id: TaskId, update: TaskUpdate): Promise<UpdateTaskResult> => {
+    updateTask: (
+      id: TaskId,
+      update: TaskUpdate,
+      updateOptions?: UpdateTaskOptions,
+    ): Promise<UpdateTaskResult> => {
       if (destroyed) return Promise.resolve(DISPOSED);
       return batch((): Promise<UpdateTaskResult> => {
         // Refused before anything is read or reported, like the controller refuses a commit.
         if (isBusy(store.getSnapshot())) return Promise.resolve(BUSY);
-        const prepared = prepareUpdate(id, update);
+        const prepared = prepareUpdate(id, update, updateOptions?.snap === true);
         if ('status' in prepared) {
           if (prepared.issues.length > 0) {
             queue('issues', { source: 'change-set', issues: prepared.issues });
@@ -2130,6 +2150,8 @@ function reportLater(errors: readonly unknown[], what = `${errors.length} listen
   );
 }
 
+const ANY_TIME = { ms: 1 } as Granularity;
+
 /** The parsed values of an update, or why it is refused. */
 interface ReadUpdate {
   /** Unreadable values and an end not after the start (the update is refused with them). */
@@ -2157,13 +2179,19 @@ function readUpdate(
   update: TaskUpdate,
   model: NormalizedModel,
   keepDayPrecision: boolean | undefined,
+  snap: boolean,
 ): ReadUpdate {
   const errors: Issue[] = [];
   const notes: ModelIssue[] = [];
   const { options } = model;
   const { precision } = task;
   const free = precision === 'day' && keepDayPrecision === false;
-  const step = precision === 'day' && !free ? DEFAULT_GRANULARITY : options.granularity;
+  // A snapped update keeps the values as they are: the snap puts them on the data step.
+  const step = snap
+    ? ANY_TIME
+    : precision === 'day' && !free
+      ? DEFAULT_GRANULARITY
+      : options.granularity;
   const parse = (value: DateInput | undefined, path: 'start' | 'end'): ParsedDate | undefined => {
     if (value === undefined) return undefined;
     const parsed = parseDateInput(value, { path });

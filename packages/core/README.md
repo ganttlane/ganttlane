@@ -604,7 +604,7 @@ the state the chart had.
 
 | Group         | Members                                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Data          | `setTasks(tasks)`, `setLinks(links)`, `updateTask(id, { start?, end?, progress? })`, `nudge(id, gesture, direction)`, `addLink(link)`, `removeLink(id)`                                                                    |
+| Data          | `setTasks(tasks)`, `setLinks(links)`, `updateTask(id, { start?, end?, progress? }, { snap? })`, `nudge(id, gesture, direction)`, `addLink(link)`, `removeLink(id)`                                                         |
 | Options       | `setOptions(patch)` returns the issues of the options now in use                                                                                                                                                           |
 | View          | `setViewMode(id, { keepScroll })`, `zoomTo(pxPerDay, { anchor })`                                                                                                                                                          |
 | Scrolling     | `scrollToDate(date, { align, behavior })`, `scrollToToday(options)`, `scrollToTask(id, { align, alignY, behavior, expand })` (`align` and `alignY` also take `'nearest'` and `false`), `scrollTo({ left, top, behavior })` |
@@ -621,7 +621,9 @@ the state the chart had.
   `start` alone moves the task (its length is kept), `end` alone moves the end edge, both set both
   edges, `progress` sets the progress. It propagates like the same drag and runs the before-hooks.
   Values are exact: no snapping to the view mode, no rolling onto working days; misaligned values
-  follow `alignInput`. It is async and resolves `{ status: 'committed', changeSet }`,
+  follow `alignInput`. With `{ snap: true }` as the third argument the change snaps like that drag
+  (see [`UpdateTaskOptions`](https://ganttlane.github.io/ganttlane/api/ganttlane/core/interfaces/updatetaskoptions/)).
+  It is async and resolves `{ status: 'committed', changeSet }`,
   `'unchanged'` (a locked task, or nothing to change), `'rejected'` (`reason: 'unknown-task'` or
   `'invalid-value'` with `issues`; an end not after the start is `end-before-start`),
   `{ status: 'cancelled', reason }` (`'hook'`: a hook answered `false`; `'error'`: it threw, rejected
@@ -908,7 +910,7 @@ so it runs in a worker as it is.
 ## Size
 
 Minified and gzipped, with its dependencies (`@internationalized/date`, `valibot`), the production
-build is about 61 kB for the whole entry and about 58 kB for an application that imports only
+build is about 62 kB for the whole entry and about 58 kB for an application that imports only
 `createGanttCore`; the development build adds about 5 kB. The entry points `@ganttlane/core/schema` and `@ganttlane/core/migrate` are about 2 kB and 3 kB on their own. `pnpm size` measures the current numbers
 against the budgets, and `pnpm size:report` breaks a build down by module and
 dependency. `pnpm bench` measures the performance numbers.

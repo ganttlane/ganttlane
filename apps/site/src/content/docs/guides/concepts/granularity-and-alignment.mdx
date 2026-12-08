@@ -98,7 +98,7 @@ a multiple of the granularity: the chart raises it if it is not.
 | ------------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Option       | `scheduling.granularity`                 | The view mode's `snap`, overridden by `scheduling.snap`                                                                              |
 | Default      | `'1d'`                                   | The view mode's: `'15min'` in `hour`, `'1h'` in `quarter-day` and `half-day`, `'1d'` in `day`, `week` and `month`, `'1mo'` in `year` |
-| Applies to   | Every date, duration and lag in the data | The edge that is being dragged                                                                                                       |
+| Applies to   | Every date, duration and lag in the data | The edge being dragged, and `updateTask` with `{ snap: true }`                                                                       |
 | Off the step | `misaligned` issue, then aligned         | Not possible: the edge goes to a boundary                                                                                            |
 
 How the two combine:
@@ -146,6 +146,9 @@ Values that do not come from a drag go through alignment as if they were input:
 - **`updateTask(id, { start, end })`** takes exact values, aligned by `alignInput`. A misaligned one
   is reported as `misaligned` in an `issues` event with `source: 'change-set'`. With `'reject'`
   nothing is changed and the result is `{ status: 'rejected', reason: 'invalid-value', issues }`.
+  With `{ snap: true }` the values go through the drag's snapping instead: the result is on the
+  snap step, and nothing is reported or refused for being off the data step
+  ([Snapping an update](../../methods/#snapping-an-update)).
 - **A before-hook that returns a replacement `ChangeSet`** has it re-validated: its values are
   aligned and reported the same way, a change to a locked or unknown task is dropped, and the
   conflicts are computed again.
