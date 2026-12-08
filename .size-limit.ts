@@ -5,10 +5,10 @@ import type { SizeLimitConfig } from 'size-limit';
  * numbers below are those of plan step 7.1; the budgets are the limits in the entries.
  *
  * Core budgets (plan step 3.9, ADR-019) were set at the size measured then plus about 10 %, rounded
- * up to a whole kB: the production entry with every export (62.35 kB now; `@internationalized/date`
- * and valibot included), what an app importing only `createGanttCore` ships (58.93 kB), and,
+ * up to a whole kB: the production entry with every export (62.76 kB now; `@internationalized/date`
+ * and valibot included), what an app importing only `createGanttCore` ships (59.33 kB), and,
  * loosely, the development build with the full issue messages and the hints for unknown options
- * (67.61 kB). `pnpm size:report` breaks a build down by core module and dependency.
+ * (68.00 kB). `pnpm size:report` breaks a build down by core module and dependency.
  *
  * The single-utility entries (plan step 6.2) are set the same way, but rounded up to 0.1 kB: a
  * whole kB would leave `createTimeScale` (0.43 kB) a margin of 130 %, and the point of these entries
@@ -141,7 +141,7 @@ const config: SizeLimitConfig = [
   },
   {
     // What an app that imports only `<Gantt>` pays: the compound components, `useGanttBar` and the
-    // context must not reach it. 6.67 kB measured; the limit is this entry's own.
+    // context must not reach it. 6.64 kB measured; the limit is this entry's own.
     name: '@ganttlane/react: Gantt only (on top of core and dom, without React)',
     path: 'packages/react/dist/index.js',
     import: '{ Gantt }',
