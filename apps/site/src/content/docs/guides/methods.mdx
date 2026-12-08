@@ -423,10 +423,12 @@ it. The target is all tasks (left out), a list of task ids, or `{ start, end }` 
 | ---------- | --------------------------------- | ----------- | -------------------------------- |
 | `behavior` | `'smooth' \| 'instant' \| 'auto'` | `'instant'` | How to scroll to the fitted span |
 
-A span shorter than a day is fitted as a day. `zoom.min`, `zoom.max` and `zoom.strict` still apply,
+A span shorter than a day is fitted as a day, and a bar's height of the width is left free, so
+that a milestone at either end is whole. `zoom.min`, `zoom.max` and `zoom.strict` still apply,
 so a long plan may not fit whole; the middle of it is then shown. Ids without a bar are left out,
-and a target with nothing to show does nothing. Before the chart has a width the call is kept and
-performed at the first width. Fires `rangeChange` with `'zoom'` when the range changes.
+and a target with nothing to show does nothing. While the chart has no width (not shown yet, or
+hidden) the call is kept and performed when it has one, unless a later zoom or scroll call replaces
+it. Fires `rangeChange` with `'zoom'` when the range changes.
 
 ```ts
 gantt.zoomToFit(); // the whole plan

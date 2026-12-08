@@ -267,7 +267,7 @@ describe('zoomToFit and widened bars', () => {
     const { gantt, scale, scroller, frames } = create();
     gantt.zoomToFit(['b']);
     frames.step();
-    expect(scale()).toBe(160);
+    expect(scale()).toBe(154);
     expect(scroller.scrollLeft).toBe(gantt.core.getSnapshot().timeline.scrollLeft);
   });
 

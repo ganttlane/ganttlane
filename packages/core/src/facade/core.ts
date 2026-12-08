@@ -1648,6 +1648,7 @@ export function createGanttCore<TData = unknown>(
         const made = scrollRequest;
         const state = store.getSnapshot();
         const anchorX = isRecord(zoomOptions) ? zoomOptions.anchor : undefined;
+        if (intent?.kind === 'fit') intent = undefined;
         zoom = { viewMode: viewModeOf(state), pxPerDay };
         rebase = {
           reason: 'zoom',
@@ -1770,8 +1771,9 @@ export function createGanttCore<TData = unknown>(
         const shown = timelineNow();
         if (shown.viewportWidth === width) return undefined;
         timeline = Object.freeze({ ...shown, viewportWidth: width });
-        if (mounted) return resized(shown);
-        return width > 0 ? mount() : undefined;
+        if (!mounted) return width > 0 ? mount() : undefined;
+        const made = resized(shown);
+        return (width > 0 && intent !== undefined ? perform(intent) : undefined) ?? made;
       }, true);
     },
     scroll: (position: ScrollPosition): ViewportChange | undefined => {
@@ -1905,10 +1907,12 @@ export function createGanttCore<TData = unknown>(
    * the mount performs. The latest call before the mount wins. No request when nothing is to move.
    */
   function perform(want: ScrollIntent): ScrollRequest | undefined {
-    if (!mounted) {
+    if (!mounted || (want.kind === 'fit' && !timelineNow().viewportWidth)) {
       intent = want;
       return undefined;
     }
+    // What is asked now replaces a fit that waited for the width.
+    intent = undefined;
     return batch(() => {
       const plan = planIntent(want);
       if (plan?.scrollLeft === undefined && plan?.scrollTop === undefined) return undefined;
@@ -1978,7 +1982,9 @@ export function createGanttCore<TData = unknown>(
     const span = fitSpan(state, target);
     const { viewportWidth } = timelineNow();
     if (span === undefined || viewportWidth === 0) return undefined;
-    const fitting = (viewportWidth * DAY) / Math.max(span.end - span.start, DAY);
+    // Less a bar's height: a milestone at an end of the span is drawn half of it further out.
+    const room = viewportWidth - layoutSettings(state).options.barHeight;
+    const fitting = (room * DAY) / Math.max(span.end - span.start, DAY);
     const pxPerDay = zoomLevel(fitting, -1, state.derived.snap.snap, current.zoom);
     zoom = { viewMode: viewModeOf(state), pxPerDay };
     rebase = { reason: 'zoom', anchorX: undefined, reset: false };

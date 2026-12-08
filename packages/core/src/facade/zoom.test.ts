@@ -222,26 +222,30 @@ describe('createGanttCore: zoomToFit', () => {
   it('FR-SCALE-9: shows all tasks, centred, at the highest level that holds them', () => {
     const gantt = chart();
     const request = gantt.zoomToFit()!;
-    // 2 March … 20 April are 49 days: 16 px per day hold them, 17 do not.
-    expect(scaleOf(gantt)).toBe(16);
+    // 2 March … 20 April are 49 days. In 800 px less a bar's height: 15 px per day.
+    expect(scaleOf(gantt)).toBe(15);
     expect(request).toMatchObject({ reason: 'scroll-to', behavior: 'instant' });
     expect(request.left).toBe(gantt.getSnapshot().timeline.scrollLeft);
     expectFitted(gantt, '2026-03-02', '2026-04-20');
-    expect(gantt.getSnapshot().zoom).toBe(16);
+    expect(gantt.getSnapshot().zoom).toBe(15);
+    // The milestone that ends the span is drawn whole.
+    const { layout, timeline } = gantt.getSnapshot();
+    const ship = layout.getBarRect('ship')!;
+    expect(ship.x + ship.width - timeline.scrollLeft).toBeLessThanOrEqual(WIDTH);
   });
 
   it('FR-SCALE-9: fits the given tasks or the given range, a day at least', () => {
     const gantt = chart();
     gantt.zoomToFit(['build', 'tbd', 'unknown']);
-    expect(scaleOf(gantt)).toBe(160);
+    expect(scaleOf(gantt)).toBe(154);
     expectFitted(gantt, '2026-03-09', '2026-03-14');
     // The end is read like a task's: the whole of 31 March.
     gantt.zoomToFit({ start: '2026-03-01', end: '2026-03-31' }, { behavior: 'smooth' });
-    expect(scaleOf(gantt)).toBe(25);
+    expect(scaleOf(gantt)).toBe(24);
     expect(gantt.getSnapshot().scrollRequest).toMatchObject({ behavior: 'smooth' });
     // A milestone takes no time: fitted as a day.
     gantt.zoomToFit(['ship']);
-    expect(scaleOf(gantt)).toBe(800);
+    expect(scaleOf(gantt)).toBe(770);
   });
 
   it('FR-SCALE-9: keeps within min and max, and does nothing with nothing to fit', () => {
@@ -272,14 +276,33 @@ describe('createGanttCore: zoomToFit', () => {
     const request = gantt.setViewport({ width: WIDTH, height: 400 })!;
     expect(request).toMatchObject({ id: 1, reason: 'initial', behavior: 'instant' });
     expect(changes.map((change) => change.reason)).toEqual(['initial']);
-    expect(scaleOf(gantt)).toBe(16);
+    expect(scaleOf(gantt)).toBe(15);
     expectFitted(gantt, '2026-03-02', '2026-04-20');
+  });
+
+  it('FR-SCALE-9: asked while the chart is hidden, it waits for the width', () => {
+    const gantt = chart();
+    gantt.setViewport({ width: 0, height: 0 });
+    expect(gantt.zoomToFit()).toBeUndefined();
+    gantt.setViewport({ width: WIDTH, height: 400 });
+    expect(scaleOf(gantt)).toBe(15);
+    expectFitted(gantt, '2026-03-02', '2026-04-20');
+    // A later call of the application replaces the one that waits.
+    for (const later of [() => gantt.zoomTo(10), () => gantt.scrollToDate('2026-03-09')]) {
+      gantt.zoomTo(40);
+      gantt.setViewport({ width: 0, height: 0 });
+      gantt.zoomToFit();
+      later();
+      const asked = scaleOf(gantt);
+      gantt.setViewport({ width: WIDTH, height: 400 });
+      expect(scaleOf(gantt)).toBe(asked);
+    }
   });
 
   it('FR-SCALE-9: grows the infinite timeline around a range outside it', () => {
     const gantt = chart({ timeline: { infinite: true } });
     gantt.zoomToFit({ start: '2027-01-01', end: '2027-01-10' });
-    expect(scaleOf(gantt)).toBe(80);
+    expect(scaleOf(gantt)).toBe(77);
     expectFitted(gantt, '2027-01-01', '2027-01-11');
   });
 });
