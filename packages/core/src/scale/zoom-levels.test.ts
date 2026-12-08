@@ -74,6 +74,37 @@ describe('scale/zoom-levels', () => {
     );
   });
 
+  it('FR-SCALE-11: under keepDayPrecision a day task too drags evenly on every level', () => {
+    fc.assert(
+      fc.property(anySteps, anyPxPerDay, fc.constantFrom(...WAYS), (steps, wanted, way) => {
+        const level = zoomLevel(wanted, way, { ...snapOf(...steps), keepDayPrecision: true });
+        for (const step of steps) {
+          expect(fits(step, level), `${step} at ${level}`).toBe(true);
+          const days = Math.ceil(step / DAY) * DAY;
+          expect(fits(days, level), `${days} at ${level}`).toBe(true);
+        }
+      }),
+      { numRuns: 500 },
+    );
+  });
+
+  it('FR-SCALE-11: with an hour step a day stays whole px, or a px whole days', () => {
+    const levelsUpTo = (snap: ResolvedSnap, from: number, to: number): number[] => {
+      const levels = [zoomLevel(from, 1, snap)];
+      for (;;) {
+        const next = zoomLevel(levels.at(-1)! * 1.001, 1, snap);
+        if (next > to) return levels;
+        levels.push(next);
+      }
+    };
+    const hourly = presetSnap('quarter-day', '1h');
+    expect(levelsUpTo(hourly, 1, 48)).toEqual([1, 2, 3, 4, 6, 8, 12, 24, 48]);
+    // Without day tasks to keep whole, an hour may be any fraction of a px; from 12 up no change.
+    const free = { ...hourly, keepDayPrecision: false };
+    expect(levelsUpTo(free, 4, 6)).toEqual([4, 4.8, 6]);
+    expect(levelsUpTo(free, 12, 200)).toEqual(levelsUpTo(hourly, 12, 200));
+  });
+
   it('FR-SCALE-11: levels are monotonic, stay on their side and are their own level', () => {
     fc.assert(
       fc.property(anySteps, anyPxPerDay, anyPxPerDay, (steps, a, b) => {

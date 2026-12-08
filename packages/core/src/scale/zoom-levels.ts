@@ -23,16 +23,20 @@ export interface ZoomRules {
 
 /**
  * The step lengths in ms the free levels are made of: one per interaction. A step that is off is
- * the data step; months, quarters and years have no fixed length and count as a day.
+ * the data step; months, quarters and years have no fixed length and count as a day. With
+ * `keepDayPrecision` a day task drags in whole days, so each step counts rounded up to days too.
  */
-function levelSteps({ move, resize, progress, granularity }: ResolvedSnap): number[] {
-  return [move, resize, progress].map((rule) =>
-    rule === false
-      ? granularity.ms
-      : rule.kind === 'fixed'
-        ? rule.ms
-        : (rule.unit === 'week' ? 7 * rule.count : 1) * DAY,
-  );
+function levelSteps(snap: ResolvedSnap): number[] {
+  const { move, resize, progress, granularity, keepDayPrecision } = snap;
+  return [move, resize, progress].flatMap((rule) => {
+    const ms =
+      rule === false
+        ? granularity.ms
+        : rule.kind === 'fixed'
+          ? rule.ms
+          : (rule.unit === 'week' ? 7 * rule.count : 1) * DAY;
+    return keepDayPrecision ? [ms, Math.ceil(ms / DAY) * DAY] : ms;
+  });
 }
 
 /**

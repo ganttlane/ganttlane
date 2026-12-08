@@ -498,6 +498,7 @@ createGanttCore({
 
 The scale only takes **zoom levels**: values at which each snap step is a whole number of px, or one
 px is a whole number of steps, so a drag of the same length always moves a task by the same time.
+With `keepDayPrecision` the same holds for the whole days a day task drags by.
 The view mode's `pxPerDay`, `zoomTo` and `zoomToFit` all end on one. So `quarter-day` and `half-day`
 are drawn at `168` and `72` px per day when the data step is an hour or finer.
 

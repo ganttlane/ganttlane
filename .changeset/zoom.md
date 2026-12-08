@@ -16,7 +16,7 @@ New:
 What changes in a chart you already have:
 
 - **The scale takes only zoom levels**, values at which each snap step is a whole number of pixels,
-  or one pixel a whole number of steps. With a data step (`scheduling.granularity`) of an hour or
+  or one pixel a whole number of steps (the whole days of a day task included). With a data step (`scheduling.granularity`) of an hour or
   finer, the `quarter-day` view is drawn at 168 px per day instead of 160, and `half-day` at 72
   instead of 80. With the default data step of a day they stay at 160 and 80.
 - A `pxPerDay` of your own and the value given to `zoomTo` go to the nearest level. If your zoom

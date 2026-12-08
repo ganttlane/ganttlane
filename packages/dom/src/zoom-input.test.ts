@@ -103,6 +103,21 @@ describe('zoom.wheel: Ctrl + wheel (FR-SCALE-7)', () => {
     expect(scale()).toBe(4);
   });
 
+  it('FR-SCALE-7: a trackpad pinch, many fractions of a px, adds up to its size', () => {
+    // As Safari on macOS sends one spread of the fingers: 25 events, 67 px of deltaY in all.
+    const deltas = [
+      0.1, 0.8, 1.6, 2.2, 2.5, 2.8, 3.0, 3.2, 3.5, 4.4, 3.5, 3.4, 3.3, 3.2, 3.1, 3.0, 3.0, 2.9, 2.8,
+      2.7, 2.6, 2.5, 2.4, 2.3, 2.2,
+    ];
+    const total = deltas.reduce((sum, delta) => sum + delta, 0);
+    const { scale, dateAt, wheel } = create();
+    const under = dateAt(200);
+    for (const delta of deltas) wheel(-delta);
+    expect(scale()).toBe(Math.round(40 * Math.exp(total / 100)));
+    // The anchor holds through all of them, within a px of the scroller.
+    expect(Math.abs(dateAt(200) - under)).toBeLessThan(86_400_000 / scale());
+  });
+
   it('FR-SCALE-7: without limits a gesture stays within a tenth and ten times the view mode', () => {
     const { scale, wheel } = create();
     for (let i = 0; i < 40; i++) wheel(-100);

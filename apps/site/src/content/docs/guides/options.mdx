@@ -624,6 +624,10 @@ values are the **zoom levels**. With an hour step they include `24`, `48`, `168`
 
 - Every scale goes to a level: the view mode's `pxPerDay`, `zoomTo`, a gesture. A view mode and
   `zoomTo` take the nearest one, `min` the next one up, `max` and `zoomToFit` the next one down.
+- With `scheduling.keepDayPrecision` (on by default) a task that has only dates drags by whole days,
+  so a day is a whole number of pixels too, or a pixel a whole number of days. With an hour step
+  that leaves `1`, `2`, `3`, `4`, `6`, `8`, `12`, `24` and `48` between 1 and 48 px per day; from 12
+  up the levels are the same with `keepDayPrecision` off.
 - A step counts as the data step when snapping is off, a week as 7 days, and a month, a quarter or a
   year as 1 day.
 - The `quarter-day` and `half-day` presets ask for `160` and `80`. With a data step of an hour or
