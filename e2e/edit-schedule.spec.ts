@@ -220,10 +220,11 @@ test.describe('snap in the hour modes (FR-SNAP-1 … FR-SNAP-6, FR-SNAP-12, FR-S
   }) => {
     const errors = trackErrors(page);
     await openEdit(page, hourChart({ granularity: '1h' }, 'quarter-day'));
-    expect(await pxPerDay(page)).toBe(160);
+    // The preset's 160 px per day would make an hour 6.7 px: the zoom level is 168.
+    expect(await pxPerDay(page)).toBe(168);
     const from = centre(await boxOf(track(page, 't')));
 
-    // An hour is 6.7 px: 27 px are 4.05 hours.
+    // An hour is 7 px: 27 px are 3.86 hours.
     await drag(page, from, { x: from.x + 27, y: from.y });
 
     const change = changeOf(await committed(page), 't');

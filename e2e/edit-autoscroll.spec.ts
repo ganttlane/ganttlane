@@ -27,7 +27,7 @@ import {
  * still at the edge, which is the only way to see a bar one frame behind the scroll.
  */
 
-/** The hour mode draws 960 px a day and a minute is 0.67 px: a bar can be placed within 1 px. */
+/** A day is 720 px and a minute half a px: a bar can be placed within 1 px. */
 const CHART = {
   tasks: [{ id: 't', name: 'Timed', start: '2026-03-02T09:00', end: '2026-03-02T12:00' }],
   viewMode: 'hour',
@@ -38,7 +38,8 @@ const CHART = {
   today: '2026-03-02',
   width: 1000,
 } as const;
-const PX_PER_MS = 960 / DAY;
+// The hour mode asks for 960 px per day; with a step of a minute it shows the zoom level 720.
+const PX_PER_MS = 720 / DAY;
 
 /** One animation frame of the chart. */
 interface Sample {

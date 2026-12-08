@@ -633,6 +633,8 @@ values are the **zoom levels**. With an hour step they include `24`, `48`, `168`
 - The `quarter-day` and `half-day` presets ask for `160` and `80`. With a data step of an hour or
   finer their snap is an hour, so they show `168` and `72`. With the default data step of a day they
   keep `160` and `80`.
+- A `scheduling.snap` of your own counts too: with a snap of an hour `day` shows `48` and `week`
+  `24`; with a snap of a minute `hour` shows `720`.
 - The scale in use is `gantt.core.getSnapshot().timeline.scale.pxPerDay`.
 
 ### Narrow bars
