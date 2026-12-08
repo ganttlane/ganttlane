@@ -1113,7 +1113,7 @@ div.gantt[data-theme][data-height]
       g.gantt__bars
         g.gantt__bar[data-task-id][data-type][data-selected][data-hovered][data-dragging]
                     [data-resizing][data-locked][data-readonly][data-movable][data-invalid]
-                    [data-conflict]
+                    [data-conflict][data-widened]
           rect.gantt__bar-track
           rect.gantt__bar-progress
           polygon.gantt__bar-milestone                (a milestone instead of the two rects)
@@ -1158,6 +1158,8 @@ of an action in the content it was rendered from.
 | `data-locked`                    | bar               | The task is locked                                       |
 | `data-readonly`                  | bar               | The task cannot be edited                                |
 | `data-movable`                   | bar               | The task may be moved: its body can be dragged           |
+| `data-widened`                   | bar               | Wider than its time (`zoom.minBarWidth`): no resizing    |
+| `data-pinch`                     | scroller          | A pinch zooms the chart (`zoom.pinch`)                   |
 | `data-invalid`                   | bar, row          | The task is invalid                                      |
 | `data-conflict`                  | bar, link         | The schedule violates a link                             |
 | `data-cycle`                     | link              | The link closes a cycle (drawn dashed)                   |

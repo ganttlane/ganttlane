@@ -115,7 +115,7 @@ export interface Gantt<TData = unknown> {
    *
    * | Key | Goes to |
    * | --- | --- |
-   * | `tasks`, `links`, `dataMode`, `viewMode`, `viewModes`, `locale`, `direction`, `now`, `dates`, `calendar`, `scheduling`, `hierarchy`, `editing`, `selection`, `history`, `timeline`, `scroll`, `interaction`, `layout` (all but `height`) | the core: it recomputes only what the key invalidates (`GanttCore.setOptions`) |
+   * | `tasks`, `links`, `dataMode`, `viewMode`, `viewModes`, `locale`, `direction`, `now`, `dates`, `calendar`, `scheduling`, `hierarchy`, `editing`, `selection`, `history`, `timeline`, `scroll`, `interaction`, `zoom`, `layout` (all but `height`) | the core: it recomputes only what the key invalidates (`GanttCore.setOptions`) |
    * | `on<Event>`, `onBeforeTaskChange`, `onBeforeLinkCreate` | the core: the handler is swapped in O(1), keeping its place among the listeners, and nothing is recomputed or redrawn |
    * | `onIssues` | the chart: swapped in O(1), nothing else is touched |
    * | `layout.height` | the renderer: `setHeight` |
@@ -127,7 +127,7 @@ export interface Gantt<TData = unknown> {
    *
    * An option object is merged field by field, one level deep, with the one set before: the
    * core's groups (`calendar`, `dates`, `scheduling`, `hierarchy`, `layout`, `timeline`,
-   * `scroll`, `selection`, `interaction`), `display` and `strings`. A field you give replaces that field, one
+   * `scroll`, `selection`, `interaction`, `zoom`), `display` and `strings`. A field you give replaces that field, one
    * you leave out keeps its value, and one given with `undefined` returns to its default.
    * Taken whole, so that a given value replaces the old one and a field it leaves out is back to
    * its default: the objects nested in a group (`scheduling.skipNonWorkingDays`,
@@ -152,8 +152,13 @@ export interface Gantt<TData = unknown> {
    * to apply (`gantt.core.setViewMode` returns the request the renderer applies).
    */
   readonly setViewMode: (...args: Parameters<GanttCore<TData>['setViewMode']>) => void;
-  /** Sets the zoom level of the current view mode, keeping the anchor date in place. */
+  /**
+   * Sets the scale of the current view mode in px per day, keeping the anchor date in place; it
+   * lands on a zoom level (`ZoomOptions`).
+   */
   readonly zoomTo: (...args: Parameters<GanttCore<TData>['zoomTo']>) => void;
+  /** Zooms and scrolls so that all tasks, the given ones or a date range fill the chart. */
+  readonly zoomToFit: (...args: Parameters<GanttCore<TData>['zoomToFit']>) => void;
   /** Scrolls a date into view; the infinite timeline grows first. */
   readonly scrollToDate: (...args: Parameters<GanttCore<TData>['scrollToDate']>) => void;
   /** Scrolls today into view. */
@@ -308,6 +313,7 @@ const SAME = [
 const SCROLLING = [
   'setViewMode',
   'zoomTo',
+  'zoomToFit',
   'scrollToDate',
   'scrollToToday',
   'scrollToTask',

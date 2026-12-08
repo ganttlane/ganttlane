@@ -123,6 +123,20 @@ export interface DisplayOptions<TData = unknown> {
   readonly clickSelects?: boolean | undefined;
   /** Whether Ctrl or Cmd adds to the selection. Default `false`. From `selection.multiple`. */
   readonly multiSelect?: boolean | undefined;
+  /**
+   * Whether Ctrl + wheel, and so a pinch on a trackpad, zooms. Default `false`. `createGantt` takes
+   * it as `zoom.wheel`.
+   */
+  readonly zoomWheel?: boolean | undefined;
+  /** Whether a pinch on a touch screen zooms. Default `false`. From `zoom.pinch`. */
+  readonly zoomPinch?: boolean | undefined;
+  /**
+   * The lowest px per day a zoom gesture goes to; default a tenth of the view mode's scale. From
+   * `zoom.min`, which the core applies to every scale.
+   */
+  readonly zoomMin?: number | undefined;
+  /** The highest, default ten times the view mode's scale. From `zoom.max`. */
+  readonly zoomMax?: number | undefined;
   /** Bar labels. Default `'auto'`. */
   readonly barLabel?: BarLabelOption | undefined;
   /** Custom bar label content. Default the task name. */
@@ -167,6 +181,10 @@ export type PlainDisplayKey = Exclude<
   | 'keyUndo'
   | 'clickSelects'
   | 'multiSelect'
+  | 'zoomWheel'
+  | 'zoomPinch'
+  | 'zoomMin'
+  | 'zoomMax'
 >;
 
 /** {@link DisplayOptions} with every default applied. Frozen. */
@@ -184,6 +202,10 @@ export interface ResolvedDisplay {
   readonly keyUndo: boolean;
   readonly clickSelects: boolean;
   readonly multiSelect: boolean;
+  readonly zoomWheel: boolean;
+  readonly zoomPinch: boolean;
+  readonly zoomMin: number | undefined;
+  readonly zoomMax: number | undefined;
   readonly barLabel: BarLabelOption;
   readonly renderBarLabel: BarLabelRenderer | undefined;
   readonly headerRangeHighlight: boolean;
@@ -210,6 +232,10 @@ export const DISPLAY_DEFAULTS: ResolvedDisplay = Object.freeze({
   keyUndo: false,
   clickSelects: false,
   multiSelect: false,
+  zoomWheel: false,
+  zoomPinch: false,
+  zoomMin: undefined,
+  zoomMax: undefined,
   barLabel: 'auto',
   renderBarLabel: undefined,
   headerRangeHighlight: true,
@@ -287,6 +313,11 @@ const ALL_RULES: { readonly [K in keyof ResolvedDisplay]: Rule } = {
   keyUndo: flag(D.keyUndo),
   clickSelects: flag(D.clickSelects),
   multiSelect: flag(D.multiSelect),
+  zoomWheel: flag(D.zoomWheel),
+  zoomPinch: flag(D.zoomPinch),
+  // The core checks the limits and reports what is unusable.
+  zoomMin: size(),
+  zoomMax: size(),
   highlightDays: [Array.isArray],
   tooltip: object,
   linkMenu: object,

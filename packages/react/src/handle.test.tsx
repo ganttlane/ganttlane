@@ -58,6 +58,7 @@ describe('<Gantt ref> (FR-REACT-3)', () => {
       'setOptions',
       'setViewMode',
       'zoomTo',
+      'zoomToFit',
       'scrollToDate',
       'scrollToToday',
       'scrollToTask',

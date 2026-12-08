@@ -194,7 +194,7 @@ const OWN: ReadonlySet<string> = new Set([
  * The option groups `setOptions` merges field by field with the group set before: a field left
  * out keeps its value and a field given as `undefined` returns to its default. They are the
  * core's groups (`calendar`, `dates`, `scheduling`, `hierarchy`, `layout`, `timeline`, `scroll`,
- * `selection`, `interaction`) and the renderer's `display`, `strings` and `keyboard`. Every other
+ * `selection`, `interaction`, `zoom`) and the renderer's `display`, `strings` and `keyboard`. Every other
  * option is taken whole.
  * A binding that works out *what changed* between two sets of options (React) needs this to say
  * "a field was removed" the way `setOptions` understands it.
@@ -209,23 +209,10 @@ export const MERGED_OPTION_GROUPS: ReadonlySet<string> = new Set([
   'scroll',
   'selection',
   'interaction',
+  'zoom',
   'display',
   'strings',
   'keyboard',
-]);
-
-/** The display options that are lifted to the top level, and so are not read from `display`. */
-const LIFTED: ReadonlySet<string> = new Set([
-  'barFocus',
-  'keyEdit',
-  'announce',
-  'keyUndo',
-  'clickSelects',
-  'multiSelect',
-  'highlightDays',
-  'tooltip',
-  'linkMenu',
-  'highlightTooltip',
 ]);
 
 /** The fields of groups that the renderer draws by: the group, the field, the display option. */
@@ -236,7 +223,20 @@ const BORROWED = [
   ['keyboard', 'undo', 'keyUndo'],
   ['selection', 'onClick', 'clickSelects'],
   ['selection', 'multiple', 'multiSelect'],
+  ['zoom', 'wheel', 'zoomWheel'],
+  ['zoom', 'pinch', 'zoomPinch'],
+  ['zoom', 'min', 'zoomMin'],
+  ['zoom', 'max', 'zoomMax'],
 ] as const;
+
+/** The display options that are lifted to the top level, and so are not read from `display`. */
+const LIFTED: ReadonlySet<string> = new Set([
+  ...BORROWED.map(([, , key]) => key),
+  'highlightDays',
+  'tooltip',
+  'linkMenu',
+  'highlightTooltip',
+]);
 
 /**
  * What goes to the core: the given options without the renderer's. `layout` loses `height`, and
@@ -350,6 +350,7 @@ export function displayOf(
     'highlightTooltip',
     'keyboard',
     'selection',
+    'zoom',
   ];
   if (!creating && !touched.some((key) => key in source)) return undefined;
   // A `display` that is not an object, or is `undefined`, puts every plain option back.

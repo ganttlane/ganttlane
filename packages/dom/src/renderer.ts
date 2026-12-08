@@ -37,6 +37,7 @@ import { createScrollSync } from './scroll';
 import { setAttr } from './shared';
 import { createSkeleton, type HeightOption, resolveHeight, type ThemeOption } from './skeleton';
 import { type GanttStrings, type GanttStringsInput, resolveStrings } from './strings';
+import { mountZoomInput } from './zoom-input';
 
 /**
  * What the renderer needs from a core: the snapshot and its subscription, the viewport and
@@ -60,6 +61,7 @@ export type RendererCore = Pick<
   | 'nudge'
   | 'undo'
   | 'redo'
+  | 'zoomTo'
 >;
 
 /**
@@ -368,6 +370,13 @@ export function mountRenderer<TCore extends RendererCore>(
       announcer,
     });
     focusBar = barFocus.focus;
+    const armZoom = mountZoomInput({
+      core,
+      root: skeleton.root,
+      scroller: skeleton.scroller,
+      signal: abort.signal,
+      display: () => display,
+    });
 
     let rendered: GanttSnapshot | undefined;
     let renderedDisplay: ResolvedDisplay | undefined;
@@ -423,6 +432,7 @@ export function mountRenderer<TCore extends RendererCore>(
       });
       announcer.sync();
       armHistoryKeys();
+      armZoom();
       throwCollected(errors, 'Several layers failed to update');
     };
 

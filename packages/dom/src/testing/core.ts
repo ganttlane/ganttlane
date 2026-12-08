@@ -133,6 +133,7 @@ export function createFakeCore(initial: GanttSnapshot = fakeSnapshot()): FakeCor
     getLayoutMetrics: vi.fn<RendererCore['getLayoutMetrics']>(),
     nudge: vi.fn<RendererCore['nudge']>(() => Promise.resolve({ status: 'busy' })),
     undo: vi.fn<RendererCore['undo']>(() => ({ status: 'empty' })),
+    zoomTo: vi.fn<RendererCore['zoomTo']>(() => undefined),
     redo: vi.fn<RendererCore['redo']>(() => ({ status: 'empty' })),
     getSnapshot: () => snapshot,
     subscribe(listener) {
@@ -224,6 +225,7 @@ export function observeCore(inner: GanttCore): ObservedCore {
     getLayoutMetrics: () => inner.getLayoutMetrics(),
     nudge: (id, gesture, direction) => inner.nudge(id, gesture, direction),
     undo: () => inner.undo(),
+    zoomTo: (pxPerDay, options) => inner.zoomTo(pxPerDay, options),
     redo: () => inner.redo(),
     getLink: (id) => inner.getLink(id),
   };

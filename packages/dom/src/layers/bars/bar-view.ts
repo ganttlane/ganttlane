@@ -207,6 +207,7 @@ function sameBar(a: BarGeometry, b: BarGeometry): boolean {
       a.height === b.height &&
       a.radius === b.radius &&
       a.progressWidth === b.progressWidth &&
+      a.widened === b.widened &&
       a.kind === b.kind)
   );
 }
@@ -430,6 +431,7 @@ export function updateBarView(view: BarView, item: BarItem, env: BarEnv): void {
     'data-resizing': (flags & BAR_FLAGS.resizing) !== 0,
     'data-locked': task.locked === true,
     'data-movable': can.move,
+    'data-widened': bar.widened,
     'data-readonly': !(can.move || can.resize || can.progress),
     'data-invalid': !model.valid,
     'data-conflict': (flags & BAR_FLAGS.conflict) !== 0,

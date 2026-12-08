@@ -87,6 +87,10 @@
     overflow-y: hidden;
   }
 
+  .gantt__scroller[data-pinch] {
+    touch-action: pan-x pan-y;
+  }
+
   .gantt__pin {
     position: sticky;
     top: 0;

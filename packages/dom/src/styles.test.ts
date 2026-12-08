@@ -315,6 +315,8 @@ const CONTRACT_ATTRIBUTES = [
   'data-align',
   'data-column',
   'data-toggle',
+  'data-widened',
+  'data-pinch',
 ];
 /** Contract attributes that are hooks for the application (ids, kinds), not visual states. */
 const UNSTYLED_ATTRIBUTES = [
@@ -332,6 +334,7 @@ const UNSTYLED_ATTRIBUTES = [
   'data-focused',
   'data-column',
   'data-toggle',
+  'data-widened',
 ];
 
 describe('styles.css: a plain sheet in @layer gantt', () => {

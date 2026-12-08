@@ -247,6 +247,7 @@ describe('createGantt: what each part is given (FR-API-1)', () => {
       editing: true,
       selection: {},
       interaction: {},
+      zoom: {},
       history: false,
       theme: 'light' as const,
       strings: {},

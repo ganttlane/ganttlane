@@ -128,6 +128,21 @@ describe('a chart made again after it was hidden: what it carries', () => {
     expect(instance.getSnapshot().viewMode.pxPerDay).toBe(zoom);
   });
 
+  it('FR-REACT-5, FR-SCALE-11: a scale moved to a zoom level is not carried as a zoom', async () => {
+    // With hour steps the quarter-day mode's 160 px per day lands on 168.
+    const chart = commit(
+      options({ defaultViewMode: 'quarter-day', scheduling: { granularity: '1h' } }),
+    );
+    const { instance } = chart.controller;
+    expect(instance.getSnapshot().timeline.scale.pxPerDay).toBe(168);
+
+    await chart.hide();
+    chart.show();
+
+    expect(instance.getSnapshot().zoom).toBeUndefined();
+    expect(instance.getSnapshot().timeline.scale.pxPerDay).toBe(168);
+  });
+
   it('FR-REACT-5: the selected link comes back, quietly, with the selected tasks', async () => {
     const onSelectionChange = vi.fn();
     const chart = commit(options({ onSelectionChange }));

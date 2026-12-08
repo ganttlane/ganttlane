@@ -43,7 +43,7 @@ interface Carry<TData> {
   readonly selection: readonly TaskId[];
   /** The selected link. */
   readonly link: string | undefined;
-  /** The zoom (`pxPerDay`) when `zoomTo` set it, `undefined` while it is the view mode's own. */
+  /** The scale asked for by `zoomTo` or `zoomToFit`, `undefined` while it is the view mode's. */
   readonly zoom: number | undefined;
   /** The date at the left edge of the viewport; `undefined` if the chart was never sized. */
   readonly edge: Date | undefined;
@@ -651,10 +651,7 @@ export function createController<TData>(
       expandedKeys: state.expandedKeys,
       selection: snapshot.selection.tasks,
       link: snapshot.selection.link,
-      zoom:
-        snapshot.timeline.scale.pxPerDay === snapshot.viewMode.pxPerDay
-          ? undefined
-          : snapshot.timeline.scale.pxPerDay,
+      zoom: snapshot.zoom,
       edge: snapshot.timeline.viewportWidth > 0 ? gantt.getVisibleRange().start : undefined,
       ended,
     };

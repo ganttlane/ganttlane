@@ -225,6 +225,7 @@ describe('createChart', () => {
       'selection',
       'strings',
       'timeline',
+      'zoom',
     ]);
     const chart = create();
     chart.gantt.setOptions({ scheduling: { granularity: '1h' } });
