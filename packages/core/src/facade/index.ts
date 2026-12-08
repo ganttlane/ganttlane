@@ -49,5 +49,8 @@ export type {
   UpdateTaskOptions,
   UpdateTaskResult,
   ViewportSize,
+  ZoomOptions,
+  ZoomToFitOptions,
+  ZoomToFitTarget,
   ZoomToOptions,
 } from './types';

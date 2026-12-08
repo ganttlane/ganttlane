@@ -25,11 +25,14 @@ export interface HandleRect {
 
 /** The handles of one bar (see {@link barHandles}). Frozen. */
 export interface BarHandles {
-  /** The start edge's resize zone; `undefined` for milestones and zero-width bars. */
+  /** The start edge's resize zone; `undefined` for milestones and zero-width or widened bars. */
   readonly resizeStart: HandleRect | undefined;
-  /** The end edge's resize zone; `undefined` for milestones and zero-width bars. */
+  /** The end edge's resize zone; `undefined` for milestones and zero-width or widened bars. */
   readonly resizeEnd: HandleRect | undefined;
-  /** The progress handle around the bottom end of the done part; `undefined` for milestones. */
+  /**
+   * The progress handle around the bottom end of the done part; `undefined` for milestones and
+   * widened bars.
+   */
   readonly progress: HandleRect | undefined;
   /** The link handle outside the start edge. */
   readonly linkStart: HandleRect;
@@ -78,6 +81,9 @@ export function resolveHandles(options: HandleOptions = {}): ResolvedHandles {
  * - link handles: circles of radius `link` centred `linkOffset` px outside each edge, at
  *   mid-height.
  *
+ * A widened bar (`BarGeometry.widened`) has link handles only: its edges are not where its dates
+ * are.
+ *
  * @param bar - The bar (`Layout.barAt`, `getBarRect`).
  * @param options - Handle sizes; defaults from `INTERACTION_DEFAULTS.handles`.
  * @returns The frozen handle boxes.
@@ -90,7 +96,8 @@ export function barHandles(bar: BarGeometry, options: HandleOptions = {}): BarHa
   const offset = options.linkOffset ?? defaults.linkOffset;
   const { x, y, width, height } = bar;
   const edge = Math.min(resize, width / 3);
-  const resizable = bar.kind === 'bar' && edge > 0;
+  const sized = bar.kind === 'bar' && bar.widened !== true;
+  const resizable = sized && edge > 0;
   const box = (left: number, top: number, w: number, h: number): HandleRect =>
     Object.freeze({ x: left, y: top, width: w, height: h });
   const circle = (cx: number): HandleRect =>
@@ -98,10 +105,9 @@ export function barHandles(bar: BarGeometry, options: HandleOptions = {}): BarHa
   return Object.freeze({
     resizeStart: resizable ? box(x, y, edge, height) : undefined,
     resizeEnd: resizable ? box(x + width - edge, y, edge, height) : undefined,
-    progress:
-      bar.kind === 'bar'
-        ? box(x + bar.progressWidth - half, y + height - half, 2 * half, 2 * half)
-        : undefined,
+    progress: sized
+      ? box(x + bar.progressWidth - half, y + height - half, 2 * half, 2 * half)
+      : undefined,
     linkStart: circle(x - offset),
     linkEnd: circle(x + width + offset),
   });

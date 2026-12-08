@@ -40,6 +40,7 @@ describe('layout/bars', () => {
       height: 30,
       radius: 3,
       progressWidth: 0,
+      widened: false,
     });
     expect(Object.isFrozen(bar)).toBe(true);
   });
@@ -52,8 +53,9 @@ describe('layout/bars', () => {
     expect(bar.width).toBe(260);
     // The same task in the day view is a quarter of a day wide.
     const narrow = barGeometry(task, row, day)!;
-    expect(narrow.x).toBeCloseTo(16.6667, 4);
-    expect(narrow.width).toBeCloseTo(10.8333, 4);
+    // Whole px: the edges 16.67 and 27.5 are each rounded.
+    expect(narrow.x).toBe(17);
+    expect(narrow.width).toBe(11);
   });
 
   it('FR-ROW-5: bar height and radius follow the options; the bar never outgrows its row', () => {
@@ -123,8 +125,52 @@ describe('layout/bars', () => {
       height: 30,
       radius: 3,
       progressWidth: 0,
+      widened: false,
     });
     expect(barGeometry(milestone, row, day, { barRadius: 99 })!.radius).toBe(15);
+  });
+
+  it('FR-SCALE-13: a task thinner than minBarWidth is drawn that wide and marked widened', () => {
+    // Three hours at 40 px per day are 5 px.
+    const task = model(
+      { start: '2026-03-02T00:00', end: '2026-03-02T03:00', progress: 100 / 3 },
+      '1h',
+    );
+    expect(barGeometry(task, row, day, { minBarWidth: 8 })).toMatchObject({
+      x: 40,
+      width: 8,
+      // The done part is its share of the drawn width: a third of 8.
+      progressWidth: 3,
+      widened: true,
+    });
+    // Exactly as wide as asked, and without the option: as it is.
+    expect(barGeometry(task, row, day, { minBarWidth: 5 })).toMatchObject({
+      width: 5,
+      widened: false,
+    });
+    expect(barGeometry(task, row, day)).toMatchObject({ width: 5, widened: false });
+  });
+
+  it('FR-SCALE-13: a milestone and a zero-length task are never widened', () => {
+    const empty = model({ start: '2026-03-02T10:00', end: '2026-03-02T10:00' }, '1h');
+    expect(barGeometry(empty, row, day, { minBarWidth: 8 })).toMatchObject({
+      width: 0,
+      widened: false,
+    });
+    const milestone = model({ type: 'milestone', start: '2026-03-04' });
+    expect(barGeometry(milestone, row, day, { minBarWidth: 99 })).toMatchObject({
+      width: 30,
+      widened: false,
+    });
+  });
+
+  it('FR-SCALE-13: edges are rounded one by one, so bars that meet in time meet in px', () => {
+    // An hour is 40 / 24 px.
+    const first = model({ start: '2026-03-02T00:00', end: '2026-03-02T05:00' }, '1h');
+    const second = model({ start: '2026-03-02T05:00', end: '2026-03-02T07:00' }, '1h');
+    const left = barGeometry(first, row, day)!;
+    const right = barGeometry(second, row, day)!;
+    expect([left.x, left.width, right.x, right.width]).toEqual([40, 8, 48, 4]);
   });
 
   it('FR-BAR-1: a zero-length task is a bar of width 0', () => {

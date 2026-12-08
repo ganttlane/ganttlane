@@ -4,7 +4,15 @@
  * the invalidation matrix that routes each option to what it invalidates.
  */
 
-import { DEV, isObject, isRecord, isSize, type Issue, shortMessage } from '../shared';
+import {
+  DEV,
+  isFiniteNumber,
+  isObject,
+  isRecord,
+  isSize,
+  type Issue,
+  shortMessage,
+} from '../shared';
 import type { GanttCoreOptions, GanttEventName } from './types';
 import { unknownOption } from './unknown-options';
 
@@ -139,6 +147,7 @@ export type OptionKey = Exclude<keyof GanttCoreOptions, `on${string}`>;
  * | `scroll` | — | — | requests | context (`autoScroll`) | — |
  * | `editing` | — | — | — | context | `editing` |
  * | `selection` | — | — | — | — (read when a click comes) | — |
+ * | `zoom` | — | bars (`minBarWidth`, or the scale changed) | scale | — | `zoom` |
  * | `interaction` | — | — | — | machine recreated | `handles` (when a size changed) |
  * | `history` | — | — | — | — (history settings) | — |
  * | `on*` | — | — | — | — (handlers, O(1)) | — |
@@ -164,6 +173,7 @@ export const OPTION_INVALIDATION: Readonly<Record<OptionKey, readonly OptionTarg
     scroll: ['scroll'],
     editing: ['editing'],
     selection: [],
+    zoom: ['timeline'],
     interaction: ['interaction', 'handles'],
     history: ['history'],
   });
@@ -179,6 +189,7 @@ const GROUPS: ReadonlySet<string> = /* @__PURE__ */ new Set([
   'scroll',
   'selection',
   'interaction',
+  'zoom',
 ]);
 
 /** Numeric fields of `interaction` and `interaction.handles`: finite, `0` or more. */
@@ -214,6 +225,7 @@ const FIELDS: Readonly<Record<string, Readonly<Record<string, readonly unknown[]
   hierarchy: { moveChildren: ['all', 'following', 'none'] },
   editing: { move: ON, resize: ON, progress: ON, links: ON },
   selection: { onClick: OFF, clearOnEmptyClick: OFF, multiple: OFF },
+  zoom: { strict: OFF, wheel: OFF, pinch: OFF },
 };
 
 /** Values that are planned for a later release and not available yet, by option path. */
@@ -327,6 +339,8 @@ function checkOption(key: string, value: unknown, issues: OptionIssue[]): unknow
       return checkHistory(value, issues);
     case 'interaction':
       return isRecord(value) ? checkInteraction(value, issues) : checkGroup(key, value, issues);
+    case 'zoom':
+      return isRecord(value) ? checkZoom(value, issues) : checkGroup(key, value, issues);
     default:
       if (!GROUPS.has(key)) {
         if (DEV && value !== undefined) issues.push(unknownOption(key, value));
@@ -431,6 +445,30 @@ function checkHistory(value: unknown, issues: OptionIssue[]): unknown {
     const message = DEV ? `${show(limit)} is not a whole number, 0 or more, or Infinity` : '';
     issues.push(issue('history.limit', message, limit, 100));
   } else if (limit !== undefined) next.limit = limit;
+  return Object.freeze(next);
+}
+
+/**
+ * The `zoom` group: its flags, the narrowest bar (a whole number, 2 or more: another number is
+ * brought to the nearest such) and the limits of the scale (px per day, above `0`).
+ */
+function checkZoom(
+  value: Readonly<Record<string, unknown>>,
+  issues: OptionIssue[],
+): Readonly<Record<string, unknown>> {
+  const next: Record<string, unknown> = { ...checkFields('zoom', value, issues) };
+  for (const field of ['minBarWidth', 'min', 'max']) {
+    const given = next[field];
+    if (given === undefined) continue;
+    const number = isFiniteNumber(given) ? given : undefined;
+    const bar = field === 'minBarWidth';
+    const usable =
+      number === undefined || (bar ? Math.max(Math.round(number), 2) : number > 0 && number);
+    if (usable === given) continue;
+    next[field] = typeof usable === 'number' ? usable : undefined;
+    const message = !DEV ? '' : bar ? 'is not a whole number, 2 or more' : 'is not above 0';
+    report(issues, `zoom.${field}`, message, given, next[field]);
+  }
   return Object.freeze(next);
 }
 

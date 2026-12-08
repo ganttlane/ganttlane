@@ -355,5 +355,8 @@ export type {
   WorkingDayRule,
   WorkingDaySearchOptions,
   ZoomAnchor,
+  ZoomOptions,
+  ZoomToFitOptions,
+  ZoomToFitTarget,
   ZoomToOptions,
 } from '@ganttlane/core';

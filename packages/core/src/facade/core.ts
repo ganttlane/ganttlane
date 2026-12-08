@@ -64,7 +64,14 @@ import {
   type TaskSpan,
 } from '../model';
 import { progressToDate } from '../progress';
-import { createTimeScale, type TimeRange, type TimeScale, type ViewMode } from '../scale';
+import {
+  createTimeScale,
+  MIN_BAR_WIDTH,
+  type TimeRange,
+  type TimeScale,
+  type ViewMode,
+  zoomLevel,
+} from '../scale';
 import {
   type ChangeSet,
   type ChangeSetIssue,
@@ -160,6 +167,8 @@ import type {
   UpdateTaskOptions,
   UpdateTaskResult,
   ViewportSize,
+  ZoomToFitOptions,
+  ZoomToFitTarget,
   ZoomToOptions,
 } from './types';
 
@@ -181,7 +190,10 @@ interface Synced {
   readonly now: (() => DateInput) | undefined;
 }
 
-/** A rebase asked for by `setViewMode` or `zoomTo`, carried out by the next timeline sync. */
+/**
+ * A rebase asked for by `setViewMode`, `zoomTo` or `zoomToFit`, carried out by the next timeline
+ * sync.
+ */
 interface PendingRebase {
   readonly reason: 'view-mode' | 'zoom';
   /** Viewport x of the date kept in place; default the centre. */
@@ -209,8 +221,8 @@ interface RequestInput {
 }
 
 /**
- * A scroll the application asked for (`scrollToDate`, `scrollToToday`, `scrollToTask`, `scrollTo`)
- * before the chart had a width to place it on. `'today'` is read when it is performed.
+ * A scroll the application asked for (`scrollToDate`, `scrollToToday`, `scrollToTask`, `scrollTo`,
+ * `zoomToFit`) before the chart had a width to place it on. `'today'` is read when it is performed.
  */
 type ScrollIntent =
   | { readonly kind: 'position'; readonly options: ScrollToPosition }
@@ -223,6 +235,11 @@ type ScrollIntent =
       readonly kind: 'task';
       readonly id: TaskId;
       readonly options: ScrollToTaskOptions | undefined;
+    }
+  | {
+      readonly kind: 'fit';
+      readonly target: ZoomToFitTarget | undefined;
+      readonly options: ZoomToFitOptions | undefined;
     };
 
 const NO_SELECTION: GanttSelection = /* @__PURE__ */ Object.freeze({
@@ -278,6 +295,7 @@ const BEHAVIORS: ReadonlySet<unknown> = /* @__PURE__ */ new Set(['smooth', 'inst
  * | `scroll` | scroll options / interaction context only |
  * | `editing` | the snapshot's `editing` part and the interaction context only |
  * | `selection` | nothing: it is read when a click comes |
+ * | `zoom` | the scale when the zoom level moves, rebased around the centre; bars (`minBarWidth`) |
  * | `interaction` | the interaction machine is recreated (a gesture in progress is cancelled); the snapshot's `handles` part when a size changed |
  * | `history` | `history.configure` only |
  * | `on*` | the handler only, O(1): no model, no layout, no new snapshot |
@@ -304,8 +322,9 @@ const BEHAVIORS: ReadonlySet<unknown> = /* @__PURE__ */ new Set(['smooth', 'inst
  * (`send`); the facade applies previews, commits, link creation, clicks and range growth itself
  * and returns the effects left to the renderer. Scrolls the facade wants (initial scroll,
  * `scrollTo*`, view mode switches, zoom, a range re-resolved for new data) are
- * {@link ScrollRequest}s, returned and kept in the snapshot. A `scrollTo*` call made before the
- * first width is kept (the latest wins) and performed by the mount instead of `scroll.initial`.
+ * {@link ScrollRequest}s, returned and kept in the snapshot. A `scrollTo*` or `zoomToFit` call made
+ * before the first width is kept (the latest wins) and performed by the mount instead of
+ * `scroll.initial`.
  * The renderer's input methods (`setViewport`, `scroll`, `send`, `refreshNow`) do not throw
  * after they changed the chart: what listeners threw reaches `error` listeners, or the host's
  * unhandled-rejection channel, so that the result the renderer needs is never lost with it. A
@@ -398,6 +417,11 @@ export function createGanttCore<TData = unknown>(
   let synced: Synced | undefined;
   let zoom: { readonly viewMode: ViewMode; readonly pxPerDay: number } | undefined;
   let rebase: PendingRebase | undefined;
+  /**
+   * The offset the last zoom asked for. Scrollers report whole pixels: taken as they are, the date
+   * under the pointer would drift a little with every step of a zoom gesture.
+   */
+  let zoomedLeft = 0;
   let selection = NO_SELECTION;
   let pruned: readonly unknown[] = [];
   let autoScroll = 0;
@@ -449,8 +473,13 @@ export function createGanttCore<TData = unknown>(
       scale: TimeScale,
       barHeight: number,
       barRadius: number,
-    ): Layout => createLayout({ rows, tasks: lookupOf(model, draft), scale, barHeight, barRadius }),
+      minBarWidth: number,
+    ): Layout => {
+      const tasks = lookupOf(model, draft);
+      return createLayout({ rows, tasks, scale, barHeight, barRadius, minBarWidth });
+    },
   );
+  const levelOf = memoize(zoomLevel);
   const windowOf = memoize(visibleWindowOf);
   const headerOf = memoize((scale: TimeScale, locale: string) =>
     Object.freeze({ scale, adapter, locale }),
@@ -559,7 +588,15 @@ export function createGanttCore<TData = unknown>(
     const { options: sizes } = layoutSettings(state);
     const { model } = state.derived;
     const { scale } = timelineNow();
-    return barsOf(rowsOf(state), model, state.draft, scale, sizes.barHeight, sizes.barRadius);
+    return barsOf(
+      rowsOf(state),
+      model,
+      state.draft,
+      scale,
+      sizes.barHeight,
+      sizes.barRadius,
+      current.zoom?.minBarWidth ?? MIN_BAR_WIDTH,
+    );
   };
   const timelineSettings = (state: StoreState<TData>): ResolvedTimelineOptions =>
     timelineSettingsOf(current.timeline, viewModeOf(state), current.dates?.endInclusive).options;
@@ -862,6 +899,7 @@ export function createGanttCore<TData = unknown>(
       viewMode: viewModeOf(state),
       timeline: shown,
       contentWidth: scale.durationToPx(range.end - range.start),
+      zoom: zoom?.pxPerDay,
       scrollTop,
       viewportHeight,
       header: headerOf(scale, current.locale ?? 'en'),
@@ -972,7 +1010,9 @@ export function createGanttCore<TData = unknown>(
     const { model } = state.derived;
     const viewMode = viewModeOf(state);
     if (zoom !== undefined && zoom.viewMode !== viewMode) zoom = undefined;
-    const pxPerDay = zoom?.pxPerDay ?? viewMode.pxPerDay;
+    // The scale is always a zoom level: what the snap or the `zoom` options change moves it.
+    const wanted = zoom?.pxPerDay ?? viewMode.pxPerDay;
+    const pxPerDay = levelOf(wanted, 0, state.derived.snap.snap, current.zoom);
     const settings = timelineSettings(state);
     const direction = current.direction ?? 'ltr';
     const now = current.now;
@@ -1013,6 +1053,7 @@ export function createGanttCore<TData = unknown>(
     }
     const scaled = last.viewMode !== viewMode || last.pxPerDay !== pxPerDay;
     const reason = syncReason(last, scaled, planned, {
+      viewMode,
       settings,
       direction,
       now,
@@ -1022,7 +1063,9 @@ export function createGanttCore<TData = unknown>(
     let range = resolved;
     if (infinite !== undefined)
       range = reason === 'data' ? previous.range : cover(previous.range, resolved);
-    let next = rebaseTimeline(previous, {
+    const zooming = planned?.reason === 'zoom';
+    const exact = zooming && Math.abs(previous.scrollLeft - zoomedLeft) < 1;
+    let next = rebaseTimeline(exact ? withScrollLeft(previous, zoomedLeft) : previous, {
       range,
       pxPerDay,
       anchorX: scaled ? (planned?.anchorX ?? previous.viewportWidth / 2) : 0,
@@ -1044,6 +1087,7 @@ export function createGanttCore<TData = unknown>(
       settle(extension);
     }
     const shown = timelineNow();
+    if (zooming) zoomedLeft = shown.scrollLeft;
     if (shown.range.start !== previous.range.start || shown.range.end !== previous.range.end) {
       queueRange(shown.range, reason);
     }
@@ -1615,6 +1659,13 @@ export function createGanttCore<TData = unknown>(
         return scrollRequest === made ? undefined : scrollRequest;
       });
     },
+    zoomToFit: (
+      target?: ZoomToFitTarget,
+      fitOptions?: ZoomToFitOptions,
+    ): ScrollRequest | undefined => {
+      if (destroyed) return undefined;
+      return perform({ kind: 'fit', target, options: fitOptions });
+    },
     scrollToDate: (
       date: DateInput,
       scrollOptions?: ScrollToDateOptions,
@@ -1827,11 +1878,12 @@ export function createGanttCore<TData = unknown>(
    * settling moved the offset.
    */
   function mount(): ScrollRequest | undefined {
-    mounted = true;
     // A scroll the application asked for before the chart had a width takes the place of
-    // `scroll.initial`, unless it cannot be placed (a task that is not there).
+    // `scroll.initial`, unless it cannot be placed (a task that is not there). Planned before the
+    // chart counts as mounted: a fit then re-resolves the timeline without a request of its own.
     const plan = intent === undefined ? undefined : planIntent(intent);
     intent = undefined;
+    mounted = true;
     if (plan?.change !== undefined) adopt(plan.change);
     if (plan?.scrollLeft !== undefined) timeline = withScrollLeft(timelineNow(), plan.scrollLeft);
     const placed = plan?.scrollLeft !== undefined || placeInitial();
@@ -1861,11 +1913,16 @@ export function createGanttCore<TData = unknown>(
       const plan = planIntent(want);
       if (plan?.scrollLeft === undefined && plan?.scrollTop === undefined) return undefined;
       const chosen = isRecord(want.options) ? want.options : {};
-      return scrollBy(plan, behaviorOf(chosen.behavior, scrollSettings().behavior));
+      // A fit changes the scale at once, so it does not glide unless asked to.
+      const fallback = want.kind === 'fit' ? 'instant' : scrollSettings().behavior;
+      return scrollBy(plan, behaviorOf(chosen.behavior, fallback));
     });
   }
 
-  /** Where a {@link ScrollIntent} goes on the timeline now; `undefined` for a task that is not there. */
+  /**
+   * Where a {@link ScrollIntent} goes on the timeline now; `undefined` for a task that is not
+   * there and for nothing to fit.
+   */
   function planIntent(want: ScrollIntent): IntentPlan | undefined {
     const settings = scrollSettings();
     const given = isRecord(want.options) ? want.options : {};
@@ -1882,6 +1939,7 @@ export function createGanttCore<TData = unknown>(
         jump: false,
       };
     }
+    if (want.kind === 'fit') return planFit(want.target);
     if (want.kind === 'date') {
       return planScrollTo(want.t === 'today' ? readNow() : want.t, timelineNow(), {
         align: alignOf(given.align, settings.align),
@@ -1909,6 +1967,50 @@ export function createGanttCore<TData = unknown>(
       scrollLeft: stays(align, plan.scrollLeft, shown.scrollLeft) ? undefined : plan.scrollLeft,
       scrollTop: stays(alignY, plan.scrollTop, scrollTop) ? undefined : plan.scrollTop,
     };
+  }
+
+  /**
+   * Zooms to the highest level that shows the target whole, a day at least, then plans the scroll
+   * that centres it.
+   */
+  function planFit(target: unknown): IntentPlan | undefined {
+    const state = store.getSnapshot();
+    const span = fitSpan(state, target);
+    const { viewportWidth } = timelineNow();
+    if (span === undefined || viewportWidth === 0) return undefined;
+    const fitting = (viewportWidth * DAY) / Math.max(span.end - span.start, DAY);
+    const pxPerDay = zoomLevel(fitting, -1, state.derived.snap.snap, current.zoom);
+    zoom = { viewMode: viewModeOf(state), pxPerDay };
+    rebase = { reason: 'zoom', anchorX: undefined, reset: false };
+    syncTimeline(state);
+    rebase = undefined;
+    return planScrollTo(span, timelineNow(), {
+      align: 'center',
+      infinite: policy(state) ?? false,
+    });
+  }
+
+  /** What `zoomToFit` shows: the given range, or what the given (or all) tasks cover. */
+  function fitSpan(state: StoreState<TData>, target: unknown): TimeRange | undefined {
+    if (target !== undefined && !Array.isArray(target)) {
+      // Read like `timeline.range`.
+      const input = { range: target } as GanttCoreOptions['timeline'];
+      const context = { endInclusive: current.dates?.endInclusive };
+      return resolveTimelineOptions(input, context).options.range;
+    }
+    const { model } = state.derived;
+    const tasks = lookupOf(model, state.draft);
+    const ids = (target as readonly TaskId[] | undefined) ?? model.tasks.map((task) => task.id);
+    let start = Infinity;
+    let end = -Infinity;
+    for (const id of ids) {
+      const span = tasks.get(id)?.span;
+      if (span === undefined) continue;
+      start = Math.min(start, span.start);
+      end = Math.max(end, span.endExclusive);
+    }
+    if (start > end) return undefined;
+    return { start: asDateTimeMs(start), end: asDateTimeMs(end) };
   }
 
   function expandAncestors(id: TaskId): void {
@@ -1984,18 +2086,20 @@ function spansOf(model: NormalizedModel): readonly (TaskSpan | undefined)[] {
 }
 
 /**
- * Why the timeline is re-derived: a new scale (`'view-mode'`, or `'zoom'` from `zoomTo`), new
- * timeline options, `now`, `direction` or model options (`'options'`, also when the data changed
- * with them), else new data.
+ * Why the timeline is re-derived: a new view mode (`'view-mode'`) or a zoom (`'zoom'`), new
+ * options (`'options'`: the timeline's, `now`, `direction`, the model's, or those that move the
+ * zoom level; also when the data changed with them), else new data.
  */
 function syncReason(
   last: Synced,
   scaled: boolean,
   planned: PendingRebase | undefined,
-  next: Pick<Synced, 'settings' | 'direction' | 'now' | 'modelOptions'>,
+  next: Pick<Synced, 'viewMode' | 'settings' | 'direction' | 'now' | 'modelOptions'>,
 ): SyncReason {
-  if (scaled) return planned?.reason ?? 'view-mode';
+  if (scaled && planned !== undefined) return planned.reason;
+  if (last.viewMode !== next.viewMode) return 'view-mode';
   const options =
+    scaled ||
     last.settings !== next.settings ||
     last.direction !== next.direction ||
     last.now !== next.now ||

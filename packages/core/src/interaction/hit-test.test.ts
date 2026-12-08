@@ -55,6 +55,32 @@ function text(target: HitTarget): string {
   }
 }
 
+describe('widened bars', () => {
+  it('FR-SCALE-13: a widened bar has link handles but no resize or progress handle', () => {
+    const model = normalizeModel(
+      { tasks: [{ id: 'w', name: 'W', start: '2026-03-02T00:00', end: '2026-03-02T03:00' }] },
+      { calendar, granularity: '1h' },
+    );
+    const parsed = parseDateInput('2026-03-01');
+    if (!parsed.ok) throw new Error(parsed.issue.message);
+    const scale = createTimeScale({ origin: parsed.value.value, pxPerDay: 40 });
+    const rows = layoutRows(visibleRows(buildHierarchy(model), 'all'));
+    const widened = createLayout({ rows, tasks: model.taskById, scale, minBarWidth: 12 });
+    const bar = widened.getBarRect('w')!;
+    expect(bar).toMatchObject({ x: 40, width: 12, widened: true });
+    const handles = barHandles(bar);
+    expect(handles.resizeStart).toBeUndefined();
+    expect(handles.resizeEnd).toBeUndefined();
+    expect(handles.progress).toBeUndefined();
+    expect(handles.linkEnd).toBeDefined();
+    // Both edges and the bottom, where the progress handle would be, are the body.
+    for (const x of [40, 46, 51.5]) {
+      expect(text(hitTest({ x, y: 24 }, { layout: widened })), `${x}`).toBe('w:body');
+    }
+    expect(text(hitTest({ x: 40, y: 38 }, { layout: widened }))).toBe('w:body');
+  });
+});
+
 describe('hitTest', () => {
   const cases: readonly (readonly [string, number, number, string])[] = [
     ['the body', 140, 24, 'a:body'],

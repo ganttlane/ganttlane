@@ -158,6 +158,9 @@ export type {
   UpdateTaskOptions,
   UpdateTaskResult,
   ViewportSize,
+  ZoomOptions,
+  ZoomToFitOptions,
+  ZoomToFitTarget,
   ZoomToOptions,
 } from './facade';
 export { createGanttCore } from './facade';

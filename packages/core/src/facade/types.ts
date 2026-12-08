@@ -403,6 +403,8 @@ export type GanttCoreOptions<TData = unknown> = GanttHandlers<TData> & {
   readonly editing?: EditingOption | undefined;
   /** What a click selects; by default nothing, only `select` does. */
   readonly selection?: SelectionOptions | undefined;
+  /** The limits of the scale, the narrowest bar and the zoom gestures. */
+  readonly zoom?: ZoomOptions | undefined;
   /** Undo / redo; off by default. */
   readonly history?: HistoryOption | undefined;
   /** The timeline range and the infinite timeline; `infinite` is off by default. */
@@ -419,8 +421,8 @@ export type GanttCoreOptions<TData = unknown> = GanttHandlers<TData> & {
  *   `tasks` has none and the types do not allow `undefined` for it: untyped code gets an
  *   `invalid-option` issue, and the chart is emptied;
  * - the groups (`calendar`, `dates`, `scheduling`, `hierarchy`, `layout`, `timeline`, `scroll`,
- *   `selection`, `interaction`) are merged one level deep: a field you give replaces that field, one you
- *   leave out keeps its value, and one given with `undefined` returns to its default.
+ *   `selection`, `interaction`, `zoom`) are merged one level deep: a field you give replaces that
+ *   field, one you leave out keeps its value, and one given with `undefined` returns to its default.
  *   `undefined` for a whole group puts all of its fields back;
  * - objects nested in a group are replaced whole, not merged (a field you leave out is back to
  *   its default): `scheduling.skipNonWorkingDays`, `scheduling.snap`, `timeline.range`,
@@ -507,7 +509,8 @@ export type ScrollBehaviorOption = 'smooth' | 'instant' | 'auto';
 
 /**
  * Why the facade asks the renderer to scroll: the initial scroll at mount, a `scrollTo*` call, a
- * view mode switch or zoom that keeps an anchor date in place, a range re-resolved for new data
+ * view mode switch or zoom that keeps an anchor date in place (`zoomToFit` then asks for its own
+ * `'scroll-to'`), a range re-resolved for new data
  * or new options (the left edge date kept), the infinite timeline settled for a new viewport
  * width, or the range grown under a dragged bar.
  */
@@ -603,6 +606,58 @@ export interface SelectionOptions {
   readonly multiple?: boolean | undefined;
 }
 
+/**
+ * The `zoom` option.
+ *
+ * The scale (`pxPerDay`) only takes **zoom levels**: values at which every snap step (`move`,
+ * `resize`, `progress`) is a whole number of px, or one px is a whole number of steps, so the same
+ * drag always moves a task by the same number of steps. A step of months, quarters or years counts
+ * in days, and a step that is off counts as `scheduling.granularity`. Every scale follows this: the
+ * view mode's own `pxPerDay`, `zoomTo`, `zoomToFit` and the gestures; `snapshot.timeline.scale`
+ * tells the one in use.
+ */
+export interface ZoomOptions {
+  /**
+   * `true`: one data step (`scheduling.granularity`) is a whole number of px, at least
+   * `minBarWidth`, so every bar is drawn exactly. The scale cannot go below that: with a data step
+   * of a day it stays at `minBarWidth` px per day or more. Default `false`.
+   */
+  readonly strict?: boolean | undefined;
+  /**
+   * The narrowest bar of a task that takes time, in px: a whole number, 2 or more; default `4`.
+   * A shorter bar is drawn this wide and has no resize or progress handle until the zoom makes it
+   * wide enough; it still moves, is selected and linked, and `nudge` changes its edges.
+   */
+  readonly minBarWidth?: number | undefined;
+  /** The lowest scale in px per day; the lowest zoom level not below it is the limit. */
+  readonly min?: number | undefined;
+  /**
+   * The highest scale in px per day; the highest zoom level not above it is the limit. `min` wins
+   * over it.
+   */
+  readonly max?: number | undefined;
+  /**
+   * Renderers: Ctrl + wheel zooms around the pointer, and so does a pinch on a trackpad, which
+   * browsers send as that. The page itself then does not zoom over the chart. Default `false`.
+   */
+  readonly wheel?: boolean | undefined;
+  /** Renderers: a pinch with two fingers on a touch screen zooms the chart. Default `false`. */
+  readonly pinch?: boolean | undefined;
+}
+
+/**
+ * What `zoomToFit` shows: the tasks of a list of ids, or a range of dates. `end` is read like a
+ * task's `end` (a date-only value is the last day with `dates.endInclusive`).
+ */
+export type ZoomToFitTarget =
+  readonly TaskId[] | { readonly start: DateInput; readonly end: DateInput };
+
+/** Options of `zoomToFit`. */
+export interface ZoomToFitOptions {
+  /** How to scroll to the fitted span; default `'instant'`, as the scale changes at once. */
+  readonly behavior?: ScrollBehaviorOption | undefined;
+}
+
 /** Options of `setViewMode`. */
 export interface SetViewModeOptions {
   /**
@@ -683,6 +738,11 @@ export interface GanttSnapshot<TData = unknown> {
   readonly viewMode: ViewMode;
   /** Range, scale (origin `range.start`, zoom applied), scroll offset and viewport width. */
   readonly timeline: TimelineState;
+  /**
+   * The scale in px per day asked for by `zoomTo` or `zoomToFit`, `undefined` while the view mode
+   * sets it. The scale in use is the nearest zoom level to it (`timeline.scale.pxPerDay`).
+   */
+  readonly zoom: number | undefined;
   /** Width of the scrolled content: the range on the scale, in px. */
   readonly contentWidth: number;
   /** Vertical scroll offset in body px. */
@@ -801,8 +861,23 @@ export interface GanttCore<TData = unknown> {
   readonly setOptions: (options: GanttCoreOptionsPatch<TData>) => readonly Issue[];
   /** Switches the view mode; the returned request keeps or resets the scroll. */
   readonly setViewMode: (id: string, options?: SetViewModeOptions) => ScrollRequest | undefined;
-  /** Sets the zoom level of the current view mode, keeping the anchor date in place. */
+  /**
+   * Sets the scale of the current view mode in px per day, keeping the anchor date in place. The
+   * scale lands on the nearest zoom level within `zoom.min` and `zoom.max` ({@link ZoomOptions});
+   * `setViewMode` returns to the view mode's own. `undefined` when the scale does not change.
+   */
   readonly zoomTo: (pxPerDay: number, options?: ZoomToOptions) => ScrollRequest | undefined;
+  /**
+   * Zooms and scrolls so that all tasks, the given tasks or the given range fill the viewport,
+   * centred, at the highest zoom level that shows them whole. A span shorter than a day is fitted
+   * as a day, and `zoom.min` and `zoom.max` still apply, so a span can stay wider or narrower than
+   * the viewport. Before the viewport is known the call is kept like `scrollToDate`. `undefined`
+   * when there is nothing to fit (no task with dates, an unreadable range) or to scroll.
+   */
+  readonly zoomToFit: (
+    target?: ZoomToFitTarget,
+    options?: ZoomToFitOptions,
+  ) => ScrollRequest | undefined;
   /**
    * Scrolls a date into view; the infinite timeline grows first.
    * `undefined` for an unreadable date, and before the viewport is known (the first non-zero

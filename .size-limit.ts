@@ -29,7 +29,8 @@ import type { SizeLimitConfig } from 'size-limit';
  * The limits of the core, dom, the `<Gantt>` entry, the stylesheets and the script-tag file leave
  * room for the steps left before 1.0 (ADR-038). Until then they only stop a runaway: each step has
  * a ceiling of its own in the plan and stops at it. Plan step 7.15 brings them down to the sizes
- * measured then plus a small margin.
+ * measured then plus a small margin. The three core limits went up once more for the zoom model of
+ * plan step 7.1 (ADR-039), by the owner's decision.
  */
 const REACT_EXTERNALS = ['react', 'react-dom'];
 
@@ -37,14 +38,14 @@ const config: SizeLimitConfig = [
   {
     name: '@ganttlane/core',
     path: 'packages/core/dist/index.js',
-    limit: '63.3 kB',
+    limit: '63.9 kB',
     gzip: true,
   },
   {
     name: '@ganttlane/core: createGanttCore only',
     path: 'packages/core/dist/index.js',
     import: '{ createGanttCore }',
-    limit: '59.8 kB',
+    limit: '60.4 kB',
     gzip: true,
   },
   // Single utilities (plan step 6.2, ADR-019): what an app pays for importing one function of the
@@ -97,7 +98,7 @@ const config: SizeLimitConfig = [
   {
     name: '@ganttlane/core development build (export condition `development`)',
     path: 'packages/core/dist/index.development.js',
-    limit: '68.5 kB',
+    limit: '69.1 kB',
     gzip: true,
   },
   // Subpaths of their own (plan step 7.6): what an app pays for them, valibot included (schema

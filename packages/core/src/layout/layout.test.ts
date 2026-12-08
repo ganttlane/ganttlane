@@ -45,6 +45,7 @@ describe('layout/layout', () => {
       height: 30,
       radius: 3,
       progressWidth: 0,
+      widened: false,
     });
     expect(layout.getBarRect('phase')).toMatchObject({ x: 40, width: 480, progressWidth: 240 });
     expect(layout.getBarRect('gate')).toMatchObject({ kind: 'milestone', x: 8 * 40 - 15 });

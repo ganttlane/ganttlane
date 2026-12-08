@@ -29,6 +29,8 @@ export interface LayoutInput {
   readonly barHeight?: number | undefined;
   /** Corner radius before the per-bar clamp, in pixels. Default 3. */
   readonly barRadius?: number | undefined;
+  /** The narrowest bar of a task that takes time (`barGeometry`). Default `0`. */
+  readonly minBarWidth?: number | undefined;
 }
 
 /**
@@ -75,7 +77,8 @@ export interface Layout {
  */
 export function createLayout(input: LayoutInput): Layout {
   const { rows, tasks, scale } = input;
-  const options = { barHeight: input.barHeight, barRadius: input.barRadius };
+  const { barHeight, barRadius, minBarWidth } = input;
+  const options = { barHeight, barRadius, minBarWidth };
   // `null`: the row has no bar; a hole: not computed yet.
   const cache: (BarGeometry | null | undefined)[] = [];
   const barAt = (index: number): BarGeometry | undefined => {

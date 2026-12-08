@@ -107,15 +107,18 @@ export function createTimeScale(options: TimeScaleOptions): TimeScale {
 }
 
 function buildScale(origin: DateTimeMs, pxPerDay: number, direction: ScaleDirection): TimeScale {
-  const pxPerMs = pxPerDay / DAY;
+  // Multiplied before divided: a whole number of px stays whole (`t * (pxPerDay / DAY)` does not
+  // at 96 or 384 px per day).
+  const toX = (ms: number): number => (ms * pxPerDay) / DAY;
+  const toMs = (x: number): number => (x * DAY) / pxPerDay;
   return Object.freeze({
     origin,
     pxPerDay,
     direction,
-    dateToX: (t: DateTimeMs): number => (t - origin) * pxPerMs,
-    xToDate: (x: number): DateTimeMs => asDateTimeMs(wholeMs(origin + x / pxPerMs)),
-    durationToPx: (ms: number): number => ms * pxPerMs,
-    pxToDuration: (px: number): number => wholeMs(px / pxPerMs),
+    dateToX: (t: DateTimeMs): number => toX(t - origin),
+    xToDate: (x: number): DateTimeMs => asDateTimeMs(wholeMs(origin + toMs(x))),
+    durationToPx: toX,
+    pxToDuration: (px: number): number => wholeMs(toMs(px)),
     zoom: (nextPxPerDay: number, anchor: ZoomAnchor): TimeScale => {
       const next = checkPxPerDay(nextPxPerDay);
       const x: unknown = anchor.x;
@@ -124,8 +127,8 @@ function buildScale(origin: DateTimeMs, pxPerDay: number, direction: ScaleDirect
       }
       // Keep the date the caller sees under the anchor (whole ms) under it; the origin stays a
       // whole ms, which moves the anchor by at most half a millisecond.
-      const anchorDate = wholeMs(origin + x / pxPerMs);
-      return buildScale(asDateTimeMs(wholeMs(anchorDate - x / (next / DAY))), next, direction);
+      const anchorDate = wholeMs(origin + toMs(x));
+      return buildScale(asDateTimeMs(wholeMs(anchorDate - (x * DAY) / next)), next, direction);
     },
   });
 }

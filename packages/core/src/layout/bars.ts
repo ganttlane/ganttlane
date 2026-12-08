@@ -43,11 +43,17 @@ export interface BarOptions {
   readonly barHeight?: number | undefined;
   /** Corner radius before the clamp. Default 3. */
   readonly barRadius?: number | undefined;
+  /**
+   * The narrowest bar of a task that takes time: a shorter one is drawn this wide from its start
+   * and marked `widened`. Default `0`, no bar is widened (a chart passes `zoom.minBarWidth`).
+   */
+  readonly minBarWidth?: number | undefined;
 }
 
 /**
  * Where a bar lies, in body pixels (`y = 0` at the top of the first row, `x` in time scale
- * pixels). Values are unrounded floats: snapping to device pixels is the renderer's job. Frozen.
+ * pixels). The start, the end and the done part are each rounded to a whole pixel, so what is
+ * drawn is exactly what is hit tested. Frozen.
  *
  * For a milestone, `x … x + width` and `y … y + height` are the bounding box of the diamond: a
  * square of `barHeight` centred on the start, whose corners touch the middle of each side.
@@ -63,7 +69,10 @@ export interface BarGeometry {
   readonly x: number;
   /** Top edge: the bar is centred vertically in its row. */
   readonly y: number;
-  /** Width, `0` or more: from start to `endExclusive`; a milestone's box is `height` wide. */
+  /**
+   * Width, `0` or more: from start to `endExclusive`, `minBarWidth` for a widened bar; a
+   * milestone's box is `height` wide.
+   */
   readonly width: number;
   /** Height: `barHeight`, at most the row height. */
   readonly height: number;
@@ -71,14 +80,22 @@ export interface BarGeometry {
   readonly radius: number;
   /** Width of the done part from `x`, `0 … width`; always `0` for a milestone. */
   readonly progressWidth: number;
+  /**
+   * The bar is drawn wider than its time (`minBarWidth`). Its edges are not where its dates are,
+   * so it has no resize or progress handle until it is wide enough.
+   */
+  readonly widened?: boolean | undefined;
 }
 
 /**
  * The geometry of a task's bar in its row. Pure; the result is
  * frozen.
  *
- * - The bar runs from `scale.dateToX(start)` to `scale.dateToX(endExclusive)`, centred
- *   vertically in the row; a zero-length task (not a milestone) is a bar of width `0`.
+ * - The bar runs from `scale.dateToX(start)` to `scale.dateToX(endExclusive)`, each rounded to a
+ *   whole pixel, centred vertically in the row; a zero-length task (not a milestone) is a bar of
+ *   width `0`.
+ * - A task that takes time but less than `minBarWidth` px is `minBarWidth` wide from its start,
+ *   and its done part is the same share of that.
  * - `radius` is `barRadius` clamped to half the height and half the width, so a narrow bar
  *   stays a valid rounded rectangle.
  * - `progressWidth` reaches `span.progressDate`, clamped to the bar.
@@ -88,7 +105,7 @@ export interface BarGeometry {
  * @param task - The task's kind and span (`TaskModel`, or a draft-overlaid copy).
  * @param row - The task's row metrics (`RowLayout.rowOf`).
  * @param scale - The time scale.
- * @param options - Bar height and corner radius; defaults from `LAYOUT_DEFAULTS`.
+ * @param options - Bar height and corner radius (defaults from `LAYOUT_DEFAULTS`), narrowest bar.
  * @returns The frozen geometry, or `undefined` without a bar.
  *
  * @example
@@ -107,11 +124,20 @@ export function barGeometry(
   const height = Math.min(options.barHeight ?? LAYOUT_DEFAULTS.barHeight, row.height);
   const radius = options.barRadius ?? LAYOUT_DEFAULTS.barRadius;
   const y = row.y + (row.height - height) / 2;
-  const start = scale.dateToX(span.start);
+  // `+ 0`: never `-0`.
+  const edge = (t: DateTimeMs): number => Math.round(scale.dateToX(t)) + 0;
+  const start = edge(span.start);
   const milestone = task.type === 'milestone';
   const x = milestone ? start - height / 2 : start;
-  const width = milestone ? height : Math.max(scale.dateToX(span.endExclusive) - start, 0);
-  const done = milestone ? 0 : scale.dateToX(span.progressDate) - start;
+  const length = span.endExclusive - span.start;
+  const least = options.minBarWidth ?? 0;
+  const widened = !milestone && length > 0 && scale.durationToPx(length) < least;
+  const width = milestone ? height : widened ? least : Math.max(edge(span.endExclusive) - start, 0);
+  const done = milestone
+    ? 0
+    : widened
+      ? Math.round((least * (span.progressDate - span.start)) / length)
+      : edge(span.progressDate) - start;
   return Object.freeze({
     id: row.id,
     rowIndex: row.index,
@@ -122,5 +148,6 @@ export function barGeometry(
     height,
     radius: Math.max(Math.min(radius, height / 2, width / 2), 0),
     progressWidth: Math.min(Math.max(done, 0), width),
+    widened,
   });
 }
