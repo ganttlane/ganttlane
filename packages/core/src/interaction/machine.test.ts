@@ -277,6 +277,9 @@ class Harness {
         return centre(handles.linkStart);
       case 'link-end':
         return centre(handles.linkEnd);
+      case 'label':
+        // A renderer's label beside the bar: only an explicit target says so (`label` below).
+        return { x: bar.x + bar.width + 30, y: mid };
     }
   }
 
@@ -293,6 +296,11 @@ class Harness {
     >[];
   }
 }
+
+/** What a renderer sends over the label it drew beside a bar. */
+const label = (id: TaskId): Partial<PointerInput> => ({
+  target: { kind: 'task', id, part: 'label' },
+});
 
 function targetText(target: HitTarget): string {
   switch (target.kind) {
@@ -1625,6 +1633,64 @@ describe('createInteraction: anchoring, autoscroll and extension (FR-EDIT-6, FR-
     h.retime(planExtension(h.ctx.timeline)!);
     expect(h.ctx.timeline.scale.xToDate(h.vx + h.ctx.timeline.scrollLeft)).toBe(before);
     expect(h.of('preview')).toHaveLength(1);
+  });
+});
+
+describe('createInteraction: a label beside the bar (FR-BAR-1)', () => {
+  run([
+    {
+      name: 'FR-BAR-1, FR-EDIT-3: a click on a label is a click on the task',
+      setup: { tasks: [A] },
+      script: (h) => h.click(h.on('a', 'label'), label('a')),
+      expected: ['click task:a:label'],
+    },
+    {
+      name: 'FR-BAR-1, FR-EDIT-3: a click on the label and one on the bar are a double click',
+      setup: { tasks: [A] },
+      options: { doubleClickDistance: 500 },
+      script: (h) => h.click(h.on('a', 'label'), label('a')).click(h.on('a')),
+      expected: ['click task:a:label', 'click task:a:body', 'double-click task:a:body'],
+    },
+    {
+      name: 'FR-BAR-1: a drag from a label neither moves the bar nor is a click or a refusal',
+      setup: { tasks: [A] },
+      script: (h) => h.drag(h.on('a', 'label'), 80, label('a')),
+      expected: [],
+    },
+    {
+      name: 'FR-BAR-1: a drag from the label of a locked task is not refused either',
+      setup: { tasks: [{ ...A, locked: true }] },
+      script: (h) => h.drag(h.on('a', 'label'), 80, label('a')),
+      expected: [],
+    },
+    {
+      name: 'FR-BAR-1, FR-LINK-4: a label is no target of a link: the release there cancels',
+      setup: { tasks: [A, B] },
+      script: (h) =>
+        h
+          .click(h.on('a', 'link-end'))
+          .moveTo(h.on('b', 'label'), label('b'))
+          .click(h.on('b', 'label'), label('b')),
+      expected: ['link-preview a→·', 'link-preview a→·', 'link-preview off'],
+    },
+  ]);
+
+  it('FR-BAR-1, FR-EDIT-8: over a label and pressing it the cursor is a pointer, not a grab', () => {
+    const h = new Harness({ tasks: [A] });
+    h.moveTo(h.on('a', 'label'), label('a'));
+    expect(h.interaction.feedback).toMatchObject({
+      cursor: 'pointer',
+      hover: { kind: 'task', id: 'a', part: 'label' },
+    });
+    h.down(h.on('a', 'label'), label('a'));
+    expect(h.interaction.feedback).toMatchObject({
+      phase: 'pressed',
+      cursor: 'pointer',
+      gesture: undefined,
+      id: 'a',
+    });
+    h.move(40, 0, label('a'));
+    expect(h.interaction.feedback).toMatchObject({ phase: 'idle', cursor: 'default' });
   });
 });
 

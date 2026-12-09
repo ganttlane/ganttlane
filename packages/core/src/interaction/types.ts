@@ -25,10 +25,13 @@ export type GestureKind = 'move' | 'resize-start' | 'resize-end' | 'progress' | 
 
 /**
  * The part of a task's bar under the pointer: the body, an edge's resize handle, the progress
- * handle, or a link handle outside the start or the end edge (see `barHandles`).
+ * handle, a link handle outside the start or the end edge (see `barHandles`), or the label a
+ * renderer draws beside the bar. A label is hovered and clicked as the body is, but no gesture
+ * starts from it and it is no target of a link; `hitTest` never answers it, since only a renderer
+ * knows where it drew a label.
  */
 export type TaskPart =
-  'body' | 'resize-start' | 'resize-end' | 'progress' | 'link-start' | 'link-end';
+  'body' | 'resize-start' | 'resize-end' | 'progress' | 'link-start' | 'link-end' | 'label';
 
 /** A task's bar is under the pointer. */
 export interface TaskTarget {
