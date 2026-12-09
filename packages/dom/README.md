@@ -1285,14 +1285,16 @@ On top of that:
   `--gantt-bar-label-shift` and `--gantt-bar-label-room` on it; the rules of our sheet that name
   `data-stuck` move it. A sheet that replaces ours copies them, or labels scroll with their bars.
 - The toggle of a group (`g.gantt__toggle`, see [Group toggle](#group-toggle)) is drawn by the
-  renderer, geometry and all, with fallbacks written as attributes (`fill="transparent"` on
+  renderer, geometry and all, with fallbacks written as attributes (`stroke="none"` on the toggle,
+  so that it takes no outline from a selected, invalid or conflicting bar, `fill="transparent"` on
   `.gantt__toggle-hit`, which takes the pointer, and `fill="none"`, `stroke="currentColor"`,
-  `stroke-width="2"` and round caps and joins on `.gantt__toggle-icon`), which a rule of a sheet
-  outranks. A sheet that replaces ours sets `color` on `.gantt__toggle` (ours: the label colour,
+  `stroke-width="2"`, `stroke-dasharray="none"` and round caps and joins on `.gantt__toggle-icon`),
+  which a rule of a sheet outranks. A sheet that replaces ours sets `color` on `.gantt__toggle` (ours: the label colour,
   inside a bar, or the outside label colour, for `[data-placement='outside']`) and
   `cursor: pointer`, and may tint the hit area on `:hover` (ours is `fill: currentcolor` at zero
   opacity, 18% on `:hover`, with `pointer-events: all`). While a toggle is held at the edge of the view the renderer marks the label it
-  lies over with `data-clipped` and `--gantt-bar-label-clip`; a sheet that replaces ours copies
+  lies over with `data-clipped` and `--gantt-bar-label-clip` (a text held by `stickyBarLabels` is
+  moved past the toggle instead, and not marked); a sheet that replaces ours copies
   `.gantt__bar-label[data-clipped] { clip-path: inset(0 0 0 var(--gantt-bar-label-clip, 0px)) view-box }`,
   or the label shows through the chevron.
 - Presentation attributes the renderer writes on the nodes, which a stylesheet should leave alone:
@@ -1360,7 +1362,8 @@ and not all of them. It points right while the group is shut and down while it i
   [task list](#task-list) beside the chart follow, and the history is untouched. It is no click on
   the task: nothing is selected, there is no `taskClick`, and two clicks are never a
   `taskDoubleClick`. No drag or link starts from it, it opens no tooltip, its cursor is the
-  pointer, and a touch that starts on it scrolls (a tap toggles). Its hit part is
+  pointer, and a touch that starts on it scrolls (a tap toggles). A click on it that would end an
+  armed link cancels the link; a link dragged onto it ends on the bar under it. Its hit part is
   `{ kind: 'task', id, part: 'toggle' }`.
 - **Keyboard.** With `keyboard.barFocus` the bar of a group says `aria-expanded`, and on the
   focused bar `+` and `=` open the group and `-` shuts it, and so do Right and Left while the
@@ -1368,6 +1371,10 @@ and not all of them. It points right while the group is shut and down while it i
   them on a task without children) is left to the browser. A screen reader reads the new state with
   the bar, so nothing is announced; the toggle itself is not in the tab order or the accessibility
   tree (`aria-hidden`).
+- **Limits.** A group row without a bar (a placeholder, or a task without dates) has no chevron
+  and no keys: only a task list opens it. A bar narrower than 62 px, or a milestone, at the very
+  start of an explicit `timeline.range` has its toggle before the start of the content, where
+  nothing can be pressed.
 - **Where the row goes.** The toggled row stays where it is: the rows above it, and its own, do
   not move, and the timeline does not either, since it spans every task. Only a collapse that
   leaves less than a screen of rows below the scroll position makes the browser clamp it, and then
@@ -1471,7 +1478,7 @@ keyboard while a gesture runs:
   a row and the header still scroll it, and
   the swipe is not a refused drag: a tap there (up to 8 px of travel) is a click, a longer
   touch is cancelled, and no `editRefused` is reported for it. The sheet gives the handles and
-  every part of a movable bar but its label `touch-action: none`, but Chromium ignores
+  every part of a movable bar but its label and its toggle `touch-action: none`, but Chromium ignores
   `touch-action` on SVG elements, so the renderer also cancels the `touchstart` of such a touch
   (the one non-passive listener of the chart, and only for that event; a chart that cannot be
   edited does not listen to it, nor to the keyboard, until editing is turned on). A custom

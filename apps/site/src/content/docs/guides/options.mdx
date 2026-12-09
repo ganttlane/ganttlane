@@ -957,7 +957,10 @@ default. The popovers (`tooltip`, `linkMenu`, `highlightTooltip`) and the list `
   `+`, `=` and Right open the group and `-` and Left shut it (Right and Left only while
   `keyboard.edit` is off). `false` draws none of it and the keys do nothing. The row of the toggled
   group stays where it is; a collapse that leaves less than a screen of rows below makes the browser
-  clamp the scroll, and the chart then ends at its last row.
+  clamp the scroll, and the chart then ends at its last row. A group row without a bar (a
+  placeholder, or a task without dates) has no chevron, and a bar narrower than 62 px, or a
+  milestone, at the very start of an explicit `timeline.range` has it before the start of the
+  content, where nothing can be pressed.
 - `expectedProgress` is the share of the task's time that has passed by `now`, in working or calendar
   time (`durationMode`) and in whole steps of `scheduling.granularity`: with day data, today counts
   once it is over. Parents have it too; milestones, placeholders and tasks without dates do not. The

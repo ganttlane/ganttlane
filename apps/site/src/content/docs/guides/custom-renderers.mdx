@@ -230,8 +230,9 @@ and the range growth itself. The events, in **content coordinates**:
   and clicked as the bar is, never dragged and never the target of a link; the hit test of the
   layout does not answer it. `'toggle'` is the chevron on the bar of a group: hovered as the bar is,
   and a click on it opens or shuts the group (`GanttCore.toggle`) and does nothing else, with no
-  selection, no `taskClick`, no half of a double click, no drag and no link. The layout's hit test
-  never answers it either. The `part` is a `TaskPart`: an exhaustive `switch` over it needs a case
+  selection, no `taskClick`, no half of a double click, no drag and no link: a click on it that
+  ends an armed link cancels the link. The layout's hit test never answers it either, so a link
+  dragged onto it ends on the bar under it. The `part` is a `TaskPart`: an exhaustive `switch` over it needs a case
   for `'label'` and one for `'toggle'`.
   Leave `target` out and the machine hit-tests the layout, with the same permissions and
   handle sizes as the snapshot. A **link** is never found that way, so a renderer that draws links

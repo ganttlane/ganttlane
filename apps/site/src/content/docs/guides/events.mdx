@@ -614,8 +614,9 @@ onExpandedChange: (expandedKeys: 'all' | readonly TaskId[], expandedIds: readonl
 `expandedKeys` is what the chart keeps: `'all'`, or a list that may name tasks without children.
 `expandedIds` is the parents that are expanded now, always as a list, which is usually what you want.
 **Fires** when `expand`, `collapse`, `toggle`, `expandAll` or `collapseAll` change them, and when
-`scrollToTask` expands the collapsed ancestors of a row. The chart itself has no toggles, so the
-event reports your own calls and a [task list](../task-list/).
+`scrollToTask` expands the collapsed ancestors of a row, and when the chevron on the bar of a group
+(`display.groupToggle`), the keys on a focused bar or a [task list](../task-list/) open or shut a
+group.
 
 **Does not fire** when nothing changes (expanding a parent that is open), or when
 `setOptions({ hierarchy: { expandedKeys } })` replaces the state. See

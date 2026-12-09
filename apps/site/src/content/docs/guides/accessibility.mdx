@@ -64,7 +64,9 @@ which is on by default, and it is the one `toggle` of the chart, so `onExpandedC
 follow. The bar says `aria-expanded`, and a screen reader reads its new state with the bar, so nothing
 is announced on top of it; the chevron itself is `aria-hidden`. A key that would change nothing (Right
 on an open group, any of them on a task without children, or with Ctrl, Cmd or Alt) is left to the
-browser. With `groupToggle: false` the bar has no `aria-expanded` and the keys do nothing.
+browser. With `groupToggle: false` the bar has no `aria-expanded` and the keys do nothing. With
+`selection.onClick` the bar of a group also has `aria-pressed`: Enter and Space select it, and the
+keys above open and shut it.
 
 The keys do nothing while a gesture runs or a link is armed, and `Escape` still cancels those. The
 focused bar stays in the document when it scrolls out of view, so it keeps the focus, and it keeps it

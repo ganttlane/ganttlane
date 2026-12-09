@@ -557,22 +557,22 @@ div.gantt[data-theme][data-height]
 
 Attributes marked optional appear only while they are true. The values of the others:
 
-| Attribute                      | Values                                                                                              |
-| ------------------------------ | --------------------------------------------------------------------------------------------------- |
-| `data-theme`                   | `light`, `dark` or `auto`                                                                           |
-| `data-height`                  | `auto` while the height follows the rows (the header is then in `div.gantt__pin`); absent otherwise |
-| `data-unit`                    | A time scale unit: `day`, `week`, ...                                                               |
-| `data-handle`                  | `resize-start`, `resize-end` or `progress`                                                          |
-| `data-side`                    | `start` or `end` (the link handles)                                                                 |
-| `data-orientation`             | `vertical` or `horizontal` (grid lines)                                                             |
-| `data-mode`                    | `fill` or `stripes` (non-working days)                                                              |
-| `data-placement`               | `inside` or `outside` on a label; `top` or `bottom` on a popover, after a flip                      |
-| `data-type`                    | The task type on a bar, the link type (`FS`, `SS`, `FF`, `SF`) on a link                            |
-| `data-day`                     | A day key: days since 1970-01-01, an integer                                                        |
-| `data-reason`                  | Why a day does not work: `weekend`, `holiday`, `custom` or `exception`                              |
-| `data-link-id`, `data-task-id` | The link's id (on its group and its hit path), the task's id (on a bar and on the row of its task)  |
-| `data-kind`                    | What a popover is about: `task`, `link` or `day`                                                    |
-| `data-cursor`                  | On the root: the cursor of the gesture in progress; absent otherwise                                |
+| Attribute                      | Values                                                                                               |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `data-theme`                   | `light`, `dark` or `auto`                                                                            |
+| `data-height`                  | `auto` while the height follows the rows (the header is then in `div.gantt__pin`); absent otherwise  |
+| `data-unit`                    | A time scale unit: `day`, `week`, ...                                                                |
+| `data-handle`                  | `resize-start`, `resize-end` or `progress`                                                           |
+| `data-side`                    | `start` or `end` (the link handles)                                                                  |
+| `data-orientation`             | `vertical` or `horizontal` (grid lines)                                                              |
+| `data-mode`                    | `fill` or `stripes` (non-working days)                                                               |
+| `data-placement`               | `inside` or `outside` on a label and on a group toggle; `top` or `bottom` on a popover, after a flip |
+| `data-type`                    | The task type on a bar, the link type (`FS`, `SS`, `FF`, `SF`) on a link                             |
+| `data-day`                     | A day key: days since 1970-01-01, an integer                                                         |
+| `data-reason`                  | Why a day does not work: `weekend`, `holiday`, `custom` or `exception`                               |
+| `data-link-id`, `data-task-id` | The link's id (on its group and its hit path), the task's id (on a bar and on the row of its task)   |
+| `data-kind`                    | What a popover is about: `task`, `link` or `day`                                                     |
+| `data-cursor`                  | On the root: the cursor of the gesture in progress; absent otherwise                                 |
 
 ### States
 
@@ -665,13 +665,15 @@ On top of that, a replacement sheet must honour these rules:
   For `display.stickyBarLabels`, copy the rules of the shipped sheet that name `data-stuck`, or
   labels scroll with their bars.
 - The toggle of a group (`g.gantt__toggle`, `display.groupToggle`) is drawn by the renderer, geometry
-  and all, with fallbacks written as attributes (`fill="transparent"` on `.gantt__toggle-hit`, which
-  takes the pointer, and `fill="none"`, `stroke="currentColor"` and `stroke-width="2"` on
-  `.gantt__toggle-icon`), which a rule of a sheet outranks. A sheet that replaces ours sets `color`
+  and all, with fallbacks written as attributes (`stroke="none"` on the toggle, so that it takes no
+  outline from a selected, invalid or conflicting bar, `fill="transparent"` on `.gantt__toggle-hit`,
+  which takes the pointer, and `fill="none"`, `stroke="currentColor"`, `stroke-width="2"` and
+  `stroke-dasharray="none"` on `.gantt__toggle-icon`), which a rule of a sheet outranks. A sheet that replaces ours sets `color`
   on `.gantt__toggle` and `cursor: pointer`, and may tint the hit area on hover (ours is
   `fill: currentcolor` at zero opacity, 18% on hover, with `pointer-events: all`). While a
   toggle is held at the edge of the view the renderer marks the label under it with `data-clipped`
-  and `--gantt-bar-label-clip`: copy
+  and `--gantt-bar-label-clip` (a text held by `stickyBarLabels` is moved past the toggle instead,
+  and not marked): copy
   `.gantt__bar-label[data-clipped] { clip-path: inset(0 0 0 var(--gantt-bar-label-clip, 0px)) view-box }`,
   or the label shows through the chevron.
 - Leave the presentation attributes the renderer writes alone: `fill="none"` on the link paths,

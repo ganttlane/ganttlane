@@ -82,7 +82,7 @@ not drawn either; it is not re-pointed at the parent's bar.
 | `gantt.expandAll()`, `gantt.collapseAll()`          | Open every parent that exists now, or close them all                                |
 | `gantt.scrollToTask(id)`                            | Scrolls to the task and opens its collapsed ancestors (`expand: false` leaves them) |
 | `gantt.setOptions({ hierarchy: { expandedKeys } })` | Replaces the open parents                                                           |
-| `onExpandedChange(expandedKeys)`                    | Reports a change made by one of the first three                                     |
+| `onExpandedChange(expandedKeys)`                    | Reports a change made by one of the first three, and by a chevron, a key or a list  |
 
 - The value `'all'` becomes a list at the first `collapse(id)`: it turns into every other parent.
   `expandAll()` gives the list of the parents that exist at that moment, so a parent added later
@@ -90,11 +90,15 @@ not drawn either; it is not re-pointed at the parent's bar.
 - `setOptions` does not fire `onExpandedChange`. Setting the value the option already has (`'all'`
   again, or the same array object) changes nothing, even if rows were opened or closed since: pass a
   new array.
-- The chart itself draws **no expand arrow**: it has bars only. The
-  [task list](../../task-list/) stands beside it, with a toggle on each parent. Or build your own (a
-  button per parent, or a list of your own as in the
+- The bar of a parent has a **chevron** (`display.groupToggle`, on by default) that calls `toggle(id)`
+  for a click, and with `keyboard.barFocus` the keys `+`, `-`, Right and Left do the same on the
+  focused bar (see [Accessibility](../../accessibility/)). A parent without a bar (a placeholder, or
+  one without dates) has no chevron. The [task list](../../task-list/) stands beside the chart with
+  a toggle on each parent, and `onExpandedChange` hears them all. Or build your own (a button per
+  parent, or a list of your own as in the
   [task list beside the chart](../../../examples/task-list-sidebar/) example) and call these methods
-  from it. `display.rowStripes` colours rows per row or per top-level group.
+  from it; `groupToggle: false` leaves the bars without. `display.rowStripes` colours rows per row or
+  per top-level group.
 
 <Tabs syncKey="package">
 
