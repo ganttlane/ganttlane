@@ -1,5 +1,5 @@
 import { deepFreeze } from '@ganttlane/fixtures';
-import { describe, expect, expectTypeOf, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import type { Link, Task } from '../model';
 import { type ChangeSet, propagate, type PropagationCommand } from '../schedule';
@@ -11,7 +11,6 @@ import {
   type StoreCommand,
   type StoreInit,
   type StoreOptions,
-  type StoreSchedulingOptions,
   type StoreState,
 } from './index';
 

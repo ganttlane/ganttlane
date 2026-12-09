@@ -20,8 +20,8 @@ import {
   MINUTE,
   parseDateInput,
   parseGranularity,
-  toISODate,
   toDayKey,
+  toISODate,
   toISODateTime,
 } from '../time';
 import {
@@ -418,7 +418,7 @@ const pushingDays = pushing.map((spec) => ({ ...spec, granularity: '1d' as const
 /** Whether a link's gap is below its minimum with the given bounds of its two ends. */
 function broken(
   context: PropagationContext,
-  link: PropagationContext['graph']['links'][number],
+  link: ReturnType<PropagationContext['graph']['predecessorsOf']>[number],
   source: TaskPatch | { start: number; endExclusive: number },
   target: TaskPatch | { start: number; endExclusive: number },
 ): boolean {

@@ -2,7 +2,6 @@ import { deepFreeze } from '@ganttlane/fixtures';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import type { Task } from '../model';
-import { parseDateInput, toDate } from '../time';
 import { createGanttCore, type GanttCore, type GanttCoreOptions } from './index';
 import type { OPTION_INVALIDATION } from './options';
 import {
