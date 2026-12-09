@@ -102,6 +102,7 @@ for (const renderer of RENDERERS) {
       await expect(bar(page, 't1')).toBeVisible();
       await expect(bar(page, 't0')).toHaveAttribute('aria-expanded', 'true');
       await expect(listRow(page, 't0')).toHaveAttribute('aria-expanded', 'true');
+      await expect(toggle(page, 't0')).toHaveAttribute('data-open', /.*/);
 
       const at = await toggleAt(page, 't0');
       await page.mouse.move(at.x, at.y);
@@ -116,9 +117,7 @@ for (const renderer of RENDERERS) {
       await expect(listRow(page, 't1')).toHaveCount(0);
       await expect(bar(page, 't0')).toHaveAttribute('aria-expanded', 'false');
       await expect(listRow(page, 't0')).toHaveAttribute('aria-expanded', 'false');
-      await expect(toggle(page, 't0'))
-        .toHaveAttribute('data-open', /^$/)
-        .catch(() => undefined);
+      await expect(toggle(page, 't0')).not.toHaveAttribute('data-open', /.*/);
       await expect(bar(page, 't0')).not.toHaveAttribute('data-selected', /.*/);
       await expect(listRow(page, 't0')).not.toHaveAttribute('aria-selected', 'true');
       await page.waitForTimeout(450);
@@ -357,6 +356,8 @@ test.describe('the toggle of a group and the label of its bar', () => {
     await placeLabel(page, 5);
 
     await expect(label).toHaveAttribute('data-stuck', /.*/);
+    // It is moved past the toggle, not cut by it: a clip would move with the label.
+    await expect(label).not.toHaveAttribute('data-clipped', /.*/);
     const held = await edges(page);
     // The toggle is at the edge of the view, and the label starts after it.
     expect(held.toggle - held.view).toBeGreaterThan(10);
