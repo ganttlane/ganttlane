@@ -151,6 +151,31 @@ describe('popovers in the renderer', () => {
     expect(chart.popover()?.getAttribute('role')).toBe('tooltip');
   });
 
+  it('FR-ROW-8, FR-TIP-1: the toggle of a group is no trigger: no tooltip while the pointer is on it, and one that was open closes', () => {
+    const chart = mount({ tooltip: { delay: 0 } });
+    const bar = chart.core.getSnapshot().layout.getBarRect('phase')!;
+    const move = (target?: { kind: 'task'; id: string; part: 'toggle' }): void => {
+      chart.core.send({
+        type: 'move',
+        pointerId: 1,
+        x: bar.x + 12,
+        y: bar.y + bar.height / 2,
+        time: 0,
+        target,
+      });
+      chart.frames.step();
+    };
+
+    move({ kind: 'task', id: 'phase', part: 'toggle' });
+    expect(chart.popover()).toBeNull();
+
+    move();
+    expect(chart.popover()?.querySelector('.gantt__popover-title')?.textContent).toBe('Phase');
+
+    move({ kind: 'task', id: 'phase', part: 'toggle' });
+    expect(chart.popover()).toBeNull();
+  });
+
   it('FR-TIP-1: the tooltip waits its delay on the renderer’s timers', () => {
     const chart = mount({});
 

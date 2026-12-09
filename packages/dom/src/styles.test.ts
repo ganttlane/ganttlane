@@ -185,6 +185,7 @@ const RENDERER_INPUTS = [
   '--gantt-bar-progress-color',
   '--gantt-bar-label-shift',
   '--gantt-bar-label-room',
+  '--gantt-bar-label-clip',
   '--gantt-popover-x',
   '--gantt-popover-y',
   '--gantt-task-list-width',
@@ -236,6 +237,9 @@ const CONTRACT_CLASSES = [
   'gantt__bar-label',
   'gantt__bar-label-content',
   'gantt__bar-milestone',
+  'gantt__toggle',
+  'gantt__toggle-hit',
+  'gantt__toggle-icon',
   'gantt__handle',
   'gantt__link-handle',
   'gantt__link',
@@ -325,9 +329,12 @@ const CONTRACT_ATTRIBUTES = [
   'data-widened',
   'data-pinch',
   'data-stuck',
+  'data-clipped',
+  'data-open',
 ];
 /** Contract attributes that are hooks for the application (ids, kinds), not visual states. */
 const UNSTYLED_ATTRIBUTES = [
+  'data-open',
   'data-unit',
   'data-row',
   'data-task-id',
@@ -630,9 +637,13 @@ describe('styles.css: the unstyled contract', () => {
 describe('styles.css: interaction (plan step 4.7)', () => {
   it('FR-EDIT-1: a bar that may be moved takes the whole touch, handles too; any other bar body scrolls', () => {
     // Not on the group: a label beside a movable bar still scrolls.
-    expect(valueOf('.gantt__bar[data-movable] > :not(.gantt__bar-label)', 'touch-action')).toBe(
-      'none',
-    );
+    // Nor on the toggle of a group, which a tap opens: a touch that starts there scrolls.
+    expect(
+      valueOf(
+        '.gantt__bar[data-movable] > :not(.gantt__bar-label, .gantt__toggle)',
+        'touch-action',
+      ),
+    ).toBe('none');
     expect(valueOf('.gantt__bar[data-movable]', 'touch-action')).toBeUndefined();
     expect(valueOf('.gantt__handle', 'touch-action')).toBe('none');
     expect(valueOf('.gantt__link-handle', 'touch-action')).toBe('none');

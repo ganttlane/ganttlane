@@ -381,6 +381,31 @@ describe('hitTargetOf: targets from the DOM (the unstyled contract)', () => {
     expect(hitTargetOf(inner, same)).toEqual({ kind: 'task', id: 'a', part: 'body' });
   });
 
+  it('FR-ROW-8: the toggle of a group, and anything in it, is the toggle', () => {
+    const { bar, track } = chart();
+    const hit = createSvg(document, 'rect', { class: 'gantt__toggle-hit' });
+    const icon = createSvg(document, 'path', { class: 'gantt__toggle-icon' });
+    const toggle = createSvg(document, 'g', { class: 'gantt__toggle' }, hit, icon);
+    bar.append(toggle);
+    for (const element of [toggle, hit, icon]) {
+      expect(hitTargetOf(element, same)).toEqual({ kind: 'task', id: 'a', part: 'toggle' });
+    }
+    // The rest of the bar is as it was.
+    expect(hitTargetOf(track, same)).toEqual({ kind: 'task', id: 'a', part: 'body' });
+  });
+
+  it('FR-ROW-8: a toggle before a narrow bar is in its group, so it still names the task', () => {
+    const { bar } = chart();
+    const toggle = createSvg(document, 'g', {
+      class: 'gantt__toggle',
+      'data-placement': 'outside',
+    });
+    bar.append(toggle);
+    expect(hitTargetOf(toggle, same)).toEqual({ kind: 'task', id: 'a', part: 'toggle' });
+    // A toggle outside any bar names nothing: the machine hit-tests the layout.
+    expect(hitTargetOf(createSvg(document, 'g', { class: 'gantt__toggle' }), same)).toBeUndefined();
+  });
+
   it('FR-EDIT-1: the bar and every handle map to the part of the task they are', () => {
     const parts = chart();
 

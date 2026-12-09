@@ -582,6 +582,50 @@
     transform-box: fill-box;
   }
 
+  /*
+   * A label that a toggle held at the edge of the view lies over (`display.groupToggle`, a bar
+   * whose start is scrolled out) is cut where the toggle ends: `--gantt-bar-label-clip` is that
+   * x in the drawing's own coordinates, which `view-box` measures from.
+   */
+  .gantt__bar-label[data-clipped] {
+    clip-path: inset(0 0 0 var(--gantt-bar-label-clip, 0px)) view-box;
+  }
+
+  /*
+   * The toggle of a group (`display.groupToggle`): a chevron over a hit area that is as tall as
+   * the bar. A press on it opens or shuts the group and starts no drag, hence the cursor. The
+   * chevron is drawn in the colour of a label inside a bar, or of one beside it when the toggle
+   * stands before a bar too narrow for it.
+   */
+  .gantt__toggle {
+    color: var(--gantt-bar-label-color);
+    cursor: pointer;
+    stroke: none;
+  }
+
+  .gantt__toggle[data-placement='outside'] {
+    color: var(--gantt-bar-label-outside-color);
+  }
+
+  .gantt__toggle-hit {
+    fill: currentcolor;
+    fill-opacity: 0;
+    pointer-events: all;
+  }
+
+  .gantt__toggle:hover .gantt__toggle-hit {
+    fill-opacity: 0.18;
+  }
+
+  .gantt__toggle-icon {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
   .gantt__bar:is([data-hovered], :hover) {
     stroke: color-mix(in srgb, var(--gantt-bar-color), var(--gantt-bar-progress-shade-color) 45%);
     stroke-width: var(--gantt-border-width);
@@ -839,7 +883,7 @@
    * `touch-action` to SVG elements: there the renderer also cancels the `touchstart` of such a
    * touch.
    */
-  .gantt__bar[data-movable] > :not(.gantt__bar-label) {
+  .gantt__bar[data-movable] > :not(.gantt__bar-label, .gantt__toggle) {
     touch-action: none;
   }
 

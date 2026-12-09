@@ -689,6 +689,7 @@ describe('createGantt: the renderer’s options are validated (FR-DATA-4)', () =
         headerRangeHighlight: null,
         linkCurveRadius: -1,
         stickyBarLabels: 'no',
+        groupToggle: 'off',
         expectedProgress: 0,
       } as never,
     });
@@ -705,6 +706,7 @@ describe('createGantt: the renderer’s options are validated (FR-DATA-4)', () =
       'display.headerRangeHighlight',
       'display.linkCurveRadius',
       'display.stickyBarLabels',
+      'display.groupToggle',
       'display.expectedProgress',
     ]);
     expect(found.every((item) => item.code === 'invalid-option')).toBe(true);
@@ -715,6 +717,10 @@ describe('createGantt: the renderer’s options are validated (FR-DATA-4)', () =
     expect(found.find((item) => item.path === 'display.linkCurveRadius')).toMatchObject({
       value: -1,
       suggested: 5,
+    });
+    expect(found.find((item) => item.path === 'display.groupToggle')).toMatchObject({
+      value: 'off',
+      suggested: true,
     });
   });
 
@@ -1243,5 +1249,28 @@ describe('createGantt: options of a later release are reported (FR-DATA-4)', () 
       ['invalid-option', 'display.stickyBarLabels'],
     ]);
     expect(mounted.display.stickyBarLabels).toBe(false);
+  });
+});
+
+describe('createGantt: display.groupToggle (FR-ROW-8)', () => {
+  it('FR-ROW-8: it is on by default, set at once or later, and off when asked', () => {
+    const plain = chart();
+    expect(plain.mounted.display.groupToggle).toBe(true);
+    expect(plain.gantt.getIssues().options).toEqual([]);
+
+    const { gantt, mounted } = chart({ display: { groupToggle: false } });
+    expect(mounted.display.groupToggle).toBe(false);
+    expect(gantt.setOptions({ display: { groupToggle: true } })).toEqual([]);
+    expect(mounted.display.groupToggle).toBe(true);
+    expect(gantt.setOptions({ display: { groupToggle: false } })).toEqual([]);
+    expect(mounted.display.groupToggle).toBe(false);
+  });
+
+  it('FR-ROW-8: a value of the wrong kind is invalid and the default, on, is back', () => {
+    const { gantt, mounted } = chart({ display: { groupToggle: 'no' as never } });
+    expect(gantt.getIssues().options.map((item) => [item.code, item.path])).toEqual([
+      ['invalid-option', 'display.groupToggle'],
+    ]);
+    expect(mounted.display.groupToggle).toBe(true);
   });
 });

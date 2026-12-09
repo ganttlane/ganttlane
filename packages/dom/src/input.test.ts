@@ -615,6 +615,141 @@ describe('pointer input: a touch the browser pans with (FR-EDIT-7)', () => {
   });
 });
 
+describe('pointer input: the toggle of a group (FR-ROW-8)', () => {
+  const finger: PointerEventInit = { pointerType: 'touch', pointerId: 5 };
+
+  /** A chart scrolled to the group "Phase", whose bar is 480 px wide, and a point on its toggle. */
+  function open(options: Partial<GanttCoreOptions> = {}): {
+    chart: Chart;
+    toggle: Element;
+    where: Client;
+  } {
+    const chart = mountChart(options);
+    chart.core.inner.scroll({ left: 1900, top: 0 });
+    chart.scroller.scrollLeft = 1900;
+    chart.frame();
+    const toggle = chart.part('phase', '.gantt__toggle-hit');
+    const read = (name: string): number => Number(toggle.getAttribute(name));
+    const where = chart.at(read('x') + read('width') / 2, read('y') + read('height') / 2);
+    return { chart, toggle, where };
+  }
+
+  function watch(chart: Chart): Record<'clicks' | 'doubles' | 'refused', ReturnType<typeof vi.fn>> {
+    const clicks = vi.fn();
+    const doubles = vi.fn();
+    const refused = vi.fn();
+    chart.core.inner.on('taskClick', clicks);
+    chart.core.inner.on('taskDoubleClick', doubles);
+    chart.core.inner.on('editRefused', refused);
+    return { clicks, doubles, refused };
+  }
+
+  const rows = (chart: Chart): string[] => chart.core.inner.getRows().map((row) => String(row.id));
+
+  it('FR-ROW-8: hovering it hovers the task as the toggle, and shows the pointer', () => {
+    const { chart, toggle, where } = open();
+
+    chart.fire(toggle, 'pointermove', where);
+
+    expect(chart.core.getSnapshot().feedback.hover).toEqual({
+      kind: 'task',
+      id: 'phase',
+      part: 'toggle',
+    });
+  });
+
+  it('FR-ROW-8: a click shuts the group and a second opens it, with no click on the task and nothing selected', async () => {
+    const { chart, toggle, where } = open({ selection: { onClick: true } });
+    const { clicks, doubles, refused } = watch(chart);
+    const expanded = vi.fn();
+    chart.core.inner.on('expandedChange', expanded);
+    expect(rows(chart)).toEqual(['design', 'build', 'phase', 'child']);
+
+    chart.press(toggle, where);
+    expect(chart.root.getAttribute('data-cursor')).toBe('pointer');
+    chart.release(where);
+    await settle();
+    expect(rows(chart)).toEqual(['design', 'build', 'phase']);
+    expect(expanded).toHaveBeenCalledTimes(1);
+
+    chart.press(chart.part('phase', '.gantt__toggle-hit'), where);
+    chart.release(where);
+    await settle();
+    expect(rows(chart)).toEqual(['design', 'build', 'phase', 'child']);
+    expect(expanded).toHaveBeenCalledTimes(2);
+
+    expect(clicks).not.toHaveBeenCalled();
+    expect(doubles).not.toHaveBeenCalled();
+    expect(refused).not.toHaveBeenCalled();
+    expect(chart.core.getSnapshot().selection.tasks).toEqual([]);
+    expect(chart.changes).toEqual([]);
+  });
+
+  it('FR-ROW-8: a drag from it moves nothing, starts no link, and neither opens nor shuts the group', async () => {
+    for (const editing of [true, false]) {
+      const { chart, toggle, where } = open({ editing });
+      const { clicks, refused } = watch(chart);
+      const before = chart.core.inner.getBarRect('phase')!.x;
+
+      chart.press(toggle, where);
+      chart.move(shift(where, 2 * DAY_PX));
+      expect(chart.core.getSnapshot().feedback.phase).toBe('idle');
+      chart.release(shift(where, 2 * DAY_PX));
+      await settle();
+
+      expect(chart.core.inner.getBarRect('phase')!.x).toBe(before);
+      expect(rows(chart)).toContain('child');
+      expect(chart.changes).toEqual([]);
+      expect(clicks).not.toHaveBeenCalled();
+      expect(refused).not.toHaveBeenCalled();
+    }
+  });
+
+  it('FR-ROW-8: a press on the bar beside the toggle still drags the bar', async () => {
+    const { chart } = open();
+    const from = chart.barCentre('phase');
+
+    chart.press(chart.part('phase'), from);
+    chart.move(shift(from, DAY_PX));
+    chart.release(shift(from, DAY_PX));
+    await settle();
+
+    expect(chart.changes).toHaveLength(1);
+    expect(rows(chart)).toContain('child');
+  });
+
+  it('FR-ROW-8: a touch on it is a tap, not a pan that is kept from the browser: a tap toggles, a swipe does nothing', async () => {
+    const { chart, toggle, where } = open();
+    expect(toggle.closest('[data-movable]')).not.toBeNull();
+    const start = new Event('touchstart', { bubbles: true, cancelable: true });
+    toggle.dispatchEvent(start);
+    expect(start.defaultPrevented).toBe(false);
+
+    chart.press(toggle, where, finger);
+    chart.move(shift(where, 30), finger);
+    chart.release(shift(where, 30), finger);
+    await settle();
+    expect(rows(chart)).toContain('child');
+    expect(chart.changes).toEqual([]);
+
+    chart.press(toggle, where, finger);
+    chart.release(shift(where, 3), finger);
+    await settle();
+    expect(rows(chart)).not.toContain('child');
+  });
+
+  it('FR-ROW-8: it hears the press when the layout, not the DOM, says where it is: a captured pointer', async () => {
+    // A press on the toggle is a press on that part; the release lands on the scroller, which
+    // the machine answers from the press, so it is a click on the toggle.
+    const { chart, toggle, where } = open();
+    chart.press(toggle, where);
+    expect(chart.capture).toHaveBeenCalled();
+    chart.release(where);
+    await settle();
+    expect(rows(chart)).not.toContain('child');
+  });
+});
+
 describe('pointer input: a label beside its bar (FR-BAR-1)', () => {
   const finger: PointerEventInit = { pointerType: 'touch', pointerId: 5 };
 

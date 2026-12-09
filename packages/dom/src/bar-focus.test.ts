@@ -357,6 +357,144 @@ describe('keyboard.barFocus: the keys', () => {
   });
 });
 
+describe('keyboard.barFocus: opening and shutting a group (FR-ROW-8)', () => {
+  const group = (fixture: Fixture): SVGElement => {
+    const bar = fixture.bar('g')!;
+    bar.focus();
+    return bar;
+  };
+  const rows = (fixture: Fixture): string[] =>
+    fixture.gantt.core.getRows().map((row) => String(row.id));
+  /** Draws what the keys did. */
+  const draw = (fixture: Fixture): void => {
+    fixture.frames.step();
+  };
+
+  it('FR-ROW-8: Right opens a group that is shut and Left shuts one that is open, the focus staying', () => {
+    const fixture = create();
+    const bar = group(fixture);
+    expect(bar.getAttribute('aria-expanded')).toBe('true');
+    const left = press(bar, 'ArrowLeft');
+    draw(fixture);
+    expect(left.defaultPrevented).toBe(true);
+    expect(rows(fixture)).not.toContain('g1');
+    expect(fixture.bar('g')!.getAttribute('aria-expanded')).toBe('false');
+    expect(active()).toBe('g');
+    expect(focused(fixture)).toBe('g');
+    const right = press(fixture.bar('g')!, 'ArrowRight');
+    draw(fixture);
+    expect(right.defaultPrevented).toBe(true);
+    expect(rows(fixture)).toContain('g1');
+    expect(fixture.bar('g')!.getAttribute('aria-expanded')).toBe('true');
+    expect(active()).toBe('g');
+  });
+
+  it('FR-ROW-8: a key that would change nothing is left alone: the arrows still scroll', () => {
+    const fixture = create();
+    const bar = group(fixture);
+    expect(press(bar, 'ArrowRight').defaultPrevented).toBe(false);
+    fixture.gantt.core.collapse('g');
+    draw(fixture);
+    expect(press(fixture.bar('g')!, 'ArrowLeft').defaultPrevented).toBe(false);
+    expect(press(fixture.bar('g')!, '-').defaultPrevented).toBe(false);
+  });
+
+  it('FR-ROW-8: + and = open, - shuts, whatever the arrows do', () => {
+    const fixture = create({ keyboard: { barFocus: true, edit: true } });
+    const bar = group(fixture);
+    expect(press(bar, '-').defaultPrevented).toBe(true);
+    draw(fixture);
+    expect(rows(fixture)).not.toContain('g1');
+    expect(press(fixture.bar('g')!, '+', { shiftKey: true }).defaultPrevented).toBe(true);
+    draw(fixture);
+    expect(rows(fixture)).toContain('g1');
+    press(fixture.bar('g')!, '-');
+    draw(fixture);
+    press(fixture.bar('g')!, '=');
+    draw(fixture);
+    expect(rows(fixture)).toContain('g1');
+  });
+
+  it('FR-ROW-8: where the arrows edit, they edit and do not open or shut a group', async () => {
+    const fixture = create({ keyboard: { barFocus: true, edit: true } });
+    const bar = group(fixture);
+    const before = fixture.gantt.core.getTask('g')!.start;
+    expect(press(bar, 'ArrowLeft').defaultPrevented).toBe(true);
+    await vi.advanceTimersByTimeAsync(0);
+    draw(fixture);
+    expect(rows(fixture)).toContain('g1');
+    expect(fixture.gantt.core.getTask('g')!.start).not.toEqual(before);
+  });
+
+  it('FR-ROW-8: a task that is no group leaves every one of them alone', () => {
+    const fixture = create();
+    const bar = fixture.bar('a')!;
+    bar.focus();
+    for (const key of ['+', '=', '-', 'ArrowRight', 'ArrowLeft']) {
+      expect(press(bar, key).defaultPrevented, key).toBe(false);
+    }
+    expect(bar.hasAttribute('aria-expanded')).toBe(false);
+    expect(rows(fixture)).toHaveLength(9);
+  });
+
+  it('FR-ROW-8: Ctrl, Cmd and Alt keys belong to the browser', () => {
+    const fixture = create();
+    const bar = group(fixture);
+    for (const init of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }]) {
+      for (const key of ['-', 'ArrowLeft']) {
+        expect(press(bar, key, init).defaultPrevented, key).toBe(false);
+      }
+    }
+    expect(rows(fixture)).toContain('g1');
+  });
+
+  it('FR-ROW-8: groupToggle: false leaves the keys alone, and the bar says nothing of being open', () => {
+    const fixture = create({ keyboard: { barFocus: true }, display: { groupToggle: false } });
+    const bar = group(fixture);
+    expect(bar.hasAttribute('aria-expanded')).toBe(false);
+    expect(press(bar, '-').defaultPrevented).toBe(false);
+    expect(press(bar, 'ArrowLeft').defaultPrevented).toBe(false);
+    expect(rows(fixture)).toContain('g1');
+  });
+
+  it('FR-ROW-8: it is no click on the task, nothing is announced, and the core says expandedChange once', () => {
+    const onTaskClick = vi.fn();
+    const onExpandedChange = vi.fn();
+    const fixture = create({
+      keyboard: { barFocus: true, announce: true },
+      selection: { onClick: true },
+      onTaskClick,
+      onExpandedChange,
+    });
+    const bar = group(fixture);
+    const live = fixture.chart.querySelector('.gantt__live');
+    const said = live?.textContent;
+    press(bar, '-');
+    draw(fixture);
+    expect(onTaskClick).not.toHaveBeenCalled();
+    expect(fixture.gantt.core.getSnapshot().selection.tasks).toEqual([]);
+    expect(onExpandedChange).toHaveBeenCalledTimes(1);
+    expect(fixture.chart.querySelector('.gantt__live')?.textContent).toBe(said);
+  });
+
+  it('FR-ROW-8: with hierarchy.expandedKeys given it asks, and the chart follows when the owner answers', () => {
+    const onExpandedChange = vi.fn();
+    const fixture = create({
+      keyboard: { barFocus: true },
+      hierarchy: { expandedKeys: ['g'] },
+      onExpandedChange,
+    });
+    const bar = group(fixture);
+    press(bar, '-');
+    expect(onExpandedChange).toHaveBeenCalledTimes(1);
+    expect(onExpandedChange.mock.calls[0]?.[0]).toEqual([]);
+    fixture.gantt.setOptions({ hierarchy: { expandedKeys: [] } });
+    draw(fixture);
+    expect(rows(fixture)).not.toContain('g1');
+    expect(fixture.bar('g')!.getAttribute('aria-expanded')).toBe('false');
+  });
+});
+
 describe('keyboard.barFocus: focus from elsewhere and focus that is lost', () => {
   it('FR-SEL-3: focusTask moves the focus while a bar has it', () => {
     const fixture = create();

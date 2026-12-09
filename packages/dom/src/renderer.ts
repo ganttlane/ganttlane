@@ -360,6 +360,7 @@ export function mountRenderer<TCore extends RendererCore>(
       enabled: () => display.barFocus,
       flush: scheduler.flush,
       edit: () => display.keyEdit,
+      groupToggle: () => display.groupToggle,
       announcer,
     });
     disposables.add(barFocus.dispose);

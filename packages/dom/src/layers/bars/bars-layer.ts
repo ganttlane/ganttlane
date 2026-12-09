@@ -25,6 +25,7 @@ import {
   releaseBarView,
   updateBarView,
 } from './bar-view';
+import { labelRoomOf, stickShift, toggleFollows, toggleOf } from './group-toggle';
 import { estimateTextWidth } from './label';
 import { createLabelMeter, type LabelMeter } from './label-meter';
 
@@ -45,6 +46,7 @@ export interface BarsLayerOptions {
 interface Seen {
   readonly bars: readonly BarGeometry[];
   readonly model: GanttSnapshot['state']['derived']['model'];
+  readonly rows: GanttSnapshot['state']['derived']['rows'];
   readonly conflicts: GanttSnapshot['state']['derived']['conflicts'];
   readonly draft: GanttSnapshot['state']['draft'];
   readonly selection: GanttSnapshot['selection'];
@@ -53,6 +55,8 @@ interface Seen {
   readonly epoch: number;
   /** The inline-start edge of the view and "now", only where an option draws from them. */
   readonly left: number | undefined;
+  /** The same edge, while the toggle of a group in the window follows it. */
+  readonly pin: number | undefined;
   readonly now: number | undefined;
 }
 
@@ -209,6 +213,8 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
       const { selection, feedback } = snapshot;
       const { barFocus, expectedProgress } = display;
       const left = display.stickyBarLabels ? snapshot.timeline.scrollLeft : undefined;
+      const rows = derived.rows;
+      const { scrollLeft } = snapshot.timeline;
       const now = expectedProgress ? snapshot.now : undefined;
       const focused = barFocus ? snapshot.focusedTask : undefined;
       let bars = barsInWindow(snapshot.window, snapshot.layout);
@@ -217,16 +223,28 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
       if (pinned !== undefined && !bars.includes(pinned)) {
         bars = [...bars, pinned].sort((a, b) => a.rowIndex - b.rowIndex);
       }
+      // A toggle in a bar whose start is scrolled out is held at the edge of the view, so a scroll
+      // moves it; while no toggle of the window is, a scroll leaves them all where they are.
+      const pin =
+        display.groupToggle &&
+        bars.some(
+          (bar) =>
+            rows[bar.rowIndex]?.hasChildren === true && toggleFollows(bar, handles, scrollLeft),
+        )
+          ? scrollLeft
+          : undefined;
       const last = seen;
       if (
         last?.epoch === env.epoch &&
         last.model === derived.model &&
+        last.rows === rows &&
         last.conflicts === derived.conflicts &&
         last.draft === draft &&
         last.selection === selection &&
         last.feedback === feedback &&
         last.focused === focused &&
         last.left === left &&
+        last.pin === pin &&
         last.now === now &&
         sameList(last.bars, bars)
       ) {
@@ -260,7 +278,13 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
         if (barFocus && tabStop === bar.id) flags |= BAR_FLAGS.tabStop;
         const patch = draft?.patches.get(bar.id);
         const expected = expectedProgress ? expectedProgressOf(snapshot, model, patch) : undefined;
+        const row = rows[bar.rowIndex];
+        const toggle =
+          display.groupToggle && row?.id === bar.id && row.hasChildren
+            ? toggleOf(bar, handles, scrollLeft, row.isExpanded)
+            : undefined;
         items.push({
+          toggle,
           bar,
           model,
           progress: patch?.progress ?? model.progress,
@@ -270,7 +294,9 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
           // The part of the bar that is scrolled out at the start edge of the view.
           hidden:
             left !== undefined && bar.kind === 'bar' && left > bar.x && left < bar.x + bar.width
-              ? left - bar.x
+              ? toggle?.inside === true
+                ? stickShift(labelRoomOf(bar, toggle, handles), left)
+                : left - bar.x
               : 0,
         });
       }
@@ -278,6 +304,7 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
       seen = {
         bars,
         model: derived.model,
+        rows,
         conflicts: derived.conflicts,
         draft,
         selection,
@@ -285,6 +312,7 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
         focused,
         epoch: env.epoch,
         left,
+        pin,
         now,
       };
       throwCollected(env.errors.splice(0), 'Several bar labels failed to render');

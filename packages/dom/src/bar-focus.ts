@@ -31,6 +31,8 @@ export interface BarFocusOptions {
   readonly flush: () => void;
   /** Whether the arrow keys edit a bar now (`keyboard.edit`). */
   readonly edit: () => boolean;
+  /** Whether the bar of a group opens and shuts it from the keyboard now (`display.groupToggle`). */
+  readonly groupToggle: () => boolean;
   /** Says what became of a keyboard change. */
   readonly announcer: Announcer;
 }
@@ -54,6 +56,29 @@ export interface BarFocus {
   draw(draw: () => void): void;
   /** Lets go of the focused task, if a bar had it. */
   readonly dispose: Dispose;
+}
+
+/**
+ * What a key does to a group: opens it, or shuts it. `+` and `=` (the key of `+` that needs no
+ * Shift) open and `-` shuts, wherever the arrows go; Right and Left do it only where the arrows do
+ * not edit (`edit`), like the arrows of a tree. Ctrl, Cmd and Alt keys belong to the browser and
+ * the system.
+ */
+function groupKey(event: KeyboardEvent, edit: boolean): 'open' | 'shut' | undefined {
+  if (event.ctrlKey || event.metaKey || event.altKey) return undefined;
+  switch (event.key) {
+    case '+':
+    case '=':
+      return 'open';
+    case '-':
+      return 'shut';
+    case 'ArrowRight':
+      return edit || event.shiftKey ? undefined : 'open';
+    case 'ArrowLeft':
+      return edit || event.shiftKey ? undefined : 'shut';
+    default:
+      return undefined;
+  }
 }
 
 /** The least scroll that shows a bar, at once: a key press is answered in that frame. */
@@ -85,7 +110,10 @@ const NEAREST: ScrollToTaskOptions = {
  * - **Scrolling.** Firefox does not scroll to an SVG group that takes the focus, and the others do it
  *   their own way, so a move never lets the browser scroll: it is always `preventScroll` and
  *   `scrollToTask`.
- * - **Keys,** on the bar itself and only while no gesture runs: Up and Down go to the bar of the row
+ * - **Keys,** on the bar itself and only while no gesture runs: a group is opened by `+`, `=` and,
+ *   where the arrows do not edit, Right, and shut by `-` and Left (`display.groupToggle`; a key that
+ *   would change nothing is left to the browser), the bar says `aria-expanded` and a screen reader
+ *   reads the new state with the bar, so nothing is announced. Up and Down go to the bar of the row
  *   above and below (a row without one is skipped), Home and End to the first and last, Page Up and
  *   Page Down a page of rows. Enter and Space are a click (`ClickInput`, modifiers included). Left and
  *   Right stay the scroller's, unless the arrows edit (`keyboard.edit`): then they move the task
@@ -98,7 +126,7 @@ const NEAREST: ScrollToTaskOptions = {
  * @returns What the renderer calls.
  */
 export function mountBarFocus(options: BarFocusOptions): BarFocus {
-  const { core, scroller, signal, enabled, flush, edit, announcer } = options;
+  const { core, scroller, signal, enabled, flush, edit, groupToggle, announcer } = options;
   const taskId = taskIdIn(core);
   /** Whether a bar had the browser's focus when last looked at. */
   let held = false;
@@ -211,7 +239,16 @@ export function mountBarFocus(options: BarFocusOptions): BarFocus {
       // Keys typed into something drawn in a label are that thing's.
       if (event.target !== bar || feedback.phase !== 'idle') return;
       const { key } = event;
-      if ((key === 'ArrowLeft' || key === 'ArrowRight') && edit()) {
+      const group = groupToggle() ? groupKey(event, edit()) : undefined;
+      if (group !== undefined) {
+        const row = layout.rows.rowOf(id);
+        const open = row === undefined ? undefined : snapshot.state.derived.rows[row.index];
+        // A task that is no group, and a group that is as the key wants it, leave the key alone.
+        if (open?.hasChildren !== true || open.isExpanded === (group === 'open')) return;
+        // What a press on the toggle does, so a key and the pointer cannot differ.
+        const target = { kind: 'task', id, part: 'toggle' } as const;
+        core.send({ type: 'click', target, modifiers: modifiersOf(event), event });
+      } else if ((key === 'ArrowLeft' || key === 'ArrowRight') && edit()) {
         // Left and Right edit a task that can be edited this way, and scroll the chart otherwise
         // (and with Ctrl, Cmd, or Alt alone, which belong to the browser and the system).
         const gesture = !event.shiftKey ? 'move' : event.altKey ? 'resize-start' : 'resize-end';

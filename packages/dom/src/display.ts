@@ -154,6 +154,19 @@ export interface DisplayOptions<TData = unknown> {
    */
   readonly stickyBarLabels?: boolean | undefined;
   /**
+   * A chevron on the bar of a group (a task with children) that opens or shuts the group, so that
+   * a chart without a task list can open one group and not all of them. Default `true`. It is
+   * drawn inside the bar at its start, past the resize zone, 22 px wide and as tall as the bar; a
+   * bar narrower than 62 px has it just before the bar. While the start of the bar is scrolled
+   * out of view the chevron is held at the edge of the view, until the end of the bar takes it
+   * away. A click on it opens or shuts the group (`GanttCore.toggle`, so a task list and
+   * `expandedKeys` follow) and is no click on the task: it selects nothing, starts no drag or
+   * link and opens no tooltip. With `keyboard.barFocus` the bar of a group says
+   * `aria-expanded`, and Right opens and Left shuts the group while the arrows do not edit
+   * (`keyboard.edit`); `+`, `-` and `=` do it always. Off, a group's bar is as any other.
+   */
+  readonly groupToggle?: boolean | undefined;
+  /**
    * Where each task should be by now. Default `false`. A lighter band under the done part shows
    * the share of the task's time that has passed, counted as progress is (working or calendar
    * time, `durationMode`) and in whole steps of `scheduling.granularity`, so today counts once it
@@ -217,6 +230,7 @@ export interface ResolvedDisplay {
   readonly headerRangeHighlight: boolean;
   readonly linkCurveRadius: number;
   readonly stickyBarLabels: boolean;
+  readonly groupToggle: boolean;
   readonly expectedProgress: boolean;
   readonly tooltip: TooltipOptions;
   readonly linkMenu: LinkMenuOptions;
@@ -247,6 +261,7 @@ export const DISPLAY_DEFAULTS: ResolvedDisplay = Object.freeze({
   headerRangeHighlight: true,
   linkCurveRadius: 5,
   stickyBarLabels: false,
+  groupToggle: true,
   expectedProgress: false,
   tooltip: Object.freeze({}),
   linkMenu: Object.freeze({}),
@@ -293,6 +308,7 @@ export const DISPLAY_RULES: Readonly<Record<PlainDisplayKey, Rule>> = {
   headerRangeHighlight: flag(D.headerRangeHighlight),
   linkCurveRadius: size(D.linkCurveRadius),
   stickyBarLabels: flag(D.stickyBarLabels),
+  groupToggle: flag(D.groupToggle),
   expectedProgress: flag(D.expectedProgress),
 };
 

@@ -518,7 +518,10 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
       ? showWhileDragging && trigger !== 'none'
         ? id
         : undefined
-      : trigger === 'hover' && phase !== 'linking' && hover.kind === 'task'
+      : trigger === 'hover' &&
+          phase !== 'linking' &&
+          hover.kind === 'task' &&
+          hover.part !== 'toggle'
         ? hover.id
         : undefined;
     if (want === undefined) {

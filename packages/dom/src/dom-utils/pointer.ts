@@ -176,8 +176,9 @@ export const OUTSIDE_LABEL = '.gantt__bar-label[data-placement="outside"]';
  * (`[data-link-id]`, found with `closest`), or a part of a bar (`.gantt__bar[data-task-id]`; the
  * element's own `data-handle` or `data-side` tells the handle, anything else is the body). In a
  * bar's label (`.gantt__bar-label`) the content's own attributes say nothing: it is the label
- * when it is drawn outside the bar (`data-placement="outside"`), else the body. A row carries a
- * `data-task-id` too, but it is no bar.
+ * when it is drawn outside the bar (`data-placement="outside"`), else the body. Anything in the
+ * toggle of a group (`.gantt__toggle`) is the toggle. A row carries a `data-task-id` too, but it
+ * is no bar.
  *
  * Returns `undefined` when the DOM cannot tell, so that the machine hit-tests the layout
  * instead (`hitTest`, the same permissions and handle sizes as drawn): nothing of the chart is
@@ -201,6 +202,7 @@ export function hitTargetOf(
   const id = raw === null || raw === undefined ? undefined : taskId(raw);
   if (element === null || id === undefined) return undefined;
   if (label) return { kind: 'task', id, part: label.matches(OUTSIDE_LABEL) ? 'label' : 'body' };
+  if (element.closest('.gantt__toggle')) return { kind: 'task', id, part: 'toggle' };
   const side = element.getAttribute('data-side');
   const handle = element.getAttribute('data-handle');
   const part: TaskPart =

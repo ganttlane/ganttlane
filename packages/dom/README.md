@@ -39,7 +39,7 @@ Coming from frappe-gantt, or from a modified fork of it? See the [migration guid
   - [CSS support](#css-support)
 - [Unstyled contract](#unstyled-contract)
 - [Behaviour](#behaviour)
-  - [Expected progress](#expected-progress), [sticky bar labels](#sticky-bar-labels)
+  - [Expected progress](#expected-progress), [sticky bar labels](#sticky-bar-labels), [group toggle](#group-toggle)
   - [Pointer input](#pointer-input)
   - [Scrolling](#scrolling), [initial scroll and `scrollTo*`](#initial-scroll-and-scrollto), [height](#height)
   - [Performance](#performance)
@@ -107,10 +107,10 @@ from 1.0) takes fixes and never a breaking change.
   give no file.
 - **`dist/ganttlane.global.js`** is the readable build, with the full issue messages and the hints
   for old option names. Use it while you write the page or move from frappe-gantt.
-- **`dist/styles.min.css`** is `styles.css` minified (3.7 kB gzipped).
+- **`dist/styles.min.css`** is `styles.css` minified (3.8 kB gzipped).
 - **`dist/THIRD-PARTY-LICENSES.txt`** holds the licences of the code inside the scripts.
 - The files are not in `exports`: a bundler never picks them up, and `import '@ganttlane/dom'` is
-  unchanged. If you have a bundler, use the package: the script is about 280 kB (95 kB gzipped)
+  unchanged. If you have a bundler, use the package: the script is about 290 kB (96 kB gzipped)
   because it holds the whole library with its calendar, where frappe-gantt's file is 25.6 kB.
 - To load the package as a module instead, import it in a `<script type="module">` from
   `https://cdn.jsdelivr.net/npm/@ganttlane/dom@VERSION/+esm` (or `https://esm.sh/@ganttlane/dom@VERSION`).
@@ -317,6 +317,7 @@ type argument it is inferred from `tasks`.
 | `display.headerRangeHighlight` | `boolean`                                                                | `true`                                                                                                                        | Highlights the hovered bar's range in the header                                                                       |
 | `display.linkCurveRadius`      | `number` (px)                                                            | `5`                                                                                                                           | The largest corner radius of an arrow                                                                                  |
 | `display.stickyBarLabels`      | `boolean`                                                                | `false`                                                                                                                       | Labels inside bars stay in view while scrolling sideways: [Sticky bar labels](#sticky-bar-labels)                      |
+| `display.groupToggle`          | `boolean`                                                                | `true`                                                                                                                        | A chevron on the bar of a group that opens and shuts it: [Group toggle](#group-toggle)                                 |
 | `display.expectedProgress`     | `boolean`                                                                | `false`                                                                                                                       | A band showing where each task should be by now: [Expected progress](#expected-progress)                               |
 | `highlights`                   | `{ id, dates?, range?, match?, label?, className?, color? }[]`           | none                                                                                                                          | Highlighted days, visual only: they change no schedule (details below)                                                 |
 | `tooltip`                      | `{ trigger, followCursor, showWhileDragging, render, delay, placement }` | `'hover'`, `false`, `true`, built in, `150`, `'top'` (a field left out takes its default; `setOptions` takes the group whole) | The task tooltip: [Tooltips](#tooltips-the-link-menu-and-day-labels)                                                   |
@@ -1002,13 +1003,14 @@ Some tokens are also written by the renderer on a single element, through the CS
 `style` text, so a strict `style-src` CSP is fine). An element without its own value
 inherits the one of the theme.
 
-| Property                     | Set on              | From                                                                                   |
-| ---------------------------- | ------------------- | -------------------------------------------------------------------------------------- |
-| `--gantt-bar-color`          | `.gantt__bar`       | `task.color`. The progress colour is derived from it, see below.                       |
-| `--gantt-bar-progress-color` | `.gantt__bar`       | `task.progressColor`: replaces the derived progress colour.                            |
-| `--gantt-bar-label-shift`    | `.gantt__bar-label` | Px of the bar scrolled out, on a label that is [held at the edge](#sticky-bar-labels). |
-| `--gantt-bar-label-room`     | `.gantt__bar-label` | Width of the bar between its two margins, set with the shift.                          |
-| `--gantt-highlight-color`    | highlight node      | The highlight's `color`.                                                               |
+| Property                     | Set on              | From                                                                                                                        |
+| ---------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `--gantt-bar-color`          | `.gantt__bar`       | `task.color`. The progress colour is derived from it, see below.                                                            |
+| `--gantt-bar-progress-color` | `.gantt__bar`       | `task.progressColor`: replaces the derived progress colour.                                                                 |
+| `--gantt-bar-label-shift`    | `.gantt__bar-label` | Px of the bar scrolled out, on a label that is [held at the edge](#sticky-bar-labels).                                      |
+| `--gantt-bar-label-room`     | `.gantt__bar-label` | Width of the bar between its two margins, set with the shift.                                                               |
+| `--gantt-bar-label-clip`     | `.gantt__bar-label` | Where a label that a [toggle held at the edge](#group-toggle) lies under is cut: x in px, in the drawing's own coordinates. |
+| `--gantt-highlight-color`    | highlight node      | The highlight's `color`.                                                                                                    |
 
 The progress colour is `color-mix(in srgb, <bar colour>, <shade> <amount>)`, with the shade and
 the amount taken from `--gantt-bar-progress-shade-color` and `--gantt-bar-progress-shade`. A
@@ -1142,9 +1144,12 @@ div.gantt[data-theme][data-height]
           rect.gantt__bar-expected                    (with display.expectedProgress)
           rect.gantt__bar-progress
           polygon.gantt__bar-milestone                (a milestone instead of the rects)
-          text.gantt__bar-label[data-placement][data-stuck]
-          foreignObject.gantt__bar-label[data-placement][data-stuck]    (custom label: instead of the text)
+          text.gantt__bar-label[data-placement][data-stuck][data-clipped]
+          foreignObject.gantt__bar-label[data-placement][data-stuck][data-clipped]    (custom label: instead of the text)
             div.gantt__bar-label-content
+          g.gantt__toggle[data-open][data-placement][aria-hidden]    (a group's bar, with display.groupToggle)
+            rect.gantt__toggle-hit
+            path.gantt__toggle-icon
           rect.gantt__handle[data-handle]
           circle.gantt__link-handle[data-side]
       g.gantt__overlay
@@ -1195,6 +1200,8 @@ of an action in the content it was rendered from.
 | `data-minor`                     | line              | A minor line (the snap steps; the sheet draws it dotted)                                                             |
 | `data-sticky`                    | header label      | The label stays in view while its cell scrolls out                                                                   |
 | `data-stuck`                     | bar label         | `stickyBarLabels`: the label is inside a bar whose start is scrolled out of view, and the sheet holds it at the edge |
+| `data-clipped`                   | bar label         | The label is cut where the toggle held at the edge of the view ends (`--gantt-bar-label-clip`)                       |
+| `data-open`                      | group toggle      | The group is open; absent while it is shut                                                                           |
 | `data-measure`                   | label content     | On `.gantt__bar-label-content` for the moment its width is read; never on screen                                     |
 | `data-valid`                     | link preview      | The link being created is allowed                                                                                    |
 | `data-cursor`                    | root (`.gantt`)   | The cursor of the gesture in progress; absent otherwise                                                              |
@@ -1206,8 +1213,9 @@ resized, progressed or linked does not have it, and neither does a bar that is `
 or `data-locked`. `data-readonly` is the opposite of "any of move, resize and progress": a bar
 can lack `data-movable` and still not be read-only. The renderer's touch handling relies on it
 (a movable bar takes the whole touch for itself, the others stay scrollable), and so can a
-stylesheet: `.gantt__bar[data-movable] > :not(.gantt__bar-label) { touch-action: none }` (not the
-label: a touch on one beside its bar scrolls).
+stylesheet: `.gantt__bar[data-movable] > :not(.gantt__bar-label, .gantt__toggle) { touch-action: none }`
+(not the label, nor the toggle of a group: a touch on one beside its bar scrolls, and a tap on the
+toggle opens or shuts the group).
 
 When states combine on a bar, the sheet resolves the stroke like this (the keyboard focus ring of
 `keyboard.barFocus` is an `outline`, drawn beside all of them): the outline of a selected bar beats the invalid and conflict outlines (an
@@ -1276,6 +1284,16 @@ On top of that:
   For `stickyBarLabels` the renderer only marks the label with `data-stuck` and writes
   `--gantt-bar-label-shift` and `--gantt-bar-label-room` on it; the rules of our sheet that name
   `data-stuck` move it. A sheet that replaces ours copies them, or labels scroll with their bars.
+- The toggle of a group (`g.gantt__toggle`, see [Group toggle](#group-toggle)) is drawn by the
+  renderer, geometry and all, and needs from a sheet that it takes the pointer and is seen: the hit
+  area `.gantt__toggle-hit` needs `pointer-events: all` and a fill (ours is `currentcolor` at zero
+  opacity, 18% on `:hover`), the chevron `.gantt__toggle-icon` needs `fill: none` and a `stroke`
+  (ours is `currentcolor`, with `color` set on `.gantt__toggle` to the label colour, inside a bar,
+  or the outside label colour, for `[data-placement='outside']`), and `.gantt__toggle` a
+  `cursor: pointer`. While a toggle is held at the edge of the view the renderer marks the label it
+  lies over with `data-clipped` and `--gantt-bar-label-clip`; a sheet that replaces ours copies
+  `.gantt__bar-label[data-clipped] { clip-path: inset(0 0 0 var(--gantt-bar-label-clip, 0px)) view-box }`,
+  or the label shows through the chevron.
 - Presentation attributes the renderer writes on the nodes, which a stylesheet should leave alone:
   `fill="none"` on `.gantt__link-path`, `.gantt__link-hit` and `.gantt__row-hover` (so they are not
   filled black without a sheet), `fill="url(#<prefix>-stripes)"` on `.gantt__nonworking-day` in `stripes` mode,
@@ -1323,6 +1341,39 @@ A custom label (`renderBarLabel`) is held when it is one element, as a React lab
 nodes scroll with the chart. The browser measures it, so its width needs no estimate, and an element
 that fills the bar (`width: 100%`, an ellipsis) stays where it is.
 
+### Group toggle
+
+With `display.groupToggle`, on by default, the bar of a group (a task with children) carries a
+chevron that opens or shuts it, so a chart without a [task list](#task-list) can open one group
+and not all of them. It points right while the group is shut and down while it is open.
+
+- **Where.** Inside the bar at its start, past the resize zone: 22 px wide and as tall as the bar.
+  A bar narrower than 62 px (two resize zones, the toggle and 24 px to drag by) and a milestone
+  have it just before the bar, clear of the link handle. A label inside the bar is centred in what
+  the toggle leaves. While the start of the bar is scrolled out of view the toggle is held at the
+  start edge of the view, until the end of the bar takes it away; a sticky label
+  (`display.stickyBarLabels`) is held past it, and any other label that scrolls under it is cut
+  where the toggle ends. A toggle before a narrow bar scrolls with the bar.
+- **Pointer.** A click on it calls `toggle(id)`, so `onExpandedChange`, `hierarchy.expandedKeys`
+  (the owner's state decides when the keys are controlled, as for any other change) and a
+  [task list](#task-list) beside the chart follow, and the history is untouched. It is no click on
+  the task: nothing is selected, there is no `taskClick`, and two clicks are never a
+  `taskDoubleClick`. No drag or link starts from it, it opens no tooltip, its cursor is the
+  pointer, and a touch that starts on it scrolls (a tap toggles). Its hit part is
+  `{ kind: 'task', id, part: 'toggle' }`.
+- **Keyboard.** With `keyboard.barFocus` the bar of a group says `aria-expanded`, and on the
+  focused bar `+` and `=` open the group and `-` shuts it, and so do Right and Left while the
+  arrows do not edit (`keyboard.edit`). A key that would change nothing (Right on an open group, any of
+  them on a task without children) is left to the browser. A screen reader reads the new state with
+  the bar, so nothing is announced; the toggle itself is not in the tab order or the accessibility
+  tree (`aria-hidden`).
+- **Where the row goes.** The toggled row stays where it is: the rows above it, and its own, do
+  not move, and the timeline does not either, since it spans every task. Only a collapse that
+  leaves less than a screen of rows below the scroll position makes the browser clamp it, and then
+  the row moves down to the end of the rows and stays in view.
+- **Off.** `display.groupToggle: false` draws no toggle and no `aria-expanded`, and the keys do
+  nothing: the bars of groups are as any other bar.
+
 ### Keyboard focus on the bars
 
 `keyboard: { barFocus: true }` gives the bars a roving tabindex: one tab stop for all of them (the
@@ -1337,7 +1388,8 @@ nothing listens for the keys.
 - **Keys,** on the bar and only while no gesture runs: Up and Down go to the bar of the row above and
   below (a row without one is skipped), Home and End to the first and last, Page Up and Page Down a
   page of rows. Enter and Space are a click: `taskClick` and `selection.onClick` follow, and Ctrl or
-  Cmd toggles with `selection.multiple`. Left and Right stay the scroller's, unless `keyboard.edit` is on.
+  Cmd toggles with `selection.multiple`. Left and Right stay the scroller's, unless `keyboard.edit` is on,
+  and on the bar of a group they open and shut it (see [Group toggle](#group-toggle), with `+` and `-`).
 - **Editing.** With `keyboard: { barFocus: true, edit: true }` Left and Right move the task one snap
   step earlier and later, Shift with them moves its end, and Alt and Shift its start (Ctrl, Cmd and
   Alt alone belong to the browser and the system). Each press is a whole change, what `nudge` does:
@@ -1397,6 +1449,9 @@ keyboard while a gesture runs:
   press: the chart neither selects nor drags (in a label inside a bar, give the control
   `pointer-events: auto`). A `span` with a click handler and none of these is not one: the chart
   holds the pointer for the press, so its click does not reach it. Make it a `button`.
+- **Toggles.** The chevron on the bar of a group (`g.gantt__toggle`, `display.groupToggle`) is a
+  part of the bar too, `part: 'toggle'`: a click on it opens or shuts the group, and no selection,
+  `taskClick`, drag, link or tooltip comes of it, see [Group toggle](#group-toggle).
 - **Capture.** A press with the primary button captures the pointer on the scroller, so a drag
   goes on, and is committed, wherever the pointer is released, outside the chart too. A
   `pointercancel`, or a capture lost in the middle, rolls the gesture back. A press on the
@@ -1411,8 +1466,8 @@ keyboard while a gesture runs:
   the scroller's own rectangle carries that offset already.
 - **Touch.** A touch that starts on a bar that may be moved (`data-movable`), on a resize or
   progress handle, or on a link handle drags it instead of scrolling the chart. The body of any
-  other bar (read only, or resizable but not movable), a label beside a bar, a row and the header
-  still scroll it, and
+  other bar (read only, or resizable but not movable), a label beside a bar, the toggle of a group,
+  a row and the header still scroll it, and
   the swipe is not a refused drag: a tap there (up to 8 px of travel) is a click, a longer
   touch is cancelled, and no `editRefused` is reported for it. The sheet gives the handles and
   every part of a movable bar but its label `touch-action: none`, but Chromium ignores
@@ -1440,7 +1495,7 @@ keyboard while a gesture runs:
   may not be linked).
 
 Targets come from the DOM where it can tell (`.gantt__bar[data-task-id]`, `.gantt__bar-label`,
-`data-handle`, `data-side`, `[data-link-id]`) and from the core's hit test otherwise, so a custom
+`.gantt__toggle`, `data-handle`, `data-side`, `[data-link-id]`) and from the core's hit test otherwise, so a custom
 stylesheet or bar content keeps working as long as it keeps the unstyled contract below. The helpers behind
 this (the adapter from DOM events to the core's input, the target resolver, the autoscroll loop)
 are exported from `@ganttlane/dom/dom-utils` for other renderers.
@@ -1570,7 +1625,8 @@ The chart draws what is on screen, not what is in the plan:
   Bars and links follow the window exactly; the header and the grid, which redraw many small
   nodes at once, keep what they drew until the viewport is within half an overscan of its edge,
   so a few pixels of scroll write nothing to the DOM at all (but for the bar labels that
-  `display.stickyBarLabels` holds).
+  `display.stickyBarLabels` holds, and the toggle of a group whose bar starts out of view, which
+  `display.groupToggle` holds at the edge).
 - **One render per frame.** Every change (data, options, scroll, the clock, display options) only
   asks the frame scheduler for a render, which coalesces them: any number of changes before a
   frame make one render of the latest snapshot. The one exception is the scroll compensation of
@@ -1678,11 +1734,11 @@ input is tested in Chromium only, and iOS momentum scrolling is not tested autom
 
 ## Size
 
-Minified and gzipped, the JavaScript of this package is about 26 kB on top of
+Minified and gzipped, the JavaScript of this package is about 27 kB on top of
 [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 60 kB for the part `createGantt` uses.
 The [task list](#task-list), a subpath of its own, adds about 5.4 kB when you import it.
-The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 33 kB, which is
-8.1 kB gzipped. A build that minifies your CSS brings it to about 19 kB, under 4 kB gzipped.
+The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 35 kB, which is
+8.4 kB gzipped. A build that minifies your CSS brings it to about 20 kB, under 4 kB gzipped.
 `pnpm size` in the repository checks the budgets, `pnpm size:report --package dom` breaks the
 package down by layer, and `pnpm bench` measures the performance numbers.
 

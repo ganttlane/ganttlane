@@ -26,6 +26,7 @@ import {
   withClass,
 } from '../../shared';
 import type { ResolvedDisplay } from '../types';
+import { type GroupToggle, labelRoomOf, TOGGLE_WIDTH } from './group-toggle';
 import { type LabelContent, resolveLabel } from './label';
 import type { LabelMeter, MeteredBox } from './label-meter';
 
@@ -53,8 +54,14 @@ export interface BarItem {
   readonly expected: number | undefined;
   /** The width of that part in px. */
   readonly expectedWidth: number;
-  /** Px of the bar scrolled out at the start edge of the view; `0` without `stickyBarLabels`. */
+  /**
+   * How far a label inside the bar is held from the middle (`stickyBarLabels`): the px of the bar
+   * scrolled out at the start edge of the view, or with a toggle in the bar, how far the toggle
+   * pushes the label on. `0` without `stickyBarLabels`.
+   */
   readonly hidden: number;
+  /** The toggle of a group (`display.groupToggle`); `undefined` for a task that is no group. */
+  readonly toggle: GroupToggle | undefined;
 }
 
 /** What every view of a layer shares; the layer updates it before each sync. */
@@ -87,7 +94,8 @@ export interface BarEnv {
 type HandlePart = 'resize-start' | 'resize-end' | 'progress-handle' | 'link-start' | 'link-end';
 
 /** The parts a bar is made of; a view creates each on first use. */
-type Part = 'track' | 'milestone' | 'expected' | 'progress' | 'text' | 'object' | HandlePart;
+type Part =
+  'track' | 'milestone' | 'expected' | 'progress' | 'text' | 'object' | 'toggle' | HandlePart;
 
 /** Child order: a slot holds one part at most, and the parts of a slot exclude each other. */
 const SLOT = {
@@ -97,16 +105,18 @@ const SLOT = {
   progress: 2,
   text: 3,
   object: 3,
-  'resize-start': 4,
-  'resize-end': 5,
-  'progress-handle': 6,
-  'link-start': 7,
-  'link-end': 8,
+  toggle: 4,
+  'resize-start': 5,
+  'resize-end': 6,
+  'progress-handle': 7,
+  'link-start': 8,
+  'link-end': 9,
 } as const satisfies Record<Part, number>;
 const EXPECTED_SLOT = SLOT.expected;
 const PROGRESS_SLOT = SLOT.progress;
 const LABEL_SLOT = SLOT.text;
-const SLOT_COUNT = 9;
+const TOGGLE_SLOT = SLOT.toggle;
+const SLOT_COUNT = 10;
 
 /** How each handle is made, where `barHandles` puts it and which permission it needs. */
 interface HandleSpec {
@@ -349,14 +359,16 @@ function showLabel(view: BarView, env: BarEnv, item: BarItem, content: LabelCont
   const node = said === undefined ? content.node : undefined;
   const text = said?.text ?? content.text;
   const width = said?.width ?? content.width;
-  const placement = placeLabel(bar, width, mode, env.labelOptions);
+  // A toggle in the bar takes its start: the label is placed in what is left of it.
+  const room = env.handles === undefined ? bar : labelRoomOf(bar, item.toggle, env.handles);
+  const placement = placeLabel(room, width, mode, env.labelOptions);
   if (placement === undefined || (node === undefined && text === '')) {
     removeLabel(view, env);
     return;
   }
   const where = placement.inside ? 'inside' : 'outside';
   const pad = LAYOUT_DEFAULTS.labelPadding;
-  const room = Math.max(bar.width - 2 * pad, 0);
+  const span = Math.max(room.width - 2 * pad, 0);
   let label: SVGElement;
   if (node === undefined) {
     const element = place(view, 'text', () =>
@@ -396,9 +408,9 @@ function showLabel(view: BarView, env: BarEnv, item: BarItem, content: LabelCont
       wrapper.replaceChildren(node);
     }
     setAttrs(box, {
-      x: placement.inside ? bar.x + pad : placement.x,
+      x: placement.inside ? room.x + pad : placement.x,
       y: bar.y,
-      width: placement.inside ? room : Math.ceil(width) + 2 * pad,
+      width: placement.inside ? span : Math.ceil(width) + 2 * pad,
       height: bar.height,
       overflow: placement.inside ? null : 'visible',
       'data-placement': where,
@@ -412,7 +424,12 @@ function showLabel(view: BarView, env: BarEnv, item: BarItem, content: LabelCont
     placement.inside && (node === undefined || isOneElement(view.wrapper)) ? item.hidden : 0;
   setAttrs(label, { 'data-stuck': hidden > 0 });
   setCssVar(label, '--gantt-bar-label-shift', hidden > 0 ? px(hidden) : undefined);
-  setCssVar(label, '--gantt-bar-label-room', hidden > 0 ? px(room) : undefined);
+  setCssVar(label, '--gantt-bar-label-room', hidden > 0 ? px(span) : undefined);
+  // The toggle that is held at the edge of the view lies over the label that scrolls under it: the
+  // label is cut at its far edge (`view-box`: the drawing's own coordinates).
+  const cut = placement.inside && item.toggle?.pinned === true;
+  setAttrs(label, { 'data-clipped': cut });
+  setCssVar(label, '--gantt-bar-label-clip', cut ? px(item.toggle.x + TOGGLE_WIDTH) : undefined);
   view.shown = said === undefined ? content : undefined;
   if (node !== undefined && mode !== 'inside') env.meter.watch(view, content);
   else env.meter.unwatch(view);
@@ -497,6 +514,49 @@ export function labelMeasured(view: BarView, env: BarEnv, width: number): (() =>
   };
 }
 
+/**
+ * Draws the toggle of a group: a hit area as tall as the bar and a chevron, which points right
+ * for a group that is shut and down for one that is open. It has no focus and no name of its own:
+ * the bar says `aria-expanded`, and the toggle is for the pointer.
+ */
+function drawToggle(view: BarView, env: BarEnv, item: BarItem): void {
+  const { toggle, bar } = item;
+  if (toggle === undefined) {
+    vacate(view, TOGGLE_SLOT);
+    return;
+  }
+  const group = place(view, 'toggle', () => {
+    const hit = createSvg(env.document, 'rect', { class: 'gantt__toggle-hit' });
+    const icon = createSvg(env.document, 'path', { class: 'gantt__toggle-icon' });
+    return createSvg(
+      env.document,
+      'g',
+      { class: 'gantt__toggle', 'aria-hidden': 'true' },
+      hit,
+      icon,
+    );
+  });
+  setAttrs(group, {
+    'data-open': toggle.open,
+    'data-placement': toggle.inside ? 'inside' : 'outside',
+  });
+  const [hit, icon] = group.children as unknown as [SVGElement, SVGElement];
+  setAttrs(hit, { x: toggle.x, y: bar.y, width: TOGGLE_WIDTH, height: bar.height });
+  const x = toggle.x + TOGGLE_WIDTH / 2;
+  const y = bar.y + bar.height / 2;
+  setAttrs(icon, {
+    d: toggle.open
+      ? `M${String(x - 4.5)},${String(y - 2.5)}L${String(x)},${String(y + 2.5)}L${String(x + 4.5)},${String(y - 2.5)}`
+      : `M${String(x - 2.5)},${String(y - 4.5)}L${String(x + 2.5)},${String(y)}L${String(x - 2.5)},${String(y + 4.5)}`,
+  });
+}
+
+/** Whether two toggles are drawn the same. */
+function sameToggle(a: GroupToggle | undefined, b: GroupToggle | undefined): boolean {
+  if (a === undefined || b === undefined) return a === b;
+  return a.open === b.open && a.x === b.x && a.inside === b.inside && a.pinned === b.pinned;
+}
+
 /** Draws the edit handles the task's permissions allow, where `barHandles` puts them. */
 function drawHandles(view: BarView, env: BarEnv, bar: BarGeometry, can: TaskPermissions): void {
   const boxes = barHandles(bar, env.handles);
@@ -565,6 +625,7 @@ export function updateBarView(view: BarView, item: BarItem, env: BarEnv): void {
     last.item.expected === item.expected &&
     last.item.expectedWidth === item.expectedWidth &&
     last.item.hidden === item.hidden &&
+    sameToggle(last.item.toggle, item.toggle) &&
     sameBar(last.item.bar, bar)
   ) {
     return;
@@ -592,6 +653,9 @@ export function updateBarView(view: BarView, item: BarItem, env: BarEnv): void {
     role: barFocus && 'button',
     'aria-label': barFocus && nameOf(view, item, env),
     'aria-pressed': barFocus && clickSelects && String((flags & BAR_FLAGS.selected) !== 0),
+    // A group says whether it is open, which a screen reader reads with the name; the same keys
+    // that open it need the bar to take the focus.
+    'aria-expanded': barFocus && item.toggle !== undefined && String(item.toggle.open),
   });
   setCssVar(
     view.node,
@@ -605,6 +669,7 @@ export function updateBarView(view: BarView, item: BarItem, env: BarEnv): void {
   );
   drawShape(view, env, item);
   drawLabel(view, env, item);
+  drawToggle(view, env, item);
   drawHandles(view, env, bar, can);
   view.drawn = { item, epoch: env.epoch };
 }

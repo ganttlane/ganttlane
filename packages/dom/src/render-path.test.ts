@@ -190,6 +190,43 @@ describe('the render path reads no layout (NFR-PERF-2)', () => {
   });
 });
 
+describe('the toggle of a group reads no layout (NFR-PERF-2, FR-ROW-8)', () => {
+  it('NFR-PERF-2, FR-ROW-8: holding it at the edge while scrolling past the start of its bar, opening and shutting it by a press and a key read none', () => {
+    const core = createTestCore({ scroll: { initial: 'start', autoScroll: false } });
+    const chart = mount(core);
+    const spies = spyOnLayoutReads();
+    for (const spy of spies.values()) spy.mockClear();
+    const group = core.getBarRect('phase')!;
+
+    // From before the start of the group's bar to past its end: the toggle goes to the edge and stays.
+    for (let left = group.x - 100; left <= group.x + group.width + 100; left += 40) {
+      scrollTo(chart, left, 0);
+      chart.frames.step();
+    }
+    expect(
+      chart.root.querySelector('.gantt__bar[data-task-id="phase"] .gantt__toggle'),
+    ).not.toBeNull();
+
+    const target = { kind: 'task', id: 'phase', part: 'toggle' } as const;
+    for (let i = 0; i < 2; i++) {
+      core.send({ type: 'down', pointerId: 1, x: 10, y: 10, time: 2 * i, target });
+      core.send({ type: 'up', pointerId: 1, x: 10, y: 10, time: 2 * i + 1, target });
+      chart.frames.step();
+    }
+    core.send({ type: 'click', target, modifiers: {} });
+    chart.frames.step();
+    chart.renderer.setDisplay({ groupToggle: false });
+    chart.frames.step();
+    chart.renderer.setDisplay({ groupToggle: true });
+    chart.frames.step();
+
+    const called = [...spies]
+      .filter(([, spy]) => spy.mock.calls.length > 0)
+      .map(([label]) => label);
+    expect(called).toEqual([]);
+  });
+});
+
 describe('the layout-read spies see what they are for (NFR-PERF-2)', () => {
   it('NFR-PERF-2: a layer that measures in `update` is caught, by every kind of read', () => {
     const core = plan(50);

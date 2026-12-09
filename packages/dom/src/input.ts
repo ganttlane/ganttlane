@@ -97,11 +97,14 @@ const TAP_SLOP = 8;
  * - **Labels.** A label drawn beside its bar is part of it for the pointer (`part: 'label'`): it
  *   is hovered and clicked, and no drag or link starts or ends there. A press on a control drawn
  *   in a label (a link, a button, a field) is the control's: the input does not hear of it.
+ * - **Toggles.** The toggle on the bar of a group (`.gantt__toggle`, `display.groupToggle`) is a
+ *   part of the bar too (`part: 'toggle'`): a click on it opens or shuts the group in the core, and
+ *   no drag, link, selection or tooltip comes of it.
  * - **Touch.** A touch that starts on a bar that may be moved (`data-movable`), on a resize or
  *   progress handle, or on a link handle is kept from turning into a scroll: the theme says
  *   `touch-action: none` there, but browsers that ignore it on SVG elements (Chromium) need the
- *   `touchstart` cancelled, which is done here. A touch on a label beside a bar, or on the body
- *   of any other bar, is the browser's to pan with, so it is never a drag: the machine hears of it
+ *   `touchstart` cancelled, which is done here. A touch on a label beside a bar, on a toggle, or on
+ *   the body of any other bar, is the browser's to pan with, so it is never a drag: the machine hears of it
  *   as a press and, if it is released within {@link TAP_SLOP} px, the release (a click), but one
  *   that travels farther is cancelled at the release, so that no refused drag (`editRefused`) is
  *   reported for a pan.
@@ -205,8 +208,9 @@ export function mountInput(options: InputOptions): Dispose {
       'touchstart',
       (event) => {
         const target = event.target as Element | null;
-        // A touch on a label beside a bar pans, and a tap on a control in a label is its click.
-        if (target?.closest(OUTSIDE_LABEL) || inLabelControl(target)) return;
+        // A touch on a label beside a bar or on a toggle pans, and a tap on a control in a label
+        // is its click.
+        if (target?.closest(`${OUTSIDE_LABEL}, .gantt__toggle`) || inLabelControl(target)) return;
         if (target?.closest('.gantt__bar[data-movable], .gantt__handle, .gantt__link-handle')) {
           event.preventDefault();
         }
@@ -286,13 +290,14 @@ export function mountInput(options: InputOptions): Dispose {
         }
       }
       hovered = null;
-      // A label, or the body of a bar that cannot be moved: the browser pans with a touch that
-      // starts there.
+      // A label, a toggle, or the body of a bar that cannot be moved: the browser pans with a
+      // touch that starts there.
       touch =
         event.pointerType === 'touch' &&
         event.isPrimary &&
         target?.kind === 'task' &&
         (target.part === 'label' ||
+          target.part === 'toggle' ||
           (target.part === 'body' && !(event.target as Element).closest('[data-movable]')))
           ? { id: event.pointerId, x: event.clientX, y: event.clientY }
           : undefined;

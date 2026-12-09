@@ -1,0 +1,285 @@
+import { createGanttCore, type GanttCore, type Task } from '@ganttlane/core';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { createLayerHarness } from '../../testing';
+import { createBarsLayer } from './index';
+
+const cleanups: (() => void)[] = [];
+afterEach(() => {
+  for (const cleanup of cleanups.splice(0)) cleanup();
+  document.body.replaceChildren();
+});
+
+type Display = NonNullable<Parameters<typeof createLayerHarness>[1]>;
+
+/** At 40 px a day: a group of 480 px, one of 40 px, one of 120 px and a task without children. */
+const TASKS: readonly Task[] = [
+  { id: 'wide', name: 'Wide', start: '2026-03-02', end: '2026-03-13' },
+  { id: 'wide-1', name: 'One', parentId: 'wide', start: '2026-03-02', end: '2026-03-04' },
+  { id: 'narrow', name: 'Narrow', start: '2026-03-02', end: '2026-03-02' },
+  { id: 'narrow-1', name: 'Two', parentId: 'narrow', start: '2026-03-02', end: '2026-03-02' },
+  { id: 'mid', name: 'Mid', start: '2026-03-02', end: '2026-03-04' },
+  { id: 'mid-1', name: 'Three', parentId: 'mid', start: '2026-03-02', end: '2026-03-03' },
+  { id: 'leaf', name: 'Leaf', start: '2026-03-02', end: '2026-03-13' },
+];
+
+/** What every label is estimated at, and the margin a label inside keeps. */
+const LABEL = 100;
+const PAD = 5;
+
+interface Setup {
+  readonly core: GanttCore;
+  draw(): void;
+  scrollTo(left: number): void;
+  setDisplay(display: Display): void;
+  bar(id: string): SVGElement;
+  /** The bar of a task, `null` where it is not drawn. */
+  row(id: string): SVGElement | null;
+  toggle(id: string): SVGElement | null;
+  label(id: string): SVGElement;
+  /** What an action did to the DOM of the layer. */
+  watch(action: () => void): MutationRecord[];
+}
+
+function setup(display: Display = {}): Setup {
+  const core = createGanttCore({
+    tasks: TASKS,
+    now: () => '2026-03-04',
+    scroll: { initial: 'start', behavior: 'instant' },
+  });
+  core.setViewport({ width: 300, height: 400 });
+  const harness = createLayerHarness('bars', display);
+  const layer = createBarsLayer({ measureText: () => LABEL });
+  layer.mount(harness.context);
+  const draw = (): void => {
+    layer.update(core.getSnapshot(), undefined);
+  };
+  draw();
+  cleanups.push(() => {
+    layer.destroy();
+    core.destroy();
+  });
+  const bar = (id: string): SVGElement =>
+    harness.root.querySelector<SVGElement>(`.gantt__bar[data-task-id="${id}"]`)!;
+  return {
+    core,
+    draw,
+    scrollTo(left) {
+      core.scroll({ left, top: 0 });
+      draw();
+    },
+    setDisplay(patch) {
+      harness.setDisplay(patch);
+      draw();
+    },
+    bar,
+    row: (id) => harness.root.querySelector<SVGElement>(`.gantt__bar[data-task-id="${id}"]`),
+    toggle: (id) => bar(id).querySelector<SVGElement>('.gantt__toggle'),
+    label: (id) => bar(id).querySelector<SVGElement>('.gantt__bar-label')!,
+    watch(action) {
+      const observer = new MutationObserver(() => undefined);
+      observer.observe(harness.root, {
+        subtree: true,
+        attributes: true,
+        childList: true,
+        characterData: true,
+      });
+      action();
+      return observer.takeRecords();
+    },
+  };
+}
+
+/** The hit area of a toggle: where a press on it lands. */
+const hitOf = (toggle: SVGElement): Record<'x' | 'y' | 'width' | 'height', number> => {
+  const hit = toggle.querySelector('.gantt__toggle-hit')!;
+  const read = (name: string): number => Number(hit.getAttribute(name));
+  return { x: read('x'), y: read('y'), width: read('width'), height: read('height') };
+};
+
+describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
+  it('FR-ROW-8: a group has one, as tall as its bar; a task without children has none', () => {
+    const chart = setup();
+    for (const id of ['wide', 'narrow', 'mid']) expect(chart.toggle(id), id).not.toBeNull();
+    expect(chart.toggle('wide-1')).toBeNull();
+    expect(chart.toggle('leaf')).toBeNull();
+    const { x, y, height } = chart.core.getBarRect('wide')!;
+    expect(hitOf(chart.toggle('wide')!)).toEqual({ x: x + 8, y, width: 22, height });
+    // Not a part of the bar for a screen reader: the bar says whether it is open.
+    expect(chart.toggle('wide')!.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('FR-ROW-8: it says whether the group is open, and follows the core when it is not', () => {
+    const chart = setup();
+    expect(chart.toggle('wide')!.hasAttribute('data-open')).toBe(true);
+    const open = chart.toggle('wide')!.querySelector('path')!.getAttribute('d');
+    chart.core.collapse('wide');
+    chart.draw();
+    expect(chart.toggle('wide')!.hasAttribute('data-open')).toBe(false);
+    expect(chart.toggle('wide')!.querySelector('path')!.getAttribute('d')).not.toBe(open);
+    expect(chart.row('wide-1')).toBeNull();
+    expect(chart.toggle('narrow')!.hasAttribute('data-open')).toBe(true);
+    chart.core.expand('wide');
+    chart.draw();
+    expect(chart.toggle('wide')!.hasAttribute('data-open')).toBe(true);
+  });
+
+  it('FR-ROW-8: it is part of the bar, between the label and the handles', () => {
+    const chart = setup();
+    const order = [...chart.bar('wide').children].map((child) => child.getAttribute('class'));
+    const at = (name: string): number => order.indexOf(name);
+    expect(at('gantt__bar-label')).toBeGreaterThan(-1);
+    expect(at('gantt__toggle')).toBe(at('gantt__bar-label') + 1);
+    expect(at('gantt__handle')).toBeGreaterThan(at('gantt__toggle'));
+    expect(at('gantt__link-handle')).toBeGreaterThan(at('gantt__toggle'));
+    expect(order.slice(0, 3)).toEqual([
+      'gantt__bar-track',
+      'gantt__bar-progress',
+      'gantt__bar-label',
+    ]);
+  });
+
+  it('FR-ROW-8: a bar too narrow for it has it before the bar, outside', () => {
+    const chart = setup();
+    const { x } = chart.core.getBarRect('narrow')!;
+    expect(chart.toggle('narrow')!.getAttribute('data-placement')).toBe('outside');
+    expect(hitOf(chart.toggle('narrow')!).x).toBe(x - 38);
+    expect(chart.toggle('wide')!.getAttribute('data-placement')).toBe('inside');
+    // Still a child of the bar, which is how the pointer finds the task.
+    expect(chart.toggle('narrow')!.closest('.gantt__bar')!.getAttribute('data-task-id')).toBe(
+      'narrow',
+    );
+  });
+
+  it('FR-ROW-8: with keyboard.barFocus the bar of a group says aria-expanded, and only then', () => {
+    const plain = setup();
+    expect(plain.bar('wide').hasAttribute('aria-expanded')).toBe(false);
+    const focusable = setup({ barFocus: true });
+    expect(focusable.bar('wide').getAttribute('aria-expanded')).toBe('true');
+    expect(focusable.bar('leaf').hasAttribute('aria-expanded')).toBe(false);
+    focusable.core.collapse('wide');
+    focusable.draw();
+    expect(focusable.bar('wide').getAttribute('aria-expanded')).toBe('false');
+    expect(focusable.bar('wide').getAttribute('role')).toBe('button');
+  });
+
+  it('FR-ROW-8: groupToggle: false draws none and leaves the bar as any other', () => {
+    const chart = setup({ barFocus: true, groupToggle: false });
+    expect(chart.toggle('wide')).toBeNull();
+    expect(chart.bar('wide').hasAttribute('aria-expanded')).toBe(false);
+    const { x, width } = chart.core.getBarRect('wide')!;
+    expect(Number(chart.label('wide').getAttribute('x'))).toBe(x + width / 2);
+    // Set later, it comes and goes.
+    chart.setDisplay({ groupToggle: true });
+    expect(chart.toggle('wide')).not.toBeNull();
+    expect(chart.bar('wide').getAttribute('aria-expanded')).toBe('true');
+    chart.setDisplay({ groupToggle: false });
+    expect(chart.toggle('wide')).toBeNull();
+    expect(chart.bar('wide').hasAttribute('aria-expanded')).toBe(false);
+  });
+
+  it('FR-ROW-8: a label inside is centred in what the toggle leaves, and goes outside when that is too small', () => {
+    const chart = setup();
+    const wide = chart.core.getBarRect('wide')!;
+    expect(chart.label('wide').getAttribute('data-placement')).toBe('inside');
+    expect(Number(chart.label('wide').getAttribute('x'))).toBe(wide.x + 30 + (wide.width - 30) / 2);
+    // 120 px: the label (100 + 2 × 5) fits the bar, but not the 90 px past the toggle.
+    const mid = chart.core.getBarRect('mid')!;
+    expect(mid.width).toBe(120);
+    expect(LABEL + 2 * PAD).toBeLessThanOrEqual(mid.width);
+    expect(chart.label('mid').getAttribute('data-placement')).toBe('outside');
+    // The task without a toggle keeps the whole bar.
+    const leaf = chart.core.getBarRect('leaf')!;
+    expect(Number(chart.label('leaf').getAttribute('x'))).toBe(leaf.x + leaf.width / 2);
+  });
+
+  it('FR-ROW-8: barLabel: none leaves the toggle alone on the bar', () => {
+    const chart = setup({ barLabel: 'none' });
+    expect(chart.toggle('wide')).not.toBeNull();
+    expect(chart.bar('wide').querySelector('.gantt__bar-label')).toBeNull();
+  });
+
+  describe('while the start of the bar is scrolled out of view', () => {
+    it('FR-ROW-8: the toggle is held 3 px from the edge, the label is cut where it ends', () => {
+      const chart = setup();
+      const { x } = chart.core.getBarRect('wide')!;
+      chart.scrollTo(x + 200);
+      expect(hitOf(chart.toggle('wide')!).x).toBe(x + 203);
+      const label = chart.label('wide');
+      expect(label.hasAttribute('data-clipped')).toBe(true);
+      expect(label.style.getPropertyValue('--gantt-bar-label-clip')).toBe(`${String(x + 225)}px`);
+      // Without `stickyBarLabels` the label scrolls with the bar.
+      expect(label.hasAttribute('data-stuck')).toBe(false);
+      chart.scrollTo(x);
+      expect(hitOf(chart.toggle('wide')!).x).toBe(x + 8);
+      expect(chart.label('wide').hasAttribute('data-clipped')).toBe(false);
+      expect(chart.label('wide').style.getPropertyValue('--gantt-bar-label-clip')).toBe('');
+    });
+
+    it('FR-ROW-8: the end of the bar takes it away: it stays 3 px inside the end', () => {
+      const chart = setup();
+      const { x, width } = chart.core.getBarRect('wide')!;
+      chart.scrollTo(x + width - 10);
+      expect(hitOf(chart.toggle('wide')!).x).toBe(x + width - 25);
+      // A little farther the bar is still in the window, and the toggle where it was.
+      chart.scrollTo(x + width + 20);
+      expect(hitOf(chart.toggle('wide')!).x).toBe(x + width - 25);
+    });
+
+    it('FR-ROW-8, FR-BAR-8: a sticky label is held past the toggle, not under it', () => {
+      const chart = setup({ stickyBarLabels: true });
+      const { x, width } = chart.core.getBarRect('wide')!;
+      chart.scrollTo(x + 300);
+      const label = chart.label('wide');
+      expect(label.hasAttribute('data-stuck')).toBe(true);
+      // The room starts 30 px into the bar: the toggle's place at the edge pushes it by the rest.
+      expect(label.style.getPropertyValue('--gantt-bar-label-shift')).toBe(
+        `${String(300 + 3 + 22 - 30)}px`,
+      );
+      expect(label.style.getPropertyValue('--gantt-bar-label-room')).toBe(
+        `${String(width - 30 - 2 * PAD)}px`,
+      );
+    });
+
+    it('FR-ROW-8: a toggle before a narrow bar scrolls with its bar', () => {
+      const chart = setup();
+      const { x } = chart.core.getBarRect('narrow')!;
+      chart.scrollTo(x + 20);
+      expect(hitOf(chart.toggle('narrow')!).x).toBe(x - 38);
+    });
+  });
+
+  describe('cost', () => {
+    it('FR-ROW-8: a scroll that moves no toggle touches nothing', () => {
+      const chart = setup();
+      const { x } = chart.core.getBarRect('wide')!;
+      chart.scrollTo(x - 10);
+      const records = chart.watch(() => {
+        chart.scrollTo(x);
+        chart.scrollTo(x - 10);
+      });
+      expect(records).toEqual([]);
+    });
+
+    it('FR-ROW-8: a scroll that moves a toggle writes only that toggle, and nothing once it rests at the end', () => {
+      const chart = setup();
+      const { x, width } = chart.core.getBarRect('wide')!;
+      chart.scrollTo(x + 100);
+      const moving = chart.watch(() => {
+        chart.scrollTo(x + 110);
+      });
+      expect(moving.length).toBeGreaterThan(0);
+      const touched = new Set(
+        moving.map((record) => (record.target as Element).closest('.gantt__bar')),
+      );
+      expect([...touched].map((bar) => bar?.getAttribute('data-task-id'))).toEqual(['wide']);
+      chart.scrollTo(x + width + 20);
+      // Still in the window, with the toggle at the end of its bar: it has nowhere to go.
+      expect(chart.toggle('wide')).not.toBeNull();
+      const resting = chart.watch(() => {
+        chart.scrollTo(x + width + 25);
+      });
+      expect(resting).toEqual([]);
+    });
+  });
+});
