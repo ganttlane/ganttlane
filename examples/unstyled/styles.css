@@ -283,7 +283,11 @@
   stroke: none;
 }
 
-/* A label is SVG text (or HTML in a foreignObject): set both `fill` and `color`. */
+/*
+ * A label is SVG text (or HTML in a foreignObject): set both `fill` and `color`. It takes no pointer
+ * events here, so a press on one beside its bar reaches what is under it; the shipped sheet gives
+ * `pointer-events: auto` to a label beside its bar, so that hovering it opens the tooltip.
+ */
 .paper .gantt__bar-label {
   fill: var(--ink);
   color: var(--ink);
@@ -291,6 +295,14 @@
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
+}
+
+/*
+ * To place a custom label by its width the renderer puts `data-measure` on its wrapper for the
+ * moment it reads it; without this rule a custom label is placed by an estimate.
+ */
+.paper .gantt__bar-label-content[data-measure] {
+  width: max-content;
 }
 
 .paper .gantt__bar:is([data-hovered], :hover) {
@@ -332,7 +344,7 @@
 }
 
 /* A bar that may be moved takes the whole touch (the renderer cancels it where CSS cannot). */
-.paper .gantt__bar[data-movable] {
+.paper .gantt__bar[data-movable] > :not(.gantt__bar-label) {
   touch-action: none;
 }
 

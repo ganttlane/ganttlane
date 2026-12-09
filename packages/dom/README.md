@@ -110,7 +110,7 @@ from 1.0) takes fixes and never a breaking change.
 - **`dist/styles.min.css`** is `styles.css` minified (3.7 kB gzipped).
 - **`dist/THIRD-PARTY-LICENSES.txt`** holds the licences of the code inside the scripts.
 - The files are not in `exports`: a bundler never picks them up, and `import '@ganttlane/dom'` is
-  unchanged. If you have a bundler, use the package: the script is about 280 kB (94 kB gzipped)
+  unchanged. If you have a bundler, use the package: the script is about 280 kB (95 kB gzipped)
   because it holds the whole library with its calendar, where frappe-gantt's file is 25.6 kB.
 - To load the package as a module instead, import it in a `<script type="module">` from
   `https://cdn.jsdelivr.net/npm/@ganttlane/dom@VERSION/+esm` (or `https://esm.sh/@ganttlane/dom@VERSION`).
@@ -659,10 +659,17 @@ default, which an issue then suggests when it is a plain value):
   `attached` and `owns`): the node is disposed when the label is hidden (`barLabel: 'none'`), when
   its inputs change (the new label is made first, and a node it shares stays in the label), when the
   bar leaves the window and when the chart is destroyed, and is asked for again when the label comes
-  back. **Its width is not known:** the node is kept between calls by whoever owns it and holds what
-  was drawn last, so it is not measured, and `'auto'` placement puts it inside the bar (as for a
-  label of no width); use `'inside'` or `'outside'` to choose. `@ganttlane/react` is built on this:
-  its `ReactNode` slots are portals into such nodes.
+  back. `@ganttlane/react` is built on this: its `ReactNode` slots are portals into such nodes.
+
+  **Where a custom label goes.** `'auto'` compares the width of the label with the bar's. A string
+  is estimated from its characters. A node, plain or with a lifetime, is read from the document
+  once it is drawn, so an avatar or an icon counts, and a framework that renders later is waited
+  for; it is read again when what is in it changes size, never because the chart scrolls or zooms,
+  and all labels that changed are read at once. Until the first read a plain node counts as its
+  text and a node with a lifetime as nothing. `'inside'` reads nothing. A node that takes its
+  width from the bar (`width: 100%` with nothing of its own) counts as its content, and is read
+  again whenever the bar's width changes (a zoom, an edge drag). Bare text is read once for each
+  new content.
 
 - **`render` runs when its inputs change** (another task, a new record, new previewed values),
   not on every mouse move. The context carries the task's record, its predecessors and
@@ -1188,6 +1195,7 @@ of an action in the content it was rendered from.
 | `data-minor`                     | line              | A minor line (the snap steps; the sheet draws it dotted)                                                             |
 | `data-sticky`                    | header label      | The label stays in view while its cell scrolls out                                                                   |
 | `data-stuck`                     | bar label         | `stickyBarLabels`: the label is inside a bar whose start is scrolled out of view, and the sheet holds it at the edge |
+| `data-measure`                   | label content     | On `.gantt__bar-label-content` for the moment its width is read; never on screen                                     |
 | `data-valid`                     | link preview      | The link being created is allowed                                                                                    |
 | `data-cursor`                    | root (`.gantt`)   | The cursor of the gesture in progress; absent otherwise                                                              |
 | `data-interactive`               | popover           | Has actions: takes pointer events (the rest do not)                                                                  |
@@ -1198,7 +1206,8 @@ resized, progressed or linked does not have it, and neither does a bar that is `
 or `data-locked`. `data-readonly` is the opposite of "any of move, resize and progress": a bar
 can lack `data-movable` and still not be read-only. The renderer's touch handling relies on it
 (a movable bar takes the whole touch for itself, the others stay scrollable), and so can a
-stylesheet: `.gantt__bar[data-movable] { touch-action: none }`.
+stylesheet: `.gantt__bar[data-movable] > :not(.gantt__bar-label) { touch-action: none }` (not the
+label: a touch on one beside its bar scrolls).
 
 When states combine on a bar, the sheet resolves the stroke like this (the keyboard focus ring of
 `keyboard.barFocus` is an `outline`, drawn beside all of them): the outline of a selected bar beats the invalid and conflict outlines (an
@@ -1256,8 +1265,14 @@ On top of that:
   `transform: translate(var(--gantt-popover-x, 0), var(--gantt-popover-y, 0))`, sizes it to its
   content and gives `[data-interactive]` popovers `pointer-events: auto`.
 - A `.gantt__bar-label` is SVG text or HTML in a `foreignObject`: set both `fill` and `color`.
+  A label inside a bar takes no pointer events (they reach the bar under it); one beside its bar
+  takes them (`pointer-events: auto; cursor: pointer` in our sheet), see
+  [Pointer input](#pointer-input).
   The HTML node a `renderBarLabel` returns lives in `.gantt__bar-label-content` inside it: its box
-  is the bar's (inside) or as wide as the estimated text (outside, where the node may overflow).
+  is the bar's (inside) or as wide as the node (outside). To learn that width the renderer puts
+  `data-measure` on the wrapper, in a box of 1 px, for the moment it reads it, so a sheet that
+  replaces ours needs `.gantt__bar-label-content[data-measure] { width: max-content }`. Without
+  the rule nothing is read, and custom labels are placed by an estimate.
   For `stickyBarLabels` the renderer only marks the label with `data-stuck` and writes
   `--gantt-bar-label-shift` and `--gantt-bar-label-room` on it; the rules of our sheet that name
   `data-stuck` move it. A sheet that replaces ours copies them, or labels scroll with their bars.
@@ -1368,6 +1383,20 @@ keyboard while a gesture runs:
   of the tasks that follow, the permissions, the commit. `Escape` cancels, and holding `Alt`
   snaps to the data step. There are no native `click` / `dblclick` listeners: the core reports
   `taskClick`, `taskDoubleClick` and `linkClick`, and no click follows a drag.
+- **Labels.** A label beside its bar (`data-placement="outside"`) is part of the bar for the
+  pointer, in two ways: hovering it hovers the task, so its tooltip opens as it does for the
+  bar (with `tooltip.trigger: 'click'` it takes a click), and a click or a double click on it is
+  one on the bar (`taskClick`, `selection.onClick`, the focus). No drag starts from it, it is not
+  a target for a link, its cursor is the pointer, and a touch that starts on it scrolls the chart.
+  It covers a link line
+  that runs under it; `.gantt__bar-label[data-placement='outside'] { pointer-events: none }`
+  gives the pointer back to what is under the labels. A label inside a bar takes no events, so
+  the bar behaves under it as it does elsewhere. A control in a custom label (`a`, `button`,
+  `input`, `select`, `textarea`, `label`, `summary`, `[contenteditable]`, or an element with a
+  `tabindex` or the role of a button, link, checkbox, switch, menu item, tab or option) keeps its
+  press: the chart neither selects nor drags (in a label inside a bar, give the control
+  `pointer-events: auto`). A `span` with a click handler and none of these is not one: the chart
+  holds the pointer for the press, so its click does not reach it. Make it a `button`.
 - **Capture.** A press with the primary button captures the pointer on the scroller, so a drag
   goes on, and is committed, wherever the pointer is released, outside the chart too. A
   `pointercancel`, or a capture lost in the middle, rolls the gesture back. A press on the
@@ -1382,10 +1411,11 @@ keyboard while a gesture runs:
   the scroller's own rectangle carries that offset already.
 - **Touch.** A touch that starts on a bar that may be moved (`data-movable`), on a resize or
   progress handle, or on a link handle drags it instead of scrolling the chart. The body of any
-  other bar (read only, or resizable but not movable), a row and the header still scroll it, and
+  other bar (read only, or resizable but not movable), a label beside a bar, a row and the header
+  still scroll it, and
   the swipe is not a refused drag: a tap there (up to 8 px of travel) is a click, a longer
-  touch is cancelled, and no `editRefused` is reported for it. The sheet gives
-  `.gantt__bar[data-movable]` and the handles `touch-action: none`, but Chromium ignores
+  touch is cancelled, and no `editRefused` is reported for it. The sheet gives the handles and
+  every part of a movable bar but its label `touch-action: none`, but Chromium ignores
   `touch-action` on SVG elements, so the renderer also cancels the `touchstart` of such a touch
   (the one non-passive listener of the chart, and only for that event; a chart that cannot be
   edited does not listen to it, nor to the keyboard, until editing is turned on). A custom
@@ -1409,9 +1439,9 @@ keyboard while a gesture runs:
   `data-valid` unless the core refuses the target (itself, a cycle, a duplicate, a task that
   may not be linked).
 
-Targets come from the DOM where it can tell (`.gantt__bar[data-task-id]`, `data-handle`,
-`data-side`, `[data-link-id]`) and from the core's hit test otherwise, so a custom stylesheet or
-bar content keeps working as long as it keeps the unstyled contract below. The helpers behind
+Targets come from the DOM where it can tell (`.gantt__bar[data-task-id]`, `.gantt__bar-label`,
+`data-handle`, `data-side`, `[data-link-id]`) and from the core's hit test otherwise, so a custom
+stylesheet or bar content keeps working as long as it keeps the unstyled contract below. The helpers behind
 this (the adapter from DOM events to the core's input, the target resolver, the autoscroll loop)
 are exported from `@ganttlane/dom/dom-utils` for other renderers.
 
@@ -1548,7 +1578,8 @@ The chart draws what is on screen, not what is in the plan:
   the left edge does not move before paint.
 - **No layout reads.** Nothing on the scroll or render path measures the DOM (`getBBox`,
   `getBoundingClientRect`, `offsetWidth`, `getComputedStyle`): the scroll handler reads
-  `scrollLeft` and `scrollTop`, label widths are estimated, and geometry comes from the core.
+  `scrollLeft` and `scrollTop`, label texts are estimated, and geometry comes from the core. The
+  widths of custom labels are read when they change, not while the chart scrolls.
   The package's test suite fails on any such read.
 - **One timer.** The renderer asks the core to read its clock once a minute (`refreshNow`), from
   a single timeout aligned to the minute boundary, so the today line follows `snapshot.now`.
@@ -1647,11 +1678,11 @@ input is tested in Chromium only, and iOS momentum scrolling is not tested autom
 
 ## Size
 
-Minified and gzipped, the JavaScript of this package is about 25 kB on top of
+Minified and gzipped, the JavaScript of this package is about 26 kB on top of
 [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 60 kB for the part `createGantt` uses.
 The [task list](#task-list), a subpath of its own, adds about 5.4 kB when you import it.
 The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 33 kB, which is
-7.9 kB gzipped. A build that minifies your CSS brings it to about 19 kB, under 4 kB gzipped.
+8.1 kB gzipped. A build that minifies your CSS brings it to about 19 kB, under 4 kB gzipped.
 `pnpm size` in the repository checks the budgets, `pnpm size:report --package dom` breaks the
 package down by layer, and `pnpm bench` measures the performance numbers.
 

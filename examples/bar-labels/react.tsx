@@ -38,7 +38,7 @@ const NOTES: Record<Content, string> = {
   name: 'The label is the name of the task: the default.',
   text: 'A string, inserted as text: the name and the progress.',
   avatar:
-    'A React element in a portal. The chart cannot measure it, so "auto" puts it inside: pick outside to see it beside the bar.',
+    'A React element in a portal. The chart reads how wide it is once React has drawn it, so "auto" puts it beside the bars it does not fit.',
 };
 
 export default function Example() {

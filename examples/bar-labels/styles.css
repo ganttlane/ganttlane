@@ -2,7 +2,8 @@
  * The content of a custom label: an avatar and a name. A label that is a DOM node (or a React
  * element) lives in `div.gantt__bar-label-content`, a flex box inside the bar that centres it and
  * clips what does not fit. The colour of the text is the chart's (`color` of `.gantt__bar-label`:
- * white inside the bar, dark outside), so the node only sets what is its own.
+ * white inside the bar, dark outside), so the node only sets what is its own. The chart reads how
+ * wide the node is by itself (its `max-content`) to decide where `auto` puts it.
  */
 .bar-label {
   display: inline-flex;
@@ -14,20 +15,6 @@
 .bar-label__name {
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-/*
- * Inside, the box is the bar's, so a name that does not fit is cut with an ellipsis. Outside, the
- * box is only as wide as the chart's estimate of the text and the label may overflow it
- * (`overflow: visible` on the foreignObject): the root of the label says which one it is, with
- * `data-placement`.
- */
-.gantt__bar-label[data-placement='outside'] .bar-label {
-  min-width: auto;
-}
-
-.gantt__bar-label[data-placement='outside'] .bar-label__name {
-  overflow: visible;
 }
 
 /* The initial is generated from `data-initial`, so the node has no text of its own for it. */

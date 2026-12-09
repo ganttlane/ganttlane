@@ -53,23 +53,33 @@ pnpm add @ganttlane/react react react-dom   # React
 
 Leave the placement on `auto` and look at the chart: "Research" is inside its bar, "Accessibility
 audit" and "Database migrations" are beside theirs, because the text does not fit in five days.
-Choose `inside`: they are clipped to the bar. Choose `outside` and `none`. Then change the
-content: a string (name and progress), a DOM node with an avatar, and, in the vanilla example, a
-`DisposableNode`: the status line counts the nodes it made and the nodes the chart has let go of.
+Choose `inside`: they are clipped to the bar. Choose `outside` and `none`. Hover a label that is
+beside its bar: the task's tooltip opens, as it does over the bar, so a bar too small to aim at is
+reached by its name. Then change the content: a string (name and progress), a DOM node with an
+avatar, and, in the vanilla example, a `DisposableNode`: the status line counts the nodes it made
+and the nodes the chart has let go of. With a node or a React element, `auto` still puts it beside
+the bars it does not fit: the chart reads how wide it is once it is drawn.
 Hide the labels (`none`), drag a bar, or scroll, and watch the counters: a node is disposed when its
 label is hidden, made again from new inputs, or when its bar leaves the window.
 
 ## Notes
 
-- **`'auto'` needs a width, and it only has an estimate.** The chart never measures text while it
-  draws (that forces a layout). For a string or a name it estimates the width from the characters;
-  for a plain node, from the node's `textContent`, so an avatar made of CSS is not counted and the
-  label may be a little wider than it looks. For a `DisposableNode` or a React element the width is
-  not known at all (the node is kept by its owner and holds whatever was drawn last), and `'auto'`
-  puts it **inside** the bar. When the width matters, choose `'inside'` or `'outside'`.
+- **`'auto'` needs a width.** For a string or a name the chart estimates it from the characters:
+  it never measures text while it draws (that forces a layout). A node (a plain one, a
+  `DisposableNode` or a React element) is read from the document once it is drawn, and again when
+  what is in it changes size (never because the chart scrolls or zooms), so an avatar counts and
+  a React element that renders later is waited for. A string that React returns is text, as in the
+  vanilla example. Until the first read a plain node counts as its text, and a node with a lifetime
+  as nothing. `'inside'` reads nothing.
 - **Inside, a label is clipped to its bar; outside, it is not.** The node is in a `foreignObject`,
   in `div.gantt__bar-label-content`: a flex box the size of the bar (inside) or as wide as the
-  estimate, starting at the bar's edge (outside). A label takes no pointer events.
+  node, starting at the bar's edge (outside).
+- **Pointer.** A label inside a bar takes no pointer events: they reach the bar. A label beside its
+  bar is part of the bar for the pointer: hovering it opens the task's tooltip as hovering the bar
+  does (with `tooltip.trigger: 'click'`, a click does), clicking it selects or focuses the task as a
+  click on the bar does, and a press and a move on it moves nothing and starts no link. A button or
+  a link in a custom label keeps its own click. `.gantt__bar-label[data-placement='outside'] { pointer-events: none }`
+  turns this off.
 - **Colour.** The text colour is the chart's: `--gantt-bar-label-color` inside a bar (white),
   `--gantt-bar-label-outside-color` beside it. A node inherits it; set your own `color` on the part
   that needs another.

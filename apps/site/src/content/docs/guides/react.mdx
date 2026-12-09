@@ -631,15 +631,18 @@ createGantt(container, {
   take pointer events, so buttons and inputs in them work. A hover tooltip is for reading and takes
   none. The menu moves the focus to its first button unless your content has taken it
   (`autoFocus`), and Escape and a press outside close it. The focus, and what is typed in an
-  `<input>`, survive the chart making the tooltip again. A bar's label takes no pointer events.
+  `<input>`, survive the chart making the tooltip again. A bar's label inside the bar takes no
+  pointer events; one beside the bar is part of the bar for the pointer (hover, click), and a
+  button in it keeps its own click.
 - **Portals inside the content.** A select, a menu or a date picker in your content that renders into
   `document.body` is part of the content: a press on it is not a press outside, and a scroll of its
   list does not close the popover.
-- **Labels and `'auto'` placement.** The chart never measures what React draws, so the width of a React
-  label is not known. `'auto'` places a React label **inside** the bar, clipped to it; it goes outside
-  only in a bar narrower than the label's padding. Choose `'inside'` or `'outside'` for a label that
-  needs the one or the other (outside, the label does not clip). A tooltip is sized when it opens and
-  is not measured again.
+- **Labels and `'auto'` placement.** A string or a number that `renderBarLabel` returns is text: the
+  chart places it by an estimate of its width, as in vanilla. A React element is read from the page
+  after React has rendered it (and again when what is in it changes size), and `'auto'` puts it
+  inside the bar if it fits there and beside it if it does not; a label is never seen moving from
+  the one to the other. `'inside'` reads nothing. A tooltip is sized when it opens
+  and is not measured again.
 - **One portal per visible label.** A label slot costs one portal for each bar in the window. The
   chart draws only the visible rows, so a long plan does not multiply it; see
   [Performance](../performance/) for the rest of what keeps the chart fast.

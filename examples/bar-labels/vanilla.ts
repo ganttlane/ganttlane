@@ -52,7 +52,7 @@ export function mount(container: HTMLElement): () => void {
       case 'text':
         return 'A string, inserted as text: the name and the progress.';
       case 'node':
-        return 'A DOM node: an avatar and the name. "auto" counts the text only, so pick inside or outside.';
+        return 'A DOM node: an avatar and the name. The chart reads how wide it is once drawn, so "auto" counts the avatar too.';
       case 'disposable':
         return `A DisposableNode: ${made} made, ${disposed} disposed, ${made - disposed} alive. Hide the labels, drag a bar, scroll.`;
     }
@@ -61,8 +61,8 @@ export function mount(container: HTMLElement): () => void {
   // 1. A string: inserted as text, never parsed as HTML.
   const text: Renderer = ({ name, progress }) => `${name} · ${Math.round(progress)}%`;
 
-  // 2. A DOM node: appended as it is. Its width is estimated from its text, so for 'auto' the
-  //    avatar (which has no text) is not counted.
+  // 2. A DOM node: appended as it is. Its width is read from the document once it is drawn, so
+  //    for 'auto' the avatar (which has no text) counts.
   const node: Renderer = ({ name, task }) => labelNode(name, task.data?.owner ?? '');
 
   // 3. A DisposableNode, `{ node, dispose }`: the chart calls `dispose()` once when it is done

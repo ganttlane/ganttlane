@@ -926,9 +926,22 @@ default. The popovers (`tooltip`, `linkMenu`, `highlightTooltip`) and the list `
 **Notes**
 
 - `renderBarLabel` receives `{ id, name, task, progress }`. A string is inserted as text, never
-  parsed. A node is used as it is. For `'auto'` placement a plain node counts with the width of its
-  text; a `DisposableNode` has an unknown width and goes inside the bar. Choose `'inside'` or
-  `'outside'` when you need one of them. In React use the prop `renderBarLabel`.
+  parsed, and `'auto'` places it by an estimate of its width. A node (plain, or a `DisposableNode`)
+  is used as it is, and `'auto'` places it by its real width: the chart reads it once the node is
+  drawn, and again when what is in it changes size (not while it scrolls or zooms), so an avatar
+  counts and content that is rendered later is waited for. Until then a plain node counts as its
+  text and a `DisposableNode` as nothing. `'inside'` reads nothing. In React use the
+  prop `renderBarLabel`: a string or a number it returns is text, a node is read after React has
+  rendered it.
+- A label drawn beside its bar (`data-placement="outside"`) is part of the bar for the pointer:
+  hovering it opens the task's tooltip as hovering the bar does (with `tooltip.trigger: 'click'` a
+  click does), and clicking it selects or focuses the task as a click on the bar does
+  (`selection.onClick`, `taskClick`). A press and a move on it moves nothing and starts no link, its
+  cursor is the pointer, and a touch that starts on it scrolls the chart. A label inside its bar
+  takes no pointer events, so the bar under it does. A control in a custom label (a button, a link,
+  an input, or an element with a `tabindex` or a role such as `button`) keeps its own press; a bare
+  `span` with a click handler does not. To let the pointer through outside labels too, set
+  `.gantt__bar-label[data-placement='outside'] { pointer-events: none }`.
 - With `stickyBarLabels`, a label inside its bar is held at the edge of the view; one outside its
   bar, one wider than its bar and a milestone's scroll with the chart. A custom label is held when it
   is one element (a React label is one).

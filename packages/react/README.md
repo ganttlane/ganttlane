@@ -583,7 +583,9 @@ export function Plan() {
   button unless your content has taken it (`autoFocus`), and Escape and a press outside close it.
   The focus and what is typed in an `<input>` in a tooltip, menu or label survive the chart
   making it again (a controlled `tasks` that follows every keystroke is the case): the host is
-  kept in the page, never taken out and put back. A bar's label takes no pointer events.
+  kept in the page, never taken out and put back. A bar's label inside the bar takes no pointer
+  events; one beside the bar is part of the bar for the pointer (hover, click, no drag), and a
+  button in it keeps its own click.
 - **In the document.** A tooltip or menu is drawn when its host is in the page and about to be
   measured, so `autoFocus`, a layout effect that reads a size and a `ref` that measures see
   attached nodes. The popover is placed by what you drew.
@@ -594,12 +596,13 @@ export function Plan() {
   `return`, to the portal of the host), because the chart asks in the capture phase of the
   document, before React has seen the event; it reads a private pointer of React 18 and 19, and
   if a future React changes it a press in such a portal closes the popover, as any press outside.
-- **Labels and `'auto'` placement.** The chart does not measure what React draws (it never reads
-  layout while it renders), and the node of a label is kept between draws, holding what was drawn
-  last: the width of a React label is not known, and not guessed from that text. `'auto'`
-  places a React label **inside** the bar (clipped to it), the same on every draw whatever the
-  label said before; it goes outside only in a bar narrower than the label's padding. Choose
-  `'inside'` or `'outside'` for a label that needs the one or the other (outside, the label does
+- **Labels and `'auto'` placement.** A string or a number that `renderBarLabel` returns is text:
+  the chart draws it as it does a vanilla string and places it by an estimate of its width. A
+  React element is read from the page once React has rendered it, and again when what is in it
+  changes size (the chart never reads layout while it renders, scrolls or zooms: the labels that
+  changed are read together, in one layout, before paint), and `'auto'` puts it inside the bar if
+  it fits there and beside it if it does not, whatever the label said before; a viewer never sees
+  it move from one to the other. `'inside'` reads nothing (outside, the label does
   not clip). A tooltip is sized when it opens and is not measured again, so content whose size
   changes while it is open is not placed again.
 - **Hooks in the function.** The function is called as the body of the slot's component, so it
@@ -988,8 +991,8 @@ Limits you should know about today:
   expanded parents, selection and zoom are carried over, but an open edit session ends as a Cancel
   and the undo history is cleared (see
   [StrictMode, server rendering and hidden trees](#strictmode-server-rendering-and-hidden-trees)).
-- A React label does not have a measurable width, so `display.barLabel: 'auto'` puts it inside the
-  bar; choose `'inside'` or `'outside'`. Each visible bar's label is one portal.
+- Each visible bar's label is one portal. `display.barLabel: 'auto'` places a React element by its
+  width, read once React has rendered it; a string is text, placed by an estimate.
 - The server renders the container only; the chart is drawn after hydration. A `<TaskList>` renders
   its first rows.
 - Controlled `tasks` need `onTasksChange` while editing is on (development warns), and a new array

@@ -11,7 +11,7 @@ export const options = {
   // A click opens the tooltip and keeps it open, so that the buttons in it can be pressed. The
   // default, 'hover', is for reading: a hover tooltip takes no pointer events.
   tooltip: { trigger: 'click' },
-  // The chart does not measure what React draws, so it cannot tell if a React label fits in its
-  // bar: 'auto' would always put it inside. 'inside' says so; 'outside' is the other choice.
+  // 'auto' reads the width of a React label once React has rendered it and puts it beside the bar
+  // when it does not fit. 'inside' keeps the owner's chip on the bar, clipped where the bar is short.
   display: { barLabel: 'inside' },
 } satisfies Partial<GanttOptions<Meta>>;

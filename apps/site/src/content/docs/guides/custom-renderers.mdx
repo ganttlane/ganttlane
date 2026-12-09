@@ -225,10 +225,12 @@ and the range growth itself. The events, in **content coordinates**:
   button is ignored. Touch uses its own drag threshold: pass `pointerType`.
 - **`target`** is what you know is under the pointer: a
   [`HitTarget`](../../api/ganttlane/core/type-aliases/hittarget/) of kind `'task'` (with a `part`:
-  `'body'`, `'resize-start'`, `'resize-end'`, `'progress'`, `'link-start'`, `'link-end'`), `'link'` or
-  `'empty'`. Leave it out and the machine hit-tests the layout, with the same permissions and handle
-  sizes as the snapshot. A **link** is never found that way, so a renderer that draws links passes
-  `{ kind: 'link', id }` for a press on one.
+  `'body'`, `'resize-start'`, `'resize-end'`, `'progress'`, `'link-start'`, `'link-end'`,
+  `'label'`), `'link'` or `'empty'`. `'label'` is a label drawn beside its bar: hovered and clicked
+  as the bar is, never dragged and never the target of a link; the hit test of the layout does not
+  answer it. Leave `target` out and the machine hit-tests the layout, with the same permissions and
+  handle sizes as the snapshot. A **link** is never found that way, so a renderer that draws links
+  passes `{ kind: 'link', id }` for a press on one.
 - **`event`** is your own event; it comes back in `taskClick`, `linkClick` and the like.
 
 The machine runs one [`GestureKind`](../../api/ganttlane/core/type-aliases/gesturekind/) at a time:

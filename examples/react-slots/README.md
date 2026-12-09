@@ -35,19 +35,19 @@ pnpm add @ganttlane/react react react-dom
 
 ## Options
 
-| Option                         | Value                                            | What it does                                                                               |
-| ------------------------------ | ------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| `renderTooltip`                | `FullTooltip`, `CompactTooltip`, `BrokenTooltip` | The tooltip as React; replaces `tooltip.render`                                            |
-| `renderLinkMenu`               | a function                                       | The menu of an arrow as React; replaces `linkMenu.render`                                  |
-| `renderBarLabel`               | a function                                       | The label of a bar as React; replaces `display.renderBarLabel`                             |
-| `tooltip.trigger`              | `'click'`                                        | A click opens the tooltip and keeps it open, so that its buttons can be pressed            |
-| `display.barLabel`             | `'inside'`                                       | Where a React label goes; the chart cannot measure it, so `'auto'` would always say inside |
-| `onError`                      | a function                                       | Hears what a slot function throws, named after its prop                                    |
-| `onLinkDelete`                 | a function                                       | Hears of a link removed from the menu with `remove()`                                      |
-| `ref`                          | `useRef<GanttHandle<Meta>>`                      | Puts the links back (`setLinks`) after the menu removed some                               |
-| `defaultViewMode`              | `'week'`                                         | The scale of the timeline                                                                  |
-| `scroll.initial`               | `'first-task'`                                   | Opens on the plan                                                                          |
-| `defaultTasks`, `defaultLinks` | the tasks and links                              | Where the chart starts with its data                                                       |
+| Option                         | Value                                            | What it does                                                                            |
+| ------------------------------ | ------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| `renderTooltip`                | `FullTooltip`, `CompactTooltip`, `BrokenTooltip` | The tooltip as React; replaces `tooltip.render`                                         |
+| `renderLinkMenu`               | a function                                       | The menu of an arrow as React; replaces `linkMenu.render`                               |
+| `renderBarLabel`               | a function                                       | The label of a bar as React; replaces `display.renderBarLabel`                          |
+| `tooltip.trigger`              | `'click'`                                        | A click opens the tooltip and keeps it open, so that its buttons can be pressed         |
+| `display.barLabel`             | `'inside'`                                       | Where a React label goes; `'auto'` would read its width and could put it beside the bar |
+| `onError`                      | a function                                       | Hears what a slot function throws, named after its prop                                 |
+| `onLinkDelete`                 | a function                                       | Hears of a link removed from the menu with `remove()`                                   |
+| `ref`                          | `useRef<GanttHandle<Meta>>`                      | Puts the links back (`setLinks`) after the menu removed some                            |
+| `defaultViewMode`              | `'week'`                                         | The scale of the timeline                                                               |
+| `scroll.initial`               | `'first-task'`                                   | Opens on the plan                                                                       |
+| `defaultTasks`, `defaultLinks` | the tasks and links                              | Where the chart starts with its data                                                    |
 
 ## What to try
 
@@ -88,9 +88,11 @@ pnpm add @ganttlane/react react react-dom
   `{ error, source: 'listener', name: 'renderTooltip' }`, or to `reportError` without a handler.
   The slot is drawn again when its context or its function changes. Errors in event handlers and
   effects are yours, as everywhere in React.
-- **Labels.** One portal for each visible bar. The chart does not measure what React draws, so it
-  cannot tell if a label fits: `'auto'` always puts it inside the bar, clipped. Choose `'inside'`
-  or `'outside'`. A label takes no pointer events.
+- **Labels.** One portal for each visible bar. With `'auto'` the chart reads the width of a React
+  label once React has rendered it and puts it inside the bar if it fits, beside it if it does not;
+  this example says `'inside'`, so the owner's chip stays on the bar, clipped where the bar is
+  short. A label beside its bar acts as the bar for hover and click (it opens the tooltip) and
+  starts no drag; one inside the bar takes no pointer events.
 - **Popovers take pointer events only when they stay open**: the menu, and a tooltip opened by a
   click. A hover tooltip is for reading and has no buttons.
 - **Empty is nothing.** `null`, `false`, `''` and an element that wraps nothing show no tooltip or

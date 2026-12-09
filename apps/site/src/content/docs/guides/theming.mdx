@@ -461,11 +461,12 @@ the progress handle, the radius of the round link handles and how far they sit o
 hit test and the drawing share these numbers, and the stylesheet sets no radius (there is no
 `--gantt-handle-size` token), so change the handles with the option.
 
-`--gantt-font-size` changes the text but not the geometry. The width of a bar label is estimated,
-never measured, for a 12 px text in an Arial-like face, because measuring would force a layout on
-every frame. With a much larger font or a very different face (a monospace one), the `'auto'`
-placement of `display.barLabel` can put a label inside a bar where it does not fit: choose
-`'inside'` or `'outside'` then.
+`--gantt-font-size` changes the text but not the geometry. The width of a bar label that is a
+string, or the task's name, is estimated for a 12 px text in an Arial-like face, because measuring
+text would force a layout on every frame. With a much larger font or a very different face (a
+monospace one), the `'auto'` placement of `display.barLabel` can put such a label inside a bar where
+it does not fit: choose `'inside'` or `'outside'` then, or pass `measureText` to `createBarsLayer`.
+A label that is a node is read from the document once it is drawn, so its font counts.
 
 ## Grid, days off and the today line
 
@@ -591,6 +592,7 @@ Attributes marked optional appear only while they are true. The values of the ot
 | `data-minor`                     | line              | A minor line (the snap steps; the sheet draws it dotted)                                                             |
 | `data-sticky`                    | header label      | The label stays in view while its cell scrolls out                                                                   |
 | `data-stuck`                     | bar label         | `stickyBarLabels`: the label is inside a bar whose start is scrolled out of view, and the sheet holds it at the edge |
+| `data-measure`                   | label content     | On `.gantt__bar-label-content` for the moment its width is read; never on screen                                     |
 | `data-valid`                     | link preview      | The link being created is allowed                                                                                    |
 | `data-interactive`               | popover           | Has actions: takes pointer events (the rest do not)                                                                  |
 
@@ -642,9 +644,19 @@ On top of that, a replacement sheet must honour these rules:
   with `--gantt-popover-x` and `--gantt-popover-y` (px): move it with
   `transform: translate(var(--gantt-popover-x, 0), var(--gantt-popover-y, 0))`, and give
   `[data-interactive]` popovers `pointer-events: auto`.
-- A `.gantt__bar-label` is SVG text or HTML in a `foreignObject`: set both `fill` and `color`. For
-  `display.stickyBarLabels`, copy the rules of the shipped sheet that name `data-stuck`, or labels
-  scroll with their bars.
+- A `.gantt__bar-label` is SVG text or HTML in a `foreignObject`: set both `fill` and `color`. A
+  label beside its bar (`data-placement="outside"`) takes pointer events (`pointer-events: auto`,
+  `cursor: pointer`), so hovering it opens the task's tooltip and clicking it selects the task; one
+  inside a bar takes none. The node of a custom label lives in `.gantt__bar-label-content`, whose
+  box is the bar's inside and as wide as the node outside. To place `'auto'` the renderer reads
+  how wide the node is, with `data-measure` on that wrapper in a box of 1 px, so copy
+  `.gantt__bar-label-content[data-measure] { width: max-content }`: without it nothing is read and
+  a custom label is placed by an estimate. The width is read with the label placed inside, so a rule
+  keyed on `[data-placement='outside']` that changes the size of the node is not in it. A node that
+  is outside keeps its width
+  (`.gantt__bar-label[data-placement='outside'] .gantt__bar-label-content > * { flex-shrink: 0 }`).
+  For `display.stickyBarLabels`, copy the rules of the shipped sheet that name `data-stuck`, or
+  labels scroll with their bars.
 - Leave the presentation attributes the renderer writes alone: `fill="none"` on the link paths,
   `fill="url(#...)"` on `.gantt__nonworking-day` in `stripes` mode (set its `fill` only for
   `.gantt__nonworking[data-mode='fill']`), and `text-anchor`, `dy` and `overflow` on labels.
