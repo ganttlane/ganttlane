@@ -227,7 +227,7 @@ const gantt: Gantt = createGantt(container, {
 ```
 
 `linkId(link)` is the link's `id`, or `source:type:target` with the type defaulting to `FS`. The
-[edit session example](../../../examples/edit-session/) has the whole flow, with a Save that can
+[edit session example](../../../examples/data/#edit-session) has the whole flow, with a Save that can
 be refused by the server and puts the last saved plan back, in vanilla and in React.
 
 <Aside type="caution" title="Rollback also reverts data you replaced">
@@ -333,9 +333,9 @@ document.addEventListener('keydown', (event) => {
 
 ## Related
 
-- Examples: the [edit session example](../../../examples/edit-session/) and the
-  [undo and redo example](../../../examples/undo-redo/), and the
-  [controlled data example](../../../examples/controlled-data/).
+- Examples: the [edit session example](../../../examples/data/#edit-session) and the
+  [undo and redo example](../../../examples/editing/#undo-redo), and the
+  [controlled data example](../../../examples/data/#controlled-data).
 - Concepts: [Who owns the data](../data-ownership/) and
   [Change sets and before-hooks](../change-sets-and-hooks/).
 - API: [`GanttEditSession`](../../../api/ganttlane/core/type-aliases/gantteditsession/),

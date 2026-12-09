@@ -1,5 +1,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { openExample } from './example';
+
 /**
  * The composition example (`examples/react-compound/`, React only) on the built site: a chart, a
  * task list, a toolbar and a panel that are separate components sharing one chart through
@@ -19,11 +21,10 @@ function watchErrors(page: Page): string[] {
 
 /** Opens the page with the demo, in the middle of the window for the mouse to reach. */
 async function open(page: Page): Promise<Locator> {
-  await page.goto('examples/react-compound/');
-  const pane = page.locator('.demo__pane[data-pane="react"]');
+  const example = await openExample(page, 'react-compound');
+  const pane = example.locator('.demo__pane[data-pane="react"]');
   await expect(pane.locator('.gantt__bar').first()).toBeVisible();
   await expect(pane.locator('.gantt-task-list__row').first()).toBeVisible();
-  await page.locator('.demo__stage').evaluate((stage) => stage.scrollIntoView({ block: 'center' }));
   return pane;
 }
 

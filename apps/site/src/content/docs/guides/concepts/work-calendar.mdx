@@ -121,7 +121,7 @@ change set of every edit that touches it:
 
 A conflict is a warning. It never refuses a change by itself: `onBeforeTaskChange` receives the
 conflicts and decides, and the
-[hourly example](../../../examples/working-calendar-hourly/) uses it to ask the user. See
+[hourly example](../../../examples/scheduling/#working-calendar-hourly) uses it to ask the user. See
 [Propagation and conflicts](../propagation-and-conflicts/).
 
 For a **drag**, `scheduling.skipNonWorkingDays` decides whether the dragged edge avoids days off:
@@ -277,8 +277,8 @@ says so. In the chart the holiday shades Wednesday and shows `Office closed` on 
 - [Tasks and records](../tasks-and-records/): `durationMode` and the record fields.
 - [Propagation and conflicts](../propagation-and-conflicts/): what an edit does to a bar on a day off.
 - Options: [Calendar](../../options/#calendar) and [Scheduling](../../options/#scheduling).
-- Examples: [working days at hourly granularity](../../../examples/working-calendar-hourly/) and the
-  [working calendar example](../../../examples/working-calendar/).
+- Examples: [working days at hourly granularity](../../../examples/scheduling/#working-calendar-hourly) and the
+  [working calendar example](../../../examples/scheduling/#working-calendar).
 - API reference: [`createWorkCalendar`](../../../api/ganttlane/core/functions/createworkcalendar/),
   [`WorkCalendarOptions`](../../../api/ganttlane/core/interfaces/workcalendaroptions/),
   [`WorkCalendar`](../../../api/ganttlane/core/interfaces/workcalendar/).

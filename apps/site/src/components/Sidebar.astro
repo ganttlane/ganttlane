@@ -8,3 +8,27 @@ import { BRANCH_HINT, BRANCH_HINT_ID } from '../lib/branch';
 
 <Default {...Astro.props} />
 <span id={BRANCH_HINT_ID} hidden>{BRANCH_HINT}</span>
+
+<script>
+  const sidebar = document.getElementById('starlight__sidebar');
+
+  // A link to a heading of the page itself (an example, on the page of its group) does not leave
+  // the page, so the menu of a narrow screen, which covers the page, closes for the reader to see it.
+  sidebar?.addEventListener('click', (event) => {
+    const link = event.target instanceof Element ? event.target.closest('a') : null;
+    if (!link || link.hash === '' || link.pathname !== location.pathname) return;
+    if (sidebar.matches(':popover-open')) sidebar.hidePopover();
+  });
+
+  // Starlight marks the link to the page itself, and a page of examples has none: its examples are
+  // links to its headings. The one the address points at is the reader's place.
+  const markPlace = (): void => {
+    for (const link of sidebar?.querySelectorAll<HTMLAnchorElement>('a[href*="#"]') ?? []) {
+      const here = link.pathname === location.pathname && link.hash === location.hash;
+      if (here) link.setAttribute('aria-current', 'location');
+      else if (link.getAttribute('aria-current') === 'location') link.removeAttribute('aria-current');
+    }
+  };
+  markPlace();
+  addEventListener('hashchange', markPlace);
+</script>

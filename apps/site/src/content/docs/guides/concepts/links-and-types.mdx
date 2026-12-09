@@ -78,8 +78,8 @@ resized. An `FS` and an `FF` link both hang from the predecessor's end, so with 
 successor moves as a whole instead. Two links with the same source, target and type are duplicates
 (see below).
 
-The [link types example](../../../examples/link-types/) draws all four, and the
-[propagation example](../../../examples/propagation/) shows what an edit does to each.
+The [link types example](../../../examples/scheduling/#link-types) draws all four, and the
+[propagation example](../../../examples/scheduling/#propagation) shows what an edit does to each.
 
 ## Lags and leads
 
@@ -140,7 +140,7 @@ asks: in the example above, `b` would stay on Mar 9.
 
 So `lag` on a link record is the gap the link keeps, not always the gap the bars have: an explicit
 one stays what you wrote after a drop that breaks it, and no record follows a drag in progress. The
-[link gaps in a tooltip](../../../examples/link-gap-tooltip/) example measures the gap between the
+[link gaps in a tooltip](../../../examples/customization/#link-gap-tooltip) example measures the gap between the
 bars instead.
 
 ## Two ways to write links
@@ -273,11 +273,11 @@ The events and hooks are described on the [events](../../events/) and
 ## Related
 
 - [Tasks and records](../tasks-and-records/): `locked`, `linkable` and the other task switches.
-- Examples: the [link types example](../../../examples/link-types/), the
-  [propagation example](../../../examples/propagation/), the
-  [link editing example](../../../examples/link-editing/) and the
-  [link menu example](../../../examples/link-menu/); the
-  [working days at hourly granularity](../../../examples/working-calendar-hourly/) example has
+- Examples: the [link types example](../../../examples/scheduling/#link-types), the
+  [propagation example](../../../examples/scheduling/#propagation), the
+  [link editing example](../../../examples/editing/#link-editing) and the
+  [link menu example](../../../examples/customization/#link-menu); the
+  [working days at hourly granularity](../../../examples/scheduling/#working-calendar-hourly) example has
   a lag of one hour.
 - API reference: [`Link`](../../../api/ganttlane/core/interfaces/link/),
   [`LinkType`](../../../api/ganttlane/core/type-aliases/linktype/),

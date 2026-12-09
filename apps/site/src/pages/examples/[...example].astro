@@ -1,0 +1,27 @@
+---
+/**
+ * The address each example had a page at, `/examples/<slug>/`: a page that leads to the example on
+ * the page of its group (`ExampleMoved.astro`). A rest parameter, so that the pages of the groups
+ * (`[group].astro`, the same depth) come first.
+ */
+import { getCollection } from 'astro:content';
+
+import ExampleMoved from '../../components/ExampleMoved.astro';
+import { groupHref } from '../../lib/example-groups';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('examples');
+  return entries.map((entry) => ({
+    params: { example: entry.id },
+    props: {
+      title: entry.data.title,
+      slug: entry.id,
+      page: groupHref(import.meta.env.BASE_URL, entry.data.category),
+    },
+  }));
+}
+
+const { title, slug, page } = Astro.props;
+---
+
+<ExampleMoved title={title} slug={slug} page={page} />

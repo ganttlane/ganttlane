@@ -1,0 +1,100 @@
+/*
+ * The pages of the examples: a group of examples on one page (`src/components/ExampleGroup.astro`),
+ * and the long files of an example folded to a fixed height (`src/components/Demo.astro`,
+ * `src/lib/fold-client.ts`).
+ */
+
+/* ---- One example of a group page: a rule and room above its title ---- */
+
+.example {
+  margin-block-start: 3.5rem;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid var(--sl-color-hairline);
+}
+
+.example__more > summary {
+  font-weight: 600;
+}
+
+/* ---- A folded file: the first lines, faded at the end, and a pill over the fade that opens the rest ---- */
+
+.fold {
+  position: relative;
+}
+
+.fold:not([data-open]) .fold__body pre {
+  max-height: calc(
+    var(--ec-codePadBlk) + var(--fold-lines) * var(--ec-codeLineHt) * var(--ec-codeFontSize)
+  );
+  overflow-y: hidden;
+}
+
+.fold:not([data-open]) .fold__body .frame::after {
+  content: '';
+  position: absolute;
+  inset-inline: var(--ec-brdWd);
+  inset-block-end: var(--ec-brdWd);
+  height: 4.5rem;
+  border-end-start-radius: var(--ec-brdRad);
+  border-end-end-radius: var(--ec-brdRad);
+  background: linear-gradient(to bottom, transparent, var(--code-background) 85%);
+  pointer-events: none;
+}
+
+.fold__toggle {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0.75rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 0.25rem 0.625rem 0.25rem 0.875rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 999px;
+  background: var(--sl-color-gray-6);
+  box-shadow: var(--sl-shadow-sm);
+  color: var(--sl-color-white);
+  font: inherit;
+  font-size: var(--sl-text-xs);
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.fold__toggle:hover {
+  border-color: var(--sl-color-accent);
+}
+
+.fold__toggle:focus-visible {
+  outline: 2px solid var(--sl-color-accent-high);
+  outline-offset: 2px;
+}
+
+/* Open, the button follows the reader down the file. */
+.fold[data-open] .fold__toggle {
+  position: sticky;
+  margin-block-start: 0.5rem;
+}
+
+.fold__icon {
+  flex-shrink: 0;
+}
+
+.fold[data-open] .fold__icon {
+  rotate: 180deg;
+}
+
+/* Printed, or without JavaScript, a file is shown whole and the button is gone. */
+@media print, (scripting: none) {
+  .fold:not([data-open]) .fold__body pre {
+    max-height: none;
+  }
+
+  .fold:not([data-open]) .fold__body .frame::after,
+  .fold__toggle {
+    display: none;
+  }
+}

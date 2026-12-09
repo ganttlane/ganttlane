@@ -133,7 +133,7 @@ says it is pressed (`select()`, a [task list](../task-list/)): `Design selected`
 `Selection cleared`. The words are keys of [`strings`](../options/#locale-and-strings),
 `taskChanged`, `notChanged`, `selection`, `undone` and `redone`, which are functions of the values and the locale, so that a
 language with more plural forms can say it right. The
-[keyboard editing example](../../examples/keyboard-editing/) shows both.
+[keyboard editing example](../../examples/editing/#keyboard-editing) shows both.
 
 ### What it does not do
 
@@ -162,8 +162,8 @@ works for them, next to the chart, and let them edit it there:
 - **Edit forms.** A dialog that edits a task through `updateTask(id, patch)` gives a
   keyboard-and-screen-reader path to every change that dragging makes. Connect it to the chart
   with the click event of a task (`onTaskClick`), or to a button in your own list. The
-  [programmatic updates example](../../examples/programmatic-updates/) and the
-  [edit session example](../../examples/edit-session/) show the calls.
+  [programmatic updates example](../../examples/editing/#programmatic-updates) and the
+  [edit session example](../../examples/data/#edit-session) show the calls.
 - **Links by form.** `addLink` and `removeLink` do what drawing and removing a link do, without a
   pointer.
 
@@ -248,5 +248,5 @@ a `useRef<GanttHandle>(null)`.
 - [Theming](../theming/): colour tokens, the focus ring and dark mode.
 - [Options](../options/#locale-and-strings): `strings.chartLabel` and the other strings.
 - [FAQ](../faq/): the stylesheet, strict pnpm and TypeScript 6.
-- Examples: [locale and strings](../../examples/locale-and-strings/),
-  [selection](../../examples/selection/), [read-only](../../examples/read-only/).
+- Examples: [locale and strings](../../examples/customization/#locale-and-strings),
+  [selection](../../examples/editing/#selection), [read-only](../../examples/editing/#read-only).

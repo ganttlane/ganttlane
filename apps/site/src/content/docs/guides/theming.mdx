@@ -32,8 +32,8 @@ const gantt = createGantt(container, { tasks, theme: 'auto' });
 ```
 
 `theme` is `'auto'` by default. The stylesheet is in `@layer gantt`, so a style of your own that is
-not in a layer wins whatever its specificity. The [theming example](../../examples/theming/) shows
-the pieces live, and the [release plan](../../examples/release-plan/) colours its bars by status
+not in a layer wins whatever its specificity. The [theming example](../../examples/customization/#theming) shows
+the pieces live, and the [release plan](../../examples/plans/#release-plan) colours its bars by status
 with one custom property per class.
 
 ## Themes
@@ -349,7 +349,7 @@ for every bar, or by a task's `className`) to give it a colour of its own.
 
 `task.className` is added to the bar's own element, `g.gantt__bar`, and `task.rowClassName` to the
 row's `rect.gantt__row`. A custom property set by a class on the bar reaches the bar and its
-progress, so a status colour is one rule per class, as in the [release plan](../../examples/release-plan/):
+progress, so a status colour is one rule per class, as in the [release plan](../../examples/plans/#release-plan):
 
 ```ts
 const tasks = [
@@ -387,7 +387,7 @@ const tasks = [
 
 A value of `task.color` is any string, so it can be a reference to a custom property of your page,
 `color: 'var(--status-done)'`, which then follows the theme. The [task colours and
-classes example](../../examples/task-colors-and-classes/) shows colours and classes side by side.
+classes example](../../examples/customization/#task-colors-and-classes) shows colours and classes side by side.
 
 Other things that change the look of a bar:
 
@@ -397,7 +397,7 @@ Other things that change the look of a bar:
   beside all of them.
 - **Labels.** `--gantt-bar-label-color` is the label inside the bar and
   `--gantt-bar-label-outside-color` the one next to it. Where the label goes is `display.barLabel`
-  (`'auto'`, `'inside'`, `'outside'`, `'none'`); see the [bar labels example](../../examples/bar-labels/).
+  (`'auto'`, `'inside'`, `'outside'`, `'none'`); see the [bar labels example](../../examples/customization/#bar-labels).
 - **Milestones** are drawn with `--gantt-bar-color` too (`.gantt__bar-milestone`).
 - **Highlights** take a `className` and a `color` of their own per entry of `highlights`.
 
@@ -455,7 +455,7 @@ createGantt(container, {
 </Tabs>
 
 A bad value is an `invalid-layout-option` issue and its default is used. The [layout and sizes
-example](../../examples/layout-and-sizes/) lets you change them live.
+example](../../examples/time-scale/#layout-and-sizes) lets you change them live.
 
 The handles are sized by `interaction.handles`, whose default is
 `{ resize: 8, progress: 6, link: 6, linkOffset: 10 }`: the width of the resize zones, the half-size of
@@ -473,7 +473,7 @@ A label that is a node is read from the document once it is drawn, so its font c
 ## Grid, days off and the today line
 
 Some of the look is a display option rather than a token. The tokens above colour these; the options
-switch them. The [grid and today example](../../examples/grid-and-today/) shows them.
+switch them. The [grid and today example](../../examples/customization/#grid-and-today) shows them.
 
 | Option                   | Values                                                 | Default  |
 | ------------------------ | ------------------------------------------------------ | -------- |
@@ -693,9 +693,9 @@ invalid and conflict outlines, which beat the hover outline.
 
 ## Related
 
-- Examples: [theming](../../examples/theming/), [unstyled](../../examples/unstyled/), [task colours
-  and classes](../../examples/task-colors-and-classes/), [bar labels](../../examples/bar-labels/),
-  [grid and today](../../examples/grid-and-today/), [release plan](../../examples/release-plan/).
+- Examples: [theming](../../examples/customization/#theming), [unstyled](../../examples/customization/#unstyled), [task colours
+  and classes](../../examples/customization/#task-colors-and-classes), [bar labels](../../examples/customization/#bar-labels),
+  [grid and today](../../examples/customization/#grid-and-today), [release plan](../../examples/plans/#release-plan).
 - [Options](../options/) for the `layout`, `display` and `interaction` groups, and
   [Accessibility](../accessibility/) for focus, contrast and motion.
 - [React](../react/) for the `theme` prop and the stylesheet import, and

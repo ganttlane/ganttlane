@@ -1,5 +1,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { openExample } from './example';
+
 /**
  * The task list beside the chart (`examples/task-list-sidebar/`), on the built site, in both modes:
  * a row of the list for every row of the chart, at the same height and place, whatever scrolls,
@@ -31,14 +33,13 @@ function watchErrors(page: Page): string[] {
 
 /** Opens the page with the demo in a mode, and waits until its chart has drawn bars. */
 async function open(page: Page, mode: Mode): Promise<Locator> {
-  await page.goto('examples/task-list-sidebar/');
-  const pane = page.locator(`.demo__pane[data-pane="${mode}"]`);
-  if (mode === 'react') await page.getByRole('button', { name: 'React', exact: true }).click();
+  // The demo in the middle of the window, under the site's header, so that the mouse (which does
+  // not scroll) reaches it.
+  const example = await openExample(page, 'task-list-sidebar');
+  const pane = example.locator(`.demo__pane[data-pane="${mode}"]`);
+  if (mode === 'react') await example.getByRole('button', { name: 'React', exact: true }).click();
   await expect(pane.locator('.gantt__bar').first()).toBeVisible();
   await expect(pane.locator('.task-list__row').first()).toBeVisible();
-  // The text of the page is above the demo: bring the demo into the middle of the window, under the
-  // site's header, so that the mouse (which does not scroll) reaches it.
-  await page.locator('.demo__stage').evaluate((stage) => stage.scrollIntoView({ block: 'center' }));
   return pane;
 }
 

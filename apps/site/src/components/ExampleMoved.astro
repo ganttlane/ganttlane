@@ -1,0 +1,44 @@
+---
+/**
+ * The address an example had a page at, `/examples/<slug>/`: it leads to the example on the page
+ * of its group. A script does it at once and carries a heading of the old page along (`#notes` is
+ * `#<slug>-notes` there); without JavaScript the `refresh` leads to the example, and the link is
+ * on the page. It is not a page of the site: no sidebar, not in the search, not indexed.
+ */
+interface Props {
+  /** The title of the example. */
+  title: string;
+  /** The folder of the example. */
+  slug: string;
+  /** The page of its group, from the root of the domain (`/ganttlane/examples/basics/`). */
+  page: string;
+}
+
+const { title, slug, page } = Astro.props;
+const target = `${page}#${slug}`;
+const canonical = new URL(target, Astro.site).href;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`${title} | ganttlane`}</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonical} />
+    <script is:inline define:vars={{ page, slug }}>
+      let id = location.hash.slice(1);
+      try {
+        id = decodeURIComponent(id);
+      } catch {
+        // a `%` that starts no escape: the hash as it is
+      }
+      const to = id === '' || id === '_top' ? slug : `${slug}-${id}`;
+      location.replace(`${page}${location.search}#${encodeURIComponent(to)}`);
+    </script>
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+  </head>
+  <body>
+    <p>This example is on the page of its group now: <a href={target}>{title}</a>.</p>
+  </body>
+</html>

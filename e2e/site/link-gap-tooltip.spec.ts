@@ -1,5 +1,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { openExample } from './example';
+
 /**
  * The link gaps example (`examples/link-gap-tooltip/`) on the built site, in both modes: the rows of
  * its tooltip are the distance between the bars, also while a bar is dragged, and not the `lag` of
@@ -23,11 +25,10 @@ function watchErrors(page: Page): string[] {
 
 /** Opens the page with the demo in a mode, in the middle of the window for the mouse to reach. */
 async function open(page: Page, mode: Mode): Promise<Locator> {
-  await page.goto('examples/link-gap-tooltip/');
-  const pane = page.locator(`.demo__pane[data-pane="${mode}"]`);
-  if (mode === 'react') await page.getByRole('button', { name: 'React', exact: true }).click();
+  const example = await openExample(page, 'link-gap-tooltip');
+  const pane = example.locator(`.demo__pane[data-pane="${mode}"]`);
+  if (mode === 'react') await example.getByRole('button', { name: 'React', exact: true }).click();
   await expect(pane.locator('.gantt__bar').first()).toBeVisible();
-  await page.locator('.demo__stage').evaluate((stage) => stage.scrollIntoView({ block: 'center' }));
   return pane;
 }
 

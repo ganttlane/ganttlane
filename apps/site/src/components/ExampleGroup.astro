@@ -1,0 +1,64 @@
+---
+/**
+ * The page of one group of examples (`/examples/<group>/`): what the group is about, the install
+ * commands its examples share, then every example of it, one after another (`ExampleSection`).
+ * The table of contents lists the examples, and the footer leads to the groups before and after.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import type { CollectionEntry } from 'astro:content';
+
+import { groupInstall, groupLead, sameInstall } from '../lib/example-groups';
+import { splitInstall, splitIntro } from '../lib/readme';
+import ExampleSection from './ExampleSection.astro';
+import Install from './Install.astro';
+
+/** A page the footer leads to. */
+interface Neighbour {
+  link: string;
+  label: string;
+}
+
+interface Props {
+  category: string;
+  /** The examples of the group, in order. */
+  entries: CollectionEntry<'examples'>[];
+  /** The `category` of each example, by folder. */
+  categories: ReadonlyMap<string, string>;
+  prev: Neighbour;
+  next: Neighbour | undefined;
+}
+
+const { category, entries, categories, prev, next } = Astro.props;
+const lead = groupLead(category);
+const codes = entries.map(
+  (entry) => splitInstall(splitIntro(entry.rendered?.html ?? '').intro, entry.body ?? '').code,
+);
+const install = groupInstall(codes);
+// Whether an example shows commands of its own under its title.
+const others = codes.some(
+  (code) => code !== undefined && install !== undefined && sameInstall(code) !== sameInstall(install),
+);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: category,
+    description: lead,
+    tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 2 },
+    prev,
+    next: next ?? false,
+  }}
+  headings={entries.map((entry) => ({ depth: 2, slug: entry.id, text: entry.data.title }))}
+>
+  <p>
+    {lead} Each example runs here, next to the files that make it up{
+      install === undefined
+        ? '.'
+        : others
+          ? '. Most of them need these packages (the others say what they need):'
+          : ', and needs these packages:'
+    }
+  </p>
+  {install !== undefined && <Install code={install} />}
+  {entries.map((entry) => <ExampleSection entry={entry} categories={categories} install={install} />)}
+</StarlightPage>

@@ -9,7 +9,17 @@
  *   then the others), read with Vite's `?raw` and highlighted by Starlight's `Code`.
  * - A link to the folder on GitHub.
  *
- * `<Demo slug="basic" />`; `height` is the stage's, in px; `code={false}` leaves the tabs out.
+ * `<Demo slug="basic" title="Basic chart" />`; `title` names the regions of the example (its
+ * charts, and its files when they scroll sideways) for assistive technology, the page having
+ * several examples (`src/lib/region-names.ts`); `height` is the stage's, in px; `code={false}`
+ * leaves the tabs out.
+ *
+ * `fold` (a number of lines) shows a long file at that height, faded at the end, with a button over
+ * the fade that opens the rest (`src/lib/fold-client.ts`). Whether a file is folded is decided
+ * here, from its number of lines, so the page does not move when it loads; a file only a few lines
+ * longer is shown whole.
+ *
+ * The demo is mounted once it comes near the window (`src/lib/demo-client.ts`), and stays.
  */
 import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
 
@@ -18,11 +28,19 @@ import ReactDemo from './ReactDemo';
 
 interface Props {
   slug: string;
+  title: string;
   height?: number;
   code?: boolean;
+  fold?: number;
 }
 
-const { slug, height = 480, code = true } = Astro.props;
+const { slug, title, height = 480, code = true, fold } = Astro.props;
+
+/** A file at most this many lines longer than the fold is shown whole: never "Show 2 more lines". */
+const FOLD_SLACK = 4;
+
+/** The number of lines of a file, a final line break not counted. */
+const lineCount = (text: string): number => text.replace(/\n$/, '').split('\n').length;
 
 // Every file of every example folder, as text. The paths are `…/examples/<slug>/<file>`.
 const sources = import.meta.glob<string>('../../../../examples/*/*.{ts,tsx,css}', {
@@ -49,6 +67,7 @@ const github = `https://github.com/ganttlane/ganttlane/tree/main/examples/${slug
   class="demo not-content"
   data-demo
   data-slug={slug}
+  data-title={title}
   data-mode={firstMode}
   style={`--demo-height: ${height}px`}
 >
@@ -56,10 +75,10 @@ const github = `https://github.com/ganttlane/ganttlane/tree/main/examples/${slug
     {
       hasVanilla && hasReact ? (
         <div class="demo__modes" role="group" aria-label="Show the example in">
-          <button type="button" class="demo__mode" data-mode-button="vanilla" aria-selected="true">
+          <button type="button" class="demo__mode" data-mode-button="vanilla" aria-pressed="true">
             Vanilla
           </button>
-          <button type="button" class="demo__mode" data-mode-button="react" aria-selected="false">
+          <button type="button" class="demo__mode" data-mode-button="react" aria-pressed="false">
             React
           </button>
         </div>
@@ -84,15 +103,42 @@ const github = `https://github.com/ganttlane/ganttlane/tree/main/examples/${slug
 {
   code && (
     <Tabs syncKey="example-file">
-      {files.map((file) => (
-        <TabItem label={file}>
-          <Code code={sources[`${prefix}${file}`] ?? ''} lang={language(file)} title={file} />
-        </TabItem>
-      ))}
+      {files.map((file, index) => {
+        const text = sources[`${prefix}${file}`] ?? '';
+        const lines = lineCount(text);
+        const id = `fold-${slug}-${index}`;
+        return (
+          <TabItem label={file}>
+            {fold !== undefined && lines > fold + FOLD_SLACK ? (
+              <div class="fold not-content" data-fold style={`--fold-lines: ${fold}`}>
+                <div class="fold__body" id={id}>
+                  <Code code={text} lang={language(file)} title={file} />
+                </div>
+                <button
+                  type="button"
+                  class="fold__toggle"
+                  aria-expanded="false"
+                  aria-controls={id}
+                  data-label-closed={`Show all ${lines} lines`}
+                  data-label-open="Show less"
+                >
+                  <span class="fold__label">{`Show all ${lines} lines`}</span>
+                  <svg class="fold__icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 0 0-1.41 0 1 1 0 0 0 0 1.42l4.24 4.24a1 1 0 0 0 1.42 0L17 10.59a1 1 0 0 0 0-1.42Z" />
+                  </svg>
+                </button>
+              </div>
+            ) : (
+              <Code code={text} lang={language(file)} title={file} />
+            )}
+          </TabItem>
+        );
+      })}
     </Tabs>
   )
 }
 
 <script>
   import '../lib/demo-client';
+  import '../lib/fold-client';
 </script>

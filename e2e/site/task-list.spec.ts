@@ -1,5 +1,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { openExample } from './example';
+
 /**
  * The task list example (`examples/task-list/`) on the built site, in both modes: that a reader sees
  * what its README says. How the list behaves is `e2e/task-list.spec.ts`, in all three engines.
@@ -8,12 +10,11 @@ const MODES = ['vanilla', 'react'] as const;
 type Mode = (typeof MODES)[number];
 
 async function open(page: Page, mode: Mode): Promise<Locator> {
-  await page.goto('examples/task-list/');
-  const pane = page.locator(`.demo__pane[data-pane="${mode}"]`);
-  if (mode === 'react') await page.getByRole('button', { name: 'React', exact: true }).click();
+  const example = await openExample(page, 'task-list');
+  const pane = example.locator(`.demo__pane[data-pane="${mode}"]`);
+  if (mode === 'react') await example.getByRole('button', { name: 'React', exact: true }).click();
   await expect(pane.locator('.gantt__bar').first()).toBeVisible();
   await expect(pane.locator('.gantt-task-list__row').first()).toBeVisible();
-  await page.locator('.demo__stage').evaluate((stage) => stage.scrollIntoView({ block: 'center' }));
   return pane;
 }
 

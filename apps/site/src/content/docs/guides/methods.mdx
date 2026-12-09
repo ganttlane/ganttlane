@@ -167,7 +167,7 @@ They never mutate what you pass.
 They fire no change events. They can fire `rangeChange`, `issues`, `selectionChange` (when a
 selected task left the data) and `historyChange`. See
 [Data ownership](../concepts/data-ownership/) and the
-[controlled data example](../../examples/controlled-data/).
+[controlled data example](../../examples/data/#controlled-data).
 
 ### `updateTask`
 
@@ -239,7 +239,7 @@ switch (result.status) {
 
 With controlled data, a `'committed'` update leaves the chart busy until your next `setTasks`; the
 next `updateTask` before that resolves `'busy'`. See the
-[programmatic updates example](../../examples/programmatic-updates/).
+[programmatic updates example](../../examples/editing/#programmatic-updates).
 
 #### Snapping an update
 
@@ -354,7 +354,7 @@ fires. No hook is asked and `editable: false` does not stop the call.
 | `'busy'`      | none                             | The chart is busy                                                |
 
 See [Links and types](../concepts/links-and-types/) and the
-[link editing example](../../examples/link-editing/).
+[link editing example](../../examples/editing/#link-editing).
 
 ## View and scrolling
 
@@ -501,8 +501,8 @@ gantt.scrollTo({ left: 400, top: 120, behavior: 'smooth' });
 ```
 
 Scrolling and view methods fire `scroll` and, with an infinite timeline, `rangeChange`. See the
-[scrolling example](../../examples/scrolling-and-today/) and the
-[view modes example](../../examples/view-modes/).
+[scrolling example](../../examples/time-scale/#scrolling-and-today) and the
+[view modes example](../../examples/time-scale/#view-modes).
 
 ### Scroll requests
 
@@ -651,7 +651,7 @@ if (cancelled.status === 'rolled-back') console.log(cancelled.changes.changes.le
 ```
 
 With controlled data the rollback is yours to apply: the `editRollback` event (or the `changes` of
-the result) carries what to revert. The [edit session example](../../examples/edit-session/) is the
+the result) carries what to revert. The [edit session example](../../examples/data/#edit-session) is the
 whole flow with Save, Cancel and a server that can refuse.
 
 `getChanges()` returns what `commit()` would return as `changes` (a `SessionChanges`) at this
@@ -700,7 +700,7 @@ gantt.on('historyChange', ({ canUndo, canRedo }) => {
 });
 ```
 
-See the [undo and redo example](../../examples/undo-redo/).
+See the [undo and redo example](../../examples/editing/#undo-redo).
 
 ## Reading the state
 
@@ -827,7 +827,7 @@ Both objects are the same for the life of the component. Prefer props to methods
 component owns (`tasks`, `viewMode`, `expandedKeys`, `selectedKeys`, options): a prop that changes
 later wins over a `setOptions` call. See [React](../react/) for the props, controlled and
 uncontrolled values, and the `ref` handle, and the
-[`ref` handle example](../../examples/react-ref-handle/).
+[`ref` handle example](../../examples/react/#react-ref-handle).
 
 ## Related
 
@@ -836,10 +836,10 @@ uncontrolled values, and the `ref` handle, and the
 - [Edit sessions and history](../concepts/edit-sessions-and-history/),
   [Change sets and hooks](../concepts/change-sets-and-hooks/) and
   [Data ownership](../concepts/data-ownership/): the model behind the results.
-- Examples: [basic chart](../../examples/basic/), [edit session](../../examples/edit-session/),
-  [controlled data](../../examples/controlled-data/), [undo and redo](../../examples/undo-redo/),
-  [programmatic updates](../../examples/programmatic-updates/) and
-  [scrolling](../../examples/scrolling-and-today/).
+- Examples: [basic chart](../../examples/basics/#basic), [edit session](../../examples/data/#edit-session),
+  [controlled data](../../examples/data/#controlled-data), [undo and redo](../../examples/editing/#undo-redo),
+  [programmatic updates](../../examples/editing/#programmatic-updates) and
+  [scrolling](../../examples/time-scale/#scrolling-and-today).
 - API reference: [`Gantt`](../../api/ganttlane/dom/interfaces/gantt/),
   [`GanttCore`](../../api/ganttlane/core/interfaces/ganttcore/),
   [`UpdateTaskResult`](../../api/ganttlane/core/type-aliases/updatetaskresult/),

@@ -8,7 +8,8 @@ export const collections = {
   docs: defineCollection({ loader: docsLoader(), schema: docsSchema() }),
   i18n: defineCollection({ loader: i18nLoader(), schema: i18nSchema() }),
 
-  // The README of each example folder: the text of its page (`src/pages/examples/[slug].astro`).
+  // The README of each example folder: the text of its section on the page of its group
+  // (`src/pages/examples/[group].astro`).
   // The front matter is read by `examples/meta.ts` too (the sidebar), which checks the fields.
   examples: defineCollection({
     loader: glob({

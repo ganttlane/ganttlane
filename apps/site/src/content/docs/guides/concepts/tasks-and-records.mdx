@@ -114,7 +114,7 @@ type:
 
 `className` and `rowClassName` take several classes separated by spaces. Colours are any CSS colour
 string. [Theming](../../theming/) and the
-[task colours and classes example](../../../examples/task-colors-and-classes/) show them at work.
+[task colours and classes example](../../../examples/customization/#task-colors-and-classes) show them at work.
 
 ## Task types
 
@@ -141,7 +141,7 @@ string. [Theming](../../theming/) and the
 - **A parent** is not a type. Any task that other tasks name in `parentId` is a parent; see
   [Hierarchy](../hierarchy/).
 
-The [milestones and placeholders example](../../../examples/milestones-and-placeholders/) shows
+The [milestones and placeholders example](../../../examples/scheduling/#milestones-and-placeholders) shows
 all three.
 
 ## Progress
@@ -158,7 +158,7 @@ all three.
   remainder, so stretching the end raises it.
 - A milestone has no progress handle. A locked task cannot have its progress dragged.
 
-See the [progress example](../../../examples/progress/).
+See the [progress example](../../../examples/scheduling/#progress).
 
 ## Editing switches per task
 
@@ -329,7 +329,7 @@ export function Plan() {
 </Tabs>
 
 Without a type argument, `TData` is inferred from `tasks`. The [release plan
-example](../../../examples/release-plan/) types its payload and reads it in the tooltip.
+example](../../../examples/plans/#release-plan) types its payload and reads it in the tooltip.
 
 ## Checking data from an API
 
@@ -378,9 +378,9 @@ It keeps a reference to your task objects (that is what `record.task` is), so:
   relate to each other.
 - [Dates and time](../dates-and-time/): what `start`, `end`, `duration` and `precision` accept.
 - [Issues](../issues/): every problem a task can report, and where to read it.
-- Examples: the [basic chart](../../../examples/basic/), the
-  [release plan](../../../examples/release-plan/), and the
-  [milestones and placeholders](../../../examples/milestones-and-placeholders/) example.
+- Examples: the [basic chart](../../../examples/basics/#basic), the
+  [release plan](../../../examples/plans/#release-plan), and the
+  [milestones and placeholders](../../../examples/scheduling/#milestones-and-placeholders) example.
 - API reference: [`Task`](../../../api/ganttlane/core/interfaces/task/),
   [`TaskRecord`](../../../api/ganttlane/core/interfaces/taskrecord/),
   [`TaskId`](../../../api/ganttlane/core/type-aliases/taskid/).

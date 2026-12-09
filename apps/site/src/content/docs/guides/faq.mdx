@@ -41,7 +41,7 @@ There are three ways to give the chart a height:
 - **The `layout.height` option.** A number of pixels (`layout: { height: 420 }`) gives the chart its
   own height whatever its container does. `'auto'` makes the chart as tall as its rows and lets the
   page scroll them; see [the layout options](../options/#layout) and the
-  [layout and sizes example](../../examples/layout-and-sizes/).
+  [layout and sizes example](../../examples/time-scale/#layout-and-sizes).
 
 **Cause 2: the stylesheet is not loaded.** Without `@ganttlane/dom/styles.css` the chart has no
 layout at all. See [The styles are missing](#the-styles-are-missing).
@@ -82,7 +82,7 @@ createGantt(container, {
 the chart where it is, and a date opens on that date. In React, pass `scroll={{ initial: 'first-task' }}` (object props are compared by
 content, so an inline object is fine). To move later, call `scrollToTask(id)`, `scrollToDate(date)`
 or `scrollToToday()`. See [the scroll options](../options/#scroll) and the
-[scrolling and today example](../../examples/scrolling-and-today/).
+[scrolling and today example](../../examples/time-scale/#scrolling-and-today).
 
 <Aside type="note">
   `scroll.initial` says where the chart opens. To move a chart that is already open, call a
@@ -175,7 +175,7 @@ createGantt(container, {
 Date-only strings (`'2026-03-02'`) are never misaligned. A time of day needs a granularity that
 divides it. See [Granularity and alignment](../concepts/granularity-and-alignment/) for the values
 of `alignInput` (including `'reject'`, which makes the task invalid instead of aligning it) and the
-[granularity and snapping example](../../examples/granularity-and-snapping/); the list of issue
+[granularity and snapping example](../../examples/scheduling/#granularity-and-snapping); the list of issue
 codes is in [Issues instead of exceptions](../concepts/issues/).
 
 ## Dates are shifted by a time zone
@@ -211,7 +211,7 @@ produces a `ChangeSet` and the chart waits for you to hand back new tasks. If yo
 does not write the change into your state (`patchTasks(tasks, changeSet)`), the bars return to where
 your data says they are. A rejected or slow save behaves the same way. See
 [Who owns the data](../concepts/data-ownership/) and the
-[controlled data example](../../examples/controlled-data/).
+[controlled data example](../../examples/data/#controlled-data).
 
 ### My handler fails because `gantt` is undefined
 
@@ -298,6 +298,6 @@ or `useGanttState` to read the chart's state in another component. See [React](.
 - [Issues instead of exceptions](../concepts/issues/): every issue code and where it is delivered.
 - [Options](../options/): the `layout`, `scroll` and `scheduling` groups mentioned above.
 - [Installation](../../getting-started/installation/): requirements, the stylesheet and strict pnpm.
-- Examples: [layout and sizes](../../examples/layout-and-sizes/),
-  [scrolling and today](../../examples/scrolling-and-today/),
-  [issues](../../examples/issues/), [controlled data](../../examples/controlled-data/).
+- Examples: [layout and sizes](../../examples/time-scale/#layout-and-sizes),
+  [scrolling and today](../../examples/time-scale/#scrolling-and-today),
+  [issues](../../examples/scheduling/#issues), [controlled data](../../examples/data/#controlled-data).

@@ -27,7 +27,7 @@ visible, plus a margin), not to the size of the plan.
 - **One render per frame.** Every change (data, options, scroll position, the clock, display
   options) only asks the frame scheduler for a render, and the scheduler coalesces them: any number
   of changes before a frame make one render of the latest snapshot. The exception is the
-  compensation scroll of the [infinite timeline](../../examples/infinite-timeline/), which renders
+  compensation scroll of the [infinite timeline](../../examples/time-scale/#infinite-timeline), which renders
   at once, in the scroll handler, so that the date under the left edge does not move before paint.
 - **No layout reads.** Nothing on the scroll or render path measures the DOM (`getBBox`,
   `getBoundingClientRect`, `offsetWidth`, `getComputedStyle`). The scroll handler reads
@@ -43,7 +43,7 @@ visible, plus a margin), not to the size of the plan.
   layout and the rest from its inputs, and recomputes each stage only when its own inputs changed:
   a scroll does not redo the schedule.
 
-The [large dataset example](../../examples/large-dataset/) shows a chart with thousands of tasks.
+The [large dataset example](../../examples/time-scale/#large-dataset) shows a chart with thousands of tasks.
 
 ## Targets
 
@@ -196,6 +196,6 @@ scroll frame stay small, the node count stay flat while you scroll, and no force
 
 - [Custom renderers](../custom-renderers/): the building blocks and the development build.
 - [Options](../options/#layout): `layout.height` and the other sizes.
-- Examples: [large dataset](../../examples/large-dataset/),
-  [infinite timeline](../../examples/infinite-timeline/),
-  [layout and sizes](../../examples/layout-and-sizes/).
+- Examples: [large dataset](../../examples/time-scale/#large-dataset),
+  [infinite timeline](../../examples/time-scale/#infinite-timeline),
+  [layout and sizes](../../examples/time-scale/#layout-and-sizes).

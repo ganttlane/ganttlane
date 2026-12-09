@@ -46,7 +46,7 @@
   border-inline-start: 1px solid var(--sl-color-gray-5);
 }
 
-.demo__mode[aria-selected='true'] {
+.demo__mode[aria-pressed='true'] {
   background: var(--sl-color-accent);
   color: var(--sl-color-text-invert);
 }

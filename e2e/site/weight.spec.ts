@@ -77,6 +77,7 @@ test('NFR-DX-1: the sidebar of a page lists the branch of the page and no other'
   }
 
   expect(exports).toBeGreaterThan(300);
-  expect(others).toBeGreaterThan(50);
+  // The getting started pages, the guides, the gallery and a page per group of the examples (37).
+  expect(others).toBeGreaterThan(30);
   expect(long).toEqual([]);
 });

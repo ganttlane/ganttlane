@@ -61,7 +61,8 @@ test('NFR-DX-1: the sidebar opens the branch of the page and links the others', 
     ['getting-started/installation/', 'Getting started'],
     ['guides/options/', 'Guides'],
     ['guides/concepts/hierarchy/', 'Guides'],
-    ['examples/basic/', 'Examples'],
+    ['examples/basics/', 'Examples'],
+    ['examples/customization/', 'Examples'],
     ['api/', 'API reference'],
     ['api/ganttlane/react/', 'API reference'],
     ['api/ganttlane/dom/facade/functions/createchart/', 'API reference'],
@@ -78,8 +79,9 @@ test('NFR-DX-1: the sidebar opens the branch of the page and links the others', 
     }
   }
 
-  // Outside the API reference everything in the group is open: no click reaches a page.
-  for (const path of ['guides/options/', 'examples/basic/']) {
+  // Outside the API reference no group is closed: it is open, or it is a page of its own (a group
+  // of the examples), which the sidebar links to.
+  for (const path of ['guides/options/', 'examples/', 'examples/customization/']) {
     await page.goto(path);
     await expect(sidebar(page).locator('details:not([open])'), path).toHaveCount(0);
   }
@@ -170,7 +172,8 @@ test('NFR-DX-1: a link for a closed branch looks like the closed group, and a le
     for (const [from, label, landing] of [
       ['guides/options/', 'Getting started', LANDING['Getting started']],
       ['guides/options/', 'Examples', LANDING.Examples],
-      ['examples/basic/', 'Guides', LANDING.Guides],
+      ['examples/basics/', 'Guides', LANDING.Guides],
+      ['examples/customization/', 'Time scale', '/ganttlane/examples/time-scale/'],
       ['guides/options/', 'API reference', LANDING['API reference']],
       ['api/ganttlane/react/', '@ganttlane/dom', '/ganttlane/api/ganttlane/dom/'],
     ] as const) {

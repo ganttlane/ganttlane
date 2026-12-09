@@ -147,7 +147,7 @@ function exampleStylesPlugin(): Plugin {
  * their own, when they have one) the way an application does, and the examples' tests and the
  * code tabs of the site show exactly that. In the production build, Astro links every stylesheet
  * that a page's scripts can reach, dynamic imports included, into the head of that page, and each
- * example page reaches every demo (they load on demand). So the default stylesheet was on every
+ * page of the examples reaches every demo (they load on demand). So the default stylesheet was on every
  * page of the examples, and an example without it (`unstyled`) could not be unstyled.
  *
  * This integration adds a Vite plugin that

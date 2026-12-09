@@ -1,12 +1,14 @@
 ---
 /**
- * The gallery: every example folder as a card, grouped by the `category` of its README.
+ * The gallery: every example folder as a card, grouped by the `category` of its README. A card
+ * leads to the example on the page of its group (`[group].astro`).
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 import { getCollection } from 'astro:content';
 
 import { groupByCategory, sortExamples } from '../../../../../examples/meta';
+import { exampleHref } from '../../lib/example-groups';
 
 const entries = await getCollection('examples');
 const groups = groupByCategory(
@@ -22,8 +24,9 @@ const base = import.meta.env.BASE_URL;
   }}
 >
   <p>
-    Every example runs on this page, in vanilla JavaScript and in React, and shows the files that
-    make it up: the data, the options and the code. They are the files of the
+    Every example runs live, in vanilla JavaScript and in React, next to the files that make it up:
+    the data, the options and the code. The examples of a group share a page, one after another. They
+    are the files of the
     <a href="https://github.com/ganttlane/ganttlane/tree/main/examples"><code>examples/</code></a> folder of the
     repository, copy them into a project.
   </p>
@@ -36,7 +39,7 @@ const base = import.meta.env.BASE_URL;
             <LinkCard
               title={example.title}
               description={example.description}
-              href={`${base}examples/${example.slug}/`}
+              href={exampleHref(base, category, example.slug)}
             />
           ))}
         </CardGrid>

@@ -309,8 +309,8 @@ The rules of the draft:
   be given to you.
 - While a committed change waits for your answer the chart is busy: no new drag starts.
 
-The [controlled data example](../../examples/controlled-data/) runs this with a "server" that can
-refuse the save, and the [controlled state example](../../examples/react-controlled-state/) shows
+The [controlled data example](../../examples/data/#controlled-data) runs this with a "server" that can
+refuse the save, and the [controlled state example](../../examples/react/#react-controlled-state) shows
 the five groups side by side. The model of data ownership is explained in
 [Data ownership](../concepts/data-ownership/).
 
@@ -386,7 +386,7 @@ export function Plan({
 gesture was applied as it happened. `edit.getChanges()`, `edit.isOpen` and `edit.isDirty` tell where
 the session stands, and the session is part of the snapshot, so
 `useGanttState(gantt, (snapshot) => snapshot.state.session !== undefined)` re-renders the buttons.
-The [edit session example](../../examples/edit-session/) is the full recipe, with a Save that sends
+The [edit session example](../../examples/data/#edit-session) is the full recipe, with a Save that sends
 the plan to a server and puts the last saved plan back when that fails.
 
 ## Events and methods
@@ -514,7 +514,7 @@ export function Status() {
 - **A child component can read the chart** on its own: give it `gantt.core` (or the instance), and
   it calls `useGanttState(core, selector)` itself.
 
-See the [hooks example](../../examples/react-hooks/) for both hooks together.
+See the [hooks example](../../examples/react/#react-hooks) for both hooks together.
 
 ### Which one to use
 
@@ -742,7 +742,7 @@ export const Plan = forwardRef(PlanImpl) as <TData = unknown>(
 ) => ReactElement | null;
 ```
 
-The [ref handle example](../../examples/react-ref-handle/) calls the methods from a toolbar.
+The [ref handle example](../../examples/react/#react-ref-handle) calls the methods from a toolbar.
 
 ## StrictMode, server rendering and hidden trees
 
@@ -863,11 +863,11 @@ are yours.
 ## Related
 
 - [Composing a chart](../react-compound/): `GanttRoot`, `GanttChart` and `useGanttBar`.
-- Examples: [React slots](../../examples/react-slots/), [hooks](../../examples/react-hooks/),
-  [ref handle](../../examples/react-ref-handle/),
-  [controlled state](../../examples/react-controlled-state/),
-  [controlled data](../../examples/controlled-data/), [edit session](../../examples/edit-session/)
-  and [custom tooltip](../../examples/custom-tooltip/). Every example has a `react.tsx` next to its
+- Examples: [React slots](../../examples/react/#react-slots), [hooks](../../examples/react/#react-hooks),
+  [ref handle](../../examples/react/#react-ref-handle),
+  [controlled state](../../examples/react/#react-controlled-state),
+  [controlled data](../../examples/data/#controlled-data), [edit session](../../examples/data/#edit-session)
+  and [custom tooltip](../../examples/customization/#custom-tooltip). Every example has a `react.tsx` next to its
   `vanilla.ts`.
 - Guides: [Options](../options/), [Events](../events/), [Methods](../methods/),
   [Data ownership](../concepts/data-ownership/), [Theming](../theming/),

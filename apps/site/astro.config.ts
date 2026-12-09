@@ -11,6 +11,7 @@ import { groupByCategory } from '../../examples/meta.ts';
 import { exampleAliases } from '../../examples/resolve.ts';
 import { exampleStyles } from './integrations/example-styles.ts';
 import { migrationPage } from './integrations/migration-page.ts';
+import { groupSlug } from './src/lib/example-groups.ts';
 import { typeDocOptions } from './typedoc/options.ts';
 import { apiSidebar } from './typedoc/sidebar.ts';
 
@@ -48,7 +49,11 @@ addEventListener('DOMContentLoaded', () => {
 });
 `;
 
-/** The Examples group of the sidebar: one link per folder of `examples/`, grouped by `category`. */
+/**
+ * The Examples group of the sidebar: one group per `category`, with a link to each example on the
+ * page of the group (`/examples/<group>/#<slug>`). The page of a group opens its own group and
+ * shows the others as links to their pages (`src/route-data.ts`).
+ */
 function exampleSidebar() {
   const groups = groupByCategory(readExamples(here('../../examples')));
   return {
@@ -57,7 +62,10 @@ function exampleSidebar() {
       { label: 'All examples', link: '/examples/' },
       ...groups.map(({ category, examples }) => ({
         label: category,
-        items: examples.map(({ slug, title }) => ({ label: title, link: `/examples/${slug}/` })),
+        items: examples.map(({ slug, title }) => ({
+          label: title,
+          link: `/examples/${groupSlug(category)}/#${slug}`,
+        })),
       })),
     ],
   };
@@ -134,7 +142,12 @@ export default defineConfig({
       ],
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/ganttlane/ganttlane' }],
       editLink: { baseUrl: 'https://github.com/ganttlane/ganttlane/edit/main/apps/site/' },
-      customCss: ['./src/styles/site.css', './src/styles/sidebar.css', './src/styles/toc.css'],
+      customCss: [
+        './src/styles/site.css',
+        './src/styles/sidebar.css',
+        './src/styles/toc.css',
+        './src/styles/examples.css',
+      ],
       components: {
         Sidebar: './src/components/Sidebar.astro',
         // The links of "On this page" replace the history entry instead of adding one.

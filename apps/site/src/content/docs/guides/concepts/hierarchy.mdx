@@ -96,9 +96,9 @@ not drawn either; it is not re-pointed at the parent's bar.
   one without dates) has no chevron. The [task list](../../task-list/) stands beside the chart with
   a toggle on each parent, and `onExpandedChange` hears them all. Or build your own (a button per
   parent, or a list of your own as in the
-  [task list beside the chart](../../../examples/task-list-sidebar/) example) and call these methods
-  from it; `groupToggle: false` leaves the bars without. `display.rowStripes` colours rows per row or
-  per top-level group.
+  [task list beside the chart](../../../examples/customization/#task-list-sidebar) example) and call
+  these methods from it; `groupToggle: false` leaves the bars without. `display.rowStripes` colours
+  rows per row or per top-level group.
 
 <Tabs syncKey="package">
 
@@ -193,8 +193,8 @@ only raises a conflict, below. The whole change is one `ChangeSet` whose changes
 `cause: 'parent'` and the parent as `via`; the details, and what happens when a link and a parent
 pin the same edge, are in [Propagation and conflicts](../propagation-and-conflicts/).
 
-The [hierarchy example](../../../examples/hierarchy/) and the
-[release plan](../../../examples/release-plan/) let you try each setting.
+The [hierarchy example](../../../examples/scheduling/#hierarchy) and the
+[release plan](../../../examples/plans/#release-plan) let you try each setting.
 
 ### A child outside its parent
 
@@ -257,9 +257,9 @@ the later task, so children that name that id attach to the first.
 - [Links and link types](../links-and-types/): the link types `parentAnchor` borrows.
 - Options: [Hierarchy](../../options/#hierarchy). Events: `expandedChange` on the
   [events](../../events/) page; methods on the [methods](../../methods/) page.
-- Examples: the [hierarchy example](../../../examples/hierarchy/), the
-  [release plan](../../../examples/release-plan/) and the
-  [milestones and placeholders](../../../examples/milestones-and-placeholders/) example.
+- Examples: the [hierarchy example](../../../examples/scheduling/#hierarchy), the
+  [release plan](../../../examples/plans/#release-plan) and the
+  [milestones and placeholders](../../../examples/scheduling/#milestones-and-placeholders) example.
 - API reference: [`Hierarchy`](../../../api/ganttlane/core/interfaces/hierarchy/),
   [`MoveChildren`](../../../api/ganttlane/core/type-aliases/movechildren/),
   [`ExpandedKeys`](../../../api/ganttlane/core/type-aliases/expandedkeys/).

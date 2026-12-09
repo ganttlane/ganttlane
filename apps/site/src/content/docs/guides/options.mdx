@@ -264,8 +264,8 @@ Concepts: [tasks and records](../concepts/tasks-and-records/),
 - `setTasks(tasks)` and `setOptions({ tasks })` are the same call: the new tasks are diffed by id
   and only what changed is recomputed.
 
-Examples: [controlled data](../../examples/controlled-data/),
-[programmatic updates](../../examples/programmatic-updates/), [data formats](../../examples/data-formats/).
+Examples: [controlled data](../../examples/data/#controlled-data),
+[programmatic updates](../../examples/editing/#programmatic-updates), [data formats](../../examples/data/#data-formats).
 
 ## Dates
 
@@ -336,8 +336,8 @@ interface CalendarDay {
   `no-working-days` warning, and working-day arithmetic finds no day.
 - `isWorkingDay` that is not a function is an `invalid-rule` issue and is ignored.
 
-Examples: [working calendar](../../examples/working-calendar/),
-[hourly working calendar](../../examples/working-calendar-hourly/).
+Examples: [working calendar](../../examples/scheduling/#working-calendar),
+[hourly working calendar](../../examples/scheduling/#working-calendar-hourly).
 
 ## Scheduling
 
@@ -406,8 +406,8 @@ type SnapInput =
 - A field with a wrong value is an `invalid-option` issue at its path (`scheduling.alignInput`), with
   the default as `suggested`.
 
-Examples: [granularity and snapping](../../examples/granularity-and-snapping/),
-[propagation](../../examples/propagation/), [link types](../../examples/link-types/).
+Examples: [granularity and snapping](../../examples/scheduling/#granularity-and-snapping),
+[propagation](../../examples/scheduling/#propagation), [link types](../../examples/scheduling/#link-types).
 
 ## Hierarchy
 
@@ -438,7 +438,7 @@ move with it. See [hierarchy](../concepts/hierarchy/).
   shift with the parent's start, keeping their offset. `'following'`: only children with
   `followParent` move. `'none'`: no child moves.
 
-Example: [hierarchy](../../examples/hierarchy/), [release plan](../../examples/release-plan/).
+Example: [hierarchy](../../examples/scheduling/#hierarchy), [release plan](../../examples/plans/#release-plan).
 
 ## View modes
 
@@ -592,8 +592,8 @@ createGantt(container, {
 - Switching the mode and zooming are methods: `setViewMode(id)`, `zoomTo(pxPerDay)` and
   `zoomToFit()` (see [Methods](../methods/)). [Zoom](#zoom) has the limits and the gestures.
 
-Examples: [view modes](../../examples/view-modes/),
-[a custom view mode](../../examples/custom-view-mode/).
+Examples: [view modes](../../examples/time-scale/#view-modes),
+[a custom view mode](../../examples/time-scale/#custom-view-mode).
 
 ## Zoom
 
@@ -724,8 +724,8 @@ The range of time the chart spans, and the infinite timeline.
   `timeline.infinite.extendBy`, …) and takes its default.
 - `rangeChange` reports every change of the range (see [Events](../events/)).
 
-Examples: [infinite timeline](../../examples/infinite-timeline/),
-[scrolling and today](../../examples/scrolling-and-today/).
+Examples: [infinite timeline](../../examples/time-scale/#infinite-timeline),
+[scrolling and today](../../examples/time-scale/#scrolling-and-today).
 
 ## Scroll
 
@@ -752,8 +752,8 @@ Where the chart opens and how programmatic scrolls and drags move it.
 - `edge` and `maxSpeed` are finite numbers, `0` or more; a missing one takes its default. Each bad
   field is an `invalid-scroll-option` issue (`scroll.autoScroll.edge`) and takes its default.
 
-Examples: [scrolling and today](../../examples/scrolling-and-today/),
-[infinite timeline](../../examples/infinite-timeline/).
+Examples: [scrolling and today](../../examples/time-scale/#scrolling-and-today),
+[infinite timeline](../../examples/time-scale/#infinite-timeline).
 
 ## Layout
 
@@ -782,7 +782,7 @@ Sizes in pixels.
 - A bad size is an `invalid-layout-option` issue (`layout.rowHeight`) and takes its default; a bad
   `layout.height` is an `invalid-option` issue and fills the container.
 
-Examples: [layout and sizes](../../examples/layout-and-sizes/).
+Examples: [layout and sizes](../../examples/time-scale/#layout-and-sizes).
 
 ## Clock and direction
 
@@ -826,8 +826,8 @@ What the user may do with the pointer. See
 - A value of another type is an `invalid-option` issue at `editing`; a flag that is not a boolean is
   one at `editing.move` and so on, suggested `true`.
 
-Examples: [read-only](../../examples/read-only/), [link editing](../../examples/link-editing/),
-[before hooks](../../examples/before-hooks/).
+Examples: [read-only](../../examples/editing/#read-only), [link editing](../../examples/editing/#link-editing),
+[before hooks](../../examples/editing/#before-hooks).
 
 ## Interaction
 
@@ -865,7 +865,7 @@ Undo and redo. See [edit sessions and history](../concepts/edit-sessions-and-his
   option is taken whole by `setOptions`. Turning it off, or lowering the limit, drops entries
   (oldest first).
 
-Example: [undo and redo](../../examples/undo-redo/).
+Example: [undo and redo](../../examples/editing/#undo-redo).
 
 ## Selection
 
@@ -884,7 +884,7 @@ too. On a Mac Ctrl + click opens the context menu, so use Cmd. A [task list](../
 
 Listen to `onSelectionChange`, which fires before `onTaskClick`. A click on a link selects it. In
 React the selected tasks are the props `selectedKeys` and `defaultSelectedKeys`. See
-[Methods](../methods/) and the [selection example](../../examples/selection/).
+[Methods](../methods/) and the [selection example](../../examples/editing/#selection).
 
 ## Keyboard
 
@@ -970,8 +970,8 @@ default. The popovers (`tooltip`, `linkMenu`, `highlightTooltip`) and the list `
 - `display` that is not an object, or `undefined`, puts every field back to its default. Keys of
   `display` that are not listed here, including `tooltip`, are ignored.
 
-Examples: [grid and today](../../examples/grid-and-today/), [bar labels](../../examples/bar-labels/),
-[task colors and classes](../../examples/task-colors-and-classes/).
+Examples: [grid and today](../../examples/customization/#grid-and-today), [bar labels](../../examples/customization/#bar-labels),
+[task colors and classes](../../examples/customization/#task-colors-and-classes).
 
 ## Highlights
 
@@ -1005,7 +1005,7 @@ way. An item that is not an object, has no string `id` or repeats an earlier `id
 (`invalid-option` at `highlights[2]` or `highlights[2].id`); a field of the wrong kind is dropped
 and the highlight stays (`highlights[2].dates`).
 
-Example: [highlights](../../examples/highlights/).
+Example: [highlights](../../examples/time-scale/#highlights).
 
 ## Tooltip
 
@@ -1042,8 +1042,8 @@ values while dragging), not on every mouse move. What it returns decides how it 
 </Aside>
 
 In React use the prop `renderTooltip`, which returns a `ReactNode`. Examples:
-[custom tooltip](../../examples/custom-tooltip/), and
-[link gaps in a tooltip](../../examples/link-gap-tooltip/), which lists how far a task sits from each
+[custom tooltip](../../examples/customization/#custom-tooltip), and
+[link gaps in a tooltip](../../examples/customization/#link-gap-tooltip), which lists how far a task sits from each
 of its predecessors, also during a drag.
 
 ### Link menu
@@ -1057,7 +1057,7 @@ The menu a click on a link opens.
 
 The context has `link`, `source`, `target`, `canRemove`, `remove()`, `locale` and `api`. The default
 menu needs a link that can be removed: `editing.links` on, the link editable and an `onRemove`. In
-React use `renderLinkMenu`. Example: [link menu](../../examples/link-menu/).
+React use `renderLinkMenu`. Example: [link menu](../../examples/customization/#link-menu).
 
 ### Highlight tooltip
 
@@ -1075,7 +1075,7 @@ The label of a highlighted day or a holiday.
 
 It changes at runtime without a redraw. Any other value is an `invalid-option` issue, suggested
 `'auto'`. The colours, sizes and tokens are in [Theming](../theming/); the stylesheet is
-`@ganttlane/dom/styles.css`. Example: [theming](../../examples/theming/).
+`@ganttlane/dom/styles.css`. Example: [theming](../../examples/customization/#theming).
 
 ## Toolbar
 
@@ -1142,7 +1142,7 @@ createGantt(container, {
 ```
 
 The type of a `strings` object is [`GanttStringsInput`](../../api/ganttlane/dom/type-aliases/ganttstringsinput/).
-Example: [locale and strings](../../examples/locale-and-strings/).
+Example: [locale and strings](../../examples/customization/#locale-and-strings).
 
 ## Handlers
 
@@ -1165,7 +1165,7 @@ change before it is committed. `onIssues` is the chart's own, and reports the is
 options together with the core's. In React the handlers are never stale: a handler that is new on
 every render, or closes over state, is fine.
 
-Examples: [events log](../../examples/events-log/), [before hooks](../../examples/before-hooks/).
+Examples: [events log](../../examples/editing/#events-log), [before hooks](../../examples/editing/#before-hooks).
 
 ## Mount options
 
@@ -1198,9 +1198,9 @@ instead.
 
 - Guides: [Events](../events/), [Methods](../methods/), [Theming](../theming/), [React](../react/),
   [Concepts](../concepts/).
-- Examples that use many options: [basic](../../examples/basic/),
-  [release plan](../../examples/release-plan/), [controlled data](../../examples/controlled-data/),
-  [edit session](../../examples/edit-session/).
+- Examples that use many options: [basic](../../examples/basics/#basic),
+  [release plan](../../examples/plans/#release-plan), [controlled data](../../examples/data/#controlled-data),
+  [edit session](../../examples/data/#edit-session).
 - API reference: [`GanttOptions`](../../api/ganttlane/dom/type-aliases/ganttoptions/),
   [`GanttOptionsPatch`](../../api/ganttlane/dom/type-aliases/ganttoptionspatch/),
   [`createGantt`](../../api/ganttlane/dom/functions/creategantt/).

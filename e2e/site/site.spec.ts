@@ -1,15 +1,15 @@
 import { readFileSync } from 'node:fs';
 
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { readExamples } from '../../examples/discover';
+import { examples, exampleSection, exampleUrl, groups, openExample } from './example';
 
 /**
  * The documentation site (`apps/site`), built and previewed under `/ganttlane/` (`pnpm
- * test:e2e:site`, see `playwright.config.ts`): the pages are there, every example folder has a page
- * whose chart is drawn in each mode it has, and the charts follow the theme of the site.
+ * test:e2e:site`, see `playwright.config.ts`): the pages are there, every example folder is on the
+ * page of its group with a chart drawn in each mode it has, and the charts follow the theme of the
+ * site.
  */
-const examples = readExamples(`${import.meta.dirname}/../../examples`);
 
 /** The pages of the guides (`apps/site/src/content/docs/guides/`), in the order of the sidebar. */
 const GUIDE_PAGES = [
@@ -129,22 +129,61 @@ test('NFR-DX-1: the install commands have a tab per package manager, and the cho
   await expect(
     page.locator('pre', { hasText: 'bun add @ganttlane/react react react-dom' }).first(),
   ).toBeVisible();
-  await page.goto('examples/basic/');
+  await page.goto(exampleUrl('basic'));
   await expect(page.locator('pre', { hasText: 'bun add @ganttlane/dom' }).first()).toBeVisible();
 });
 
-test('NFR-DX-1: the gallery and the sidebar list every example folder', async ({ page }) => {
+test('NFR-DX-1: the gallery lists every example folder, and leads to it on the page of its group', async ({
+  page,
+}) => {
   await page.goto('examples/');
 
   for (const { slug, title } of examples) {
     await expect(
-      page.locator(`.sl-link-card a[href="/ganttlane/examples/${slug}/"]`),
+      page.locator(`.sl-link-card a[href="/ganttlane/${exampleUrl(slug)}"]`),
       slug,
     ).toContainText(title);
+  }
+  await page.locator(`.sl-link-card a[href="/ganttlane/${exampleUrl('highlights')}"]`).click();
+  await expect(page).toHaveURL(/\/ganttlane\/examples\/time-scale\/#highlights$/);
+  await expect(page.locator('h2#highlights')).toBeInViewport();
+});
+
+test('NFR-DX-1: every example is on exactly one page, that of its group, whose sidebar lists it', async ({
+  page,
+  request,
+}) => {
+  const found = new Map<string, string[]>();
+  for (const { slug: group } of groups) {
+    const html = await (await request.get(`examples/${group}/`)).text();
+    for (const [, slug = ''] of html.matchAll(
+      /<section class="example" aria-labelledby="([^"]+)"/g,
+    )) {
+      found.set(slug, [...(found.get(slug) ?? []), group]);
+    }
+  }
+  expect(Object.fromEntries(found)).toEqual(
+    Object.fromEntries(examples.map(({ slug }) => [slug, [exampleUrl(slug).split('/')[1]]])),
+  );
+
+  // On the page of a group the sidebar lists its examples, in the order of the page; the other
+  // groups are links to their pages.
+  for (const group of groups) {
+    await page.goto(`examples/${group.slug}/`);
+    const sidebar = page.getByRole('navigation', { name: 'Main' });
+    const titles = group.examples.map(({ title }) => title);
     await expect(
-      page.locator(`nav a[href="/ganttlane/examples/${slug}/"]`).first(),
-      slug,
-    ).toBeVisible();
+      sidebar.locator(`a[href^="/ganttlane/examples/${group.slug}/#"]`),
+      group.slug,
+    ).toHaveText(titles);
+    await expect(page.locator('section.example h2'), group.slug).toHaveText(titles);
+    for (const other of groups) {
+      if (other === group) continue;
+      await expect(
+        sidebar.locator(`a[href="/ganttlane/examples/${other.slug}/"]`),
+        `${group.slug}: ${other.slug}`,
+      ).toHaveAttribute('data-branch', 'true');
+    }
   }
 });
 
@@ -153,51 +192,139 @@ for (const example of examples) {
   const hasVanilla = files.includes('vanilla.ts');
   const hasReact = files.includes('react.tsx');
 
-  test(`NFR-DX-1: the page of ${slug} draws its chart in each mode and lists its files`, async ({
+  test(`NFR-DX-1: the section of ${slug} draws its chart in each mode and lists its files`, async ({
     page,
   }) => {
     const errors = watchErrors(page);
 
-    await page.goto(`examples/${slug}/`);
+    const section = await openExample(page, slug);
 
     // The stage has its height before anything is drawn, and keeps it.
-    const stage = page.locator('.demo__stage');
+    const stage = section.locator('.demo__stage');
     await expect(stage).toHaveCSS('height', `${height}px`);
-    await expect(page.locator('.demo__github')).toHaveAttribute(
+    await expect(section.locator('.demo__github')).toHaveAttribute(
       'href',
       `https://github.com/ganttlane/ganttlane/tree/main/examples/${slug}`,
     );
 
     if (hasVanilla) {
-      await expect(page.locator(`${vanilla} .gantt__bar`).first()).toBeVisible();
+      await expect(section.locator(`${vanilla} .gantt__bar`).first()).toBeVisible();
     }
     if (hasVanilla && hasReact) {
-      await page.getByRole('button', { name: 'React', exact: true }).click();
-      await expect(page.locator(`${react} .gantt__bar`).first()).toBeVisible();
+      await section.getByRole('button', { name: 'React', exact: true }).click();
+      await expect(section.locator(`${react} .gantt__bar`).first()).toBeVisible();
       // The other mode is hidden and cleaned up, not kept in the background.
-      await expect(page.locator(vanilla)).toBeHidden();
-      await expect(page.locator(`${vanilla} .gantt`)).toHaveCount(0);
-      await page.getByRole('button', { name: 'Vanilla', exact: true }).click();
-      await expect(page.locator(`${vanilla} .gantt__bar`).first()).toBeVisible();
-      await expect(page.locator(`${react} .gantt`)).toHaveCount(0);
+      await expect(section.locator(vanilla)).toBeHidden();
+      await expect(section.locator(`${vanilla} .gantt`)).toHaveCount(0);
+      await section.getByRole('button', { name: 'Vanilla', exact: true }).click();
+      await expect(section.locator(`${vanilla} .gantt__bar`).first()).toBeVisible();
+      await expect(section.locator(`${react} .gantt`)).toHaveCount(0);
     } else if (hasReact) {
-      await expect(page.locator(`${react} .gantt__bar`).first()).toBeVisible();
+      await expect(section.locator(`${react} .gantt__bar`).first()).toBeVisible();
     }
     await expect(stage).toHaveCSS('height', `${height}px`);
 
     // One tab per file of the folder, with its code.
     for (const file of files) {
-      await expect(page.getByRole('tab', { name: file, exact: true })).toBeAttached();
+      await expect(section.getByRole('tab', { name: file, exact: true })).toBeAttached();
     }
-    // The install commands of the README, in their tabs and nowhere else.
-    await expect(page.locator('pre', { hasText: 'pnpm add @ganttlane/' })).toHaveCount(1);
-    await expect(page.locator('pre', { hasText: 'yarn add @ganttlane/' })).toHaveCount(1);
     expect(errors).toEqual([]);
   });
 }
 
+test('NFR-DX-1: the install commands of an example are shown once: above its group, or under its title', async ({
+  page,
+}) => {
+  const words = (text: string): string => text.replaceAll(/\s+/g, ' ').trim();
+  const commands = (body: string): string =>
+    words(/^```sh\n(pnpm add [^`]*?)\n```$/m.exec(body)?.[1] ?? '');
+  for (const group of groups) {
+    await page.goto(`examples/${group.slug}/`);
+    // The tabs of the group's commands come before its first example.
+    const top = page.locator('.sl-markdown-content > starlight-tabs pre', {
+      hasText: 'pnpm add @ganttlane/',
+    });
+    await expect(top, group.slug).toHaveCount(1);
+    const shared = words(await top.innerText());
+    for (const { slug, body } of group.examples) {
+      const own = exampleSection(page, slug).locator('pre', { hasText: 'pnpm add @ganttlane/' });
+      if (commands(body) === shared) {
+        await expect(own, slug).toHaveCount(0);
+      } else {
+        await expect(own, slug).toHaveCount(1);
+        expect(words(await own.innerText()), slug).toBe(commands(body));
+      }
+    }
+  }
+});
+
+test('NFR-DX-1: the address of an example leads to it on the page of its group', async ({
+  page,
+  browser,
+}) => {
+  // A page of its group for each of the examples.
+  test.setTimeout(120_000);
+  for (const { slug } of examples) {
+    await page.goto(`examples/${slug}/`);
+    await expect(page, slug).toHaveURL(new RegExp(`/ganttlane/${exampleUrl(slug)}$`));
+    await expect(page.locator(`h2#${slug}`), slug).toBeInViewport();
+  }
+
+  // A heading of the old page is the example's own on the new one, its fold opened.
+  await page.goto('examples/link-gap-tooltip/#notes');
+  await expect(page).toHaveURL(/\/examples\/customization\/#link-gap-tooltip-notes$/);
+  await expect(page.locator('#link-gap-tooltip-notes')).toBeInViewport();
+
+  // Without JavaScript the page refreshes to the example.
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const noScript = await context.newPage();
+  await noScript.goto(new URL('/ganttlane/examples/theming/', page.url()).href);
+  await expect(noScript).toHaveURL(/\/ganttlane\/examples\/customization\/#theming$/);
+  await context.close();
+});
+
+test('NFR-DX-1: a demo is mounted once it comes near the window, and stays', async ({ page }) => {
+  await page.goto('examples/time-scale/');
+  const first = exampleSection(page, 'view-modes');
+  const far = exampleSection(page, 'large-dataset').locator('[data-demo]');
+  await expect(first.locator(`${vanilla} .gantt__bar`).first()).toBeVisible();
+  await expect(far).not.toHaveAttribute('data-live');
+  await expect(far.locator('.gantt')).toHaveCount(0);
+
+  await far.scrollIntoViewIfNeeded();
+  await expect(far).toHaveAttribute('data-live');
+  await expect(far.locator('.gantt__bar').first()).toBeVisible();
+
+  // Far from the window again, it is still there, with its chart.
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+  });
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+  await expect(far.locator('.gantt__bar').first()).toBeAttached();
+});
+
+test('NFR-DX-1: the mode chosen in one demo is the mode of every demo of the page', async ({
+  page,
+}) => {
+  const theming = await openExample(page, 'theming');
+  await expect(theming.locator(`${vanilla} .gantt__bar`).first()).toBeVisible();
+  await theming.getByRole('button', { name: 'React', exact: true }).click();
+  await expect(theming.locator(`${react} .gantt__bar`).first()).toBeVisible();
+
+  // A demo further down, not mounted yet, shows React once it is.
+  const tooltip = exampleSection(page, 'custom-tooltip');
+  await expect(tooltip.locator('[data-demo]')).not.toHaveAttribute('data-live');
+  await expect(tooltip.getByRole('button', { name: 'React', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await tooltip.locator('.demo__stage').scrollIntoViewIfNeeded();
+  await expect(tooltip.locator(`${react} .gantt__bar`).first()).toBeVisible();
+  await expect(tooltip.locator(`${vanilla} .gantt`)).toHaveCount(0);
+});
+
 test('NFR-DX-1: the code tabs show the files that run', async ({ page }) => {
-  await page.goto('examples/basic/');
+  await page.goto(exampleUrl('basic'));
 
   await page.getByRole('tab', { name: 'react.tsx', exact: true }).click();
 
@@ -240,7 +367,7 @@ test('NFR-DX-1: the stylesheets of an example are on its page while its demo is 
       .locator(`${selector} .gantt__bar.is-done`)
       .first()
       .evaluate((bar) => getComputedStyle(bar).getPropertyValue('--gantt-bar-color').trim());
-  await page.goto('examples/release-plan/');
+  await page.goto(exampleUrl('release-plan'));
 
   // The library's stylesheet and the example's own: one `<style>` each, in each mode.
   await expect(page.locator(`${vanilla} .gantt__bar.is-done`).first()).toBeVisible();
@@ -253,7 +380,7 @@ test('NFR-DX-1: the stylesheets of an example are on its page while its demo is 
 
   // Another example's page does not have the release plan's sheet, but has the library's. (It opens
   // in React: the mode the visitor chose last is kept.)
-  await page.goto('examples/basic/');
+  await page.goto(exampleUrl('basic'));
   await expect(page.locator(`${react} .gantt__bar`).first()).toBeVisible();
   await expect(page.locator('style[data-example-css="release-plan"]')).toHaveCount(0);
   await expect(page.locator('style[data-example-css="basic"]')).toHaveCount(1);
@@ -265,26 +392,37 @@ test('NFR-DX-1: the stylesheets of an example are on its page while its demo is 
   expect(await token(page, vanilla, '--gantt-bar-color')).not.toBe('');
 });
 
-test('NFR-DX-1: the unstyled example has no default stylesheet, in either mode', async ({
+test('NFR-DX-1: the unstyled example has no default stylesheet, in either mode, beside one that has', async ({
   page,
 }) => {
   const errors = watchErrors(page);
-  await page.goto('examples/unstyled/');
+  // Theming, above it on the page, puts the library's stylesheet on the page while it is shown.
+  const theming = await openExample(page, 'theming');
+  await expect(theming.locator(`${vanilla} .gantt__bar`).first()).toBeVisible();
+  const unstyled = await openExample(page, 'unstyled');
+  await expect(unstyled.locator(`${vanilla} .gantt__bar`).first()).toBeVisible();
+  await expect(theming.locator(`${vanilla} .gantt__bar`).first()).toBeAttached();
 
-  await expect(page.locator(`${vanilla} .gantt__bar`).first()).toBeVisible();
-  // No rule of `@layer gantt` anywhere, and no token it declares: the chart is the example's own sheet.
-  expect(await libraryRules(page)).toBe(0);
-  expect(await token(page, vanilla, '--gantt-bar-color')).toBe('');
-  expect(await token(page, vanilla, '--gantt-font-family')).toBe('');
+  const value = (section: Locator, pane: string, name: string): Promise<string> =>
+    section
+      .locator(`${pane} .gantt`)
+      .evaluate((root, property) => getComputedStyle(root).getPropertyValue(property).trim(), name);
+  // The library's rules are on the page, for theming only: no token they declare reaches the chart
+  // of unstyled, which has the example's own sheet.
+  expect(await libraryRules(page)).toBeGreaterThan(0);
+  expect(await value(theming, vanilla, '--gantt-bar-color')).not.toBe('');
+  expect(await value(unstyled, vanilla, '--gantt-bar-color')).toBe('');
+  expect(await value(unstyled, vanilla, '--gantt-font-family')).toBe('');
+  expect(await value(unstyled, vanilla, '--paper')).not.toBe('');
   await expect(page.locator('style[data-example-css="unstyled"]')).toHaveCount(1);
-  // Its own sheet does apply.
-  expect(await token(page, vanilla, '--paper')).not.toBe('');
 
-  await page.getByRole('button', { name: 'React', exact: true }).click();
-  await expect(page.locator(`${react} .gantt__bar`).first()).toBeVisible();
-  expect(await libraryRules(page)).toBe(0);
-  expect(await token(page, react, '--gantt-bar-color')).toBe('');
-  expect(await token(page, react, '--paper')).not.toBe('');
+  // The mode applies to both demos.
+  await unstyled.getByRole('button', { name: 'React', exact: true }).click();
+  await expect(unstyled.locator(`${react} .gantt__bar`).first()).toBeVisible();
+  await expect(theming.locator(`${react} .gantt__bar`).first()).toBeAttached();
+  expect(await value(theming, react, '--gantt-bar-color')).not.toBe('');
+  expect(await value(unstyled, react, '--gantt-bar-color')).toBe('');
+  expect(await value(unstyled, react, '--paper')).not.toBe('');
   await expect(page.locator('style[data-example-css="unstyled"]')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
@@ -306,7 +444,11 @@ test('NFR-DX-1: no page of the examples links a chart stylesheet in its head', a
   };
 
   const problems: string[] = [];
-  for (const path of ['examples/', ...examples.map(({ slug }) => `examples/${slug}/`)]) {
+  for (const path of [
+    'examples/',
+    ...groups.map(({ slug }) => `examples/${slug}/`),
+    ...examples.map(({ slug }) => `examples/${slug}/`),
+  ]) {
     const html = await (await request.get(path)).text();
     for (const [tag] of html.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*>/g)) {
       const href = /\bhref="([^"]+)"/.exec(tag)?.[1];
@@ -339,7 +481,7 @@ test('NFR-DX-1: an address that is nothing gets the 404 page, whose links work f
 });
 
 test('NFR-DX-1: the charts follow the theme of the site, in both modes', async ({ page }) => {
-  await page.goto('examples/basic/');
+  await page.goto(exampleUrl('basic'));
   await expect(page.locator(`${vanilla} .gantt__bar`).first()).toBeVisible();
   // Two of them (the header's and the mobile menu's): the visible one.
   const theme = page.locator('starlight-theme-select select').filter({ visible: true });
@@ -353,16 +495,16 @@ test('NFR-DX-1: the charts follow the theme of the site, in both modes', async (
   await expect(page.locator(`${react} .gantt`)).toHaveAttribute('data-theme', 'light');
 });
 
-test('NFR-DX-1: the mode a visitor chooses is kept on the next example', async ({ page }) => {
-  await page.goto('examples/basic/');
+test('NFR-DX-1: the mode a visitor chooses is kept on the next page', async ({ page }) => {
+  await page.goto(exampleUrl('basic'));
   await page.getByRole('button', { name: 'React', exact: true }).click();
   await expect(page.locator(`${react} .gantt__bar`).first()).toBeVisible();
 
-  await page.goto('examples/custom-tooltip/');
+  const tooltip = await openExample(page, 'custom-tooltip');
 
-  await expect(page.locator(`${react} .gantt__bar`).first()).toBeVisible();
-  await expect(page.getByRole('button', { name: 'React', exact: true })).toHaveAttribute(
-    'aria-selected',
+  await expect(tooltip.locator(`${react} .gantt__bar`).first()).toBeVisible();
+  await expect(tooltip.getByRole('button', { name: 'React', exact: true })).toHaveAttribute(
+    'aria-pressed',
     'true',
   );
 });
@@ -429,9 +571,12 @@ test('NFR-DX-1: the pages link only to pages and headings that exist, and the gu
     'getting-started/installation/',
     'getting-started/quick-start/',
     'examples/',
+    ...groups.map(({ slug }) => `examples/${slug}/`),
     ...GUIDE_PAGES,
     'api/',
   ];
+  /** The pages that only lead to an example, at the address it had a page at. */
+  const moved = new Set(examples.map(({ slug }) => `/ganttlane/examples/${slug}/`));
   for (const path of pages) {
     await page.goto(path);
     const here = new URL(page.url());
@@ -441,10 +586,14 @@ test('NFR-DX-1: the pages link only to pages and headings that exist, and the gu
     for (const href of hrefs) {
       if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) continue; // Another site, `mailto:`.
       const target = new URL(href, here);
-      const example = /\/examples\/([^/]+)\/$/.exec(target.pathname)?.[1];
-      if (example !== undefined && guides.has(path)) linkedFromGuides.add(example);
+      const isGroup = /^\/ganttlane\/examples\/[^/]+\/$/.test(target.pathname);
+      if (isGroup && target.hash.length > 1 && guides.has(path)) {
+        linkedFromGuides.add(decodeURIComponent(target.hash.slice(1)));
+      }
       const found = await idsOf(target.pathname);
-      if (found === null) {
+      if (moved.has(target.pathname)) {
+        problems.push(`${path}: ${href} is the old address of an example`);
+      } else if (found === null) {
         problems.push(`${path}: ${href} does not exist`);
       } else if (target.hash.length > 1 && !found.has(decodeURIComponent(target.hash.slice(1)))) {
         problems.push(`${path}: ${href} has no such heading`);
@@ -453,7 +602,7 @@ test('NFR-DX-1: the pages link only to pages and headings that exist, and the gu
   }
   for (const { slug } of examples) {
     if (!linkedFromGuides.has(slug))
-      problems.push(`no page of the guides links to examples/${slug}/`);
+      problems.push(`no page of the guides links to ${exampleUrl(slug)}`);
   }
 
   expect(problems).toEqual([]);

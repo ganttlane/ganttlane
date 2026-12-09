@@ -1,0 +1,59 @@
+---
+/**
+ * One page per group of examples (the `category` of their READMEs), with every example of the group
+ * on it (`ExampleGroup.astro`). The address each example had a page at leads to it
+ * (`[...example].astro`).
+ */
+import { getCollection } from 'astro:content';
+
+import { groupByCategory, sortExamples } from '../../../../../examples/meta';
+import ExampleGroup from '../../components/ExampleGroup.astro';
+import { checkSlugs, groupHref, groupSlug } from '../../lib/example-groups';
+
+export async function getStaticPaths() {
+  const base = import.meta.env.BASE_URL;
+  const entries = await getCollection('examples');
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  const groups = groupByCategory(
+    sortExamples(entries.map((entry) => ({ ...entry.data, slug: entry.id }))),
+  );
+  checkSlugs(
+    groups.map(({ category }) => category),
+    entries.map((entry) => entry.id),
+  );
+  const categories: ReadonlyMap<string, string> = new Map(
+    entries.map((entry) => [entry.id, entry.data.category]),
+  );
+
+  return groups.map(({ category, examples }, index) => {
+    const before = groups[index - 1];
+    const after = groups[index + 1];
+    return {
+      params: { group: groupSlug(category) },
+      props: {
+        category,
+        entries: examples.flatMap(({ slug }) => byId.get(slug) ?? []),
+        categories,
+        prev:
+          before === undefined
+            ? { link: `${base}examples/`, label: 'All examples' }
+            : { link: groupHref(base, before.category), label: before.category },
+        next:
+          after === undefined
+            ? { link: `${base}api/`, label: 'API reference' }
+            : { link: groupHref(base, after.category), label: after.category },
+      },
+    };
+  });
+}
+
+const { category, entries, categories, prev, next } = Astro.props;
+---
+
+<ExampleGroup
+  category={category}
+  entries={entries}
+  categories={categories}
+  prev={prev}
+  next={next}
+/>

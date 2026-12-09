@@ -250,7 +250,7 @@ events, one `tasksChange` per action, and the chart shows the data as it is.
   fires no `tasksChange`, `linkCreate` or `linkDelete`, and it never asks a before-hook.
 - Undo and redo work inside a session and fire their usual events.
 
-The [edit session example](../../examples/edit-session/) wires all of this to Edit, Save and Cancel
+The [edit session example](../../examples/data/#edit-session) wires all of this to Edit, Save and Cancel
 buttons.
 
 ## When a handler throws
@@ -369,7 +369,7 @@ changes (`linkCreate`, `linkDelete`), and for `edit.commit()` and `edit.rollback
 With `dataMode: 'controlled'` the chart does not apply the change: it shows it as a draft and waits
 for you to pass the new tasks with `setTasks`. Until then it is busy and refuses new edits. See
 [Data ownership](../concepts/data-ownership/) and the
-[controlled data example](../../examples/controlled-data/). For what a change set contains and how
+[controlled data example](../../examples/data/#controlled-data). For what a change set contains and how
 propagation fills it, see [Change sets and hooks](../concepts/change-sets-and-hooks/) and
 [Propagation and conflicts](../concepts/propagation-and-conflicts/).
 
@@ -762,8 +762,8 @@ Hooks run for drags, for `updateTask` (`reason: 'api'`), for links the user draw
 They do **not** run for undo and redo, for `edit.rollback()`, for `setTasks`, or when a link is
 removed. Everything about contexts, results, chains of hooks and re-validation is in
 [Change sets and hooks](../concepts/change-sets-and-hooks/); the
-[before-hooks example](../../examples/before-hooks/) and the
-[hourly working calendar example](../../examples/working-calendar-hourly/) use them.
+[before-hooks example](../../examples/editing/#before-hooks) and the
+[hourly working calendar example](../../examples/scheduling/#working-calendar-hourly) use them.
 
 ## Events in React
 
@@ -798,8 +798,8 @@ See [React](../react/) for the props, the `ref` handle and `useGantt`.
 - [Methods](../methods/): the calls that cause events and the results they return.
 - [Change sets and hooks](../concepts/change-sets-and-hooks/), [Edit sessions and history](../concepts/edit-sessions-and-history/)
   and [Issues](../concepts/issues/): the meaning behind `tasksChange`, `editRollback` and `issues`.
-- [Events log example](../../examples/events-log/): every event of a chart, logged as it fires.
-- [Before-hooks example](../../examples/before-hooks/), [selection example](../../examples/selection/)
-  and [edit session example](../../examples/edit-session/).
+- [Events log example](../../examples/editing/#events-log): every event of a chart, logged as it fires.
+- [Before-hooks example](../../examples/editing/#before-hooks), [selection example](../../examples/editing/#selection)
+  and [edit session example](../../examples/data/#edit-session).
 - [`Gantt` API reference](../../api/ganttlane/dom/interfaces/gantt/) and
   [`GanttEventMap`](../../api/ganttlane/core/interfaces/gantteventmap/).

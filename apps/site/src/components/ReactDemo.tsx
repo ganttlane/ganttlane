@@ -13,13 +13,14 @@ import { syncSiteTheme } from '../lib/theme-sync';
 
 /**
  * The React side of `<Demo>`: an island (`client:only`, so it is never rendered on the server)
- * that renders the `react.tsx` of an example while its demo is in React mode. Every `react.tsx`
- * of `examples/` is a module of its own, loaded the first time its demo shows it. The toggle is
- * `demo-client.ts`'s: it sets `data-mode` on the demo and sends an event.
+ * that renders the `react.tsx` of an example while its demo is in React mode and mounted (near
+ * the window, `data-live`). Every `react.tsx` of `examples/` is a module of its own, loaded the
+ * first time its demo shows it. The toggle is `demo-client.ts`'s: it sets `data-mode` and
+ * `data-live` on the demo and sends an event.
  */
 const examples = import.meta.glob<{ default: ComponentType }>('../../../../examples/*/react.tsx');
 
-/** Whether the demo of `slug` is in React mode now, and a way to hear when that changes. */
+/** Whether the demo of `slug` shows React now, and a way to hear when that changes. */
 function useReactMode(slug: string): boolean {
   const demo = (): Element | null => document.querySelector(`[data-demo][data-slug="${slug}"]`);
   const subscribe = (notify: () => void): (() => void) => {
@@ -31,7 +32,10 @@ function useReactMode(slug: string): boolean {
   };
   return useSyncExternalStore(
     subscribe,
-    () => demo()?.getAttribute('data-mode') === 'react',
+    () => {
+      const element = demo();
+      return element?.getAttribute('data-mode') === 'react' && element.hasAttribute('data-live');
+    },
     () => false,
   );
 }

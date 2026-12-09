@@ -1,0 +1,56 @@
+---
+/**
+ * One example on the page of its group: its title (an `<h2>` whose id is the folder), the
+ * introduction of its README, the live demo with its files, then the rest of the README (its
+ * `Files`, `Options`, `What to try` and `Notes`) folded under one summary. The README's headings
+ * are one level lower and its ids are prefixed with the folder (`nestReadme`).
+ *
+ * The install commands are the group's, shown once above its first example; an example that needs
+ * others (`@ganttlane/core` as well, say) shows its own.
+ */
+import AnchorHeading from '@astrojs/starlight/components/AnchorHeading.astro';
+import type { CollectionEntry } from 'astro:content';
+
+import { sameInstall } from '../lib/example-groups';
+import { nestReadme, readmeHtml, splitInstall, splitIntro } from '../lib/readme';
+import Demo from './Demo.astro';
+import Install from './Install.astro';
+
+interface Props {
+  entry: CollectionEntry<'examples'>;
+  /** The `category` of each example, by folder: a link to another example goes to its group. */
+  categories: ReadonlyMap<string, string>;
+  /** The install commands the group shows above its first example. */
+  install: string | undefined;
+}
+
+/** The lines a long file of the example shows until it is opened (`Demo.astro`). */
+const FOLD_LINES = 12;
+
+const { entry, categories, install } = Astro.props;
+const slug = entry.id;
+const { intro, rest } = splitIntro(
+  readmeHtml(entry.rendered?.html ?? '', slug, import.meta.env.BASE_URL, categories),
+);
+const { before, code, after } = splitInstall(intro, entry.body ?? '');
+const ownInstall =
+  code !== undefined && (install === undefined || sameInstall(code) !== sameInstall(install))
+    ? code
+    : undefined;
+---
+
+<section class="example" aria-labelledby={slug}>
+  <AnchorHeading level={2} id={slug}>{entry.data.title}</AnchorHeading>
+  <Fragment set:html={nestReadme(before, slug)} />
+  {ownInstall !== undefined && <Install code={ownInstall} />}
+  <Fragment set:html={nestReadme(after, slug)} />
+  <Demo slug={slug} title={entry.data.title} height={entry.data.height ?? 480} fold={FOLD_LINES} />
+  {
+    rest !== '' && (
+      <details class="example__more">
+        <summary>Files, options, what to try and notes</summary>
+        <Fragment set:html={nestReadme(rest, slug)} />
+      </details>
+    )
+  }
+</section>
