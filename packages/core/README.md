@@ -766,6 +766,10 @@ plain function over plain values, with no hidden state.
 | Input     | `createInteraction`, `hitTest`, `barHandles`, `resolvePermissions`, `INTERACTION_DEFAULTS`                                                                                                                                         |
 | State     | `createStore`, `createEmitter`, `createHooks`, `createChangeController`, `createEditSession`, `createChangeHistory`                                                                                                                |
 
+`hitTest` answers a `HitTarget`. A target of kind `'task'` names the part of the bar as a `TaskPart`,
+one of which, `'label'`, only a renderer reports (a label drawn beside its bar): an exhaustive
+`switch` over `TaskPart` needs a case for it.
+
 A work calendar, a time scale and a propagation, with no chart:
 
 ```ts

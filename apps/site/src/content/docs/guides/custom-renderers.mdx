@@ -228,7 +228,8 @@ and the range growth itself. The events, in **content coordinates**:
   `'body'`, `'resize-start'`, `'resize-end'`, `'progress'`, `'link-start'`, `'link-end'`,
   `'label'`), `'link'` or `'empty'`. `'label'` is a label drawn beside its bar: hovered and clicked
   as the bar is, never dragged and never the target of a link; the hit test of the layout does not
-  answer it. Leave `target` out and the machine hit-tests the layout, with the same permissions and
+  answer it. The `part` is a `TaskPart`: an exhaustive `switch` over it needs a case for `'label'`.
+  Leave `target` out and the machine hit-tests the layout, with the same permissions and
   handle sizes as the snapshot. A **link** is never found that way, so a renderer that draws links
   passes `{ kind: 'link', id }` for a press on one.
 - **`event`** is your own event; it comes back in `taskClick`, `linkClick` and the like.
