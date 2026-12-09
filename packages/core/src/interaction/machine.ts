@@ -142,10 +142,10 @@ const CURSORS: Readonly<Record<GestureKind, InteractionCursor>> = {
  * the bar, the resize zones its edges, the progress handle its progress, a link handle creates a
  * link. A label and a toggle start none: a press on one that travels is neither a drag nor a
  * click, and nothing is refused. Each starts only if `context.busy` is not set and
- * `resolvePermissions` allows it, checked when the drag starts and **again on release** against the context of that
- * moment; a refusal is a `'refused'` effect, and a refused commit rolls the preview back. A task
- * gone mid-drag ends the drag (preview rolled back) and is refused `'unknown-task'` at the
- * release.
+ * `resolvePermissions` allows it, checked when the drag starts and **again on release** against
+ * the context of that moment; a refusal is a `'refused'` effect, and a refused commit rolls the
+ * preview back. A task gone mid-drag ends the drag (preview rolled back) and is refused
+ * `'unknown-task'` at the release.
  *
  * **Anchoring in time.** The press records the date under the pointer and the dragged edge's date;
  * every later position is the edge plus the time the pointer travelled, read through the current
