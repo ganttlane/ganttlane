@@ -1,5 +1,68 @@
 # @ganttlane/react
 
+## 0.7.0
+
+### Minor Changes
+
+- 3a35f6f: A chevron on the bar of a group opens and shuts it, so a chart with no task list can do it.
+
+  - **New `display.groupToggle`, on by default.** The bar of a task with children has a chevron, right
+    while the group is shut and down while it is open. It sits inside the bar at its start (a bar
+    narrower than 62 px and a milestone have it just before the bar) and, while the start of the bar is
+    scrolled out of view, it stays at the edge of the view until the end of the bar takes it away. A
+    label gives way to it: a label inside the bar is centred in what is left, a sticky one is held
+    past it, and any other that scrolls under it is cut where it ends. `display: { groupToggle: false }`
+    gives the old bars back, with no chevron, no `aria-expanded` and no keys. A chart that has groups
+    and a stylesheet of its own: the chevron is `g.gantt__toggle` (`rect.gantt__toggle-hit` and
+    `path.gantt__toggle-icon`, state in `data-open`), and a label under it is cut by
+    `.gantt__bar-label[data-clipped] { clip-path: inset(0 0 0 var(--gantt-bar-label-clip, 0px)) view-box }`
+    (with the rules for `data-stuck`, also `text.gantt__bar-label[data-clipped]`, which measures the
+    cut from the box of the text): copy those rules and the `touch-action` selector of the shipped
+    sheet, which now leaves the toggle out.
+  - **Pointer.** A click on it calls `toggle(id)`, so `onExpandedChange`, `hierarchy.expandedKeys` (a
+    controlled one decides, as for any change) and a task list beside the chart follow, and the undo
+    history is not touched. It is no click on the task: nothing is selected, there is no `taskClick`,
+    and two clicks are never a `taskDoubleClick`. No drag or link starts from it, it opens no tooltip,
+    and a touch that starts on it scrolls (a tap toggles). The row that is toggled stays where it is.
+    `TaskPart` has the new value `'toggle'`, so an exhaustive `switch` over it needs one more case.
+  - **Keyboard.** With `keyboard.barFocus` the bar of a group says `aria-expanded`, and on the focused
+    bar `+`, `=` and Right open the group and `-` and Left shut it (Right and Left only while
+    `keyboard.edit` is off, when they would scroll; a key that changes nothing is left to the browser).
+    The new state is read with the bar, so nothing is announced on top of it.
+
+- de01e2d: Bar labels that do not fit their bars: reachable by the pointer, and placed by their real width.
+
+  - A label drawn beside its bar (`data-placement="outside"`) acts as the bar for the pointer in two
+    ways. Hovering it opens the task's tooltip as hovering the bar does (a `tooltip.trigger` of
+    `'click'` opens it with a click), and clicking it selects or focuses the task as a click on the
+    bar does, so a bar too small to aim at is reached by its name. No drag starts from it (a press and
+    a move on it moves nothing and starts no link), its cursor is the pointer, and a touch that starts
+    on it scrolls the chart. A label inside a bar still takes no pointer events, and a control in a
+    custom label (`a`, `button`, `input`, an element with a `role` of button or link or a `tabindex`)
+    keeps its own press. To let the pointer through outside labels too, set
+    `.gantt__bar-label[data-placement='outside'] { pointer-events: none }`. A renderer of your own
+    reports such a label as `{ kind: 'task', id, part: 'label' }`: `TaskPart` has the new value, so an
+    exhaustive `switch` over it needs one more case.
+  - `display.barLabel: 'auto'` places a custom label by its real width. A node returned by
+    `renderBarLabel` (plain, or a `DisposableNode`, which `auto` used to put inside the bar whatever
+    its width) is read once it is drawn, and again when what is in it changes size, so an avatar
+    counts and a framework that renders later is waited for. Scrolling and zooming read nothing (a
+    node as wide as its bar is read again when the bar resizes), the labels of one report are read
+    together, and a label is never seen moving from one place to the other. A sheet that replaces
+    `styles.css` copies `.gantt__bar-label-content[data-measure] { width: max-content }`; without it
+    custom labels are placed by an estimate.
+  - In React, a string or a number that `renderBarLabel` returns is text, measured at once, exactly as
+    in vanilla; a React node is read after it has rendered.
+
+### Patch Changes
+
+- Updated dependencies [36eb4f3]
+- Updated dependencies [3a35f6f]
+- Updated dependencies [de01e2d]
+- Updated dependencies [36eb4f3]
+  - @ganttlane/core@0.7.0
+  - @ganttlane/dom@0.7.0
+
 ## 0.6.0
 
 ### Minor Changes
