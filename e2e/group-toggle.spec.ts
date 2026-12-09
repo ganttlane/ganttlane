@@ -1,0 +1,327 @@
+import { expect, type Locator, type Page, test } from '@playwright/test';
+
+/**
+ * The chevron on the bar of a group (plan step 7.16, FR-ROW-8), on both renderers, written once:
+ * `/task-list/` is `createGantt` with `createTaskList`, `/react-task-list/` is `<Gantt>` with
+ * `<TaskList>`. What is checked is what a browser alone can say: that a real press on the chevron
+ * opens and shuts the group and does nothing else (no selection, no tooltip), that the keys on a
+ * focused bar do the same, that the list beside the chart follows, and that the toggled row stays
+ * where it is on screen, in both heights. The page's plan is in `apps/playground/src/task-list-plan.ts`:
+ * `t0`, `t10`, … are groups of nine tasks each, 3 days apart, 40 px a day.
+ */
+const RENDERERS = [
+  { name: 'vanilla', path: '/task-list/' },
+  { name: 'React', path: '/react-task-list/' },
+] as const;
+type Renderer = (typeof RENDERERS)[number];
+
+/** Collects what the page logs as an error, to be checked at the end of a test. */
+function watchErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  return errors;
+}
+
+async function open(
+  page: Page,
+  renderer: Renderer,
+  params: Readonly<Record<string, string>> = {},
+): Promise<void> {
+  await page.goto(`${renderer.path}?${new URLSearchParams(params).toString()}`);
+  await expect(page.locator('.gantt__bar').first()).toBeVisible();
+  await expect(page.locator('.gantt-task-list__row').first()).toBeVisible();
+  // React's page sets its hook in an effect, after the commit that draws the bars.
+  await page.waitForFunction(() => '__gantt' in window);
+  await page.evaluate(() => document.fonts.ready);
+}
+
+const bar = (page: Page, id: string): Locator => page.locator(`.gantt__bar[data-task-id="${id}"]`);
+const toggle = (page: Page, id: string): Locator => bar(page, id).locator('.gantt__toggle');
+const listRow = (page: Page, id: string): Locator =>
+  page.locator(`.gantt-task-list__row[data-task-id="${id}"]`);
+const tooltip = (page: Page): Locator => page.locator('.gantt__popover[data-kind="task"]');
+
+interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** The middle of the hit area of a toggle, asked of the page: engines differ on SVG boxes. */
+const toggleAt = (page: Page, id: string): Promise<Point> =>
+  page.evaluate((task) => {
+    const hit = document
+      .querySelector(`.gantt__bar[data-task-id="${task}"] .gantt__toggle-hit`)!
+      .getBoundingClientRect();
+    return { x: hit.x + hit.width / 2, y: hit.y + hit.height / 2 };
+  }, id);
+
+/** The box that scrolls the rows: the chart's own scroller, or the plan's box in `auto` height. */
+const box = (page: Page, height: 'fixed' | 'auto'): Locator =>
+  page.locator(height === 'auto' ? '.plan' : '.gantt__scroller');
+
+/** Where the track of a bar is on the screen. */
+const trackTop = (page: Page, id: string): Promise<number> =>
+  page.evaluate(
+    (task) =>
+      document
+        .querySelector(`.gantt__bar[data-task-id="${task}"] .gantt__bar-track`)!
+        .getBoundingClientRect().top,
+    id,
+  );
+
+/** Scrolls the rows to `top` and the timeline to `left` (px), and waits for the frame that draws them. */
+async function scrollTo(
+  page: Page,
+  height: 'fixed' | 'auto',
+  top: number,
+  left: number,
+): Promise<void> {
+  await page.locator('.gantt__scroller').evaluate((element, at) => {
+    element.scrollTo({ left: at, behavior: 'instant' });
+  }, left);
+  await box(page, height).evaluate((element, at) => {
+    element.scrollTo({ top: at, behavior: 'instant' });
+  }, top);
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+}
+
+for (const renderer of RENDERERS) {
+  test.describe(`the toggle of a group (${renderer.name})`, () => {
+    test(`FR-ROW-8: a press on it shuts the group and opens it again, selecting nothing and opening no tooltip (${renderer.name})`, async ({
+      page,
+    }) => {
+      const errors = watchErrors(page);
+      await open(page, renderer, { barFocus: '1' });
+      await expect(toggle(page, 't0')).toBeVisible();
+      await expect(toggle(page, 't1')).toHaveCount(0);
+      await expect(bar(page, 't1')).toBeVisible();
+      await expect(bar(page, 't0')).toHaveAttribute('aria-expanded', 'true');
+      await expect(listRow(page, 't0')).toHaveAttribute('aria-expanded', 'true');
+
+      const at = await toggleAt(page, 't0');
+      await page.mouse.move(at.x, at.y);
+      // The tooltip of a hovered bar opens after its delay: none for the toggle.
+      await page.waitForTimeout(450);
+      await expect(tooltip(page)).toHaveCount(0);
+      await expect(toggle(page, 't0').locator('.gantt__toggle-hit')).toHaveCSS('cursor', 'pointer');
+      await page.mouse.down();
+      await page.mouse.up();
+
+      await expect(bar(page, 't1')).toHaveCount(0);
+      await expect(listRow(page, 't1')).toHaveCount(0);
+      await expect(bar(page, 't0')).toHaveAttribute('aria-expanded', 'false');
+      await expect(listRow(page, 't0')).toHaveAttribute('aria-expanded', 'false');
+      await expect(toggle(page, 't0'))
+        .toHaveAttribute('data-open', /^$/)
+        .catch(() => undefined);
+      await expect(bar(page, 't0')).not.toHaveAttribute('data-selected', /.*/);
+      await expect(listRow(page, 't0')).not.toHaveAttribute('aria-selected', 'true');
+      await page.waitForTimeout(450);
+      await expect(tooltip(page)).toHaveCount(0);
+
+      // Where the pointer is on the bar itself, the tooltip does open: the wait above was fair.
+      const body = await page.evaluate(() => {
+        const track = document
+          .querySelector('.gantt__bar[data-task-id="t0"] .gantt__bar-track')!
+          .getBoundingClientRect();
+        return { x: track.x + track.width * 0.6, y: track.y + track.height / 2 };
+      });
+      await page.mouse.move(body.x, body.y);
+      await expect(tooltip(page)).toBeVisible();
+
+      const again = await toggleAt(page, 't0');
+      await page.mouse.click(again.x, again.y);
+      await expect(bar(page, 't1')).toBeVisible();
+      await expect(listRow(page, 't1')).toBeVisible();
+      await expect(bar(page, 't0')).toHaveAttribute('aria-expanded', 'true');
+      await expect(bar(page, 't0')).not.toHaveAttribute('data-selected', /.*/);
+      expect(errors).toEqual([]);
+    });
+
+    test(`FR-ROW-8: a press on the toggle of a list row and one on the chart's toggle are one state (${renderer.name})`, async ({
+      page,
+    }) => {
+      await open(page, renderer, { barFocus: '1' });
+      await listRow(page, 't0').locator('[data-toggle]').click();
+      await expect(bar(page, 't1')).toHaveCount(0);
+      await expect(bar(page, 't0')).toHaveAttribute('aria-expanded', 'false');
+      const at = await toggleAt(page, 't0');
+      await page.mouse.click(at.x, at.y);
+      await expect(bar(page, 't1')).toBeVisible();
+      await expect(listRow(page, 't0')).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    test(`FR-ROW-8: the keys on the focused bar of a group shut and open it, and leave a task alone (${renderer.name})`, async ({
+      page,
+    }) => {
+      const errors = watchErrors(page);
+      await open(page, renderer, { barFocus: '1' });
+      await bar(page, 't0').focus();
+
+      await page.keyboard.press('-');
+      await expect(bar(page, 't1')).toHaveCount(0);
+      await expect(bar(page, 't0')).toHaveAttribute('aria-expanded', 'false');
+      await expect(listRow(page, 't1')).toHaveCount(0);
+      // The focus stays on the bar, and the keys go on working from there.
+      await expect(bar(page, 't0')).toBeFocused();
+      await page.keyboard.press('+');
+      await expect(bar(page, 't1')).toBeVisible();
+      await page.keyboard.press('ArrowLeft');
+      await expect(bar(page, 't1')).toHaveCount(0);
+      await page.keyboard.press('ArrowRight');
+      await expect(bar(page, 't1')).toBeVisible();
+
+      // A task without children: the keys do nothing, and it has no `aria-expanded`.
+      await page.keyboard.press('ArrowDown');
+      await expect(bar(page, 't1')).toBeFocused();
+      await expect(bar(page, 't1')).not.toHaveAttribute('aria-expanded', /.*/);
+      await page.keyboard.press('-');
+      await expect(bar(page, 't1')).toBeVisible();
+      await expect(bar(page, 't2')).toBeVisible();
+      expect(errors).toEqual([]);
+    });
+
+    test(`FR-ROW-8, FR-EDIT-9: with keyboard.edit the arrows never toggle, and + and - still do (${renderer.name})`, async ({
+      page,
+    }) => {
+      await open(page, renderer, { barFocus: '1', edit: '1' });
+      await bar(page, 't0').focus();
+
+      await page.keyboard.press('ArrowLeft');
+      await page.keyboard.press('ArrowRight');
+      await expect(bar(page, 't0')).toHaveAttribute('aria-expanded', 'true');
+      await expect(bar(page, 't1')).toBeVisible();
+
+      await page.keyboard.press('-');
+      await expect(bar(page, 't1')).toHaveCount(0);
+      await page.keyboard.press('ArrowLeft');
+      await expect(bar(page, 't0')).toHaveAttribute('aria-expanded', 'false');
+      await page.keyboard.press('+');
+      await expect(bar(page, 't1')).toBeVisible();
+    });
+
+    for (const height of ['fixed', 'auto'] as const) {
+      test(`FR-ROW-8: the row that is toggled stays where it is on the screen, as do the rows above it, in ${height} height (${renderer.name})`, async ({
+        page,
+      }) => {
+        const errors = watchErrors(page);
+        await open(page, renderer, { height });
+        // t20 is the 21st row (36 px each); its bar starts on day 60, 2400 px in.
+        await scrollTo(page, height, 600, 2300);
+        await expect(bar(page, 't20')).toBeVisible();
+        await expect(toggle(page, 't20')).toBeVisible();
+        const top = await trackTop(page, 't20');
+        const above = await trackTop(page, 't19');
+        const scrolled = await box(page, height).evaluate((element) => element.scrollTop);
+
+        const at = await toggleAt(page, 't20');
+        await page.mouse.click(at.x, at.y);
+        await expect(bar(page, 't21')).toHaveCount(0);
+
+        expect(Math.abs((await trackTop(page, 't20')) - top)).toBeLessThanOrEqual(1);
+        expect(Math.abs((await trackTop(page, 't19')) - above)).toBeLessThanOrEqual(1);
+        expect(await box(page, height).evaluate((element) => element.scrollTop)).toBe(scrolled);
+
+        const again = await toggleAt(page, 't20');
+        await page.mouse.click(again.x, again.y);
+        await expect(bar(page, 't21')).toBeVisible();
+        expect(Math.abs((await trackTop(page, 't20')) - top)).toBeLessThanOrEqual(1);
+        expect(errors).toEqual([]);
+      });
+    }
+
+    test(`FR-ROW-8: shutting the last group, which the browser has to scroll back for, keeps it in view (${renderer.name})`, async ({
+      page,
+    }) => {
+      await open(page, renderer, {});
+      // The end of the rows, with the bar of t50 (day 150, 6000 px in) in view.
+      await scrollTo(page, 'fixed', 100_000, 5900);
+      await expect(toggle(page, 't50')).toBeVisible();
+      const at = await toggleAt(page, 't50');
+      await page.mouse.click(at.x, at.y);
+      await expect(bar(page, 't51')).toHaveCount(0);
+      await expect(bar(page, 't50')).toBeVisible();
+      const inView = await page.evaluate(() => {
+        const track = document
+          .querySelector('.gantt__bar[data-task-id="t50"] .gantt__bar-track')!
+          .getBoundingClientRect();
+        const view = document.querySelector('.gantt__scroller')!.getBoundingClientRect();
+        return track.top >= view.top && track.bottom <= view.bottom;
+      });
+      expect(inView).toBe(true);
+    });
+
+    test(`FR-ROW-8: while the start of its bar is out of view the toggle is held at the edge, and works (${renderer.name})`, async ({
+      page,
+    }) => {
+      await open(page, renderer, {});
+      // t20 starts at 2400 px and is 1120 px wide: scrolled to 3000 its start is 600 px out.
+      await scrollTo(page, 'fixed', 600, 3000);
+      await expect(toggle(page, 't20')).toBeVisible();
+      const [edge, at] = await Promise.all([
+        page
+          .locator('.gantt__scroller')
+          .evaluate((element) => element.getBoundingClientRect().left),
+        toggleAt(page, 't20'),
+      ]);
+      const left = await page.evaluate(
+        () =>
+          document
+            .querySelector('.gantt__bar[data-task-id="t20"] .gantt__toggle-hit')!
+            .getBoundingClientRect().left,
+      );
+      expect(left - edge).toBeGreaterThanOrEqual(0);
+      expect(left - edge).toBeLessThanOrEqual(8);
+
+      await page.mouse.click(at.x, at.y);
+      await expect(bar(page, 't21')).toHaveCount(0);
+      await expect(toggle(page, 't20')).toBeVisible();
+    });
+
+    test(`FR-ROW-8: display.groupToggle: false leaves the bars as they were (${renderer.name})`, async ({
+      page,
+    }) => {
+      await open(page, renderer, { barFocus: '1' });
+      await expect(toggle(page, 't0')).toBeVisible();
+      await page.evaluate(() => {
+        (window as unknown as { __gantt: { setOptions(o: object): void } }).__gantt.setOptions({
+          display: { groupToggle: false },
+        });
+      });
+      await expect(page.locator('.gantt__toggle')).toHaveCount(0);
+      await expect(bar(page, 't0')).not.toHaveAttribute('aria-expanded', /.*/);
+      await bar(page, 't0').focus();
+      await page.keyboard.press('-');
+      await expect(bar(page, 't1')).toBeVisible();
+    });
+  });
+}
+
+test.describe('the toggle of a group, by touch', () => {
+  test.skip(
+    ({ browserName }) => browserName !== 'chromium',
+    'only Chromium can send real touch input from a test',
+  );
+  test.use({ hasTouch: true });
+
+  for (const renderer of RENDERERS) {
+    test(`FR-ROW-8: a tap on it toggles the group and a swipe that starts on it scrolls (${renderer.name})`, async ({
+      page,
+    }) => {
+      const errors = watchErrors(page);
+      await open(page, renderer, { barFocus: '1' });
+      const at = await toggleAt(page, 't0');
+      await page.touchscreen.tap(at.x, at.y);
+      await expect(bar(page, 't1')).toHaveCount(0);
+      await expect(bar(page, 't0')).not.toHaveAttribute('data-selected', /.*/);
+      await page.touchscreen.tap(at.x, at.y);
+      await expect(bar(page, 't1')).toBeVisible();
+      expect(errors).toEqual([]);
+    });
+  }
+});

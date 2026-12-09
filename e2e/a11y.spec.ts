@@ -144,6 +144,24 @@ for (const renderer of RENDERERS) {
       await expect(page.locator('.gantt__popover[role="tooltip"]')).toBeVisible();
       expect(await violations(page)).toEqual([]);
     });
+
+    for (const theme of ['light', 'dark']) {
+      test(`FR-ROW-8, FR-A11Y-1: groups with a toggle, open and shut, have no violations in the ${theme} theme (${renderer.name})`, async ({
+        page,
+      }) => {
+        await open(page, renderer, { barFocus: '1', theme });
+        // A toggle is presentational: the state is the bar's, and nothing else is read from it.
+        await expect(page.locator('.gantt__toggle').first()).toHaveAttribute('aria-hidden', 'true');
+        await expect(bar(page, 't0')).toHaveAttribute('aria-expanded', 'true');
+        expect(await violations(page)).toEqual([]);
+
+        await bar(page, 't0').focus();
+        await page.keyboard.press('-');
+        await expect(bar(page, 't0')).toHaveAttribute('aria-expanded', 'false');
+        await expect(bar(page, 't1')).toHaveCount(0);
+        expect(await violations(page)).toEqual([]);
+      });
+    }
   });
 
   test.describe(`keyboard editing (${renderer.name})`, () => {
