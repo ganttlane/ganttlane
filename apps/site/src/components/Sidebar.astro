@@ -1,6 +1,7 @@
 ---
-// Starlight's sidebar, and the hint the links that stand for a branch point to
-// (`src/route-data.ts`): one hidden element a page, not a text in each link.
+// Starlight's sidebar, the hint the links that stand for a branch point to (`src/route-data.ts`):
+// one hidden element a page, not a text in each link, and the mark of the reader's place on a page
+// whose sidebar links to its own headings (`src/lib/sidebar-place.ts`).
 import Default from '@astrojs/starlight/components/Sidebar.astro';
 
 import { BRANCH_HINT, BRANCH_HINT_ID } from '../lib/branch';
@@ -19,16 +20,9 @@ import { BRANCH_HINT, BRANCH_HINT_ID } from '../lib/branch';
     if (!link || link.hash === '' || link.pathname !== location.pathname) return;
     if (sidebar.matches(':popover-open')) sidebar.hidePopover();
   });
+</script>
 
-  // Starlight marks the link to the page itself, and a page of examples has none: its examples are
-  // links to its headings. The one the address points at is the reader's place.
-  const markPlace = (): void => {
-    for (const link of sidebar?.querySelectorAll<HTMLAnchorElement>('a[href*="#"]') ?? []) {
-      const here = link.pathname === location.pathname && link.hash === location.hash;
-      if (here) link.setAttribute('aria-current', 'location');
-      else if (link.getAttribute('aria-current') === 'location') link.removeAttribute('aria-current');
-    }
-  };
-  markPlace();
-  addEventListener('hashchange', markPlace);
+<script>
+  // The link of the section in view, on a page of examples: the reader's place.
+  import '../lib/sidebar-place';
 </script>

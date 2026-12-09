@@ -7,7 +7,7 @@ import { exampleSection, openExample } from './example';
  * The page of a group of examples on the built site (`apps/site/src/components/ExampleGroup.astro`):
  * the long files folded to their first lines (`Demo.astro`, `src/lib/fold-client.ts`), what axe finds
  * on it, the menu of a narrow screen, which closes when it leads to an example on the page, and
- * the link of the sidebar that marks the example the address points at.
+ * the link of the sidebar that marks the example in view (`src/lib/sidebar-place.ts`).
  */
 
 /** The file of an example that is longest: `vanilla.ts` of the task list beside the chart. */
@@ -140,19 +140,42 @@ test('NFR-DX-1: the menu of a narrow screen closes when it leads to an example o
   await expect(page).toHaveURL(/#unstyled$/);
   await expect(sidebar).toBeHidden();
   await expect(page.locator('h2#unstyled')).toBeInViewport();
+
+  // Open again, the menu marks where the reader is.
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await expect(sidebar.locator('a[aria-current="location"]')).toHaveText('Unstyled');
 });
 
-test('NFR-DX-1: the sidebar marks the example the address points at as the place of the reader', async ({
+test('NFR-DX-1: the sidebar marks the example in view, as "On this page" does, as the page scrolls', async ({
   page,
 }) => {
   await page.goto('examples/customization/#theming');
   const sidebar = page.locator('#starlight__sidebar');
-  const link = (name: string): Locator => sidebar.getByRole('link', { name, exact: true });
-  await expect(link('Theming')).toHaveAttribute('aria-current', 'location');
-  await expect(sidebar.locator('[aria-current]')).toHaveCount(1);
+  const marked = sidebar.locator('a[aria-current="location"]');
+  const toc = page.locator('starlight-toc a[aria-current="true"]');
+  await expect(marked).toHaveText('Theming');
+  await expect(marked).toHaveCount(1);
+  // Drawn as the link of the page itself is elsewhere: filled.
+  expect(await marked.evaluate((link) => getComputedStyle(link).backgroundColor)).not.toBe(
+    'rgba(0, 0, 0, 0)',
+  );
 
-  await link('Unstyled').click();
-  await expect(link('Unstyled')).toHaveAttribute('aria-current', 'location');
-  await expect(link('Theming')).not.toHaveAttribute('aria-current');
-  await expect(sidebar.locator('[aria-current]')).toHaveCount(1);
+  // Scrolled into another example, the mark follows, with "On this page".
+  await page.evaluate(() => {
+    document.getElementById('custom-tooltip')?.scrollIntoView({ block: 'start' });
+    window.scrollBy(0, 200);
+  });
+  await expect(marked).toHaveText('Custom tooltip');
+  await expect(toc).toHaveText('Custom tooltip');
+  await expect(marked).toHaveCount(1);
+
+  // A link of the sidebar leads there, and the mark with it.
+  await sidebar.getByRole('link', { name: 'Unstyled', exact: true }).click();
+  await expect(marked).toHaveText('Unstyled');
+
+  // Above the first example no link is marked.
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+  });
+  await expect(marked).toHaveCount(0);
 });
