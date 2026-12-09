@@ -158,7 +158,8 @@ Two links of different types between the same pair tie both edges of the success
 the predecessor's end, so with no lags (each keeps the gap it has) the successor moves as a whole
 and keeps its length; it takes another length only when explicit lags ask for it. A link that would
 close a cycle is always refused; a cycle that arrives in the data is reported as a `cycle` issue,
-and its links are flagged and take no part in propagation.
+and its links are flagged and take no part in propagation. A lag is the gap that `'preserve-lag'`
+keeps; `'push-forward'` takes it for a minimum, see [Scheduling and propagation](#scheduling-and-propagation).
 
 A task with no dates is a row without a bar (a warning, `no-dates`). A task with only a `start`, only an
 `end` or only a `duration` is invalid (`incomplete-dates`): ends are never projected backwards. An
@@ -939,7 +940,7 @@ so it runs in a worker as it is.
 ## Size
 
 Minified and gzipped, with its dependencies (`@internationalized/date`, `valibot`), the production
-build is about 63 kB for the whole entry and about 60 kB for an application that imports only
+build is about 64 kB for the whole entry and about 60 kB for an application that imports only
 `createGanttCore`; the development build adds about 5 kB. The entry points `@ganttlane/core/schema` and `@ganttlane/core/migrate` are about 2 kB and 3 kB on their own. `pnpm size` measures the current numbers
 against the budgets, and `pnpm size:report` breaks a build down by module and
 dependency. `pnpm bench` measures the performance numbers.

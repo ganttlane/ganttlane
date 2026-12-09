@@ -68,7 +68,8 @@ granularity, see [Granularity and alignment](../granularity-and-alignment/).
 
 ## How the chart walks the links
 
-Take four tasks and three links. Design, Build and Test are in a chain; Docs starts a week after
+This is the default, `'preserve-lag'`; [Push forward](#push-forward) says what the other policy does
+differently. Take four tasks and three links. Design, Build and Test are in a chain; Docs starts a week after
 Design starts.
 
 ```ts
@@ -200,19 +201,24 @@ With the four tasks above, moving Design one day later moves only Docs, whose li
 seven days: Design still ends before Build starts. Moving Design a week earlier moves nothing else.
 Moving it a week later ends like the table above.
 
-- **Only when needed, only later.** A successor moves when the edit would leave one of its links
-  short, and only as far as that takes. It then holds all its links, those from tasks that did not
-  move too. A predecessor that moves earlier pulls nothing back.
+- **Only when needed, only later.** A successor moves when the edit moves the predecessor's edge
+  that a link hangs on and leaves that link short, and only as far as that takes. It then holds all
+  its links, those from tasks that did not move too. A predecessor that moves earlier pulls nothing
+  back.
 - **The edited task is held back by its own links.** A drag, a keyboard step or `updateTask` cannot
-  put it before what they allow: a move shifts the whole bar later, a resize stops the dragged edge,
-  and a step that cannot go anywhere changes nothing. A link your data already breaks is mended by
+  put it before what they allow: a move shifts the whole bar later, a resize (or an `updateTask`
+  that leaves the other edge where it is) stops the dragged edge, and a step that cannot go anywhere
+  changes nothing. A link your data already breaks is mended by
   the first edit of the edge it holds, even one that drags it earlier.
-- **Links into both edges stretch.** When links hold both the start and the end of a task (an `SS`
-  and an `FF` link), each edge moves on its own and the length changes. A milestone or a
-  `fixedDuration` task only moves.
+- **Links into both edges stretch.** When the edit reaches a successor through links into both its
+  start and its end (an `SS` and an `FF` link, say), each short edge moves on its own and the other
+  stays, so the length changes, even when the link on that other edge has room to spare. A milestone
+  or a `fixedDuration` task only moves.
 - **Days off.** A start the chart picks leaves non-working days with `skipNonWorkingDays.move`
   (default `true`), in calendar mode too; a working-mode task is always placed on working time. In
-  calendar mode an end that moves on its own can land on a day off.
+  calendar mode an end that moves on its own can land on a day off. A start keeps its time of day
+  when it leaves a day off, so a task with times can start later than its link alone asks. A bar
+  that already starts on a day off stays there while its links hold.
 - **Children** follow a moved parent as with `'preserve-lag'`, earlier too, and are then pushed to
   where their own links hold.
 

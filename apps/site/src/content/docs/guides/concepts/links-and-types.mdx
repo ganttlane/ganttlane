@@ -112,9 +112,9 @@ How a lag is written:
 
 ### A lag is a rule, a missing lag is a memory
 
-An edit puts the successor **exactly** at the lag from the predecessor, not at least that far. With
-no `lag`, the chart measures the gap in your data when it loads and keeps that gap, in both
-directions:
+With the default `'preserve-lag'` policy, an edit puts the successor **exactly** at the lag from the
+predecessor, not at least that far. With no `lag`, the chart measures the gap in your data when it
+loads and keeps that gap, in both directions:
 
 ```ts
 const tasks = [
@@ -134,6 +134,9 @@ edit pulls the successor to the lag, so write dates that agree with it. A gap sm
 explicit lag is reported as a `link-violated` conflict on the successor, with `requiredMs` and
 `actualMs`. Without a lag, only an overlap that the successor did not already have at load is
 flagged.
+
+With [`'push-forward'`](../propagation-and-conflicts/#push-forward) that same minimum is all a link
+asks: in the example above, `b` would stay on Mar 9.
 
 So `lag` on a link record is the gap the link keeps, not always the gap the bars have: an explicit
 one stays what you wrote after a drop that breaks it, and no record follows a drag in progress. The
