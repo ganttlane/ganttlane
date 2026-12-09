@@ -767,8 +767,11 @@ plain function over plain values, with no hidden state.
 | State     | `createStore`, `createEmitter`, `createHooks`, `createChangeController`, `createEditSession`, `createChangeHistory`                                                                                                                |
 
 `hitTest` answers a `HitTarget`. A target of kind `'task'` names the part of the bar as a `TaskPart`,
-one of which, `'label'`, only a renderer reports (a label drawn beside its bar): an exhaustive
-`switch` over `TaskPart` needs a case for it.
+two of which, `'label'` (a label drawn beside its bar) and `'toggle'` (the chevron on the bar of a
+group), only a renderer reports: hovered and clicked as the bar is, never dragged, never a target for
+a link. A click on `'toggle'` opens or shuts the group (`toggle(id)`) and selects nothing, reports no
+`taskClick` and is never half of a double click. An exhaustive `switch` over `TaskPart` needs a case
+for each.
 
 A work calendar, a time scale and a propagation, with no chart:
 

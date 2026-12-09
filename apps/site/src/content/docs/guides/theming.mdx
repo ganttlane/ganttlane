@@ -329,13 +329,14 @@ Some tokens are also written by the renderer on a single element, through the CS
 `style` text, so a strict `style-src` Content Security Policy is fine). An element without its own
 value inherits the one of the theme.
 
-| Property                     | Set on              | From                                                                          |
-| ---------------------------- | ------------------- | ----------------------------------------------------------------------------- |
-| `--gantt-bar-color`          | `.gantt__bar`       | `task.color`. The progress colour is derived from it, see below.              |
-| `--gantt-bar-progress-color` | `.gantt__bar`       | `task.progressColor`: replaces the derived progress colour.                   |
-| `--gantt-highlight-color`    | highlight node      | The `color` of an entry of `highlights`.                                      |
-| `--gantt-bar-label-shift`    | `.gantt__bar-label` | Px of the bar scrolled out, on a label inside it (`display.stickyBarLabels`). |
-| `--gantt-bar-label-room`     | `.gantt__bar-label` | Width of the bar between its two margins, set with the shift.                 |
+| Property                     | Set on              | From                                                                                                             |
+| ---------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `--gantt-bar-color`          | `.gantt__bar`       | `task.color`. The progress colour is derived from it, see below.                                                 |
+| `--gantt-bar-progress-color` | `.gantt__bar`       | `task.progressColor`: replaces the derived progress colour.                                                      |
+| `--gantt-highlight-color`    | highlight node      | The `color` of an entry of `highlights`.                                                                         |
+| `--gantt-bar-label-shift`    | `.gantt__bar-label` | Px of the bar scrolled out, on a label inside it (`display.stickyBarLabels`).                                    |
+| `--gantt-bar-label-room`     | `.gantt__bar-label` | Width of the bar between its two margins, set with the shift.                                                    |
+| `--gantt-bar-label-clip`     | `.gantt__bar-label` | Where a label that a [toggle held at the edge](../options/#display) lies under is cut (px, drawing coordinates). |
 
 The progress colour is `color-mix(in srgb, <bar colour>, <shade> <amount>)`, with the shade and the
 amount taken from `--gantt-bar-progress-shade-color` and `--gantt-bar-progress-shade`. Change those
@@ -535,9 +536,12 @@ div.gantt[data-theme][data-height]
           rect.gantt__bar-expected                    (with display.expectedProgress)
           rect.gantt__bar-progress
           polygon.gantt__bar-milestone                (a milestone instead of the rects)
-          text.gantt__bar-label[data-placement][data-stuck]
-          foreignObject.gantt__bar-label[data-placement][data-stuck]    (custom label: instead of the text)
+          text.gantt__bar-label[data-placement][data-stuck][data-clipped]
+          foreignObject.gantt__bar-label[data-placement][data-stuck][data-clipped]    (custom label: instead of the text)
             div.gantt__bar-label-content
+          g.gantt__toggle[data-open][data-placement][aria-hidden]       (the bar of a group, with display.groupToggle)
+            rect.gantt__toggle-hit
+            path.gantt__toggle-icon
           rect.gantt__handle[data-handle]
           circle.gantt__link-handle[data-side]
       g.gantt__overlay
@@ -592,15 +596,18 @@ Attributes marked optional appear only while they are true. The values of the ot
 | `data-minor`                     | line              | A minor line (the snap steps; the sheet draws it dotted)                                                             |
 | `data-sticky`                    | header label      | The label stays in view while its cell scrolls out                                                                   |
 | `data-stuck`                     | bar label         | `stickyBarLabels`: the label is inside a bar whose start is scrolled out of view, and the sheet holds it at the edge |
+| `data-clipped`                   | bar label         | The label is cut where the toggle held at the edge of the view ends (`--gantt-bar-label-clip`)                       |
+| `data-open`                      | group toggle      | The group is open; absent while it is shut                                                                           |
 | `data-measure`                   | label content     | On `.gantt__bar-label-content` for the moment its width is read; never on screen                                     |
 | `data-valid`                     | link preview      | The link being created is allowed                                                                                    |
 | `data-interactive`               | popover           | Has actions: takes pointer events (the rest do not)                                                                  |
 
 `data-movable` is the `move` permission of the task and nothing else: a bar that may only be
 resized or linked does not have it, and neither does a `data-readonly` or `data-locked` bar. A
-stylesheet can rely on it (`.gantt__bar[data-movable] { touch-action: none }`), and so does the
-renderer's touch handling: a movable bar takes the whole touch for itself, the others stay
-scrollable.
+stylesheet can rely on it (`.gantt__bar[data-movable] > :not(.gantt__bar-label, .gantt__toggle) {
+touch-action: none }`), and so does the renderer's touch handling: a movable bar takes the whole
+touch for itself, the others stay scrollable (a touch on a label beside a bar, or on the toggle of a
+group, scrolls, and a tap on them is a click).
 
 ### Shipping your own stylesheet
 
@@ -657,6 +664,14 @@ On top of that, a replacement sheet must honour these rules:
   (`.gantt__bar-label[data-placement='outside'] .gantt__bar-label-content > * { flex-shrink: 0 }`).
   For `display.stickyBarLabels`, copy the rules of the shipped sheet that name `data-stuck`, or
   labels scroll with their bars.
+- The toggle of a group (`g.gantt__toggle`, `display.groupToggle`) is drawn by the renderer, geometry
+  and all. A sheet that replaces ours gives `.gantt__toggle-hit` `pointer-events: all` and a fill
+  (ours is `currentcolor` at zero opacity, 18% on hover), `.gantt__toggle-icon` `fill: none`, a
+  `stroke` and `pointer-events: none`, and `.gantt__toggle` a `color` and `cursor: pointer`. While a
+  toggle is held at the edge of the view the renderer marks the label under it with `data-clipped`
+  and `--gantt-bar-label-clip`: copy
+  `.gantt__bar-label[data-clipped] { clip-path: inset(0 0 0 var(--gantt-bar-label-clip, 0px)) view-box }`,
+  or the label shows through the chevron.
 - Leave the presentation attributes the renderer writes alone: `fill="none"` on the link paths,
   `fill="url(#...)"` on `.gantt__nonworking-day` in `stripes` mode (set its `fill` only for
   `.gantt__nonworking[data-mode='fill']`), and `text-anchor`, `dy` and `overflow` on labels.

@@ -63,7 +63,7 @@ export function mount(container: HTMLElement): () => void {
     toolbar.append(field);
   };
 
-  // The methods that open and shut phases (the chart has no button of its own for it).
+  // The methods that open and shut phases from code: the chevron on a phase's bar does the same.
   addButton('Expand all', () => gantt.expandAll());
   addButton('Collapse all', () => gantt.collapseAll());
   addButton('Toggle Build', () => {

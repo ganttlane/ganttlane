@@ -55,6 +55,16 @@ outline, so a selected, invalid or conflicting bar shows its own state beside it
 | Enter, Space        | A click: `taskClick`, and the selection if [`selection.onClick`](../options/#selection) is on |
 | Ctrl or Cmd + Enter | With `selection.multiple`, adds the task or takes it out; Cmd + Space belongs to macOS        |
 | Left, Right         | Scroll the chart sideways, as on the scroller (or edit, see below)                            |
+| +, =, -             | On the bar of a group: open it, shut it; Right and Left too, see below                        |
+
+On the bar of a group (a task with children), `+` and `=` (and the numeric keypad's) open the group
+and `-` shuts it, and Right and Left do the same while `keyboard.edit` is off, when they would scroll
+the chart (with Shift they stay the browser's): it is the same as a click on the chevron of [`display.groupToggle`](../options/#display),
+which is on by default, and it is the one `toggle` of the chart, so `onExpandedChange` and a task list
+follow. The bar says `aria-expanded`, and a screen reader reads its new state with the bar, so nothing
+is announced on top of it; the chevron itself is `aria-hidden`. A key that would change nothing (Right
+on an open group, any of them on a task without children, or with Ctrl, Cmd or Alt) is left to the
+browser. With `groupToggle: false` the bar has no `aria-expanded` and the keys do nothing.
 
 The keys do nothing while a gesture runs or a link is armed, and `Escape` still cancels those. The
 focused bar stays in the document when it scrolls out of view, so it keeps the focus, and it keeps it

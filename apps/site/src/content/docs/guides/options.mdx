@@ -888,12 +888,12 @@ React the selected tasks are the props `selectedKeys` and `defaultSelectedKeys`.
 
 ## Keyboard
 
-| Option              | Type      | Default | What it does                                                                                                                                                          |
-| ------------------- | --------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `keyboard.barFocus` | `boolean` | `false` | Bars take the keyboard focus, with one tab stop for all of them, and are named with their dates, progress and length                                                  |
-| `keyboard.edit`     | `boolean` | `false` | Needs `barFocus`. Left and Right move the focused task one snap step, Shift moves its end, Alt and Shift its start                                                    |
-| `keyboard.announce` | `boolean` | `false` | A live region says when the selection changes other than by a press on a bar. `edit` always adds the region and says what it changed                                  |
-| `keyboard.undo`     | `boolean` | `false` | Needs `history`. Ctrl or Cmd + Z undoes, Ctrl or Cmd + Shift + Z and Ctrl + Y redo, with the focus on a bar or the chart. The result is said when the chart announces |
+| Option              | Type      | Default | What it does                                                                                                                                                                           |
+| ------------------- | --------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `keyboard.barFocus` | `boolean` | `false` | Bars take the keyboard focus, with one tab stop for all of them, and are named with their dates, progress and length. The bar of a group opens and shuts with `+`, `-`, Left and Right |
+| `keyboard.edit`     | `boolean` | `false` | Needs `barFocus`. Left and Right move the focused task one snap step, Shift moves its end, Alt and Shift its start                                                                     |
+| `keyboard.announce` | `boolean` | `false` | A live region says when the selection changes other than by a press on a bar. `edit` always adds the region and says what it changed                                                   |
+| `keyboard.undo`     | `boolean` | `false` | Needs `history`. Ctrl or Cmd + Z undoes, Ctrl or Cmd + Shift + Z and Ctrl + Y redo, with the focus on a bar or the chart. The result is said when the chart announces                  |
 
 Off, a bar cannot be focused and nothing listens for the keys, so existing charts behave as they
 did. See [Accessibility](../accessibility/#focus-on-the-bars) for the keys, the
@@ -921,6 +921,7 @@ default. The popovers (`tooltip`, `linkMenu`, `highlightTooltip`) and the list `
 | `display.headerRangeHighlight` | `boolean`                                                            | `true`        | Highlights the hovered bar's range in the header.                                                                |
 | `display.linkCurveRadius`      | `number` (px)                                                        | `5`           | The largest corner radius of a link's route. Finite, `0` or more.                                                |
 | `display.stickyBarLabels`      | `boolean`                                                            | `false`       | A label inside its bar stays in view while the bar scrolls out at the start of the chart.                        |
+| `display.groupToggle`          | `boolean`                                                            | `true`        | A chevron on the bar of a group opens and shuts it, with a click or a key on the focused bar.                    |
 | `display.expectedProgress`     | `boolean`                                                            | `false`       | A band under the done part of each task bar shows where the task should be by now.                               |
 
 **Notes**
@@ -945,6 +946,18 @@ default. The popovers (`tooltip`, `linkMenu`, `highlightTooltip`) and the list `
 - With `stickyBarLabels`, a label inside its bar is held at the edge of the view; one outside its
   bar, one wider than its bar and a milestone's scroll with the chart. A custom label is held when it
   is one element (a React label is one).
+- With `groupToggle`, the bar of a group (a task with children) has a chevron, right while the group
+  is shut and down while it is open, so a chart with no [task list](../task-list/) can open a group.
+  It sits inside the bar at its start (a bar narrower than 62 px, and a milestone, has it just before
+  the bar), and while the start of the bar is scrolled out of view it stays at the edge of the view
+  until the end of the bar takes it away. A click on it calls `toggle(id)`: `onExpandedChange`,
+  `hierarchy.expandedKeys` (with controlled keys the owner decides) and a task list beside the chart
+  follow, and the history is untouched. It selects nothing, fires no `taskClick`, starts no drag or
+  link and opens no tooltip. With `keyboard.barFocus` the bar of a group has `aria-expanded`, and
+  `+`, `=` and Right open the group and `-` and Left shut it (Right and Left only while
+  `keyboard.edit` is off). `false` draws none of it and the keys do nothing. The row of the toggled
+  group stays where it is; a collapse that leaves less than a screen of rows below makes the browser
+  clamp the scroll, and the chart then ends at its last row.
 - `expectedProgress` is the share of the task's time that has passed by `now`, in working or calendar
   time (`durationMode`) and in whole steps of `scheduling.granularity`: with day data, today counts
   once it is over. Parents have it too; milestones, placeholders and tasks without dates do not. The

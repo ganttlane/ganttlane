@@ -51,9 +51,12 @@ pnpm add @ganttlane/react react react-dom   # React
 - **Drag the right edge of _Build_.** _Frontend_ (pinned at both edges) stretches with it, _QA_
   (pinned by its end, from `childAnchor: 'FF'`) moves, and _Backend_ (pinned by its start only)
   stays. Change _Child anchor_ to `SS` and try again: _QA_ now stays and follows the start instead.
+- **Click the chevron at the start of a phase's bar** (_Plan_ and _Launch_ are shut): the phase
+  opens and its children appear, and the row you pressed stays where it is. It is the chevron of
+  `display.groupToggle`, on by default; the status line says which phases are open.
 - **Collapse _Build_ and drag it.** The children you cannot see move all the same; expand it again to
   check. _Toggle Build_, _Expand all_ and _Collapse all_ call `expand`, `collapse`, `expandAll`
-  and `collapseAll`, and `onExpandedChange` reports the open phases.
+  and `collapseAll`, and `onExpandedChange` reports the open phases, as it does for the chevron.
 - **Drag a child** (say _Backend_) past the edge of _Build_: it is free to go, and the conflict says
   which edge it crossed.
 

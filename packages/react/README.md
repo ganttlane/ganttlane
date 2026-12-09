@@ -291,7 +291,10 @@ the warning, pass `tasks={data?.tasks ?? []}` from the first render.
   load later is finished the same way, until the user (or a method) selects something else. A key
   that names no task at all is ignored.
 - **`expandedKeys`** replaces `hierarchy.expandedKeys` (a `hierarchy` prop holds the other
-  hierarchy options). `'all'` or a list of ids.
+  hierarchy options). `'all'` or a list of ids. The chevron on the bar of a group
+  (`display={{ groupToggle }}`, on by default) and the `+` and `-` keys on a focused bar use it as the
+  task list does: with a controlled `expandedKeys` a click asks `onExpandedChange` and the chart
+  opens or shuts when your state says so.
 
 ### Edit mode: Save and Cancel
 
@@ -937,7 +940,9 @@ the `strings.chartLabel` prop), tooltips with `role="tooltip"` and `aria-describ
 `keyboard={{ barFocus: true, edit: true }}` lets the arrow keys move and resize the focused bar one
 snap step, and says the result in a hidden live region (`keyboard.announce` adds the selection to
 what is said), and `keyboard={{ undo: true }}` with `history` makes Ctrl or Cmd + Z undo and Ctrl or
-Cmd + Shift + Z or Ctrl + Y redo. They are props like the others, off by default. Links and the handles of a bar are
+Cmd + Shift + Z or Ctrl + Y redo. They are props like the others, off by default. With `barFocus` the
+bar of a group has `aria-expanded` and opens and shuts with `+`, `-`, Right and Left (the
+`display.groupToggle` chevron, on by default). Links and the handles of a bar are
 not focusable, and there is no keyboard way to draw a link.
 
 What React adds: `id`, `aria-*` and `data-*` props go to the container `div`, and the content you

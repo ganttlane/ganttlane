@@ -12,7 +12,8 @@ export const options = {
     // default), 'FF', 'FS', 'SF', or two of them. The second select changes it.
     childAnchor: 'FF',
     // The phases that are open: 'all' (the default) or their ids. Build is open, Plan and Launch
-    // are shut; `expand`, `collapse`, `expandAll` and `collapseAll` change it later.
+    // are shut; the chevron on a phase's bar, `expand`, `collapse`, `expandAll` and `collapseAll`
+    // change it later.
     expandedKeys: ['build'],
   },
   // Zebra stripes for each phase with its children.

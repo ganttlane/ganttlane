@@ -224,7 +224,10 @@ chart's own and survives it. Keys that name tasks the chart does not have yet ar
 tasks arrive; a key that names no task at all is ignored.
 
 **Expanded parents.** `expandedKeys` replaces `hierarchy.expandedKeys` (a `hierarchy` prop holds the
-other hierarchy options). It is `'all'` or a list of ids.
+other hierarchy options). It is `'all'` or a list of ids. The chevron on the bar of a group
+(`display={{ groupToggle }}`, on by default) and the `+` and `-` keys on a focused bar use it as the
+[task list](../task-list/) does: with a controlled `expandedKeys` a click asks `onExpandedChange` and
+the chart opens or shuts when your state says so.
 
 **Links.** `links` is controlled like the others. With controlled `tasks`, pass `links` too: a link
 the user draws or removes is not applied until you pass the new list back, and `onLinksChange` gives

@@ -98,7 +98,7 @@ only `@ganttlane/react`. `npm install`, `yarn add` and `bun add` take the same a
   the version you tested, e.g. `0.4`) sets the global `Ganttlane` (`Ganttlane.createGantt`,
   `Ganttlane.fromFrappeGanttOptions`, `Ganttlane.createTaskList`), and `dist/styles.min.css` next to
   it is the stylesheet for a `<link>`. `dist/ganttlane.global.js` is the readable build with the
-  hints for old option names, handy while you convert. It is about 280 kB (95 kB gzipped) against
+  hints for old option names, handy while you convert. It is about 290 kB (96 kB gzipped) against
   25.6 kB for `frappe-gantt.umd.js`, because the calendar and the schedule are inside; with a
   bundler the npm packages cost less. See
   [Without a bundler](packages/dom/README.md#without-a-bundler) for the exact version, SRI and the
@@ -1062,6 +1062,11 @@ fork did not.
 | `move_children`, `task.follows_parent` | `true`               | `hierarchy.moveChildren`                                                        | `'all'` is `move_children: true`. `'following'` is `move_children: false` (children with `followParent` still move). `'none'` is new: not even those.                                                                                          |
 | `children_default_pinned_to`           | `{ start: 'start' }` | `hierarchy.childAnchor`                                                         | A link type, not an object: the default is `'SS'`. See `pinned_to` below.                                                                                                                                                                      |
 | `display_children`                     | `true`               | `hierarchy.expandedKeys` (and `expand`, `collapse`, `expandAll`, `collapseAll`) | `true` is `'all'` (default), `false` is `[]`, a list of ids is the same list.                                                                                                                                                                  |
+
+New, with no counterpart in the fork: the bar of a group has a chevron that opens and shuts it
+(`display.groupToggle`, on by default, `false` to leave it out), and with `keyboard.barFocus` the keys
+`+`, `-`, Left and Right do the same on the focused bar. Both go through `toggle`, so
+`onExpandedChange` and a task list follow.
 
 `pinned_to` has one reading in the fork, "my edge X is tied to that edge Y", and it maps to a link
 type:
