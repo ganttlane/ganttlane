@@ -257,7 +257,8 @@ With `'push-forward'` a link is only a minimum, the one a `link-violated` confli
 short, only later and only that far; a predecessor that moves earlier pulls nothing back. The edited
 task is held back by its own links, `updateTask` included. A task held at both edges (`SS` and `FF`)
 stretches, unless it is a milestone or `fixedDuration`; a start picked this way leaves days off
-(`scheduling.skipNonWorkingDays.move`). Loading data and adding a link move nothing. The full rule is
+(`scheduling.skipNonWorkingDays.move`). Loading data and adding a link move nothing. The option's
+type is `PropagationPolicy`: an exhaustive `switch` over it needs a case for `'push-forward'`. The full rule is
 in the [propagation guide](https://ganttlane.github.io/ganttlane/guides/concepts/propagation-and-conflicts/#push-forward).
 
 The result is deterministic: each task changes at most once, in topological order. After the

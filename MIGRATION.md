@@ -98,7 +98,7 @@ only `@ganttlane/react`. `npm install`, `yarn add` and `bun add` take the same a
   the version you tested, e.g. `0.4`) sets the global `Ganttlane` (`Ganttlane.createGantt`,
   `Ganttlane.fromFrappeGanttOptions`, `Ganttlane.createTaskList`), and `dist/styles.min.css` next to
   it is the stylesheet for a `<link>`. `dist/ganttlane.global.js` is the readable build with the
-  hints for old option names, handy while you convert. It is about 280 kB (93 kB gzipped) against
+  hints for old option names, handy while you convert. It is about 280 kB (94 kB gzipped) against
   25.6 kB for `frappe-gantt.umd.js`, because the calendar and the schedule are inside; with a
   bundler the npm packages cost less. See
   [Without a bundler](packages/dom/README.md#without-a-bundler) for the exact version, SRI and the

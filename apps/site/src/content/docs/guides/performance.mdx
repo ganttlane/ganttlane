@@ -6,7 +6,7 @@ description: How the chart stays smooth with thousands of tasks, what each packa
 import { Aside } from '@astrojs/starlight/components';
 
 A chart that draws only what is on screen stays smooth whether the plan has a hundred tasks or ten
-thousand, and a library that ships in about 92 kB (minified and gzipped, its dependencies and
+thousand, and a library that ships in about 93 kB (minified and gzipped, its dependencies and
 stylesheet included) does not weigh on a page. This guide explains how the renderer keeps its work proportional to what the
 viewer sees, what each package costs, the budgets the repository checks on every change, and how
 to take the same measurements yourself.
@@ -113,7 +113,7 @@ an entry is over its **budget**:
 | `@ganttlane/react`, `<Gantt>` only                                    | 6.64 kB  | 7 kB    |
 | `@ganttlane/dom/styles.css` (`@ganttlane/react/styles.css` is a copy) | 7.87 kB  | 8.5 kB  |
 | `@ganttlane/dom/dist/styles.min.css`                                  | 3.69 kB  | 4.5 kB  |
-| `@ganttlane/dom/dist/ganttlane.global.prod.js`, for a `<script>` tag  | 92.84 kB | 100 kB  |
+| `@ganttlane/dom/dist/ganttlane.global.prod.js`, for a `<script>` tag  | 93.66 kB | 100 kB  |
 
 The budgets leave room for the features still planned for 1.0, and come down to the measured sizes
 at that release.

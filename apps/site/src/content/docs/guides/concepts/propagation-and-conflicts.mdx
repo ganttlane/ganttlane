@@ -226,6 +226,9 @@ Only an edit pushes: loading data, `setTasks`, creating a link and the replaceme
 returns move nothing. A link into a `locked` task, a link on a cycle and a link into the edge that a
 resize does not drag can stay short; they are reported as conflicts.
 
+The option's type is `PropagationPolicy`: an exhaustive `switch` over it needs a case for
+`'push-forward'`.
+
 ## Conflicts
 
 A **conflict** is a warning about the state of the plan. It never blocks anything: the chart does
