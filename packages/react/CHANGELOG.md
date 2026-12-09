@@ -1,14 +1,5 @@
 # @ganttlane/react
 
-## 0.7.0
-
-### Patch Changes
-
-- Updated dependencies [68ea721]
-- Updated dependencies [07b097a]
-  - @ganttlane/core@0.7.0
-  - @ganttlane/dom@0.7.0
-
 ## 0.6.0
 
 ### Minor Changes

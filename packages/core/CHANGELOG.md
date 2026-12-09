@@ -1,32 +1,5 @@
 # @ganttlane/core
 
-## 0.7.0
-
-### Minor Changes
-
-- 68ea721: Expected progress and sticky bar labels. Both are off by default; turning one on was an
-  `unsupported-option` issue before and now draws it.
-
-  - `display.expectedProgress` draws a band under the done part of every task bar, parents included:
-    the share of the task's time that has passed by `now`, in working or calendar time and in whole
-    steps of `scheduling.granularity` (with day data, today counts once it is over). The default
-    tooltip and the name of a focused bar say it, `tooltip.render` receives
-    `context.expectedProgress`, the new string is `strings.expectedProgress`, and
-    `--gantt-bar-expected-color` colours it.
-  - `display.stickyBarLabels` keeps a label inside its bar in view while the bar scrolls out at the
-    start of the chart. The stylesheet does the holding: a sheet that replaces `styles.css` copies
-    its rules that name `data-stuck`.
-  - `fromFrappeGanttOptions` maps `show_expected_progress` and `auto_move_label` to the two options,
-    instead of reporting them as unsupported.
-
-- 07b097a: `scheduling.propagation: 'push-forward'` is available (it was reported as `unsupported-option`). A
-  link is a minimum, the one a `link-violated` conflict checks: a task moves only when an edit would
-  leave a link short, only later and only that far, and the edited task cannot be put before what its
-  own links allow, whether it is dragged, nudged or changed with `updateTask`. A task held at both
-  edges stretches (a milestone or `fixedDuration` task only moves), and a start picked this way leaves
-  days off with `skipNonWorkingDays.move`. `'preserve-lag'` (the default) and `'none'` are unchanged.
-  `PropagationPolicy` has the new value, so an exhaustive `switch` over it needs one more case.
-
 ## 0.6.0
 
 ### Minor Changes
