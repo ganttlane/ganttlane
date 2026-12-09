@@ -6,8 +6,9 @@ shows. None needs anything beyond the packages it names and a bundler that under
 CSS imports and, for React, JSX (Vite does).
 
 The documentation site, [ganttlane.github.io/ganttlane](https://ganttlane.github.io/ganttlane/),
-renders these very files: each example has a page with a live demo (vanilla and React) and the code
-that runs it, and `pnpm site:dev` in the repository serves the site. The runnable demo of the whole
+renders these very files: each group of examples (the `category` of their READMEs) has a page, with
+every example of it one after another, a live demo (vanilla and React) and the code that runs it,
+and `pnpm site:dev` in the repository serves the site. The runnable demo of the whole
 library is the playground: `pnpm dev`, then open `/vanilla/`, `/edit/`, `/scroll/`, `/bench/`,
 `/react/`, `/react-edit/` or `/react-ssr/` (the root [README](../README.md#the-playground) says what
 each one shows).
@@ -110,37 +111,41 @@ range, so the examples set `scroll: { initial: 'first-task' }`.
 
 ## Adding an example
 
-An example is a folder, `examples/<slug>/`. The slug is its name in the URL
-(`/examples/<slug>/`): short, lower-case, with hyphens. The site, the sidebar and the tests find the
-folder by itself (`pnpm test` covers it, `pnpm site:dev` shows it). Two links are yours to add, and a
-test checks each: a row in the tables above, and a link from a page of the guides
-(`apps/site/src/content/docs/guides/`, checked by `pnpm test:e2e:site`).
+An example is a folder, `examples/<slug>/`. The slug is its name in the URL: short, lower-case,
+with hyphens. On the site an example is the heading `#<slug>` of the page of its group,
+`/examples/<group>/#<slug>`, and `/examples/<slug>/` leads there. The site, the sidebar and the tests
+find the folder by itself (`pnpm test` covers it, `pnpm site:dev` shows it). Two links are yours to
+add, and a test checks each: a row in the tables above, and a link from a page of the guides
+(`apps/site/src/content/docs/guides/`, checked by `pnpm test:e2e:site`). A new `category` also
+needs a sentence that describes its page, in `LEADS` of `apps/site/src/lib/example-groups.ts` (the
+build says so when it is missing).
 
-| File         | What it is                                                                                                                                                                                                                                                             |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `README.md`  | The front matter (below), the title, what the example shows, its install commands (a `sh` block of `pnpm add` lines, before the first `##`: the site gives it its tabs), **the options it uses** (a small table) and notes. The text of the example's page on the site |
-| `data.ts`    | `export const tasks: Task[]` and `export const links: Link[]` (types from `@ganttlane/core`): plain, readable data, fixed dates in 2026, no randomness. A large dataset may use a small deterministic generator in the same file                                       |
-| `options.ts` | `export const options = { … } satisfies Partial<GanttOptions>` (`GanttOptions` needs `tasks`): only the options this example is about, each commented; handlers that do not need the example's own state may live here too                                             |
-| `vanilla.ts` | `export function mount(container: HTMLElement): () => void`: the code of a user of `@ganttlane/dom`; returns the clean-up                                                                                                                                              |
-| `react.tsx`  | `export default function Example()`: the same with `<Gantt>` (or the hooks), importing `data` and `options`                                                                                                                                                            |
+| File         | What it is                                                                                                                                                                                                                                                                                                                   |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `README.md`  | The front matter (below), the title, what the example shows, its install commands (a `sh` block of `pnpm add` lines, before the first `##`: the site gives it its tabs), **the options it uses** (a small table) and notes. The text of the example on the site, where the part from the first `##` is folded under the demo |
+| `data.ts`    | `export const tasks: Task[]` and `export const links: Link[]` (types from `@ganttlane/core`): plain, readable data, fixed dates in 2026, no randomness. A large dataset may use a small deterministic generator in the same file                                                                                             |
+| `options.ts` | `export const options = { … } satisfies Partial<GanttOptions>` (`GanttOptions` needs `tasks`): only the options this example is about, each commented; handlers that do not need the example's own state may live here too                                                                                                   |
+| `vanilla.ts` | `export function mount(container: HTMLElement): () => void`: the code of a user of `@ganttlane/dom`; returns the clean-up                                                                                                                                                                                                    |
+| `react.tsx`  | `export default function Example()`: the same with `<Gantt>` (or the hooks), importing `data` and `options`                                                                                                                                                                                                                  |
 
 An example may have more files: shared helpers (`helpers.ts`), a stylesheet (`styles.css`, which
 `vanilla.ts` and `react.tsx` both import as `import './styles.css'`: the site puts it on the page
 while the demo is shown, and takes it away after). The site shows every `.ts`, `.tsx` and `.css`
-file of the folder, the four above first. A React-only example (slots, `ref`, hooks) may omit
+file of the folder, the four above first; a file longer than 16 lines shows its first 12, with a
+button that opens the rest. A React-only example (slots, `ref`, hooks) may omit
 `vanilla.ts`, and a vanilla-only one `react.tsx`; its README says so ("React only", "Vanilla
 only").
 
 **The front matter** of the README (flat `key: value` lines between `---`):
 
-| Key           | Meaning                                                                                                                               |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`       | The name of the example: the title of its page                                                                                        |
-| `description` | One sentence: what it shows (the page's lead and its card in the gallery)                                                             |
-| `category`    | The group of the sidebar and the gallery (`Basics`, `Data`, `Scheduling`, `Customization`, `Plans`, …)                                |
-| `order`       | A number: the place in its category; the lowest `order` of a category places the category (the ones here use tens: 10, 20, 21, 30, …) |
-| `height`      | Optional: the height in px of the live demo on the site (default 480)                                                                 |
-| `showsIssues` | Optional: `true` when the example reports issues on purpose (the test then does not expect none)                                      |
+| Key           | Meaning                                                                                                                                |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`       | The name of the example: its heading on the page of its group, and the link to it in the sidebar                                       |
+| `description` | One sentence: what it shows (its card in the gallery)                                                                                  |
+| `category`    | The group: a page of the site (`/examples/<group>/`), a group of the sidebar and of the gallery (`Basics`, `Data`, `Customization`, …) |
+| `order`       | A number: the place in its category; the lowest `order` of a category places the category (the ones here use tens: 10, 20, 21, 30, …)  |
+| `height`      | Optional: the height in px of the live demo on the site (default 480)                                                                  |
+| `showsIssues` | Optional: `true` when the example reports issues on purpose (the test then does not expect none)                                       |
 
 **The front matter is real YAML.** The site reads it with a YAML parser (Astro's content
 collections), while `meta.ts` reads it with a reader of its own, because the site's config cannot

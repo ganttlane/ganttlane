@@ -7,13 +7,13 @@
 
 /** What the front matter of an example's `README.md` says, plus what is in its folder. */
 export interface ExampleMeta {
-  /** The name of the folder: the id of the example and its URL on the site. */
+  /** The name of the folder: the id of the example, its anchor on the page of its group on the site. */
   readonly slug: string;
-  /** The name of the example (the title of its page). */
+  /** The name of the example (its heading on the site). */
   readonly title: string;
   /** One sentence: what the example shows. */
   readonly description: string;
-  /** The group on the site (`Basics`, `Data`, …). */
+  /** The group: a page of the site (`Basics`, `Data`, …). */
   readonly category: string;
   /** The position of the example (in its category, and of the category among the others). */
   readonly order: number;
