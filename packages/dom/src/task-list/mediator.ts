@@ -1,6 +1,7 @@
 import type { GanttRow, GanttSnapshot, TaskRecord } from '@ganttlane/core';
 
 import { listen } from '../dom-utils';
+import { CONTROLS } from '../shared';
 import { cellAction, type TaskListHost, treeAction } from './model';
 
 /** How long the list's own scrolling goes on counting as the user's, in ms. */
@@ -9,8 +10,6 @@ const LIST_DRIVES_MS = 120;
 const SPLITTER_STEP = 16;
 /** A bar that takes the focus (`keyboard.barFocus`): it holds the focus by itself, like a row. */
 const BAR = '.gantt__bar[tabindex]';
-/** What takes a click or a key for itself when it is drawn in a cell. */
-const INTERACTIVE = 'a,button,input,select,textarea,label,[contenteditable]';
 
 /** What a list hears of its rows, in both renderers. */
 export interface TaskListRowHandlers<TData = unknown> {
@@ -180,7 +179,7 @@ export function mediateTaskList<TData>(options: TaskListMediatorOptions<TData>):
     'click',
     (event) => {
       const found = hit(event);
-      if (found === undefined || closest(event.target, INTERACTIVE) !== null) return;
+      if (found === undefined || closest(event.target, CONTROLS) !== null) return;
       if (found.row.hasChildren && closest(event.target, '[data-toggle]') !== null) {
         gantt.toggle(found.row.id);
       } else {

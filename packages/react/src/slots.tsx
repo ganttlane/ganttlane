@@ -41,6 +41,20 @@ export type SlotRender = ((context: never) => ReactNode) & {
 export type SlotRenders = Readonly<Partial<Record<SlotKind, SlotRender | undefined>>>;
 
 /**
+ * `@ganttlane/dom` reads this on the `DisposableNode` of a bar label: a function that takes a
+ * listener and returns the text the label renders now, `undefined` for markup. The chart draws a
+ * string or a number as text, which it places by its width at once, as in vanilla. The symbol is
+ * private to the two packages, which are released together.
+ */
+const LABEL_TEXT = Symbol.for('ganttlane.label-text');
+
+/** What a label's slot renders, if it is a text, and who is to hear when that changes. */
+interface LabelText {
+  text: string | undefined;
+  listener: ((text: string | undefined) => void) | undefined;
+}
+
+/**
  * Where an error of a slot function goes: the function threw while React rendered its content.
  * The slot draws nothing in its place (and a tooltip or a menu is hidden); the rest of the app is
  * not touched.
@@ -94,6 +108,8 @@ interface Store {
   readonly subscribe: (key: string, listener: () => void) => () => void;
   readonly get: (key: string) => Entry | undefined;
   readonly report: SlotReport;
+  /** What the label of `key` rendered: its text, or `undefined` for markup and for nothing. */
+  readonly say: (key: string, text: string | undefined) => void;
 }
 
 /** React's pointer from a DOM node to its fiber: this, and a random suffix (React 17 to 19). */
@@ -161,14 +177,35 @@ interface SlotProps {
   readonly entry: Entry;
   /** The popover kinds close their popover when what they draw becomes blank. */
   readonly hide: (() => void) | undefined;
+  /** A bar's label says what text it renders. */
+  readonly say: Store['say'];
+}
+
+/**
+ * Tells the chart what text a bar's label renders, once it is in the document. A component of its
+ * own, so that no hook of ours follows those of the application's function.
+ */
+function Report({
+  id,
+  text,
+  say,
+}: {
+  readonly id: string;
+  readonly text: string | undefined;
+  readonly say: Store['say'];
+}): null {
+  useLayoutEffect(() => {
+    say(id, text);
+  });
+  return null;
 }
 
 /**
  * One host's content: the application's function called for the host's context, as the body of a
  * component (so it may use hooks, and is isolated from the other hosts).
  */
-function Slot({ entry, hide }: SlotProps): ReactNode {
-  const { render, context, host } = entry;
+function Slot({ entry, hide, say }: SlotProps): ReactNode {
+  const { key, kind, render, context, host } = entry;
   const first = useRef(true);
   // The first time is the renderer's to judge (it asks whether the host shows anything once the
   // content is drawn). Later, a popover whose content went blank has nothing to show: close it,
@@ -178,12 +215,22 @@ function Slot({ entry, hide }: SlotProps): ReactNode {
     if (!first.current && render !== undefined && hide !== undefined && showsNothing(host)) hide();
     first.current = false;
   });
-  return render === undefined ? null : render(context as never);
+  const output = render === undefined ? null : render(context as never);
+  if (kind !== 'barLabel') return output;
+  const text =
+    typeof output === 'string' || typeof output === 'number' ? String(output) : undefined;
+  return (
+    <>
+      <Report id={key} text={text} say={say} />
+      {output}
+    </>
+  );
 }
 
 interface GuardProps {
   readonly entry: Entry;
   readonly report: SlotReport;
+  readonly say: Store['say'];
 }
 
 interface GuardState {
@@ -228,7 +275,8 @@ class Guard extends Component<GuardProps, GuardState> {
       // The application's handler failed: that is its own error, and still not ours to swallow.
       surfaceError(thrown, entry.kind);
     }
-    if (entry.kind !== 'barLabel') hideOf(entry.context)?.();
+    if (entry.kind === 'barLabel') this.props.say(entry.key, undefined);
+    else hideOf(entry.context)?.();
   }
 
   override componentDidMount(): void {
@@ -265,6 +313,7 @@ class Guard extends Component<GuardProps, GuardState> {
         key={this.state.attempt}
         entry={entry}
         hide={entry.kind === 'barLabel' ? undefined : hideOf(entry.context)}
+        say={this.props.say}
       />
     );
   }
@@ -280,7 +329,7 @@ function HostPortal({ id, store }: { readonly id: string; readonly store: Store 
   const entry = useSyncExternalStore(subscribe, get, get);
   if (entry === undefined) return null;
   return createPortal(
-    <Guard key={entry.generation} entry={entry} report={store.report} />,
+    <Guard key={entry.generation} entry={entry} report={store.report} say={store.say} />,
     entry.host,
   );
 }
@@ -313,6 +362,9 @@ const KINDS = ['tooltip', 'linkMenu', 'barLabel'] as const;
  * - **No leak.** A host goes when the renderer disposes its last content (the popover closed, was
  *   made again for another task, the bar left the window, the label was hidden or replaced, the
  *   chart was destroyed), and its portal is unmounted with it.
+ * - **Text labels.** A bar label that renders a string or a number tells the renderer, which draws
+ *   it as text in place of the host (kept, so the function keeps running, and shown again once it
+ *   renders markup).
  * - **Fresh.** The functions are the latest props' (`update`), called while rendering: a parent
  *   that renders again with new state gives a new function, and the portals draw again without
  *   the renderer being asked for anything.
@@ -343,6 +395,7 @@ export function createSlots(
   let warned = false;
   const keyListeners = new Set<() => void>();
   const listeners = new Map<string, Set<() => void>>();
+  const labels = new Map<string, LabelText>();
 
   /** Tells the list of hosts if it changed, then the hosts that did. */
   const flush = (): void => {
@@ -389,6 +442,12 @@ export function createSlots(
     },
     get: (key) => entries.get(key),
     report,
+    say(key, text) {
+      const label = labels.get(key);
+      if (label === undefined || label.text === text) return;
+      label.text = text;
+      label.listener?.(text);
+    },
   };
 
   const release = (key: string): void => {
@@ -399,6 +458,7 @@ export function createSlots(
     }
     uses.delete(key);
     entries.delete(key);
+    labels.delete(key);
     keys = [...entries.keys()];
     keysChanged = true;
     touched.add(key);
@@ -474,9 +534,17 @@ export function createSlots(
         disposed = true;
         release(key);
       };
-      return popover
-        ? { node: host, dispose, attached: flushNow, owns: ownedBy(host) }
-        : { node: host, dispose };
+      if (popover) return { node: host, dispose, attached: flushNow, owns: ownedBy(host) };
+      const label = labels.get(key) ?? { text: undefined, listener: undefined };
+      labels.set(key, label);
+      return {
+        node: host,
+        dispose,
+        [LABEL_TEXT]: (listener: (text: string | undefined) => void) => {
+          label.listener = listener;
+          return label.text;
+        },
+      };
     },
   };
 }

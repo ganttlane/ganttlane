@@ -120,10 +120,19 @@ export interface GanttSlotProps<TData = unknown> {
   readonly renderLinkMenu?: ((context: LinkMenuContext<TData>) => ReactNode) | undefined;
   /**
    * The label of a bar (`display.renderBarLabel` for React), in a box the size of the bar when it
-   * is inside it (`display.barLabel`) and one that does not clip when it is outside. The chart
-   * does not measure what React draws, so `'auto'` placement has no width to go by and puts the
-   * label inside: choose `'inside'` or `'outside'` for a label that needs the one or the other.
-   * The label does not take pointer events.
+   * is inside it (`display.barLabel`) and one that does not clip when it is outside.
+   *
+   * **Where it goes.** A string or a number is passed on as text: the chart draws it as it does
+   * the same answer of a vanilla `renderBarLabel`, and `'auto'` places it by an estimate of its
+   * width. A React node is read from the page once React has rendered it (and again when what is
+   * in it changes size, never because the chart scrolls or zooms), and `'auto'` places it inside
+   * the bar if it fits there and beside it if it does not, with no move from one to the other
+   * that a viewer sees. `'inside'` reads nothing.
+   *
+   * **Pointer.** A label inside its bar takes no pointer events. One beside its bar is part of the
+   * bar for the pointer: hovering it opens the task's tooltip and clicking it selects or focuses
+   * the task, but no drag starts from it. A control in the label (a `button`, a link, an `input`)
+   * keeps its own press.
    */
   readonly renderBarLabel?: ((context: BarLabelContext<TData>) => ReactNode) | undefined;
 }

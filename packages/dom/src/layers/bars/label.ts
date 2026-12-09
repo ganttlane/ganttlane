@@ -73,6 +73,20 @@ export function estimateTextWidth(
   return (advance * fontSize * ESTIMATE_MARGIN) / 1000;
 }
 
+/**
+ * What `@ganttlane/react` puts on the `DisposableNode` of a bar label, under this symbol: a way to
+ * learn that what it renders later is a string or a number, which the chart then draws and
+ * measures as text, as it does the same answer of a vanilla `renderBarLabel`. It is private to
+ * the two packages, which are released together; the React package declares the same symbol.
+ */
+const LABEL_TEXT = Symbol.for('ganttlane.label-text');
+
+/**
+ * Takes the function to call when what is rendered turns into another text, or into markup
+ * (`undefined`), in place of the one given before, and returns what is rendered now.
+ */
+export type LabelTextSource = (listener: (text: string | undefined) => void) => string | undefined;
+
 /** What a bar's label shows, resolved from `renderBarLabel` or the task name. */
 export interface LabelContent {
   /** The task the content was made for (cache key). */
@@ -90,11 +104,21 @@ export interface LabelContent {
   readonly node: Node | undefined;
   /** Ends the life of {@link LabelContent.node} when it came as a `DisposableNode`. */
   readonly dispose: (() => void) | undefined;
+  /** Says what a node that is rendered later holds, see {@link LABEL_TEXT}. */
+  readonly source: LabelTextSource | undefined;
   /**
-   * The estimated width in px of {@link LabelContent.text}; `0` (not known) for content with a
-   * lifetime.
+   * The text {@link LabelContent.source} said last, if it is not blank, with its estimated width:
+   * it is drawn as SVG text in place of the node.
    */
-  readonly width: number;
+  said: { readonly text: string; readonly width: number } | undefined;
+  /**
+   * The width of the content in px: the estimate of {@link LabelContent.text}; for a node, what
+   * was read from the document, once it has been (see {@link LabelContent.measured}). `0` for
+   * content with a lifetime that has not been read yet.
+   */
+  width: number;
+  /** Whether {@link LabelContent.width} was read from the document. */
+  measured: boolean;
 }
 
 /** Whether a value looks like a DOM node (works across documents, unlike `instanceof`). */
@@ -108,10 +132,9 @@ function isNode(value: unknown): value is Node {
  * Resolves what a bar's label shows: the `renderBarLabel` result, a string
  * as text, a node (or the `node` of a `DisposableNode`) as is, or the task name when there is no
  * renderer or it returns nothing. A renderer that throws is reported to `fail` and the name is
- * shown. The width of a plain node is estimated from its text. The width of content with a
- * lifetime (`DisposableNode`) is not known: its node is kept between calls by whoever owns it and
- * holds what was drawn last (or nothing yet), so measuring it would make `auto` placement depend
- * on history. It has no text and no width (`0`): `auto` puts it inside the bar.
+ * shown. The width of a text is estimated. A node is read from the document once it is drawn
+ * (see `createLabelMeter`); until then a plain node counts as its text, and content with a
+ * lifetime (`DisposableNode`), whose node may hold nothing yet, as nothing (`0`).
  *
  * @param model - The task.
  * @param progress - Its progress in percent, draft included.
@@ -142,5 +165,17 @@ export function resolveLabel(
   else if (hosted !== undefined) text = '';
   else if (node !== undefined) text = node.textContent ?? '';
   const width = hosted === undefined ? measure(text) : 0;
-  return { model, progress, renderer, text, node, dispose: hosted?.dispose, width };
+  const source = (hosted as { readonly [LABEL_TEXT]?: LabelTextSource } | undefined)?.[LABEL_TEXT];
+  return {
+    model,
+    progress,
+    renderer,
+    text,
+    node,
+    dispose: hosted?.dispose,
+    source,
+    said: undefined,
+    width,
+    measured: false,
+  };
 }

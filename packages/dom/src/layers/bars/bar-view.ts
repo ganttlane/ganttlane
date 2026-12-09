@@ -27,6 +27,7 @@ import {
 } from '../../shared';
 import type { ResolvedDisplay } from '../types';
 import { type LabelContent, resolveLabel } from './label';
+import type { LabelMeter, MeteredBox } from './label-meter';
 
 /** State flags of a bar that come from the snapshot (the others come from the model). */
 export const BAR_FLAGS = {
@@ -70,6 +71,8 @@ export interface BarEnv {
   labelOptions: LabelOptions;
   /** Text width in px. */
   readonly measure: (text: string) => number;
+  /** Reads how wide custom labels are. */
+  readonly meter: LabelMeter<BarView>;
   /** The task's record, for the name of a bar that takes the focus. */
   readonly getTask: (id: TaskId) => TaskRecord | undefined;
   /** The strings and the locale that name a bar; the layer updates them with the epoch. */
@@ -200,16 +203,20 @@ export function createBarView(document: Document): BarView {
 }
 
 /**
- * Lets go of what a view holds when its bar has left the window and its nodes are dropped: a
- * label that is a `DisposableNode` is disposed, so that its owner can free it. A view is never
- * reused for another task, so there is nothing to reset: a bar that enters the window gets
- * nodes of its own, and the attribute the popover layer put on a bar's group (`aria-describedby`)
- * goes with the group.
+ * Lets go of what a view holds when its bar has left the window and its nodes are dropped: its
+ * label is no longer measured, and one that is a `DisposableNode` is disposed, so that its owner
+ * can free it. A view is never reused for another task, so there is nothing else to reset: a bar
+ * that enters the window gets nodes of its own, and the attribute the popover layer put on a
+ * bar's group (`aria-describedby`) goes with the group.
  *
  * @param view - The view that is removed.
+ * @param env - What the layer shares with its views.
  */
-export function releaseBarView(view: BarView): void {
-  view.content?.dispose?.();
+export function releaseBarView(view: BarView, env: BarEnv): void {
+  env.meter.unwatch(view);
+  const { content } = view;
+  view.content = undefined;
+  content?.dispose?.();
 }
 
 /** Whether two geometries are the same bar: a layout rebuilt for a draft holds equal objects. */
@@ -324,40 +331,44 @@ function isOneElement(parent: Element | undefined): boolean {
   );
 }
 
-/** Draws the label: its text or custom node, placed by `placeLabel`. */
-function drawLabel(view: BarView, env: BarEnv, item: BarItem): void {
-  const { bar, model, progress } = item;
-  const { barLabel: mode, renderBarLabel: renderer } = env.display;
-  if (mode === 'none') {
-    vacate(view, LABEL_SLOT);
-    return;
-  }
-  let content = view.content;
-  if (content?.model !== model || content.progress !== progress || content.renderer !== renderer) {
-    const old = content;
-    content = resolveLabel(model, progress, renderer, env.measure, (error) => {
-      env.errors.push(error);
-    });
-    view.content = content;
-    // The new content comes first, so that it may share its node with the old.
-    old?.dispose?.();
-  }
-  const placement = placeLabel(bar, content.width, mode, env.labelOptions);
-  if (placement === undefined || (content.text === '' && content.node === undefined)) {
-    vacate(view, LABEL_SLOT);
+/** Empties the label's slot. */
+function removeLabel(view: BarView, env: BarEnv): void {
+  env.meter.unwatch(view);
+  vacate(view, LABEL_SLOT);
+}
+
+/**
+ * Puts a label's content in its bar and places it by its width. A custom node whose width decides
+ * something (any placement but `'inside'`) is left with the meter.
+ */
+function showLabel(view: BarView, env: BarEnv, item: BarItem, content: LabelContent): void {
+  const { bar } = item;
+  const { barLabel: mode } = env.display;
+  const { said } = content;
+  // A node that turned out to be a text gives way to it.
+  const node = said === undefined ? content.node : undefined;
+  const text = said?.text ?? content.text;
+  const width = said?.width ?? content.width;
+  const placement = placeLabel(bar, width, mode, env.labelOptions);
+  if (placement === undefined || (node === undefined && text === '')) {
+    removeLabel(view, env);
     return;
   }
   const where = placement.inside ? 'inside' : 'outside';
   const pad = LAYOUT_DEFAULTS.labelPadding;
   const room = Math.max(bar.width - 2 * pad, 0);
   let label: SVGElement;
-  if (content.node === undefined) {
-    const text = place(view, 'text', () =>
+  if (node === undefined) {
+    const element = place(view, 'text', () =>
       createSvg(env.document, 'text', { class: 'gantt__bar-label' }),
     );
-    if (view.wrapper?.hasChildNodes() === true) dropLabel(view);
-    if (text.textContent !== content.text) text.textContent = content.text;
-    setAttrs(text, {
+    // The node that gave way to its text stays in the label that is out of the document, for
+    // when it is markup again; any other is of an older content and goes.
+    if (content.node === undefined && view.wrapper?.hasChildNodes() === true) {
+      view.wrapper.replaceChildren();
+    }
+    if (element.textContent !== text) element.textContent = text;
+    setAttrs(element, {
       x: placement.x,
       y: placement.y,
       'text-anchor': placement.anchor,
@@ -365,11 +376,11 @@ function drawLabel(view: BarView, env: BarEnv, item: BarItem): void {
       dy: '0.35em',
       'data-placement': where,
     });
-    label = text;
+    label = element;
   } else {
     // HTML inside SVG needs a foreignObject, and an HTML element in it to hold the node (a bare
     // text node does not render everywhere). Inside, the box is the bar's, which clips what does
-    // not fit; outside, it is as wide as the estimate and lets the node overflow.
+    // not fit; outside, it is as wide as the node, so that all of it takes the pointer.
     const box = place(view, 'object', () => {
       view.wrapper = createHtml(env.document, 'div', { class: 'gantt__bar-label-content' });
       return createSvg(env.document, 'foreignObject', { class: 'gantt__bar-label' }, view.wrapper);
@@ -380,14 +391,14 @@ function drawLabel(view: BarView, env: BarEnv, item: BarItem): void {
     if (
       view.shown !== content &&
       wrapper !== undefined &&
-      (wrapper.firstChild !== content.node || wrapper.childNodes.length !== 1)
+      (wrapper.firstChild !== node || wrapper.childNodes.length !== 1)
     ) {
-      wrapper.replaceChildren(content.node);
+      wrapper.replaceChildren(node);
     }
     setAttrs(box, {
       x: placement.inside ? bar.x + pad : placement.x,
       y: bar.y,
-      width: placement.inside ? room : Math.ceil(content.width) + 2 * pad,
+      width: placement.inside ? room : Math.ceil(width) + 2 * pad,
       height: bar.height,
       overflow: placement.inside ? null : 'visible',
       'data-placement': where,
@@ -395,16 +406,95 @@ function drawLabel(view: BarView, env: BarEnv, item: BarItem): void {
     label = box;
   }
   // A label inside a bar whose start is out of view (`stickyBarLabels`) is told how far and how
-  // wide its room is: the stylesheet holds it at the edge by its real width, unknown here. It
-  // moves each element by that element's width, so a node that is not one element stays.
+  // wide its room is: the stylesheet holds it at the edge by its real width. It moves each
+  // element by that element's width, so a node that is not one element stays.
   const hidden =
-    placement.inside && (content.node === undefined || isOneElement(view.wrapper))
-      ? item.hidden
-      : 0;
+    placement.inside && (node === undefined || isOneElement(view.wrapper)) ? item.hidden : 0;
   setAttrs(label, { 'data-stuck': hidden > 0 });
   setCssVar(label, '--gantt-bar-label-shift', hidden > 0 ? px(hidden) : undefined);
   setCssVar(label, '--gantt-bar-label-room', hidden > 0 ? px(room) : undefined);
-  view.shown = content;
+  view.shown = said === undefined ? content : undefined;
+  if (node !== undefined && mode !== 'inside') env.meter.watch(view, content);
+  else env.meter.unwatch(view);
+}
+
+/** Has the owner of a node that is rendered later say when it is a text, and shows it as one. */
+function listenForText(view: BarView, env: BarEnv, content: LabelContent): void {
+  const { source } = content;
+  if (source === undefined) return;
+  const take = (text: string | undefined): void => {
+    content.said =
+      text === undefined || text.trim() === '' ? undefined : { text, width: env.measure(text) };
+  };
+  take(
+    source((text) => {
+      take(text);
+      const { drawn } = view;
+      if (view.content === content && drawn !== undefined) {
+        showLabel(view, env, drawn.item, content);
+      }
+    }),
+  );
+}
+
+/** Draws the label: its text or custom node, asked for again when what it is made of changed. */
+function drawLabel(view: BarView, env: BarEnv, item: BarItem): void {
+  const { model, progress } = item;
+  const { barLabel: mode, renderBarLabel: renderer } = env.display;
+  if (mode === 'none') {
+    removeLabel(view, env);
+    return;
+  }
+  let content = view.content;
+  if (content?.model !== model || content.progress !== progress || content.renderer !== renderer) {
+    const old = content;
+    content = resolveLabel(model, progress, renderer, env.measure, (error) => {
+      env.errors.push(error);
+    });
+    // Until it is read, a node is placed by what was read of the one before.
+    if (old?.measured === true && content.node !== undefined) {
+      content.width = old.width;
+      content.measured = true;
+    }
+    view.content = content;
+    listenForText(view, env, content);
+    // The new content comes first, so that it may share its node with the old.
+    old?.dispose?.();
+  }
+  showLabel(view, env, item, content);
+}
+
+/**
+ * The elements of the custom label a view shows now.
+ *
+ * @param view - The view.
+ * @returns `undefined` when its label is not a custom node.
+ */
+export function meteredBox(view: BarView): MeteredBox | undefined {
+  const box = view.slots[LABEL_SLOT];
+  const { wrapper } = view;
+  return box !== undefined && box === view.parts.object && wrapper !== undefined
+    ? { box, wrapper }
+    : undefined;
+}
+
+/**
+ * Takes the width a custom label was read to be.
+ *
+ * @param view - The view.
+ * @param env - What the layer shares with its views.
+ * @param width - Its width in px.
+ * @returns The writes that place it anew, `undefined` when it was placed by that width already.
+ */
+export function labelMeasured(view: BarView, env: BarEnv, width: number): (() => void) | undefined {
+  const { content, drawn } = view;
+  if (content === undefined || drawn === undefined) return undefined;
+  content.measured = true;
+  if (content.width === width) return undefined;
+  content.width = width;
+  return () => {
+    showLabel(view, env, drawn.item, content);
+  };
 }
 
 /** Draws the edit handles the task's permissions allow, where `barHandles` puts them. */

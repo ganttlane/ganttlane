@@ -359,6 +359,28 @@ describe('hitTargetOf: targets from the DOM (the unstyled contract)', () => {
   }
   const same = (raw: string): string => raw;
 
+  it('FR-BAR-1: a label beside the bar is the label, one inside it the body, whatever is in it', () => {
+    const { bar } = chart();
+    const text = createSvg(document, 'text', { class: 'gantt__bar-label' });
+    // Content of an application that happens to carry the names the chart reads.
+    const inner = createHtml(document, 'span', { 'data-side': 'end', 'data-link-id': 'l1' });
+    const custom = createSvg(
+      document,
+      'foreignObject',
+      { class: 'gantt__bar-label', 'data-placement': 'outside' },
+      createHtml(document, 'div', { class: 'gantt__bar-label-content' }, inner),
+    );
+    bar.append(text, custom);
+
+    text.setAttribute('data-placement', 'outside');
+    expect(hitTargetOf(text, same)).toEqual({ kind: 'task', id: 'a', part: 'label' });
+    expect(hitTargetOf(inner, same)).toEqual({ kind: 'task', id: 'a', part: 'label' });
+    text.setAttribute('data-placement', 'inside');
+    custom.setAttribute('data-placement', 'inside');
+    expect(hitTargetOf(text, same)).toEqual({ kind: 'task', id: 'a', part: 'body' });
+    expect(hitTargetOf(inner, same)).toEqual({ kind: 'task', id: 'a', part: 'body' });
+  });
+
   it('FR-EDIT-1: the bar and every handle map to the part of the task they are', () => {
     const parts = chart();
 

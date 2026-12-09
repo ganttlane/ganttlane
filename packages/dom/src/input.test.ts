@@ -615,6 +615,189 @@ describe('pointer input: a touch the browser pans with (FR-EDIT-7)', () => {
   });
 });
 
+describe('pointer input: a label beside its bar (FR-BAR-1)', () => {
+  const finger: PointerEventInit = { pointerType: 'touch', pointerId: 5 };
+
+  /** The label of a bar, put beside it, and a point on it. */
+  function outside(chart: Chart): { label: Element; where: Client } {
+    const label = chart.part('design', '.gantt__bar-label');
+    label.setAttribute('data-placement', 'outside');
+    const bar = chart.core.inner.getBarRect('design')!;
+    return { label, where: chart.at(bar.x + bar.width + 40, bar.y + bar.height / 2) };
+  }
+
+  function watch(chart: Chart): Record<'clicks' | 'doubles' | 'refused', ReturnType<typeof vi.fn>> {
+    const clicks = vi.fn();
+    const doubles = vi.fn();
+    const refused = vi.fn();
+    chart.core.inner.on('taskClick', clicks);
+    chart.core.inner.on('taskDoubleClick', doubles);
+    chart.core.inner.on('editRefused', refused);
+    return { clicks, doubles, refused };
+  }
+
+  it('FR-BAR-1: hovering it hovers the task', () => {
+    const chart = mountChart();
+    const { label, where } = outside(chart);
+
+    chart.fire(label, 'pointermove', where);
+
+    expect(chart.core.getSnapshot().feedback.hover).toEqual({
+      kind: 'task',
+      id: 'design',
+      part: 'label',
+    });
+  });
+
+  it('FR-BAR-1: a click selects its task, with Ctrl or Cmd as on the bar, and two are a double click', async () => {
+    const chart = mountChart({ selection: { onClick: true, multiple: true } });
+    const { clicks, doubles } = watch(chart);
+    const { label, where } = outside(chart);
+
+    chart.press(label, where);
+    expect(chart.root.getAttribute('data-cursor')).toBe('pointer');
+    chart.release(where);
+    chart.press(label, where);
+    chart.release(where);
+    await settle();
+
+    expect(chart.core.getSnapshot().selection.tasks).toEqual(['design']);
+    expect(clicks).toHaveBeenCalledTimes(2);
+    expect(doubles).toHaveBeenCalledTimes(1);
+
+    chart.press(label, where, { ctrlKey: true });
+    chart.release(where, { ctrlKey: true });
+    await settle();
+    expect(chart.core.getSnapshot().selection.tasks).toEqual([]);
+  });
+
+  it('FR-BAR-1: a drag from it moves nothing, and is neither a click nor a refused edit', async () => {
+    for (const editing of [true, false]) {
+      const chart = mountChart({ editing });
+      const { clicks, refused } = watch(chart);
+      const { label, where } = outside(chart);
+      const before = chart.core.inner.getBarRect('design')!.x;
+
+      chart.press(label, where);
+      chart.move(shift(where, 2 * DAY_PX));
+      expect(chart.core.getSnapshot().feedback.phase).toBe('idle');
+      expect(chart.root.hasAttribute('data-cursor')).toBe(false);
+      chart.release(shift(where, 2 * DAY_PX));
+      await settle();
+
+      expect(chart.core.inner.getBarRect('design')!.x).toBe(before);
+      expect(chart.changes).toEqual([]);
+      expect(clicks).not.toHaveBeenCalled();
+      expect(refused).not.toHaveBeenCalled();
+    }
+  });
+
+  it('FR-EDIT-1: a touch on it scrolls: it is not cancelled, a swipe is no click, a tap is one', async () => {
+    const chart = mountChart();
+    const { clicks } = watch(chart);
+    const { label, where } = outside(chart);
+    expect(label.closest('[data-movable]')).not.toBeNull();
+    const start = new Event('touchstart', { bubbles: true, cancelable: true });
+    label.dispatchEvent(start);
+    expect(start.defaultPrevented).toBe(false);
+
+    chart.press(label, where, finger);
+    chart.move(shift(where, 30), finger);
+    chart.release(shift(where, 30), finger);
+    await settle();
+    expect(clicks).not.toHaveBeenCalled();
+    expect(chart.changes).toEqual([]);
+
+    chart.press(label, where, finger);
+    chart.release(shift(where, 3), finger);
+    await settle();
+    expect(clicks).toHaveBeenCalledTimes(1);
+  });
+
+  const CONTROLS: readonly (readonly [string, (element: HTMLElement) => void])[] = [
+    ['a button', () => undefined],
+    ['a span with the role of a button', (el) => el.setAttribute('role', 'button')],
+    ['a span with a tab stop', (el) => el.setAttribute('tabindex', '0')],
+  ];
+
+  it.each(CONTROLS)(
+    'FR-BAR-5: a press on %s drawn in a label is its own: no capture, no click',
+    async (name, make) => {
+      const chart = mountChart({ selection: { onClick: true } });
+      const { clicks } = watch(chart);
+      const { label, where } = outside(chart);
+      const control = document.createElement(name === 'a button' ? 'button' : 'span');
+      make(control);
+      const icon = document.createElement('i');
+      control.append(icon);
+      label.append(control);
+
+      const start = new Event('touchstart', { bubbles: true, cancelable: true });
+      icon.dispatchEvent(start);
+      chart.press(icon, where);
+      chart.fire(icon, 'pointerup', where);
+      await settle();
+
+      expect(start.defaultPrevented).toBe(false);
+      expect(chart.capture).not.toHaveBeenCalled();
+      expect(clicks).not.toHaveBeenCalled();
+      expect(chart.core.getSnapshot().feedback.phase).toBe('idle');
+      expect(chart.core.getSnapshot().selection.tasks).toEqual([]);
+    },
+  );
+
+  it('FR-BAR-5: a span with a click handler and no role is not a control: the press is the label’s', async () => {
+    const chart = mountChart({ selection: { onClick: true } });
+    const { clicks } = watch(chart);
+    const { label, where } = outside(chart);
+    const span = document.createElement('span');
+    label.append(span);
+
+    chart.press(span, where);
+    chart.release(where);
+    await settle();
+
+    expect(clicks).toHaveBeenCalledTimes(1);
+    expect(chart.core.getSnapshot().selection.tasks).toEqual(['design']);
+  });
+
+  it('FR-BAR-5: a control in a label inside its bar keeps its touch, the label itself is the bar’s', () => {
+    const chart = mountChart();
+    const label = chart.part('design', '.gantt__bar-label');
+    const button = document.createElement('button');
+    label.append(button);
+
+    const onButton = new Event('touchstart', { bubbles: true, cancelable: true });
+    button.dispatchEvent(onButton);
+    const onLabel = new Event('touchstart', { bubbles: true, cancelable: true });
+    label.dispatchEvent(onLabel);
+
+    expect(onButton.defaultPrevented).toBe(false);
+    // A bar that may be moved takes the whole touch: nothing changed for the label inside it.
+    expect(onLabel.defaultPrevented).toBe(true);
+  });
+
+  it('FR-LINK-4: while a link is armed, a click on a label cancels it and creates nothing', async () => {
+    const chart = mountChart();
+    const created = vi.fn();
+    chart.core.inner.on('linkCreate', created);
+    const handle = chart.linkHandle('build', 'linkEnd');
+    chart.press(chart.part('build', '[data-side="end"]'), handle);
+    chart.release(handle);
+    expect(chart.core.getSnapshot().feedback.phase).toBe('linking');
+    const { label, where } = outside(chart);
+
+    chart.fire(label, 'pointermove', where);
+    expect(chart.core.getSnapshot().feedback.link?.target).toBeUndefined();
+    chart.press(label, where);
+    chart.release(where);
+    await settle();
+
+    expect(chart.core.getSnapshot().feedback.phase).toBe('idle');
+    expect(created).not.toHaveBeenCalled();
+  });
+});
+
 describe('pointer input: coordinates (architecture §4)', () => {
   it('FR-EDIT-1: x is client x minus the scroller plus the core scrollLeft, y is body y', () => {
     const chart = mountChart();

@@ -168,11 +168,16 @@ export function keyInput(event: KeyboardEvent): KeyInput {
   return { type: 'key', key: event.key, modifiers: modifiersOf(event) };
 }
 
+/** A label drawn beside its bar, which takes the pointer; the one inside a bar does not. */
+export const OUTSIDE_LABEL = '.gantt__bar-label[data-placement="outside"]';
+
 /**
  * What the DOM says is under the pointer, through the unstyled contract: a link or its hit path
  * (`[data-link-id]`, found with `closest`), or a part of a bar (`.gantt__bar[data-task-id]`; the
- * element's own `data-handle` or `data-side` tells the handle, anything else is the body). A row
- * carries a `data-task-id` too, but it is no bar.
+ * element's own `data-handle` or `data-side` tells the handle, anything else is the body). In a
+ * bar's label (`.gantt__bar-label`) the content's own attributes say nothing: it is the label
+ * when it is drawn outside the bar (`data-placement="outside"`), else the body. A row carries a
+ * `data-task-id` too, but it is no bar.
  *
  * Returns `undefined` when the DOM cannot tell, so that the machine hit-tests the layout
  * instead (`hitTest`, the same permissions and handle sizes as drawn): nothing of the chart is
@@ -188,11 +193,14 @@ export function hitTargetOf(
   element: Element | null,
   taskId: (raw: string) => TaskId | undefined,
 ): HitTarget | undefined {
-  const link = element?.closest('[data-link-id]')?.getAttribute('data-link-id');
+  // What an application draws in a label may carry attributes of the same names.
+  const label = element?.closest('.gantt__bar-label');
+  const link = label ? null : element?.closest('[data-link-id]')?.getAttribute('data-link-id');
   if (link !== null && link !== undefined) return { kind: 'link', id: link };
   const raw = element?.closest('.gantt__bar')?.getAttribute('data-task-id');
   const id = raw === null || raw === undefined ? undefined : taskId(raw);
   if (element === null || id === undefined) return undefined;
+  if (label) return { kind: 'task', id, part: label.matches(OUTSIDE_LABEL) ? 'label' : 'body' };
   const side = element.getAttribute('data-side');
   const handle = element.getAttribute('data-handle');
   const part: TaskPart =

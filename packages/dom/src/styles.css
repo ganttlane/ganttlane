@@ -517,15 +517,24 @@
     user-select: none;
   }
 
+  /*
+   * A label beside its bar is part of it for the pointer: hovering it shows the task's tooltip and
+   * a click on it is a click on the task, so a bar too small to aim at is reached by its name. It
+   * starts no drag, hence the cursor, and a touch that starts on it scrolls. A label inside a bar
+   * takes no events, so they reach the bar under it.
+   */
   .gantt__bar-label[data-placement='outside'] {
     fill: var(--gantt-bar-label-outside-color);
     color: var(--gantt-bar-label-outside-color);
+    pointer-events: auto;
+    cursor: pointer;
   }
 
   /*
    * The HTML node of a custom label (`renderBarLabel`) in the foreignObject: one line, centred in
    * the box the renderer sizes (the bar's, inside, which clips what does not fit). Outside, the
-   * box is only as wide as the estimate, so the node starts at its edge and may overflow it.
+   * box is as wide as the node was read or estimated to be, so the node starts at its edge and
+   * may overflow it.
    */
   .gantt__bar-label-content {
     box-sizing: border-box;
@@ -541,6 +550,16 @@
   .gantt__bar-label[data-placement='outside'] .gantt__bar-label-content {
     justify-content: flex-start;
     overflow: visible;
+  }
+
+  /* Outside there is no bar to fit in: the node keeps its own width. */
+  .gantt__bar-label[data-placement='outside'] .gantt__bar-label-content > * {
+    flex-shrink: 0;
+  }
+
+  /* For the moment the renderer reads how wide a custom label is by itself. */
+  .gantt__bar-label-content[data-measure] {
+    width: max-content;
   }
 
   /*
@@ -820,7 +839,7 @@
    * `touch-action` to SVG elements: there the renderer also cancels the `touchstart` of such a
    * touch.
    */
-  .gantt__bar[data-movable] {
+  .gantt__bar[data-movable] > :not(.gantt__bar-label) {
     touch-action: none;
   }
 

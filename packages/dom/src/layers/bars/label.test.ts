@@ -93,7 +93,7 @@ describe('resolveLabel (FR-BAR-5)', () => {
     expect(label.width).toBe(9);
   });
 
-  it('FR-BAR-5: takes the node and the dispose of a DisposableNode, with no text and no width', () => {
+  it('FR-BAR-5: takes the node and the dispose of a DisposableNode, with no text and no width yet', () => {
     const node = document.createElement('b');
     node.textContent = 'Hosted';
     const dispose = vi.fn();
@@ -102,7 +102,7 @@ describe('resolveLabel (FR-BAR-5)', () => {
     expect(label.node).toBe(node);
     expect(label.dispose).toBe(dispose);
     // What its owner draws into the node is the owner's, and a node that is kept between calls
-    // holds the text of the last: the width of such content is not known, never measured.
+    // holds the text of the last: the width is not taken from it, but read once it is drawn.
     expect(label.text).toBe('');
     expect(label.width).toBe(0);
     // Making the content disposes nothing: when to do that is the layer's business.

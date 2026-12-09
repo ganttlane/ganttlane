@@ -294,11 +294,13 @@ test.describe('touch (synthetic pointer events: no engine can drag by touch from
     page,
   }) => {
     await openEdit(page, { ...PLAN, editing: true, tasks: [...PLAN.tasks] });
-    await expect(bar(page, 'a')).toHaveCSS('touch-action', 'none');
+    // On what is drawn of the bar, not on its group: a label beside it is left to scrolling.
+    await expect(bar(page, 'a').locator('.gantt__bar-track')).toHaveCSS('touch-action', 'none');
+    await expect(bar(page, 'a').locator('.gantt__bar-label')).not.toHaveCSS('touch-action', 'none');
     await expect(handle(page, 'a', 'resize-end')).toHaveCSS('touch-action', 'none');
 
     await openEdit(page, { ...PLAN, editing: false, tasks: [...PLAN.tasks] });
     await expect(bar(page, 'a')).toHaveAttribute('data-readonly', '');
-    await expect(bar(page, 'a')).not.toHaveCSS('touch-action', 'none');
+    await expect(bar(page, 'a').locator('.gantt__bar-track')).not.toHaveCSS('touch-action', 'none');
   });
 });

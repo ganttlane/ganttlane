@@ -13,7 +13,8 @@ import {
   pointerOnScrollbar,
   pointerOutsideBody,
 } from './dom-utils';
-import { setAttr } from './shared';
+import { OUTSIDE_LABEL } from './dom-utils/pointer';
+import { CONTROLS, setAttr } from './shared';
 
 /**
  * What the input needs from a core: events in, the snapshot out and its changes (the cursor and
@@ -67,6 +68,16 @@ export const taskIdIn =
   };
 
 /**
+ * What an application draws in a bar's label to be pressed: the controls of a form and a link, and
+ * what says by its role or its tab stop that it is one (a `span` with a click handler is none).
+ */
+const LABEL_CONTROLS = `${CONTROLS},summary,[tabindex],[role=button],[role=link],[role=checkbox],[role=switch],[role=menuitem],[role=tab],[role=option]`;
+
+/** A control an application drew in a bar's label (a link, a button, an input). */
+const inLabelControl = (target: EventTarget | null): boolean =>
+  !!(target as Partial<Element> | null)?.closest?.(LABEL_CONTROLS)?.closest('.gantt__bar-label');
+
+/**
  * A touch that moves farther than this (px) before it is released is a swipe, not a tap, on a bar
  * that cannot be moved; the default of the machine's own touch drag threshold.
  */
@@ -83,13 +94,17 @@ const TAP_SLOP = 8;
  *   a lost capture send `cancel`. There are no native `click` / `dblclick` listeners: the machine
  *   decides between a click and a drag (and suppresses the click after a drag), the core reports
  *   `taskClick`, `taskDoubleClick` and `linkClick`.
+ * - **Labels.** A label drawn beside its bar is part of it for the pointer (`part: 'label'`): it
+ *   is hovered and clicked, and no drag or link starts or ends there. A press on a control drawn
+ *   in a label (a link, a button, a field) is the control's: the input does not hear of it.
  * - **Touch.** A touch that starts on a bar that may be moved (`data-movable`), on a resize or
  *   progress handle, or on a link handle is kept from turning into a scroll: the theme says
  *   `touch-action: none` there, but browsers that ignore it on SVG elements (Chromium) need the
- *   `touchstart` cancelled, which is done here. A touch on the body of any other bar is the
- *   browser's to pan with, so it is never a drag: the machine hears of it as a press and, if it
- *   is released within {@link TAP_SLOP} px, the release (a click), but one that travels farther is
- *   cancelled at the release, so that no refused drag (`editRefused`) is reported for a pan.
+ *   `touchstart` cancelled, which is done here. A touch on a label beside a bar, or on the body
+ *   of any other bar, is the browser's to pan with, so it is never a drag: the machine hears of it
+ *   as a press and, if it is released within {@link TAP_SLOP} px, the release (a click), but one
+ *   that travels farther is cancelled at the release, so that no refused drag (`editRefused`) is
+ *   reported for a pan.
  * - **Coordinates.** Content `x` and body `y` (`pointerInput`): the scroller is measured when a
  *   press starts and the numbers are kept for the whole gesture, and when the pointer comes into
  *   the chart (for hover); the scroll offsets are the core's, so the rectangle is never read on a
@@ -190,6 +205,8 @@ export function mountInput(options: InputOptions): Dispose {
       'touchstart',
       (event) => {
         const target = event.target as Element | null;
+        // A touch on a label beside a bar pans, and a tap on a control in a label is its click.
+        if (target?.closest(OUTSIDE_LABEL) || inLabelControl(target)) return;
         if (target?.closest('.gantt__bar[data-movable], .gantt__handle, .gantt__link-handle')) {
           event.preventDefault();
         }
@@ -255,8 +272,9 @@ export function mountInput(options: InputOptions): Dispose {
     scroller,
     'pointerdown',
     (event) => {
+      // A control in a label keeps its own press: capturing the pointer would take its click.
       // The one rectangle read of a gesture: what the moves and the release are placed with.
-      if (pointerOnScrollbar(event, measure())) return;
+      if (inLabelControl(event.target) || pointerOnScrollbar(event, measure())) return;
       if (captured === event.pointerId) captured = undefined;
       const target = targetOf(event);
       if (event.isPrimary && event.button === 0) {
@@ -268,13 +286,14 @@ export function mountInput(options: InputOptions): Dispose {
         }
       }
       hovered = null;
-      // The body of a bar that cannot be moved: the browser pans with a touch that starts there.
+      // A label, or the body of a bar that cannot be moved: the browser pans with a touch that
+      // starts there.
       touch =
         event.pointerType === 'touch' &&
         event.isPrimary &&
         target?.kind === 'task' &&
-        target.part === 'body' &&
-        !(event.target as Element).closest('[data-movable]')
+        (target.part === 'label' ||
+          (target.part === 'body' && !(event.target as Element).closest('[data-movable]')))
           ? { id: event.pointerId, x: event.clientX, y: event.clientY }
           : undefined;
       forward('down', event, target);

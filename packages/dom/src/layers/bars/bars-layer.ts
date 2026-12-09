@@ -20,17 +20,21 @@ import {
   type BarItem,
   type BarView,
   createBarView,
+  labelMeasured,
+  meteredBox,
   releaseBarView,
   updateBarView,
 } from './bar-view';
 import { estimateTextWidth } from './label';
+import { createLabelMeter, type LabelMeter } from './label-meter';
 
 /** Options of {@link createBarsLayer}. */
 export interface BarsLayerOptions {
   /**
    * Width in px of a label text, for `auto` placement. The default estimates from character
    * widths (`estimateTextWidth`) because `update` must not read layout; give a
-   * measuring function (a canvas `measureText` with a cache, say) for an unusual font.
+   * measuring function (a canvas `measureText` with a cache, say) for an unusual font. A custom
+   * node of `renderBarLabel` is read from the document, once it is drawn.
    */
   readonly measureText?: ((text: string) => number) | undefined;
   /** Font size in px the default estimate assumes; default 12, the default theme's size. */
@@ -86,6 +90,11 @@ function sameList<T>(a: readonly T[], b: readonly T[]): boolean {
  *   a `foreignObject` for a custom node); and, only where the task's permissions allow the
  *   gesture, `rect.gantt__handle[data-handle="resize-start|resize-end|progress"]` and
  *   `circle.gantt__link-handle[data-side="start|end"]`.
+ * - **Label placement** is core's `placeLabel`, by the label's width: a text is estimated (see
+ *   {@link BarsLayerOptions.measureText}); a custom node is read from the document after it is
+ *   drawn, and again when what is in it changes size (a `ResizeObserver`, so a framework that
+ *   renders later is waited for), with `data-measure` on its wrapper for the time of the read.
+ *   Not with `barLabel: 'inside'`, where the width decides nothing.
  * - **Geometry** is core's, as it is: the layout already has the draft over the model, so a
  *   dragged bar is drawn at its preview position.
  * - **Handles** follow the snapshot: which of them a bar gets comes from `snapshot.editing` (the
@@ -113,8 +122,9 @@ function sameList<T>(a: readonly T[], b: readonly T[]): boolean {
  *   inputs are as before is not touched (a scroll that leaves the same bars in the window
  *   touches nothing, but for the labels `stickyBarLabels` holds); a bar that enters the window
  *   gets new nodes, and those of a bar that left are dropped (nodes are not pooled: a pool was
- *   measured at under 0.1 ms per frame and removed to make room for the disposal contract). No
- *   layout is ever read: label widths are estimated (see {@link BarsLayerOptions.measureText}).
+ *   measured at under 0.1 ms per frame and removed to make room for the disposal contract).
+ *   `update` reads no layout. The widths of custom labels are read outside it, all that changed
+ *   at once, and not again while the same labels are scrolled or zoomed.
  *
  * @param options - See {@link BarsLayerOptions}.
  * @returns A new layer, one per chart instance.
@@ -125,6 +135,7 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
   let context: LayerContext<LayerSlots['bars']> | undefined;
   let env: BarEnv | undefined;
   let views: Reconciler<BarItem, TaskId, BarView> | undefined;
+  let meter: LabelMeter<BarView> | undefined;
   let seen: Seen | undefined;
   let selectedTasks: readonly TaskId[] | undefined;
   let selected: ReadonlySet<TaskId> = new Set();
@@ -133,7 +144,17 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
   return {
     mount(next): void {
       context = next;
+      const labels = createLabelMeter<BarView>(
+        next.document.defaultView,
+        meteredBox,
+        (view, width) => labelMeasured(view, shared, width),
+        (task) => {
+          next.scheduler.schedule(task);
+        },
+      );
+      meter = labels;
       const shared: BarEnv = {
+        meter: labels,
         document: next.document,
         display: next.display,
         editing: undefined,
@@ -154,7 +175,9 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
           updateBarView(view, item, shared);
         },
         node: (view) => view.node,
-        remove: releaseBarView,
+        remove: (view) => {
+          releaseBarView(view, shared);
+        },
       });
     },
 
@@ -271,6 +294,8 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
       try {
         views?.clear();
       } finally {
+        meter?.destroy();
+        meter = undefined;
         views = undefined;
         env = undefined;
         context = undefined;

@@ -10,7 +10,15 @@ export { withClass } from './class-name';
 export type { CssVarName, CssVarValue, StyledElement } from './css-vars';
 export { px, setCssVar, setCssVars } from './css-vars';
 export type { Attrs, AttrValue, DisposableNode } from './elements';
-export { createHtml, createSvg, disposableOf, setAttr, setAttrs, SVG_NS } from './elements';
+export {
+  CONTROLS,
+  createHtml,
+  createSvg,
+  disposableOf,
+  setAttr,
+  setAttrs,
+  SVG_NS,
+} from './elements';
 export type { ExpectedProgress } from './expected-progress';
 export { expectedProgressOf } from './expected-progress';
 export type { Reconciler, ReconcilerSpec } from './reconcile';

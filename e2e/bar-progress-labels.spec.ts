@@ -291,11 +291,14 @@ test.describe('sticky bar labels', () => {
     page,
   }) => {
     await open(page, { stickyBarLabels: true });
-    // Of a width the chart cannot know, as a React label: one that overflows, one that truncates.
+    // A node that overflows its bar, one that truncates: both are kept inside, where they are
+    // clipped and held (`'auto'` would read their width and put them beside the bar).
     for (const style of ['', 'min-width: 0; overflow: hidden; text-overflow: ellipsis']) {
       await page.evaluate((css) => {
         (window as unknown as PageWindow).__ganttPlayground!.gantt()!.setOptions({
           display: {
+            barLabel: 'inside',
+            stickyBarLabels: true,
             renderBarLabel: () => {
               const node = document.createElement('div');
               node.textContent = 'A label that no bar can hold. '.repeat(6);

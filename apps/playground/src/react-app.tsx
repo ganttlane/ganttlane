@@ -21,7 +21,9 @@
  *
  * Query string (all optional): `fixture`, `mode` (`view` | `edit`, default `edit`), `theme`
  * (`auto` | `light` | `dark`), `locale` (`en` | `uk`), `slots=1` and, with it, `sticky=1` (the
- * labels inside the bars, held in view while scrolling sideways). `window.__ganttReact` is the
+ * labels inside the bars, held in view while scrolling sideways) or `labels` (`auto`: the labels
+ * go where they fit; `text`: the same, each a string rather than an element; default: beside the
+ * bars). `window.__ganttReact` is the
  * `ref` handle of the mounted chart, the hook of the e2e specs (`null` when it is unmounted).
  *
  * Nothing here reads `window` while it renders: `/react-ssr/` renders this tree on a server.
@@ -78,11 +80,16 @@ export interface Settings {
   readonly slots: boolean;
   /** With the slots: the labels go inside the bars and stay in view (`stickyBarLabels`). */
   readonly sticky: boolean;
+  /** With the slots: where the labels go, and whether they are strings. */
+  readonly labels: Labels;
 }
+
+export type Labels = 'outside' | 'auto' | 'text';
 
 const THEMES: readonly ThemeOption[] = ['auto', 'light', 'dark'];
 const LOCALES: readonly Locale[] = ['en', 'uk'];
 const MODES: readonly Mode[] = ['edit', 'view'];
+const LABELS: readonly Labels[] = ['outside', 'auto', 'text'];
 
 const oneOf = <T extends string>(values: readonly T[], value: string | null, fallback: T): T =>
   values.find((candidate) => candidate === value) ?? fallback;
@@ -101,6 +108,7 @@ export function readSettings(search: string): Settings {
     locale: oneOf(LOCALES, params.get('locale'), 'en'),
     slots: params.get('slots') === '1',
     sticky: params.get('sticky') === '1',
+    labels: oneOf(LABELS, params.get('labels'), 'outside'),
   };
 }
 
@@ -301,7 +309,7 @@ function FixtureView({ entry, settings, onSettings }: FixtureViewProps): ReactEl
   const chartRef = useRef<GanttHandle | null>(null);
   const [result, setResult] = useState('');
   const { lines, note } = useEventLog();
-  const { mode, theme, locale, slots, sticky } = settings;
+  const { mode, theme, locale, slots, sticky, labels } = settings;
 
   // The `ref` handle: for the page's controls, and `window.__ganttReact` for the e2e specs.
   const bind = useCallback((instance: GanttHandle | null): void => {
@@ -489,11 +497,12 @@ function FixtureView({ entry, settings, onSettings }: FixtureViewProps): ReactEl
             tooltip: { trigger: 'click' as const },
             display: sticky
               ? { barLabel: 'inside' as const, stickyBarLabels: true }
-              : { barLabel: 'outside' as const },
+              : { barLabel: labels === 'outside' ? ('outside' as const) : ('auto' as const) },
             renderTooltip: (context: TaskTooltipContext) => (
               <TaskCard context={context} onRename={rename} />
             ),
-            renderBarLabel: (context: BarLabelContext) => <BarLabel context={context} />,
+            renderBarLabel: (context: BarLabelContext) =>
+              labels === 'text' ? `★ ${context.name}` : <BarLabel context={context} />,
           })}
         />
         <ol className="chart-status" data-testid="react-events">

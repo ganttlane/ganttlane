@@ -1,6 +1,9 @@
 /** The SVG namespace, for `document.createElementNS`. */
 export const SVG_NS = 'http://www.w3.org/2000/svg';
 
+/** What in an application's content takes a press for itself. */
+export const CONTROLS = 'a,button,input,select,textarea,label,[contenteditable]';
+
 /**
  * A node with a lifetime: what a render function returns in place of a bare `Node` when whoever
  * made the node has to know when the renderer is done with it (a framework's portal host, say).
@@ -18,10 +21,9 @@ export const SVG_NS = 'http://www.w3.org/2000/svg';
  * previous content is disposed when the renderer takes the next. None of the functions may throw,
  * and `dispose` may be called from anywhere in the renderer's `update`.
  *
- * **Width.** The width of the content of a bar's label is not known to the renderer: `node` may
- * hold what an earlier call drew, or nothing yet. A label with a lifetime is not measured, so
- * `barLabel: 'auto'` places it inside the bar (as it does for a label of no width); use `'inside'`
- * or `'outside'` to be explicit.
+ * **Width.** The content of a bar's label is read from the document once it is drawn, and again
+ * when it changes size, and `barLabel: 'auto'` places it by that width: `node` may hold nothing
+ * yet when it is returned. Until then it counts as nothing, or as wide as the content before it.
  *
  * **Emptiness.** A popover whose node shows nothing (no text but whitespace, and no image, control
  * or other element that draws without text, see `showsNothing`) is not shown, and its content is

@@ -301,6 +301,7 @@ const CONTRACT_ATTRIBUTES = [
   'data-dragging',
   'data-resizing',
   'data-locked',
+  'data-measure',
   'data-readonly',
   'data-movable',
   'data-conflict',
@@ -579,6 +580,24 @@ describe('styles.css: the unstyled contract', () => {
     ).toBe('visible');
   });
 
+  it('FR-BAR-1: a label beside its bar takes the pointer as a pointer, one inside its bar takes none', () => {
+    expect(valueOf('.gantt__bar-label', 'pointer-events')).toBe('none');
+    expect(valueOf(".gantt__bar-label[data-placement='outside']", 'pointer-events')).toBe('auto');
+    expect(valueOf(".gantt__bar-label[data-placement='outside']", 'cursor')).toBe('pointer');
+  });
+
+  it('FR-BAR-1: the width of a custom label is read from a wrapper that is as wide as its node', () => {
+    expect(valueOf('.gantt__bar-label-content[data-measure]', 'width')).toBe('max-content');
+    expect(
+      valueOf(
+        ".gantt__bar-label[data-placement='outside'] .gantt__bar-label-content > *",
+        'flex-shrink',
+      ),
+    ).toBe('0');
+    // The README tells a replacement sheet to copy the rule.
+    expect(readme).toContain('.gantt__bar-label-content[data-measure] { width: max-content }');
+  });
+
   it('FR-BAR-1: handles stay hidden until the bar is hovered, selected, dragged or resized', () => {
     expect(valueOf('.gantt__handle', 'opacity')).toBe('0');
     expect(valueOf('.gantt__link-handle', 'opacity')).toBe('0');
@@ -610,7 +629,11 @@ describe('styles.css: the unstyled contract', () => {
 
 describe('styles.css: interaction (plan step 4.7)', () => {
   it('FR-EDIT-1: a bar that may be moved takes the whole touch, handles too; any other bar body scrolls', () => {
-    expect(valueOf('.gantt__bar[data-movable]', 'touch-action')).toBe('none');
+    // Not on the group: a label beside a movable bar still scrolls.
+    expect(valueOf('.gantt__bar[data-movable] > :not(.gantt__bar-label)', 'touch-action')).toBe(
+      'none',
+    );
+    expect(valueOf('.gantt__bar[data-movable]', 'touch-action')).toBeUndefined();
     expect(valueOf('.gantt__handle', 'touch-action')).toBe('none');
     expect(valueOf('.gantt__link-handle', 'touch-action')).toBe('none');
     // Not on every bar, nor on every editable one: the body of a bar that cannot be moved (read

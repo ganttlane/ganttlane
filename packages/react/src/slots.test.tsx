@@ -655,6 +655,137 @@ describe('renderLinkMenu (FR-REACT-4, FR-TIP-4)', () => {
   });
 });
 
+describe('a renderBarLabel that returns a text (FR-BAR-1, FR-BAR-5)', () => {
+  const labelOf = (container: HTMLElement, id: string): Element | null =>
+    container.querySelector(`[data-task-id="${id}"] .gantt__bar-label`);
+
+  // Five days of 40 px: 190 px of room inside the bar.
+  const LONG = 'a label that is far too long to fit into a bar of five days';
+
+  it('draws a string and a number as text, placed by its width, as vanilla does', async () => {
+    const view = await renderInto(chart({ renderBarLabel: ({ id }) => (id === 'a' ? LONG : 42) }));
+    await frame();
+
+    const long = labelOf(view.container, 'a')!;
+    expect(long.tagName).toBe('text');
+    expect(long.textContent).toBe(LONG);
+    expect(long.getAttribute('data-placement')).toBe('outside');
+    const short = labelOf(view.container, 'b')!;
+    expect(short.tagName).toBe('text');
+    expect(short.textContent).toBe('42');
+    expect(short.getAttribute('data-placement')).toBe('inside');
+    await view.unmount();
+  });
+
+  /** A chart whose label function reads a flag of its parent, which the button flips. */
+  function Toggled({
+    render,
+    ...props
+  }: Partial<GanttProps> & {
+    readonly render: (name: string, flipped: boolean) => ReactNode;
+  }): ReactElement {
+    const [flipped, setFlipped] = useState(false);
+    return (
+      <>
+        <Bump onClick={() => setFlipped((value) => !value)} />
+        {chart({
+          defaultTasks: [TASKS[0]!],
+          defaultLinks: [],
+          renderBarLabel: ({ name }) => render(name, flipped),
+          ...props,
+        })}
+      </>
+    );
+  }
+
+  it('follows the label from a text to an element and back, in the same host', async () => {
+    const view = await renderInto(
+      <Toggled render={(name, markup) => (markup ? <b>{name}</b> : `${name}!`)} />,
+    );
+    await frame();
+    expect(labelOf(view.container, 'a')?.tagName).toBe('text');
+    expect(labelOf(view.container, 'a')?.textContent).toBe('A!');
+
+    await click(bumper()!);
+    expect(labelOf(view.container, 'a')?.tagName).toBe('foreignObject');
+    expect(labelOf(view.container, 'a')?.querySelector('b')?.textContent).toBe('A');
+    const host = hostsOf('barLabel')[0];
+
+    await click(bumper()!);
+    expect(labelOf(view.container, 'a')?.tagName).toBe('text');
+    expect(labelOf(view.container, 'a')?.textContent).toBe('A!');
+
+    await click(bumper()!);
+    expect(hostsOf('barLabel')).toEqual([host]);
+    await view.unmount();
+  });
+
+  it('keeps the text when the chart asks for the label again, and takes the new one', async () => {
+    const handle: Handle = createRef();
+    const view = await renderInto(
+      chart({ renderBarLabel: ({ progress }) => `${String(Math.round(progress))}%` }, handle),
+    );
+    await frame();
+    expect(labelOf(view.container, 'a')?.textContent).toBe('10%');
+
+    await act(async () => {
+      await handle.current!.core.updateTask('a', { progress: 70 });
+      frames.step();
+      await Promise.resolve();
+    });
+
+    expect(labelOf(view.container, 'a')?.tagName).toBe('text');
+    expect(labelOf(view.container, 'a')?.textContent).toBe('70%');
+    await view.unmount();
+  });
+
+  it('FR-REACT-5: under StrictMode a text is said once, drawn once and survives a redraw', async () => {
+    const view = await renderInto(
+      <Toggled render={(name, markup) => (markup ? <b>{name}</b> : `${name}?`)} />,
+      { strict: true },
+    );
+    await frame();
+
+    expect(labelOf(view.container, 'a')?.tagName).toBe('text');
+    expect(labelOf(view.container, 'a')?.textContent).toBe('A?');
+    expect(view.container.querySelectorAll('[data-task-id="a"] .gantt__bar-label')).toHaveLength(1);
+    // The host is kept, out of the page, for as long as the label is text.
+    expect(hostsOf('barLabel')).toHaveLength(0);
+
+    await click(bumper()!);
+    expect(labelOf(view.container, 'a')?.tagName).toBe('foreignObject');
+    expect(hostsOf('barLabel')).toHaveLength(1);
+    await click(bumper()!);
+    expect(labelOf(view.container, 'a')?.textContent).toBe('A?');
+    expect(hostsOf('barLabel')).toHaveLength(0);
+
+    await view.unmount();
+    expect(hostsOf('barLabel')).toHaveLength(0);
+  });
+
+  it('draws nothing of an old text once the function fails', async () => {
+    const onError = vi.fn();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const view = await renderInto(
+      <Toggled
+        onError={onError}
+        render={(_, failing) => {
+          if (failing) throw new Error('label');
+          return 'fine';
+        }}
+      />,
+    );
+    await frame();
+    expect(labelOf(view.container, 'a')?.textContent).toBe('fine');
+
+    await click(bumper()!);
+
+    expect(onError).toHaveBeenCalled();
+    expect(labelOf(view.container, 'a')?.textContent).toBe('');
+    await view.unmount();
+  });
+});
+
 describe('renderBarLabel (FR-REACT-4, FR-BAR-5)', () => {
   it('FR-REACT-4: draws the ReactNode in the label of every bar, in a foreignObject the size of the bar', async () => {
     const view = await renderInto(
