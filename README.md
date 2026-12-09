@@ -123,7 +123,8 @@ and roadmap".
 
 - The [documentation site](https://ganttlane.github.io/ganttlane/): getting started, guides, live
   examples and the [API reference](https://ganttlane.github.io/ganttlane/api/), generated from the
-  TSDoc of the sources. `pnpm site:dev` serves it from this repository.
+  TSDoc of the sources. Its header shows the version of the packages in the repository
+  (`pnpm site:dev` serves it from this repository).
 - [`packages/core`](packages/core/README.md), [`packages/dom`](packages/dom/README.md) and
   [`packages/react`](packages/react/README.md): the references.
 - [`examples/`](examples/README.md): copy-pasteable examples, one folder each (data, options, vanilla

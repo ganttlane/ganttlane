@@ -1,0 +1,47 @@
+---
+/**
+ * Starlight's social links, with the version of the library in front of them. Starlight draws
+ * this component twice: in the header of a wide screen and in the menu of a narrow one, so the
+ * label is in both with no code of its own for either.
+ *
+ * The version is the one in the manifest of `@ganttlane/core` when the site is built (core, dom
+ * and react are versioned together). The site is deployed on every push to `main` that changes the
+ * site, the examples or the packages, so the label can show a version a moment before it is on
+ * npm: the version is set in the manifests when the release is prepared, and published after. The label is the link to the
+ * changelog of core, which Changesets writes when the version is set: the entry of the version on
+ * the label is in the commit the site is built from, which a tag or a GitHub release is not yet
+ * (it comes with the publish), and one changelog tells the story of the three packages.
+ *
+ * `[data-site-version]` holds the version (`0.6.0`), the text of the link is `v0.6.0`: what the
+ * site's tests look for.
+ */
+import Default from '@astrojs/starlight/components/SocialIcons.astro';
+
+import { version } from '../../../../packages/core/package.json';
+
+const CHANGELOG = 'https://github.com/ganttlane/ganttlane/blob/main/packages/core/CHANGELOG.md';
+---
+
+<a class="site-version" href={CHANGELOG} title="Changelog" data-site-version={version}
+  >v{version}</a
+>
+<Default {...Astro.props} />
+
+<style>
+  .site-version {
+    /* gray-3 on the dark header is below the contrast of small text; gray-2 is not. */
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-xs);
+    line-height: 1;
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    /* A target a finger can hit, as the icons beside it have, without moving anything. */
+    padding: 0.5em;
+    margin: -0.5em;
+  }
+  .site-version:hover {
+    color: var(--sl-color-white);
+    text-decoration: underline;
+  }
+</style>

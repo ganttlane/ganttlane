@@ -139,6 +139,8 @@ export default defineConfig({
         Sidebar: './src/components/Sidebar.astro',
         // The links of "On this page" replace the history entry instead of adding one.
         PageSidebar: './src/components/PageSidebar.astro',
+        // The version label (header, and the menu of a narrow screen).
+        SocialIcons: './src/components/SocialIcons.astro',
       },
       // The 404 page is `src/pages/404.astro`. Starlight's own route reads an entry `404` of the
       // docs collection, which `[...slug]` then renders a second time (a build warning).
