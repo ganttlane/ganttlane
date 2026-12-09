@@ -759,7 +759,12 @@ function linkDemand(pass: Pass, task: Dated, at: Bounds, step: Granularity): Dem
     let edge = chosen(pass, task, alignCeil(least, step), anchors.target);
     // A shifted time need not be the earliest that holds: across days off several do.
     const here = anchorTime(task.span, anchors.target);
-    if (edge > here && shortGap(from, here, required, lag.mode, settings) === undefined) {
+    // (With `to` at `here` the link is already known to be short there.)
+    if (
+      edge > here &&
+      to !== here &&
+      shortGap(from, here, required, lag.mode, settings) === undefined
+    ) {
       edge = here;
     }
     if (anchors.target === 'start') start = further(true, start, edge, 'link', link.source);
@@ -803,7 +808,12 @@ function shiftLater(
     bounds = settled === start ? { start, endExclusive: endAt } : startingAt(settled);
     // Not past where the task starts now, when the bar reaches both bounds from there.
     const here = task.span.start;
-    if (bounds !== undefined && bounds.start > here && (startAt ?? here) <= here) {
+    if (
+      at !== task.span &&
+      bounds !== undefined &&
+      bounds.start > here &&
+      (startAt ?? here) <= here
+    ) {
       const kept = startingAt(here);
       if (kept !== undefined && kept.endExclusive >= endAt) bounds = kept;
     }
