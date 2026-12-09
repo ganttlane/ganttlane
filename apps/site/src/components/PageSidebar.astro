@@ -1,0 +1,11 @@
+---
+// Starlight's right-hand column (the table of contents), and the script that keeps its links out
+// of the history (`src/lib/toc-history.ts`).
+import Default from '@astrojs/starlight/components/PageSidebar.astro';
+---
+
+<Default {...Astro.props} />
+
+<script>
+  import '../lib/toc-history';
+</script>

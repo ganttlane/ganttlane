@@ -1,0 +1,8 @@
+/*
+ * The heading a link of "On this page" has moved to holds the focus (`src/lib/toc-history.ts`), so
+ * that the next Tab continues from it, as after a link to an anchor. A browser draws no ring for
+ * that, and a heading is not a control: no outline here either.
+ */
+[data-toc-focus]:focus {
+  outline: none;
+}

@@ -134,8 +134,12 @@ export default defineConfig({
       ],
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/ganttlane/ganttlane' }],
       editLink: { baseUrl: 'https://github.com/ganttlane/ganttlane/edit/main/apps/site/' },
-      customCss: ['./src/styles/site.css', './src/styles/sidebar.css'],
-      components: { Sidebar: './src/components/Sidebar.astro' },
+      customCss: ['./src/styles/site.css', './src/styles/sidebar.css', './src/styles/toc.css'],
+      components: {
+        Sidebar: './src/components/Sidebar.astro',
+        // The links of "On this page" replace the history entry instead of adding one.
+        PageSidebar: './src/components/PageSidebar.astro',
+      },
       // The 404 page is `src/pages/404.astro`. Starlight's own route reads an entry `404` of the
       // docs collection, which `[...slug]` then renders a second time (a build warning).
       disable404Route: true,
