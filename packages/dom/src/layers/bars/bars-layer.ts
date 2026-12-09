@@ -101,9 +101,9 @@ function sameList<T>(a: readonly T[], b: readonly T[]): boolean {
  * - **Sticky labels** (`display.stickyBarLabels`): a label inside a bar whose start is scrolled
  *   out of view gets `data-stuck`, `--gantt-bar-label-shift` (how far) and
  *   `--gantt-bar-label-room`, and the stylesheet holds it at the edge by its own width, until the
- *   end of the bar takes it away. A label outside its bar, one wider than its bar and a
- *   milestone's scroll with the chart. It follows `snapshot.timeline.scrollLeft`, so no layout is
- *   read.
+ *   end of the bar takes it away. A label outside its bar, one wider than its bar, a milestone's
+ *   and a custom one that is not one element scroll with the chart. It follows
+ *   `snapshot.timeline.scrollLeft`, so no layout is read.
  * - **Labels with a lifetime.** A document fragment from `renderBarLabel` can be shown once (its
  *   children move into the label), and a `DisposableNode` is disposed when its label is hidden,
  *   when the label's inputs change (the new content is made first), when the bar leaves the

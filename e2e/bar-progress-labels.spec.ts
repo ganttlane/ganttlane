@@ -1,11 +1,11 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { watchPage } from './edit-harness';
 
 /**
  * Expected progress (FR-BAR-7, FR-PROG-4) and sticky bar labels (FR-BAR-8) in real browsers, on
- * the vanilla page of the playground: what only layout and paint can say. Where the expected part
+ * the vanilla page of the playground and, for a label of React, on the React one: what only layout and paint can say. Where the expected part
  * ends and that it lies under the done part, and where a label is while the chart scrolls
  * sideways, both the chart's own text and a node of the application: the stylesheet holds both,
  * by the width the browser gives them.
@@ -237,6 +237,27 @@ test.describe('sticky bar labels', () => {
 
     await hide(page, 0);
     await expect.poll(() => offCentre(page, NODE)).toBeLessThan(2);
+    expect(problems.list).toEqual([]);
+  });
+
+  test('FR-BAR-8: a label of React is held at the edge of the view too', async ({ page }) => {
+    const problems = watchPage(page);
+    await page.goto('/react/?slots=1&sticky=1');
+    const chart = page.locator('.chart');
+    await chart.scrollIntoViewIfNeeded();
+    const bar = chart.locator(`.gantt__bar[data-task-id="${TASK}"]`);
+    const label = bar.locator('.react-label');
+    await expect(label).toBeVisible();
+    const view = chart.locator('.gantt__scroller');
+    const from = async (what: Locator): Promise<number> =>
+      (await what.boundingBox())!.x - (await view.boundingBox())!.x;
+    const start = await from(bar.locator('.gantt__bar-track'));
+
+    await view.evaluate((scroller, px) => {
+      scroller.scrollLeft += px;
+    }, start + 300);
+
+    await expect.poll(async () => Math.abs((await from(label)) - PAD)).toBeLessThan(2);
     expect(problems.list).toEqual([]);
   });
 

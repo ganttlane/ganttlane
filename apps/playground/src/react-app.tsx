@@ -20,7 +20,8 @@
  * - **Event log.** What the chart reported, the newest on top.
  *
  * Query string (all optional): `fixture`, `mode` (`view` | `edit`, default `edit`), `theme`
- * (`auto` | `light` | `dark`), `locale` (`en` | `uk`), `slots=1`. `window.__ganttReact` is the
+ * (`auto` | `light` | `dark`), `locale` (`en` | `uk`), `slots=1` and, with it, `sticky=1` (the
+ * labels inside the bars, held in view while scrolling sideways). `window.__ganttReact` is the
  * `ref` handle of the mounted chart, the hook of the e2e specs (`null` when it is unmounted).
  *
  * Nothing here reads `window` while it renders: `/react-ssr/` renders this tree on a server.
@@ -75,6 +76,8 @@ export interface Settings {
   readonly locale: Locale;
   /** Whether the tooltip and the bar labels are React (`renderTooltip`, `renderBarLabel`). */
   readonly slots: boolean;
+  /** With the slots: the labels go inside the bars and stay in view (`stickyBarLabels`). */
+  readonly sticky: boolean;
 }
 
 const THEMES: readonly ThemeOption[] = ['auto', 'light', 'dark'];
@@ -97,6 +100,7 @@ export function readSettings(search: string): Settings {
     theme: oneOf(THEMES, params.get('theme'), 'auto'),
     locale: oneOf(LOCALES, params.get('locale'), 'en'),
     slots: params.get('slots') === '1',
+    sticky: params.get('sticky') === '1',
   };
 }
 
@@ -297,7 +301,7 @@ function FixtureView({ entry, settings, onSettings }: FixtureViewProps): ReactEl
   const chartRef = useRef<GanttHandle | null>(null);
   const [result, setResult] = useState('');
   const { lines, note } = useEventLog();
-  const { mode, theme, locale, slots } = settings;
+  const { mode, theme, locale, slots, sticky } = settings;
 
   // The `ref` handle: for the page's controls, and `window.__ganttReact` for the e2e specs.
   const bind = useCallback((instance: GanttHandle | null): void => {
@@ -483,7 +487,9 @@ function FixtureView({ entry, settings, onSettings }: FixtureViewProps): ReactEl
           strings={locale === 'uk' ? UKRAINIAN : undefined}
           {...(slots && {
             tooltip: { trigger: 'click' as const },
-            display: { barLabel: 'outside' as const },
+            display: sticky
+              ? { barLabel: 'inside' as const, stickyBarLabels: true }
+              : { barLabel: 'outside' as const },
             renderTooltip: (context: TaskTooltipContext) => (
               <TaskCard context={context} onRename={rename} />
             ),
