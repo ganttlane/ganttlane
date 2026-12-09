@@ -302,6 +302,89 @@ for (const renderer of RENDERERS) {
   });
 }
 
+test.describe('the toggle of a group and the label of its bar', () => {
+  /** "Design" (`group-2`) of the playground's sample plan: a group with a bar of 12 days. */
+  const TASK = 'group-2';
+
+  async function openVanilla(page: Page, display: object): Promise<void> {
+    const query = new URLSearchParams({
+      display: JSON.stringify({ barLabel: 'inside', ...display }),
+      now: '2026-03-26',
+      scroll: 'first-task',
+    });
+    await page.goto(`/vanilla/?${query.toString()}`);
+    await page.locator('#gantt').scrollIntoViewIfNeeded();
+    await expect(bar(page, TASK)).toBeVisible();
+  }
+
+  /** The edges, on the screen, of the label and the toggle of the bar, and of the chart's view. */
+  const edges = (
+    page: Page,
+  ): Promise<{ view: number; label: { left: number; right: number }; toggle: number }> =>
+    page.evaluate((id) => {
+      const root = document.querySelector(`.gantt__bar[data-task-id="${id}"]`)!;
+      const label = root.querySelector('.gantt__bar-label')!.getBoundingClientRect();
+      const hit = root.querySelector('.gantt__toggle-hit')!.getBoundingClientRect();
+      const view = document.querySelector('#gantt .gantt__scroller')!.getBoundingClientRect();
+      return {
+        view: view.left,
+        label: { left: label.left, right: label.right },
+        toggle: hit.right,
+      };
+    }, TASK);
+
+  /** Scrolls so that the label starts `at` px from the start of the view, and waits two frames. */
+  async function placeLabel(page: Page, at: number): Promise<void> {
+    const { view, label } = await edges(page);
+    await page.locator('#gantt .gantt__scroller').evaluate(
+      async (scroller, delta) => {
+        scroller.scrollLeft += delta;
+        for (let frame = 0; frame < 2; frame++) {
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+        }
+      },
+      label.left - view - at,
+    );
+  }
+
+  test('FR-ROW-8, FR-BAR-8: a sticky label is held past the toggle that is held at the edge', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await openVanilla(page, { stickyBarLabels: true });
+    const label = bar(page, TASK).locator('.gantt__bar-label');
+    // The start of the bar is well out of view and the label is where it was centred.
+    await placeLabel(page, 5);
+
+    await expect(label).toHaveAttribute('data-stuck', /.*/);
+    const held = await edges(page);
+    // The toggle is at the edge of the view, and the label starts after it.
+    expect(held.toggle - held.view).toBeGreaterThan(10);
+    expect(held.toggle - held.view).toBeLessThan(40);
+    expect(held.label.left).toBeGreaterThanOrEqual(held.toggle - 1);
+    expect(errors).toEqual([]);
+  });
+
+  test('FR-ROW-8: a label that scrolls under the toggle at the edge is cut where the toggle ends', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await openVanilla(page, {});
+    const label = bar(page, TASK).locator('.gantt__bar-label');
+    await expect(label).not.toHaveAttribute('data-clipped', /.*/);
+    await placeLabel(page, 10);
+
+    await expect(label).toHaveAttribute('data-clipped', /.*/);
+    // The engine understood the rule that cuts it.
+    expect(await label.evaluate((element) => getComputedStyle(element).clipPath)).not.toBe('none');
+    const cut = await label.evaluate((element) =>
+      Number.parseFloat(element.style.getPropertyValue('--gantt-bar-label-clip')),
+    );
+    expect(cut).toBeGreaterThan(0);
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('the toggle of a group, by touch', () => {
   test.skip(
     ({ browserName }) => browserName !== 'chromium',
@@ -321,6 +404,24 @@ test.describe('the toggle of a group, by touch', () => {
       await expect(bar(page, 't0')).not.toHaveAttribute('data-selected', /.*/);
       await page.touchscreen.tap(at.x, at.y);
       await expect(bar(page, 't1')).toBeVisible();
+
+      // A finger that starts on it and travels pans the chart, and toggles nothing.
+      const scroller = page.locator('.gantt__scroller');
+      expect(await scroller.evaluate((element) => element.scrollLeft)).toBe(0);
+      const cdp = await page.context().newCDPSession(page);
+      const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number): Promise<unknown> =>
+        cdp.send('Input.dispatchTouchEvent', {
+          type,
+          touchPoints: type === 'touchEnd' ? [] : [{ x, y: at.y }],
+        });
+      await touch('touchStart', at.x);
+      for (let step = 1; step <= 10; step++) await touch('touchMove', at.x - step * 15);
+      await touch('touchEnd', at.x - 150);
+      await expect
+        .poll(() => scroller.evaluate((element) => element.scrollLeft))
+        .toBeGreaterThan(50);
+      await expect(bar(page, 't1')).toBeVisible();
+      await expect(bar(page, 't0')).toHaveAttribute('aria-expanded', 'true');
       expect(errors).toEqual([]);
     });
   }

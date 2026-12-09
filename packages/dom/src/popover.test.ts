@@ -176,6 +176,24 @@ describe('popovers in the renderer', () => {
     expect(chart.popover()).toBeNull();
   });
 
+  it('FR-ROW-8, FR-TIP-1: with tooltip.trigger "click" a click on the toggle opens none, and one on the bar does', () => {
+    const chart = mount({ tooltip: { trigger: 'click' } });
+    const bar = chart.core.getSnapshot().layout.getBarRect('phase')!;
+    const click = (part: 'toggle' | 'body', time: number): void => {
+      const target = { kind: 'task', id: 'phase', part } as const;
+      const at = { pointerId: 1, x: bar.x + 12, y: bar.y + bar.height / 2, target };
+      chart.core.send({ type: 'down', time, ...at });
+      chart.core.send({ type: 'up', time: time + 10, ...at });
+      chart.frames.step();
+    };
+
+    click('toggle', 0);
+    expect(chart.popover()).toBeNull();
+
+    click('body', 1000);
+    expect(chart.popover()?.querySelector('.gantt__popover-title')?.textContent).toBe('Phase');
+  });
+
   it('FR-TIP-1: the tooltip waits its delay on the renderer’s timers', () => {
     const chart = mount({});
 

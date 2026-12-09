@@ -370,6 +370,24 @@ describe('keyboard.barFocus: opening and shutting a group (FR-ROW-8)', () => {
     fixture.frames.step();
   };
 
+  it('FR-ROW-8: a read-only chart and a locked group are opened and shut by the keys all the same', () => {
+    const locked = TASKS.map((task) => (task.id === 'g' ? { ...task, locked: true } : task));
+    for (const options of [
+      { keyboard: { barFocus: true }, editing: false },
+      { keyboard: { barFocus: true }, tasks: locked },
+    ] satisfies Partial<GanttOptions>[]) {
+      const fixture = create(options);
+      const bar = group(fixture);
+
+      press(bar, '-');
+      draw(fixture);
+      expect(rows(fixture)).not.toContain('g1');
+      press(fixture.bar('g')!, '+');
+      draw(fixture);
+      expect(rows(fixture)).toContain('g1');
+    }
+  });
+
   it('FR-ROW-8: Right opens a group that is shut and Left shuts one that is open, the focus staying', () => {
     const fixture = create();
     const bar = group(fixture);

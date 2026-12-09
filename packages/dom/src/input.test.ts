@@ -705,6 +705,33 @@ describe('pointer input: the toggle of a group (FR-ROW-8)', () => {
     }
   });
 
+  it('FR-ROW-8: a read-only chart and a locked group are toggled all the same', async () => {
+    for (const locked of [false, true]) {
+      const { chart, where } = open({ editing: locked });
+      const { refused } = watch(chart);
+      if (locked) {
+        const { tasks } = chart.core.inner.getSnapshot().state;
+        chart.core.inner.setTasks(
+          tasks.map((task) => (task.id === 'phase' ? { ...task, locked: true } : task)),
+        );
+        chart.frame();
+      }
+      const hit = (): Element => chart.part('phase', '.gantt__toggle-hit');
+
+      chart.press(hit(), where);
+      chart.release(where);
+      await settle();
+      expect(rows(chart)).not.toContain('child');
+
+      chart.press(hit(), where);
+      chart.release(where);
+      await settle();
+      expect(rows(chart)).toContain('child');
+      expect(refused).not.toHaveBeenCalled();
+      expect(chart.changes).toEqual([]);
+    }
+  });
+
   it('FR-ROW-8: a press on the bar beside the toggle still drags the bar', async () => {
     const { chart } = open();
     const from = chart.barCentre('phase');
