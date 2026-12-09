@@ -186,6 +186,7 @@ const RENDERER_INPUTS = [
   '--gantt-bar-label-shift',
   '--gantt-bar-label-room',
   '--gantt-bar-label-clip',
+  '--gantt-bar-label-x',
   '--gantt-popover-x',
   '--gantt-popover-y',
   '--gantt-task-list-width',

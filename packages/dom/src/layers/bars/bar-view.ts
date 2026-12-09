@@ -426,13 +426,14 @@ function showLabel(view: BarView, env: BarEnv, item: BarItem, content: LabelCont
   setCssVar(label, '--gantt-bar-label-shift', hidden > 0 ? px(hidden) : undefined);
   setCssVar(label, '--gantt-bar-label-room', hidden > 0 ? px(span) : undefined);
   // The toggle that is held at the edge of the view lies over the label that scrolls under it: the
-  // label is cut at its far edge (`view-box`: the drawing's own coordinates). A text that
-  // `stickyBarLabels` holds is moved by `translate`, which carries its clip along, and is held clear
-  // of the toggle by that move: it is not cut.
-  const cut =
-    placement.inside && item.toggle?.pinned === true && !(node === undefined && hidden > 0);
+  // label is cut at its far edge. `--gantt-bar-label-clip` is that x in the drawing's own
+  // coordinates. A text is moved by `translate` (`stickyBarLabels`) and a clip moves with it, so
+  // the sheet reckons the cut from the text's own box: from the anchor of the text, which it is
+  // told here.
+  const cut = placement.inside && item.toggle?.pinned === true;
   setAttrs(label, { 'data-clipped': cut });
   setCssVar(label, '--gantt-bar-label-clip', cut ? px(item.toggle.x + TOGGLE_WIDTH) : undefined);
+  setCssVar(label, '--gantt-bar-label-x', cut && node === undefined ? px(placement.x) : undefined);
   view.shown = said === undefined ? content : undefined;
   if (node !== undefined && mode !== 'inside') env.meter.watch(view, content);
   else env.meter.unwatch(view);

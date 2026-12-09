@@ -583,13 +583,28 @@
   }
 
   /*
-   * A label that a toggle held at the edge of the view lies over (`display.groupToggle`, a bar
-   * whose start is scrolled out) is cut where the toggle ends: `--gantt-bar-label-clip` is that
-   * x in the drawing's own coordinates, which `view-box` measures from. A text that is held by
-   * `stickyBarLabels` is not cut: its `translate` would move the clip too.
+   * A label that a toggle held at the edge of the view lies over (`display.groupToggle`) is cut
+   * where the toggle ends: `--gantt-bar-label-clip` is that x in the drawing's coordinates. A
+   * text is cut from its own box, since a clip moves with its `translate`: the box starts half
+   * its width before the anchor (`--gantt-bar-label-x`), less what `translate` moves it by.
    */
   .gantt__bar-label[data-clipped] {
     clip-path: inset(0 0 0 var(--gantt-bar-label-clip, 0px)) view-box;
+  }
+
+  text.gantt__bar-label[data-clipped] {
+    clip-path: inset(
+        0 0 0
+          calc(
+            var(--gantt-bar-label-clip, 0px) - var(--gantt-bar-label-x, 0px) + 50% -
+              clamp(
+                0px,
+                var(--gantt-bar-label-shift, 0px) - (var(--gantt-bar-label-room, 0px) - 100%) / 2,
+                (var(--gantt-bar-label-room, 0px) - 100%) / 2
+              )
+          )
+      )
+      fill-box;
   }
 
   /*

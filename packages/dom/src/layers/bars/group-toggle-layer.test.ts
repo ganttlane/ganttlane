@@ -220,12 +220,16 @@ describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
       const label = chart.label('wide');
       expect(label.hasAttribute('data-clipped')).toBe(true);
       expect(label.style.getPropertyValue('--gantt-bar-label-clip')).toBe(`${String(x + 225)}px`);
+      expect(label.style.getPropertyValue('--gantt-bar-label-x')).toBe(
+        `${String(label.getAttribute('x'))}px`,
+      );
       // Without `stickyBarLabels` the label scrolls with the bar.
       expect(label.hasAttribute('data-stuck')).toBe(false);
       chart.scrollTo(x);
       expect(hitOf(chart.toggle('wide')!).x).toBe(x + 8);
       expect(chart.label('wide').hasAttribute('data-clipped')).toBe(false);
       expect(chart.label('wide').style.getPropertyValue('--gantt-bar-label-clip')).toBe('');
+      expect(chart.label('wide').style.getPropertyValue('--gantt-bar-label-x')).toBe('');
     });
 
     it('FR-ROW-8: the end of the bar takes it away: it stays 3 px inside the end', () => {
@@ -244,9 +248,13 @@ describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
       chart.scrollTo(x + 300);
       const label = chart.label('wide');
       expect(label.hasAttribute('data-stuck')).toBe(true);
-      // The shift holds it clear of the toggle; a clip would move along with its `translate`.
-      expect(label.hasAttribute('data-clipped')).toBe(false);
-      expect(label.style.getPropertyValue('--gantt-bar-label-clip')).toBe('');
+      // A text that is moved is cut from its own box, since a clip moves with its `translate`: the
+      // sheet is told where the toggle ends and where the anchor of the text is.
+      expect(label.hasAttribute('data-clipped')).toBe(true);
+      expect(label.style.getPropertyValue('--gantt-bar-label-clip')).toBe(`${String(x + 325)}px`);
+      expect(label.style.getPropertyValue('--gantt-bar-label-x')).toBe(
+        `${String(label.getAttribute('x'))}px`,
+      );
       // The room starts 30 px into the bar: the toggle's place at the edge pushes it by the rest.
       expect(label.style.getPropertyValue('--gantt-bar-label-shift')).toBe(
         `${String(300 + 3 + 22 - 30)}px`,
