@@ -21,7 +21,8 @@ visible, plus a margin), not to the size of the plan.
   exist only for the window, so the DOM holds a few hundred elements whether the plan has 100 or
   10 000 tasks. Bars and links follow the window exactly. The header and the grid, which redraw
   many small nodes at once, keep what they drew until the viewport comes within half an overscan of
-  its edge, so a few pixels of scrolling write nothing to the DOM.
+  its edge, so a few pixels of scrolling write nothing to the DOM. `display.stickyBarLabels` is the
+  exception: the labels it holds are told each step how far their bars have gone.
 - **One render per frame.** Every change (data, options, scroll position, the clock, display
   options) only asks the frame scheduler for a render, and the scheduler coalesces them: any number
   of changes before a frame make one render of the latest snapshot. The exception is the
@@ -110,7 +111,7 @@ an entry is over its **budget**:
 | `@ganttlane/dom/task-list`, on top of the core and dom                | 5.38 kB  | 6 kB    |
 | `@ganttlane/react`, on top of the core and dom, without React         | 8.91 kB  | 10 kB   |
 | `@ganttlane/react`, `<Gantt>` only                                    | 6.64 kB  | 7 kB    |
-| `@ganttlane/dom/styles.css` (`@ganttlane/react/styles.css` is a copy) | 7.80 kB  | 8.5 kB  |
+| `@ganttlane/dom/styles.css` (`@ganttlane/react/styles.css` is a copy) | 7.87 kB  | 8.5 kB  |
 | `@ganttlane/dom/dist/styles.min.css`                                  | 3.69 kB  | 4.5 kB  |
 | `@ganttlane/dom/dist/ganttlane.global.prod.js`, for a `<script>` tag  | 92.84 kB | 100 kB  |
 
@@ -121,7 +122,7 @@ What an app ships is the sum of what it imports. A vanilla chart is `@ganttlane/
 core: about 59 kB (the part `createGantt` uses) plus 25 kB plus the stylesheet, so about 92 kB
 including CSS. A React chart adds about 7 kB for `<Gantt>` alone and 9 kB with the compound
 components, React itself excluded. The stylesheet is shipped as written, not minified: 33 kB,
-7.8 kB gzipped. A build that minifies your CSS brings it to about 19 kB, under 4 kB gzipped.
+7.9 kB gzipped. A build that minifies your CSS brings it to about 19 kB, under 4 kB gzipped.
 
 ### Single utilities tree-shake
 

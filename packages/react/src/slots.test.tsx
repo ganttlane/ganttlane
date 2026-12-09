@@ -700,9 +700,9 @@ describe('renderBarLabel (FR-REACT-4, FR-BAR-5)', () => {
       await Promise.resolve();
     });
 
-    // 5 px of margin after the edge of the view.
-    expect(box.getAttribute('x')).toBe(String(bar.x + 205));
+    // The box tells the stylesheet how much of the bar is out of view.
     expect(box.hasAttribute('data-stuck')).toBe(true);
+    expect((box as SVGElement).style.getPropertyValue('--gantt-bar-label-shift')).toBe('200px');
     expect(box.querySelector('[data-probe="label A"]')).toBe(probe('label A'));
     expect(log).toEqual(['mount label A']);
     await view.unmount();

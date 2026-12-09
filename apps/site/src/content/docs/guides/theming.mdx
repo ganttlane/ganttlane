@@ -329,12 +329,13 @@ Some tokens are also written by the renderer on a single element, through the CS
 `style` text, so a strict `style-src` Content Security Policy is fine). An element without its own
 value inherits the one of the theme.
 
-| Property                     | Set on                      | From                                                                                              |
-| ---------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------- |
-| `--gantt-bar-color`          | `.gantt__bar`               | `task.color`. The progress colour is derived from it, see below.                                  |
-| `--gantt-bar-progress-color` | `.gantt__bar`               | `task.progressColor`: replaces the derived progress colour.                                       |
-| `--gantt-highlight-color`    | highlight node              | The `color` of an entry of `highlights`.                                                          |
-| `--gantt-bar-label-shift`    | `.gantt__bar-label-content` | Px of the bar scrolled out, while a custom label is held at the edge (`display.stickyBarLabels`). |
+| Property                     | Set on              | From                                                                          |
+| ---------------------------- | ------------------- | ----------------------------------------------------------------------------- |
+| `--gantt-bar-color`          | `.gantt__bar`       | `task.color`. The progress colour is derived from it, see below.              |
+| `--gantt-bar-progress-color` | `.gantt__bar`       | `task.progressColor`: replaces the derived progress colour.                   |
+| `--gantt-highlight-color`    | highlight node      | The `color` of an entry of `highlights`.                                      |
+| `--gantt-bar-label-shift`    | `.gantt__bar-label` | Px of the bar scrolled out, on a label inside it (`display.stickyBarLabels`). |
+| `--gantt-bar-label-room`     | `.gantt__bar-label` | Width of the bar between its two margins, set with the shift.                 |
 
 The progress colour is `color-mix(in srgb, <bar colour>, <shade> <amount>)`, with the shade and the
 amount taken from `--gantt-bar-progress-shade-color` and `--gantt-bar-progress-shade`. Change those
@@ -570,28 +571,28 @@ Attributes marked optional appear only while they are true. The values of the ot
 
 ### States
 
-| Attribute                        | On                | Meaning                                                                                                                           |
-| -------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `data-selected`                  | bar, link         | Selected                                                                                                                          |
-| `data-hovered`                   | bar               | The pointer is over it (the sheet also uses `:hover`)                                                                             |
-| `data-dragging`, `data-resizing` | bar               | A drag or a resize of it is in progress                                                                                           |
-| `data-locked`                    | bar               | The task is locked                                                                                                                |
-| `data-readonly`                  | bar               | The task cannot be edited                                                                                                         |
-| `data-movable`                   | bar               | The task may be moved: its body can be dragged                                                                                    |
-| `data-widened`                   | bar               | Wider than its time (`zoom.minBarWidth`): no resizing                                                                             |
-| `data-pinch`                     | scroller          | A pinch zooms the chart (`zoom.pinch`)                                                                                            |
-| `data-invalid`                   | bar, row          | The task is invalid                                                                                                               |
-| `data-conflict`                  | bar, link         | The schedule violates a link                                                                                                      |
-| `data-cycle`                     | link              | The link closes a cycle (drawn dashed)                                                                                            |
-| `data-stripe`                    | row               | Gets the stripe colour                                                                                                            |
-| `data-placeholder`               | row               | The row of a placeholder task                                                                                                     |
-| `data-current`                   | header cell       | The cell contains today                                                                                                           |
-| `data-major`                     | header cell, line | A major boundary                                                                                                                  |
-| `data-minor`                     | line              | A minor line (the snap steps; the sheet draws it dotted)                                                                          |
-| `data-sticky`                    | header label      | The label stays in view while its cell scrolls out                                                                                |
-| `data-stuck`                     | bar label         | `stickyBarLabels` holds it: a text label at the start edge of the view, the box of a custom label once its bar starts out of view |
-| `data-valid`                     | link preview      | The link being created is allowed                                                                                                 |
-| `data-interactive`               | popover           | Has actions: takes pointer events (the rest do not)                                                                               |
+| Attribute                        | On                | Meaning                                                                                                              |
+| -------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `data-selected`                  | bar, link         | Selected                                                                                                             |
+| `data-hovered`                   | bar               | The pointer is over it (the sheet also uses `:hover`)                                                                |
+| `data-dragging`, `data-resizing` | bar               | A drag or a resize of it is in progress                                                                              |
+| `data-locked`                    | bar               | The task is locked                                                                                                   |
+| `data-readonly`                  | bar               | The task cannot be edited                                                                                            |
+| `data-movable`                   | bar               | The task may be moved: its body can be dragged                                                                       |
+| `data-widened`                   | bar               | Wider than its time (`zoom.minBarWidth`): no resizing                                                                |
+| `data-pinch`                     | scroller          | A pinch zooms the chart (`zoom.pinch`)                                                                               |
+| `data-invalid`                   | bar, row          | The task is invalid                                                                                                  |
+| `data-conflict`                  | bar, link         | The schedule violates a link                                                                                         |
+| `data-cycle`                     | link              | The link closes a cycle (drawn dashed)                                                                               |
+| `data-stripe`                    | row               | Gets the stripe colour                                                                                               |
+| `data-placeholder`               | row               | The row of a placeholder task                                                                                        |
+| `data-current`                   | header cell       | The cell contains today                                                                                              |
+| `data-major`                     | header cell, line | A major boundary                                                                                                     |
+| `data-minor`                     | line              | A minor line (the snap steps; the sheet draws it dotted)                                                             |
+| `data-sticky`                    | header label      | The label stays in view while its cell scrolls out                                                                   |
+| `data-stuck`                     | bar label         | `stickyBarLabels`: the label is inside a bar whose start is scrolled out of view, and the sheet holds it at the edge |
+| `data-valid`                     | link preview      | The link being created is allowed                                                                                    |
+| `data-interactive`               | popover           | Has actions: takes pointer events (the rest do not)                                                                  |
 
 `data-movable` is the `move` permission of the task and nothing else: a bar that may only be
 resized or linked does not have it, and neither does a `data-readonly` or `data-locked` bar. A
@@ -642,8 +643,8 @@ On top of that, a replacement sheet must honour these rules:
   `transform: translate(var(--gantt-popover-x, 0), var(--gantt-popover-y, 0))`, and give
   `[data-interactive]` popovers `pointer-events: auto`.
 - A `.gantt__bar-label` is SVG text or HTML in a `foreignObject`: set both `fill` and `color`. For
-  `display.stickyBarLabels` with a custom label, copy the rules of the shipped sheet that name
-  `data-stuck`, or the node is centred in what is left of the bar.
+  `display.stickyBarLabels`, copy the rules of the shipped sheet that name `data-stuck`, or labels
+  scroll with their bars.
 - Leave the presentation attributes the renderer writes alone: `fill="none"` on the link paths,
   `fill="url(#...)"` on `.gantt__nonworking-day` in `stripes` mode (set its `fill` only for
   `.gantt__nonworking[data-mode='fill']`), and `text-anchor`, `dy` and `overflow` on labels.

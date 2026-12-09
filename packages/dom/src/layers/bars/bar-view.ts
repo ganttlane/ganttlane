@@ -313,6 +313,17 @@ function drawShape(view: BarView, env: BarEnv, item: BarItem): void {
   setAttrs(progress, { x, y, width: bar.progressWidth, height, rx: radius, ry: radius });
 }
 
+/** Whether `parent` shows one element, give or take the white space around it. */
+function isOneElement(parent: Element | undefined): boolean {
+  return (
+    parent?.childElementCount === 1 &&
+    Array.from(parent.childNodes).every(
+      // 3 is a text node.
+      (node) => node.nodeType !== 3 || node.textContent?.trim() === '',
+    )
+  );
+}
+
 /** Draws the label: its text or custom node, placed by `placeLabel`. */
 function drawLabel(view: BarView, env: BarEnv, item: BarItem): void {
   const { bar, model, progress } = item;
@@ -338,26 +349,23 @@ function drawLabel(view: BarView, env: BarEnv, item: BarItem): void {
   }
   const where = placement.inside ? 'inside' : 'outside';
   const pad = LAYOUT_DEFAULTS.labelPadding;
-  // Only a label that fits inside the bar is held at the edge of the view.
-  const hidden = placement.inside && content.width + 2 * pad <= bar.width ? item.hidden : 0;
+  const room = Math.max(bar.width - 2 * pad, 0);
+  let label: SVGElement;
   if (content.node === undefined) {
     const text = place(view, 'text', () =>
       createSvg(env.document, 'text', { class: 'gantt__bar-label' }),
     );
     if (view.wrapper?.hasChildNodes() === true) dropLabel(view);
     if (text.textContent !== content.text) text.textContent = content.text;
-    // At the edge until the end of the bar pushes it out of the view.
-    const held = Math.min(bar.x + hidden + pad, bar.x + bar.width - pad - content.width);
-    const stuck = hidden > 0 && held > bar.x + (bar.width - content.width) / 2;
     setAttrs(text, {
-      x: stuck ? held : placement.x,
+      x: placement.x,
       y: placement.y,
-      'text-anchor': stuck ? 'start' : placement.anchor,
-      'data-stuck': stuck,
+      'text-anchor': placement.anchor,
       // Centres the line on `y` without reading the font metrics.
       dy: '0.35em',
       'data-placement': where,
     });
+    label = text;
   } else {
     // HTML inside SVG needs a foreignObject, and an HTML element in it to hold the node (a bare
     // text node does not render everywhere). Inside, the box is the bar's, which clips what does
@@ -376,23 +384,26 @@ function drawLabel(view: BarView, env: BarEnv, item: BarItem): void {
     ) {
       wrapper.replaceChildren(content.node);
     }
-    const inner = Math.max(bar.width - 2 * pad, 0);
-    // The box starts where the view does, and the stylesheet keeps the node where it was until
-    // it meets that edge, whatever its width.
-    const shift = Math.min(hidden, inner);
-    if (wrapper !== undefined) {
-      setCssVar(wrapper, '--gantt-bar-label-shift', shift > 0 ? px(shift) : undefined);
-    }
     setAttrs(box, {
-      x: placement.inside ? bar.x + pad + shift : placement.x,
+      x: placement.inside ? bar.x + pad : placement.x,
       y: bar.y,
-      width: placement.inside ? inner - shift : Math.ceil(content.width) + 2 * pad,
-      'data-stuck': shift > 0,
+      width: placement.inside ? room : Math.ceil(content.width) + 2 * pad,
       height: bar.height,
       overflow: placement.inside ? null : 'visible',
       'data-placement': where,
     });
+    label = box;
   }
+  // A label inside a bar whose start is out of view (`stickyBarLabels`) is told how far and how
+  // wide its room is: the stylesheet holds it at the edge by its real width, unknown here. It
+  // moves each element by that element's width, so a node that is not one element stays.
+  const hidden =
+    placement.inside && (content.node === undefined || isOneElement(view.wrapper))
+      ? item.hidden
+      : 0;
+  setAttrs(label, { 'data-stuck': hidden > 0 });
+  setCssVar(label, '--gantt-bar-label-shift', hidden > 0 ? px(hidden) : undefined);
+  setCssVar(label, '--gantt-bar-label-room', hidden > 0 ? px(room) : undefined);
   view.shown = content;
 }
 

@@ -98,12 +98,12 @@ function sameList<T>(a: readonly T[], b: readonly T[]): boolean {
  *   passed by `snapshot.now`, in whole data steps (`expectedProgressOf`): drawn under the done
  *   part, so what shows past it is late, and said after the progress in the name of a bar. It is
  *   on the dates of the draft while a task is dragged. A milestone has none.
- * - **Sticky labels** (`display.stickyBarLabels`): a label that fits inside its bar stays at the
- *   start edge of the view while its bar is partly scrolled out there, until the end of the bar
- *   takes it away (`data-stuck`). A text label is moved by its `x`; a custom node keeps its
- *   `foreignObject`, which starts at the edge, and the stylesheet places it
- *   (`--gantt-bar-label-shift`). A label outside its bar, and one wider than its bar, scrolls with
- *   the chart. It follows `snapshot.timeline.scrollLeft`, so no layout is read.
+ * - **Sticky labels** (`display.stickyBarLabels`): a label inside a bar whose start is scrolled
+ *   out of view gets `data-stuck`, `--gantt-bar-label-shift` (how far) and
+ *   `--gantt-bar-label-room`, and the stylesheet holds it at the edge by its own width, until the
+ *   end of the bar takes it away. A label outside its bar, one wider than its bar and a
+ *   milestone's scroll with the chart. It follows `snapshot.timeline.scrollLeft`, so no layout is
+ *   read.
  * - **Labels with a lifetime.** A document fragment from `renderBarLabel` can be shown once (its
  *   children move into the label), and a `DisposableNode` is disposed when its label is hidden,
  *   when the label's inputs change (the new content is made first), when the bar leaves the
@@ -111,10 +111,10 @@ function sameList<T>(a: readonly T[], b: readonly T[]): boolean {
  *   label comes back.
  * - **Cost.** A view keeps its nodes and writes only the attributes that changed. A bar whose
  *   inputs are as before is not touched (a scroll that leaves the same bars in the window
- *   touches nothing); a bar that enters the window gets new nodes, and those of a bar that left
- *   are dropped (nodes are not pooled: a pool was measured at under 0.1 ms per frame and
- *   removed to make room for the disposal contract). No layout is ever read: label widths
- *   are estimated (see {@link BarsLayerOptions.measureText}).
+ *   touches nothing, but for the labels `stickyBarLabels` holds); a bar that enters the window
+ *   gets new nodes, and those of a bar that left are dropped (nodes are not pooled: a pool was
+ *   measured at under 0.1 ms per frame and removed to make room for the disposal contract). No
+ *   layout is ever read: label widths are estimated (see {@link BarsLayerOptions.measureText}).
  *
  * @param options - See {@link BarsLayerOptions}.
  * @returns A new layer, one per chart instance.

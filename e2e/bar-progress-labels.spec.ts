@@ -7,7 +7,8 @@ import { watchPage } from './edit-harness';
  * Expected progress (FR-BAR-7, FR-PROG-4) and sticky bar labels (FR-BAR-8) in real browsers, on
  * the vanilla page of the playground: what only layout and paint can say. Where the expected part
  * ends and that it lies under the done part, and where a label is while the chart scrolls
- * sideways, both the chart's own text and a node of the application, which the stylesheet holds.
+ * sideways, both the chart's own text and a node of the application: the stylesheet holds both,
+ * by the width the browser gives them.
  *
  * The plan is the playground's sample project on 26 March 2026. "Design" (`group-2`) runs from
  * 16 to 27 March, ten working days: 60 % done, 80 % expected.
@@ -237,5 +238,66 @@ test.describe('sticky bar labels', () => {
     await hide(page, 0);
     await expect.poll(() => offCentre(page, NODE)).toBeLessThan(2);
     expect(problems.list).toEqual([]);
+  });
+
+  /** Where the label starts, from the start of its bar: the same while it scrolls with the bar. */
+  const along = async (page: Page, label: string): Promise<number> => {
+    const at = await edges(page, label);
+    return at.left - at.barLeft;
+  };
+
+  test('FR-BAR-8: with a larger font the text meets the edge without a jump', async ({ page }) => {
+    await open(page, { stickyBarLabels: true });
+    // The chart estimates a text for its own font: what holds the label must not rely on that.
+    await page.addStyleTag({ content: '#gantt .gantt { --gantt-font-size: 16px; }' });
+    await expect.poll(() => offCentre(page, TEXT)).toBeLessThan(NEAR);
+    const { width } = await barRect(page);
+    const centred = await along(page, TEXT);
+
+    // Just short of the label, then just past its start.
+    await hide(page, centred - PAD - 2);
+    await expect.poll(async () => Math.abs((await along(page, TEXT)) - centred)).toBeLessThan(NEAR);
+    await hide(page, centred - PAD + 20);
+    await expect
+      .poll(async () => Math.abs((await edges(page, TEXT)).left - PAD))
+      .toBeLessThan(NEAR);
+
+    await hide(page, width - 20);
+    await expect.poll(async () => pastEnd(page, TEXT)).toBeLessThan(NEAR);
+  });
+
+  test('FR-BAR-8: a node that does not fit the bar scrolls with it, without a jump', async ({
+    page,
+  }) => {
+    await open(page, { stickyBarLabels: true });
+    // Of a width the chart cannot know, as a React label: one that overflows, one that truncates.
+    for (const style of ['', 'min-width: 0; overflow: hidden; text-overflow: ellipsis']) {
+      await page.evaluate((css) => {
+        (window as unknown as PageWindow).__ganttPlayground!.gantt()!.setOptions({
+          display: {
+            renderBarLabel: () => {
+              const node = document.createElement('div');
+              node.textContent = 'A label that no bar can hold. '.repeat(6);
+              node.setAttribute('style', css);
+              return { node, dispose: () => undefined };
+            },
+          },
+        });
+      }, style);
+      const NODE = '.gantt__bar-label-content > div';
+      await hide(page, 0);
+      await expect(
+        page.locator(`#gantt .gantt__bar[data-task-id="${TASK}"] ${NODE}`),
+      ).toBeVisible();
+      const before = await along(page, NODE);
+
+      for (const px of [1, 200]) {
+        await hide(page, px);
+        await expect
+          .poll(async () => Math.abs((await edges(page, NODE)).barLeft + px))
+          .toBeLessThan(2);
+        expect(Math.abs((await along(page, NODE)) - before)).toBeLessThan(2);
+      }
+    }
   });
 });

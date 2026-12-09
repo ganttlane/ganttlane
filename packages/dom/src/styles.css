@@ -544,27 +544,23 @@
   }
 
   /*
-   * A custom label held at the start edge of the view (`display.stickyBarLabels`): its box starts
-   * at that edge, and the second spacer keeps the part scrolled out, so the node stays where it
-   * was until it meets the edge, then leaves with the end of the bar, whatever its width.
+   * A label inside a bar whose start is scrolled out of view (`display.stickyBarLabels`) moves
+   * from the middle by as much as the edge of the view has gone past it, and not beyond the end of
+   * the bar. `100%` is the label's own width, so one wider than its bar does not move: the upper
+   * bound is then below zero, and `clamp` takes the lower.
    */
-  .gantt__bar-label[data-stuck] .gantt__bar-label-content {
-    justify-content: flex-end;
-  }
-
-  .gantt__bar-label[data-stuck] .gantt__bar-label-content::before,
-  .gantt__bar-label[data-stuck] .gantt__bar-label-content::after {
-    content: '';
-    flex: 1 1 0;
-  }
-
-  .gantt__bar-label[data-stuck] .gantt__bar-label-content::after {
-    flex-basis: var(--gantt-bar-label-shift, 0);
-  }
-
-  /* The spacers give way, not the label. */
+  text.gantt__bar-label[data-stuck],
   .gantt__bar-label[data-stuck] .gantt__bar-label-content > * {
-    flex-shrink: 0;
+    translate: clamp(
+      0px,
+      var(--gantt-bar-label-shift, 0px) - (var(--gantt-bar-label-room, 0px) - 100%) / 2,
+      (var(--gantt-bar-label-room, 0px) - 100%) / 2
+    );
+  }
+
+  /* So that `100%` of a text is its own box, not the whole drawing. */
+  text.gantt__bar-label[data-stuck] {
+    transform-box: fill-box;
   }
 
   .gantt__bar:is([data-hovered], :hover) {

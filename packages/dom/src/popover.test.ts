@@ -104,6 +104,43 @@ describe('popovers in the renderer', () => {
     chart.renderer.destroy();
   });
 
+  it('FR-BAR-7: while a bar is dragged the tooltip counts on the previewed dates', () => {
+    const core = createGanttCore({
+      tasks: [{ id: 'a', name: 'A', start: '2026-03-02', end: '2026-03-13' }],
+      now: () => '2026-03-04T12:00',
+    });
+    const said: (number | undefined)[] = [];
+    const chart = mount(
+      {
+        expectedProgress: true,
+        tooltip: {
+          delay: 0,
+          render: (context) => {
+            said.push(context.expectedProgress);
+            return 'tip';
+          },
+        },
+      },
+      core,
+    );
+    chart.frames.step();
+    const bar = core.getBarRect('a')!;
+    const at = { pointerId: 1, x: bar.x + bar.width / 2, y: bar.y + bar.height / 2 };
+    const target = { kind: 'task', id: 'a', part: 'body' } as const;
+
+    hover(chart, 'a');
+    // Two days of twelve are over.
+    expect(said.at(-1)).toBeCloseTo(200 / 12);
+
+    core.send({ type: 'down', ...at, time: 0, target });
+    core.send({ type: 'move', ...at, x: at.x + bar.width / 12, time: 100 });
+    chart.frames.step();
+
+    // From the 3rd, one day of twelve is.
+    expect(said.at(-1)).toBeCloseTo(100 / 12);
+    chart.renderer.destroy();
+  });
+
   it('FR-TIP-1: a hovered bar gets its tooltip in the layer, from the core and display options', () => {
     const chart = mount({ tooltip: { delay: 0 } });
     expect(chart.popover()).toBeNull();

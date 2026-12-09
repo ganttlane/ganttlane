@@ -16,24 +16,28 @@ afterEach(() => {
 /** Twelve days, Monday 2 to Friday 13: 20 % done. */
 const TASK: Task = { id: 'a', name: 'A', start: '2026-03-02', end: '2026-03-13', progress: 20 };
 
+type Display = NonNullable<Parameters<typeof createLayerHarness>[1]>;
+
 interface Setup {
   readonly core: GanttCore;
   /** Draws the core's current snapshot. */
   draw(): void;
   /** Moves the clock, as the minute timer does. */
   tick(now: string): void;
-  setDisplay(display: { expectedProgress: boolean }): void;
+  setDisplay(display: Display): void;
   bar(id?: string): SVGGElement;
   /** The expected part of a bar, if it has one. */
   expected(id?: string): SVGRectElement | null;
   /** The px of a day boundary from the start of a bar. */
   to(time: number, id?: string): number;
+  /** How many bars of the chart have an expected part. */
+  count(): number;
 }
 
 function setup(
   options: Partial<GanttCoreOptions> = {},
   now = '2026-03-04T15:00',
-  display = { expectedProgress: true },
+  display: Display = { expectedProgress: true },
 ): Setup {
   let clock = now;
   const core = createGanttCore({
@@ -70,6 +74,7 @@ function setup(
     },
     bar,
     expected: (id = 'a') => bar(id).querySelector<SVGRectElement>('.gantt__bar-expected'),
+    count: () => harness.root.querySelectorAll('.gantt__bar-expected').length,
     to(time, id = 'a') {
       const snapshot = core.getSnapshot();
       return (
@@ -164,6 +169,8 @@ describe('bars layer: expected progress (FR-BAR-7, FR-PROG-4)', () => {
     expect(widthOf(chart.expected('parent'))).toBe(chart.to(march(4), 'parent'));
     expect(chart.bar('gate').querySelector('.gantt__bar-expected')).toBeNull();
     expect(chart.bar('gate').querySelector('.gantt__bar-milestone')).not.toBeNull();
+    // The parent and "a": nothing for the milestone or for "later", which has no dates.
+    expect(chart.count()).toBe(2);
   });
 
   it('FR-BAR-7: a task that becomes a milestone loses it with its done part', () => {
@@ -194,7 +201,7 @@ describe('bars layer: expected progress (FR-BAR-7, FR-PROG-4)', () => {
   });
 
   it('FR-BAR-7: it is off by default and goes when it is turned off', () => {
-    const off = setup({}, '2026-03-04T15:00', { expectedProgress: false });
+    const off = setup({}, '2026-03-04T15:00', {});
     expect(off.expected()).toBeNull();
 
     off.setDisplay({ expectedProgress: true });
@@ -204,7 +211,7 @@ describe('bars layer: expected progress (FR-BAR-7, FR-PROG-4)', () => {
     expect(off.expected()).toBeNull();
   });
 
-  it('FR-BAR-7: follows the previewed dates while the bar is dragged', () => {
+  it('FR-BAR-7: a bar dragged past "now" loses the part until the drag ends', () => {
     const chart = setup();
     const geometry = chart.core.getBarRect('a')!;
     const x = geometry.x + geometry.width / 2;
@@ -223,5 +230,18 @@ describe('bars layer: expected progress (FR-BAR-7, FR-PROG-4)', () => {
     chart.core.send({ type: 'cancel', pointerId: 1 });
     chart.draw();
     expect(chart.expected()).not.toBeNull();
+  });
+
+  it('FR-BAR-7: the part of a long task grows by the day, also at the same whole percent', () => {
+    // 61 and 62 days of 730: both are said as 8 %.
+    const chart = setup(
+      { tasks: [{ id: 'a', name: 'A', start: '2026-01-01', end: '2027-12-31' }] },
+      '2026-03-03T12:00',
+    );
+    const before = widthOf(chart.expected());
+
+    chart.tick('2026-03-04T12:00');
+
+    expect(widthOf(chart.expected())).toBeGreaterThan(before);
   });
 });

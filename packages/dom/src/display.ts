@@ -146,10 +146,11 @@ export interface DisplayOptions<TData = unknown> {
   /** Largest corner radius of link routes, in px. Default `5`. */
   readonly linkCurveRadius?: number | undefined;
   /**
-   * Bar labels that stay in view while scrolling sideways. Default `false`. A label that fits
-   * inside its bar is held at the start edge of the view while the bar is partly scrolled out
-   * there, until the end of the bar takes it away. A label outside its bar, and one wider than
-   * its bar, scrolls with the chart.
+   * Bar labels that stay in view while scrolling sideways. Default `false`. A label inside its bar
+   * is held at the start edge of the view while the bar is partly scrolled out there, until the
+   * end of the bar takes it away. A label outside its bar, one wider than its bar and a
+   * milestone's scroll with the chart, as does a custom label that is not one element. The
+   * stylesheet does the holding.
    */
   readonly stickyBarLabels?: boolean | undefined;
   /**

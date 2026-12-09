@@ -925,11 +925,9 @@ default. The popovers (`tooltip`, `linkMenu`, `highlightTooltip`) and the list `
   parsed. A node is used as it is. For `'auto'` placement a plain node counts with the width of its
   text; a `DisposableNode` has an unknown width and goes inside the bar. Choose `'inside'` or
   `'outside'` when you need one of them. In React use the prop `renderBarLabel`.
-- With `stickyBarLabels`, only a label that fits inside its bar is held at the edge: one outside
-  its bar, one wider than its bar (`barLabel: 'inside'`) and a milestone's scroll with the chart.
-  The chart does not know the width of a React label or a `DisposableNode`: when one can be wider
-  than its bar, give it `width: 100%` with `overflow: hidden` and `text-overflow: ellipsis`, so
-  that it stays in the part of the bar in view.
+- With `stickyBarLabels`, a label inside its bar is held at the edge of the view; one outside its
+  bar, one wider than its bar and a milestone's scroll with the chart. A custom label is held when it
+  is one element (a React label is one).
 - `expectedProgress` is the share of the task's time that has passed by `now`, in working or calendar
   time (`durationMode`) and in whole steps of `scheduling.granularity`: with day data, today counts
   once it is over. Parents have it too; milestones, placeholders and tasks without dates do not. The

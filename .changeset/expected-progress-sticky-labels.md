@@ -13,6 +13,7 @@ Expected progress and sticky bar labels. Both are off by default; turning one on
   `context.expectedProgress`, the new string is `strings.expectedProgress`, and
   `--gantt-bar-expected-color` colours it.
 - `display.stickyBarLabels` keeps a label inside its bar in view while the bar scrolls out at the
-  start of the chart.
+  start of the chart. The stylesheet does the holding: a sheet that replaces `styles.css` copies
+  its rules that name `data-stuck`.
 - `fromFrappeGanttOptions` maps `show_expected_progress` and `auto_move_label` to the two options,
   instead of reporting them as unsupported.
