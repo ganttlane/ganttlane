@@ -1438,8 +1438,14 @@ describe("propagate: 'push-forward'", () => {
     );
     // Only the end is broken: the start stays.
     expect(run(context, endOn('a', '2026-03-08'))[1]).toBe('b 2026-03-03..2026-03-08 (link a)');
-    // Both are broken: each edge moves on its own.
-    expect(run(context, move('a', '2026-03-05'))[1]).toBe('b 2026-03-05..2026-03-07 (link a)');
+    // Both are broken, by different amounts: each edge moves on its own.
+    const longer = {
+      kind: 'reschedule',
+      id: 'a',
+      start: at('2026-03-04'),
+      endExclusive: at('2026-03-09'),
+    } as const;
+    expect(run(context, longer)[1]).toBe('b 2026-03-04..2026-03-08 (link a)');
     // Only the start is broken: the end stays and the bar gets shorter.
     expect(run(context, startAt('2026-03-04'))).toEqual([
       'a 2026-03-04..2026-03-04 (direct)',
@@ -1564,6 +1570,116 @@ describe("propagate: 'push-forward'", () => {
     );
     expect(run(context, move('a', '2026-03-16'))).toEqual(['a 2026-03-16..2026-03-18 (direct)']);
     expect(run(context, move('b', '2026-02-23'))).toEqual(['b 2026-02-23..2026-02-24 (direct)']);
+  });
+
+  it.each([
+    ['FS', 0],
+    ['FF', 4],
+  ] as const)(
+    'FR-SCH-1: an edit toward an %s link does not move a bar later that holds on a day off',
+    (type, lag) => {
+      // B starts on Saturday the 7th, as early as the link from A allows.
+      const context = contextOf(
+        [
+          { id: 'a', name: 'A', start: '2026-03-02', end: '2026-03-06' },
+          { id: 'b', name: 'B', start: '2026-03-07', end: '2026-03-10' },
+        ],
+        push({ links: [{ source: 'a', target: 'b', type, lag }] }),
+      );
+      expect(run(context, move('b', '2026-03-06'))).toEqual([]);
+      if (type === 'FS') {
+        expect(run(context, { kind: 'resize-start', id: 'b', start: at('2026-03-06') })).toEqual(
+          [],
+        );
+      }
+    },
+  );
+
+  it('FR-SCH-1: a working-time overlap holds a bar on a day off where it is', () => {
+    // B starts on Saturday the 7th; A ends after Monday the 9th, so the derived overlap is as
+    // wide in working time as one reached from Monday.
+    const context = contextOf(
+      [
+        { id: 'a', name: 'A', start: '2026-03-04', end: '2026-03-08' },
+        { id: 'b', name: 'B', type: 'milestone', start: '2026-03-07', durationMode: 'working' },
+      ],
+      push({ links: [{ source: 'a', target: 'b' }] }),
+    );
+    expect(run(context, move('b', '2026-03-06'))).toEqual([]);
+  });
+
+  it('FR-SCH-1: a working bar held by its end stays on the day off it starts on', () => {
+    // One working day from Saturday the 7th ends with Monday the 9th, as A does.
+    const context = contextOf(
+      [
+        { id: 'a', name: 'A', start: '2026-03-02', end: '2026-03-09' },
+        { id: 'b', name: 'B', start: '2026-03-07', duration: 1, durationMode: 'working' },
+      ],
+      push({ links: [{ source: 'a', target: 'b', type: 'FF' }] }),
+    );
+    expect(run(context, move('b', '2026-03-06'))).toEqual([]);
+  });
+
+  it('FR-SCH-1: a reschedule that keeps one edge is held at the other only', () => {
+    const context = contextOf(
+      [B, { id: 'x', name: 'X', start: '2026-03-16', end: '2026-03-19' }],
+      push({ links: [{ source: 'x', target: 'b', lag: 0 }] }),
+    );
+    // The start does not move, so the link broken in the data stays.
+    const longer = {
+      kind: 'reschedule',
+      id: 'b',
+      start: at('2026-03-09'),
+      endExclusive: at('2026-03-13'),
+    } as const;
+    expect(run(context, longer)).toEqual(['b 2026-03-09..2026-03-12 (direct)']);
+  });
+
+  it('FR-SCH-1, FR-SNAP-7: a held-back timed length stays exact from a midnight start', () => {
+    const context = contextOf(
+      [
+        { id: 'a', name: 'A', start: '2026-03-02', end: '2026-03-03' },
+        {
+          id: 'b',
+          name: 'B',
+          start: '2026-03-09',
+          end: '2026-03-10',
+          durationMode: 'working',
+        },
+      ],
+      push({
+        model: { granularity: '1h' },
+        links: [{ source: 'a', target: 'b', lag: 0 }],
+        options: { keepDayPrecision: false },
+      }),
+    );
+    // 26 hours asked for, before A ends: they follow A, still 26 hours.
+    const asked = {
+      kind: 'reschedule',
+      id: 'b',
+      start: at('2026-03-02T10:00'),
+      endExclusive: at('2026-03-03T12:00'),
+    } as const;
+    expect(run(context, asked)).toEqual(['b 2026-03-04T00:00..2026-03-05T02:00 (direct)']);
+  });
+
+  it('FR-SCH-1: an edit that leaves the linked edge in place pushes nothing', () => {
+    // The SS link with a lag of 7 days is broken in the data.
+    const context = contextOf(
+      [A, { id: 'b', name: 'B', start: '2026-03-03', end: '2026-03-04' }],
+      push({ links: [{ source: 'a', target: 'b', type: 'SS', lag: 7 }] }),
+    );
+    expect(run(context, endOn('a', '2026-03-03'))).toEqual(['a 2026-03-02..2026-03-03 (direct)']);
+    // Moving the start of A does hang on it.
+    expect(run(context, move('a', '2026-03-03'))[1]).toBe('b 2026-03-10..2026-03-11 (link a)');
+  });
+
+  it('FR-SCH-1: a policy that is none of the three moves no linked task', () => {
+    const context = contextOf([A, B], {
+      links: [{ source: 'a', target: 'b' }],
+      options: { propagation: 'pull' as never },
+    });
+    expect(run(context, move('a', '2026-03-16'))).toHaveLength(1);
   });
 
   const P: Task = { id: 'p', name: 'P', start: '2026-03-09', end: '2026-03-13' };

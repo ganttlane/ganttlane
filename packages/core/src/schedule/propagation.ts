@@ -258,21 +258,24 @@ export type PropagationCommand =
  * the gap from the source's edge to the target's edge, in the target's `durationMode`, is at
  * least `Link.lag`, or `min(lag, 0)` for a lag derived from the data. A bar only ever moves
  * **later** on account of a link:
- * - A task the edit has not moved is pushed only when it breaks a link from a changed task; it
- *   then goes where all its links hold, those from unchanged tasks too. A task moved by its
- *   parent (placed as above) must hold all its links.
+ * - A task the edit has not moved is pushed only when a short link hangs on a predecessor's edge
+ *   that the edit moved; it then goes where all its links hold, those from unchanged tasks too. A
+ *   task moved by its parent (placed as above) must hold all its links.
  * - It moves as a whole, keeping its length, to the latest start its broken links need. When
  *   links hold **both** its edges (a link from a changed task, or a broken one, to its start and
  *   another to its end), each broken edge moves on its own instead and the bar gets longer or
  *   shorter, unless it is a milestone or `fixedDuration`, or less than one step would be left.
  * - The bound is aligned **up** to the task's step. A start chosen this way leaves non-working
- *   days with `skipNonWorkingDays.move` (in working mode it always does); an end that moves alone
- *   is not rolled forward.
+ *   days with `skipNonWorkingDays.move` (in working mode it always does), keeping its time of day,
+ *   but is not carried past where the task starts now when its links hold there. An end that moves
+ *   alone is not rolled forward.
  * - The **edited task** is held to its own incoming links: a move or reschedule that puts it too
- *   early shifts the whole bar later, a resize stops the dragged edge at the bound (and is a
- *   no-op when that would leave less than one step). A link it already broke in the data is
- *   mended by the first edit of the edge it holds, even one that drags it earlier.
- * - `via` is the predecessor of the bound that placed the task.
+ *   early shifts the whole bar later, a resize (or a reschedule that keeps the other edge) stops
+ *   the dragged edge at the bound, and is a no-op when that would leave less than one step. A link
+ *   it already broke in the data is mended by the first edit of the edge it holds, even one that
+ *   drags it earlier.
+ * - `via` is the predecessor of the bound that placed the task, which need not be one that the
+ *   edit moved.
  * What it cannot mend stays a `'link-violated'` conflict: into a `locked` task or one that is not
  * reached, on a cycle, and into the edge that a resize does not drag.
  *
@@ -317,12 +320,13 @@ export function propagate(command: PropagationCommand, context: PropagationConte
   let next = directBounds(command, task, settings, options);
   if (next === undefined || sameBounds(next, task.span)) return emptyChangeSet(reason);
 
+  const push = options.propagation === 'push-forward';
   const scope: Scope = {
     tasks: model.tasks,
     taskById: model.taskById,
     hierarchy,
     graph,
-    links: options.propagation !== 'none',
+    links: push || (options.propagation ?? 'preserve-lag') === 'preserve-lag',
     moveChildren: options.moveChildren ?? 'all',
   };
   const { order, ignored } = passOrder(scope, task.index);
@@ -331,7 +335,7 @@ export function propagate(command: PropagationCommand, context: PropagationConte
     settings,
     ignored,
     moved: [],
-    push: options.propagation === 'push-forward',
+    push,
     skip: options.skipNonWorkingDays?.move ?? true,
   };
   if (pass.push) {
@@ -428,7 +432,7 @@ interface Demand {
   readonly end: Pin | undefined;
   /** Whether a broken link, or one from a changed task, holds each of the two edges. */
   readonly both: boolean;
-  /** Whether a link from a changed task is broken. */
+  /** Whether a broken link hangs on a source edge that moved. */
   readonly fresh: boolean;
 }
 
@@ -712,7 +716,7 @@ function pushed(pass: Pass, task: Dated, at: Bounds): Placement | undefined {
   const demand = linkDemand(pass, task, at, step);
   const { start, end } = demand;
   const pin = start ?? end;
-  // A task the edit has not moved is pushed only on account of a predecessor that changed.
+  // A task the edit has not moved is pushed only for a link on an edge that the edit moved.
   if (pin === undefined || (!demand.fresh && sameBounds(at, task.span))) return undefined;
   if (demand.both && !isRigid(task)) {
     // Bound on both edges: each broken one moves on its own.
@@ -752,10 +756,15 @@ function linkDemand(pass: Pass, task: Dated, at: Bounds, step: Granularity): Dem
     else holdsEnd = true;
     const least = broken ? shift(settings, from, required, lag.mode) : undefined;
     if (least === undefined) continue;
-    const edge = chosen(pass, task, alignCeil(least, step), anchors.target);
+    let edge = chosen(pass, task, alignCeil(least, step), anchors.target);
+    // A shifted time need not be the earliest that holds: across days off several do.
+    const here = anchorTime(task.span, anchors.target);
+    if (edge > here && shortGap(from, here, required, lag.mode, settings) === undefined) {
+      edge = here;
+    }
     if (anchors.target === 'start') start = further(true, start, edge, 'link', link.source);
     else end = further(true, end, edge, 'link', link.source);
-    fresh ||= moved !== undefined;
+    fresh ||= from !== anchorTime(source.span, anchors.source);
   }
   return { start, end, both: holdsStart && holdsEnd, fresh };
 }
@@ -792,14 +801,21 @@ function shiftLater(
     const settled = chosen(pass, task, start, 'start');
     // A start moved off a day off takes the end with it.
     bounds = settled === start ? { start, endExclusive: endAt } : startingAt(settled);
+    // Not past where the task starts now, when the bar reaches both bounds from there.
+    const here = task.span.start;
+    if (bounds !== undefined && bounds.start > here && (startAt ?? here) <= here) {
+      const kept = startingAt(here);
+      if (kept !== undefined && kept.endExclusive >= endAt) bounds = kept;
+    }
   }
   return bounds === undefined ? undefined : { bounds, byEnd };
 }
 
 /**
  * `'push-forward'`: the edited task's new bounds held back to what its incoming links allow. A
- * move and a reschedule shift the whole bar later; a resize stops only the dragged edge, and is a
- * no-op when that would leave less than one step. `free`: day tasks may leave midnight.
+ * move shifts the whole bar later; a resize stops only the dragged edge, and is a no-op when that
+ * would leave less than one step. A reschedule that keeps one edge is a resize of the other.
+ * `free`: day tasks may leave midnight.
  */
 function heldBack(
   pass: Pass,
@@ -812,18 +828,25 @@ function heldBack(
   const { granularity } = pass.settings;
   const step = converts ? granularity : stepOf(task, granularity);
   const demand = linkDemand(pass, task, next, step);
-  const startAt = command.kind === 'resize-end' ? undefined : demand.start?.time;
-  const endAt = command.kind === 'resize-start' ? undefined : demand.end?.time;
+  let { kind } = command;
+  if (kind === 'reschedule' && !isRigid(task)) {
+    if (next.start === task.span.start) kind = 'resize-end';
+    else if (next.endExclusive === task.span.endExclusive) kind = 'resize-start';
+  }
+  const startAt = kind === 'resize-end' ? undefined : demand.start?.time;
+  const endAt = kind === 'resize-start' ? undefined : demand.end?.time;
   if (startAt === undefined && endAt === undefined) return next;
   const precisionOf = (...edges: readonly number[]): DatePrecision =>
     converts && edges.some((edge) => edge % DAY !== 0) ? 'time' : task.precision;
   let bounds: Bounds | undefined;
-  if (command.kind === 'move' || command.kind === 'reschedule') {
-    const precision = startAt === undefined ? next.precision : precisionOf(startAt);
-    bounds = shiftLater(pass, task, next, startAt, endAt, precision)?.bounds;
-  } else {
+  if (kind === 'resize-start' || kind === 'resize-end') {
     bounds = { start: startAt ?? next.start, endExclusive: endAt ?? next.endExclusive };
     if (bounds.endExclusive - bounds.start < step.ms) return undefined;
+  } else {
+    // A timed length stays timed, also from a midnight start.
+    const timed = next.precision === 'time' || startAt === undefined;
+    const precision = timed ? next.precision : precisionOf(startAt);
+    bounds = shiftLater(pass, task, next, startAt, endAt, precision)?.bounds;
   }
   if (bounds === undefined) return undefined;
   return { ...bounds, precision: precisionOf(bounds.start, bounds.endExclusive) };

@@ -102,7 +102,9 @@ const optionsSpec = fc.record({
 type TaskSpec = typeof taskSpec extends fc.Arbitrary<infer T> ? T : never;
 type LinkSpec = typeof linkSpec extends fc.Arbitrary<infer T> ? T : never;
 type CommandSpec = typeof commandSpec extends fc.Arbitrary<infer T> ? T : never;
-type OptionsSpec = typeof optionsSpec extends fc.Arbitrary<infer T> ? T : never;
+type OptionsSpec = (typeof optionsSpec extends fc.Arbitrary<infer T> ? T : never) & {
+  keepDayPrecision?: boolean;
+};
 
 interface Shape {
   /** Parents before children and links forward only: the pass's graph is acyclic. */
@@ -194,6 +196,7 @@ function contextOf(
       propagation: options.propagation,
       moveChildren: options.moveChildren,
       skipNonWorkingDays: { move: options.skipMove, resize: options.skipResize },
+      keepDayPrecision: options.keepDayPrecision ?? true,
     },
   };
 }
@@ -409,7 +412,11 @@ const pushing = fc.record({
   tasks: fc.array(taskSpec, { minLength: 2, maxLength: 8 }),
   links: fc.array(linkSpec, { minLength: 3, maxLength: 16 }),
   command: commandSpec,
-  options: optionsSpec.map((spec) => ({ ...spec, propagation: 'push-forward' as const })),
+  options: fc.tuple(optionsSpec, fc.boolean()).map(([spec, keepDayPrecision]) => ({
+    ...spec,
+    propagation: 'push-forward' as const,
+    keepDayPrecision,
+  })),
 });
 
 /** The same on whole days only, where every bound that `'push-forward'` picks is exact. */
@@ -427,6 +434,18 @@ function broken(
   const to = anchorTime(target as TaskPatch, anchors.target);
   const required = link.lag.derived ? Math.min(link.lag.ms, 0) : link.lag.ms;
   return measureLag(from, to, link.lag.mode, context.model.options) < required;
+}
+
+/** Whether the edit moved the end of the source that a link hangs on. */
+function anchorMoved(
+  context: PropagationContext,
+  link: { readonly source: TaskId; readonly type: LinkType },
+  changed: Map<TaskId, TaskPatch>,
+): boolean {
+  const after = changed.get(link.source);
+  const edge = linkAnchors(link.type).source;
+  const before = context.model.taskById.get(link.source)!.span;
+  return after !== undefined && anchorTime(after, edge) !== anchorTime(before!, edge);
 }
 
 /** Whether the pass could move a task on account of its parent. */
@@ -451,7 +470,7 @@ describe('propagate properties: push-forward', () => {
           if (conflict.type !== 'link-violated') continue;
           const link = context.graph.links.find((record) => record.id === conflict.linkId)!;
           // Untouched by this edit, or a task that never moves.
-          if (!after.has(link.source) && !after.has(link.target)) continue;
+          if (!anchorMoved(context, link, after) && !after.has(link.target)) continue;
           if (context.model.taskById.get(link.target)!.task.locked === true) continue;
           // Left: the edge of the edited task that a resize does not drag.
           expect(link.target).toBe(edit.id);
@@ -526,7 +545,7 @@ describe('propagate properties: push-forward', () => {
           if (parentMoved(context, after, change.id)) continue;
           const cause = context.graph
             .predecessorsOf(change.id)
-            .filter((link) => after.has(link.source))
+            .filter((link) => anchorMoved(context, link, after))
             .some((link) => broken(context, link, after.get(link.source)!, change.before));
           expect(cause).toBe(true);
         }
@@ -570,6 +589,35 @@ describe('propagate properties: push-forward', () => {
         }
       }),
       { numRuns: 800 },
+    );
+  });
+
+  it('FR-SCH-1: holding the edited task back carries no edge past where it was or was asked', () => {
+    fc.assert(
+      fc.property(pushing, ({ granularity, tasks, links, command, options }) => {
+        const context = contextOf(tasks, links, options, { ...acyclic, granularity });
+        const edit = commandOf(context, command);
+        const task = context.model.taskById.get(edit.id)!;
+        const holds = context.graph
+          .predecessorsOf(edit.id)
+          .every(
+            (link) =>
+              !broken(context, link, context.model.taskById.get(link.source)!.span!, task.span!),
+          );
+        const held = propagate(edit, context).changes[0];
+        if (!holds || held === undefined) return;
+        const alone = propagate(edit, {
+          ...context,
+          options: { ...context.options, propagation: 'none' },
+        }).changes[0];
+        const asked = alone?.after ?? held.before;
+        const { start, endExclusive } = held.before;
+        expect(held.after.start).toBeLessThanOrEqual(Math.max(start, asked.start));
+        expect(held.after.endExclusive).toBeLessThanOrEqual(
+          Math.max(endExclusive, asked.endExclusive),
+        );
+      }),
+      { numRuns: 1500 },
     );
   });
 

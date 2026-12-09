@@ -115,15 +115,33 @@ describe("createGanttCore with scheduling.propagation 'push-forward' (FR-SCH-1)"
   });
 
   it('FR-SCH-1: loading data, adding a link and replacing the tasks move nothing', async () => {
-    const gantt = chart({ links: [] });
-    // B before A: the new link is broken as it stands.
-    await gantt.updateTask('b', { start: '2026-02-23', end: '2026-02-24' });
-    expect(await gantt.addLink({ source: 'a', target: 'b', lag: 0 })).toMatchObject({
-      status: 'created',
-    });
+    // B before A: the link is broken as the data is loaded.
+    const early = TASKS.map((task) =>
+      task.id === 'b' ? { ...task, start: '2026-02-23', end: '2026-02-24' } : { ...task },
+    );
+    const lagged = [{ source: 'a', target: 'b', lag: 0 }];
+    const gantt = chart({ tasks: early, links: lagged });
     expect(span(gantt, 'b')).toBe('2026-02-23/2026-02-24');
-    gantt.setTasks(TASKS.map((task) => ({ ...task })));
-    expect(span(gantt, 'b')).toBe('2026-03-09/2026-03-10');
+    gantt.setTasks(early.map((task) => ({ ...task })));
+    expect(span(gantt, 'b')).toBe('2026-02-23/2026-02-24');
+
+    const other = chart({ tasks: early, links: [] });
+    expect(await other.addLink(lagged[0]!)).toMatchObject({ status: 'created' });
+    expect(span(other, 'b')).toBe('2026-02-23/2026-02-24');
+  });
+
+  it('FR-SCH-1, FR-EVT-2: what a before-hook answers is committed without another push', async () => {
+    const gantt = chart({
+      onBeforeTaskChange: ({ changeSet }) => ({
+        ...changeSet,
+        changes: changeSet.changes.filter((change) => change.cause === 'direct'),
+      }),
+    });
+    await gantt.updateTask('a', { end: '2026-03-13' });
+    expect([span(gantt, 'a'), span(gantt, 'b')]).toEqual([
+      '2026-03-02/2026-03-13',
+      '2026-03-09/2026-03-10',
+    ]);
   });
 
   it('FR-SCH-1: switching the policy applies to the next edit', async () => {
