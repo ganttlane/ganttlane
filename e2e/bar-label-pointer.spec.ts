@@ -15,6 +15,8 @@ import { watchPage } from './edit-harness';
 const TASK = 'group-2';
 /** The margins of a label inside its bar. */
 const PADS = 10;
+/** The resize zone of a bar, which the toggle of a group stands past. */
+const ZONE = 8;
 
 interface PageWindow {
   __ganttPlayground?: {
@@ -129,7 +131,7 @@ const misplaced = (
   content: string,
 ): Promise<{ wrong: string[]; inside: number; outside: number }> =>
   page.evaluate(
-    ({ root: chart, content: selector, pads }) => {
+    ({ root: chart, content: selector, pads, zone }) => {
       const wrong: string[] = [];
       const counts = { inside: 0, outside: 0 };
       for (const bar of document.querySelectorAll(`${chart} .gantt__bar`)) {
@@ -137,14 +139,10 @@ const misplaced = (
         const label = bar.querySelector('.gantt__bar-label');
         const node = label?.querySelector(selector);
         if (!track || !label || !node) continue;
-        // A toggle inside the bar (a group) takes the start of it: the label has what is left.
-        const hit = bar.querySelector('.gantt__toggle[data-placement="inside"] .gantt__toggle-hit');
-        const taken =
-          hit === null
-            ? 0
-            : Number(hit.getAttribute('x')) +
-              Number(hit.getAttribute('width')) -
-              Number(track.getAttribute('x'));
+        // A toggle inside the bar (a group) takes the start of it, past the resize zone, wherever
+        // it is held while the start is scrolled out: the label has the rest.
+        const toggle = bar.querySelector('.gantt__toggle[data-placement="inside"]');
+        const taken = toggle === null ? 0 : zone + 22;
         const room = Number(track.getAttribute('width')) - taken;
         const width = (node as HTMLElement).offsetWidth;
         const where = label.getAttribute('data-placement') as 'inside' | 'outside';
@@ -156,7 +154,7 @@ const misplaced = (
       }
       return { wrong, ...counts };
     },
-    { root, content, pads: PADS },
+    { root, content, pads: PADS, zone: ZONE },
   );
 
 /** How many writes the labels of a chart get in a quarter of a second at rest. */
