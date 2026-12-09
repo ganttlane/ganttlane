@@ -492,7 +492,7 @@ test('NFR-DX-1: the migration guide is generated from MIGRATION.md', async ({ pa
   ).toBeAttached();
 });
 
-test('NFR-DX-1: the API reference has a page per package, grouped in the sidebar', async ({
+test('NFR-DX-1: the API reference has a page per package, listed in the sidebar', async ({
   page,
 }) => {
   await page.goto('api/');
@@ -505,7 +505,7 @@ test('NFR-DX-1: the API reference has a page per package, grouped in the sidebar
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('createGantt');
   await expect(page.locator('main pre', { hasText: "from '@ganttlane/dom'" })).toBeVisible();
-  // The package groups, the overview first, and the page being read is the current one.
+  // The modules, the overview first, and the page being read is the current one.
   const sidebar = page.getByRole('navigation', { name: 'Main' });
   for (const group of [
     '@ganttlane/core',

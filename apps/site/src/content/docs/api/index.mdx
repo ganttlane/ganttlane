@@ -90,9 +90,11 @@ page where the type is defined, which is the core's.
 
 ## How to read a page
 
-- **Pages are by kind.** In a package's sidebar group the pages are listed under Functions,
-  Interfaces, Type Aliases and Variables. A type that is an object shape, such as an options or a
-  payload type, is an interface or a type alias; a React component is a variable.
+- **Exports are listed by kind.** The sidebar lists the entry points. The page of one lists what
+  it defines under Functions, Interfaces, Type Aliases and Variables, and what it re-exports under
+  References. Each export has one page, in the entry that defines it; search finds it by name. A
+  type that is an object shape, such as an options or a payload type, is an interface or a type
+  alias; a React component is a variable.
 - **Type parameters.** `TData` is the type of `task.data`. It flows from the options to every
   handler and result, so a chart made with `createGantt<MyData>(...)` hands you `MyData` back.
 - **Defaults** are in the description of a field (for example "Default `'today'`"); the
