@@ -248,9 +248,16 @@ An edit of one task (a drag, `updateTask`) is turned into a `ChangeSet` by `prop
 pinned child, is moved so that its links keep their lag; with `'none'` no link moves anything, and
 they show their conflicts instead. `'none'` is about **links** only: children still follow their
 parent under the default `hierarchy.moveChildren: 'all'`, so a chart where only the edited task
-should move also needs `hierarchy: { moveChildren: 'none' }`. `'push-forward'` is planned and
-reported as `unsupported-option`; it behaves as `'preserve-lag'` meanwhile. A `locked` task, and a task without a
+should move also needs `hierarchy: { moveChildren: 'none' }`. A `locked` task, and a task without a
 bar, stop propagation.
+
+With `'push-forward'` a link is only a minimum, the one a `link-violated` conflict checks (its
+`lag`, or no more overlap than the data had). A task moves only when an edit would leave a link
+short, only later and only that far; a predecessor that moves earlier pulls nothing back. The edited
+task is held back by its own links, `updateTask` included. A task held at both edges (`SS` and `FF`)
+stretches, unless it is a milestone or `fixedDuration`; a start picked this way leaves days off
+(`scheduling.skipNonWorkingDays.move`). Loading data and adding a link move nothing. The full rule is
+in the [propagation guide](https://ganttlane.github.io/ganttlane/guides/concepts/propagation-and-conflicts/#push-forward).
 
 The result is deterministic: each task changes at most once, in topological order. After the
 change the plan is checked for **conflicts**, attached to the `ChangeSet` and to the records:
@@ -516,7 +523,7 @@ and linked, and `nudge` changes its edges. With `strict` the scale stops before 
 | `calendar.workingDays`          | `DateInput[]`                                                       | none                                            | Days that work whatever the other rules say                                                                                                   |
 | `calendar.isWorkingDay`         | `(day: CalendarDay) => boolean \| undefined`                        | none                                            | A pure custom rule; `undefined` defers to `weekends`                                                                                          |
 | `scheduling.durationMode`       | `'calendar'` \| `'working'`                                         | `'calendar'`                                    | Default for tasks and lags                                                                                                                    |
-| `scheduling.propagation`        | `'preserve-lag'` \| `'none'`                                        | `'preserve-lag'`                                | How an edit spreads along links (`'push-forward'` is planned). Children are `hierarchy.moveChildren`'s, not this option's                     |
+| `scheduling.propagation`        | `'preserve-lag'` \| `'push-forward'` \| `'none'`                    | `'preserve-lag'`                                | How an edit spreads along links. Children are `hierarchy.moveChildren`'s, not this option's                                                   |
 | `scheduling.defaultLinkType`    | `'FS'` \| `'SS'` \| `'FF'` \| `'SF'`                                | `'FS'`                                          | Type of a link that names none                                                                                                                |
 | `scheduling.granularity`        | duration that divides 24 h, or `'1d'`                               | `'1d'`                                          | The data step, see [above](#granularity-and-alignment)                                                                                        |
 | `scheduling.alignInput`         | `'expand'` \| `'nearest'` \| `'reject'`                             | `'expand'`                                      | What to do with misaligned input                                                                                                              |
@@ -932,7 +939,7 @@ so it runs in a worker as it is.
 ## Size
 
 Minified and gzipped, with its dependencies (`@internationalized/date`, `valibot`), the production
-build is about 63 kB for the whole entry and about 59 kB for an application that imports only
+build is about 63 kB for the whole entry and about 60 kB for an application that imports only
 `createGanttCore`; the development build adds about 5 kB. The entry points `@ganttlane/core/schema` and `@ganttlane/core/migrate` are about 2 kB and 3 kB on their own. `pnpm size` measures the current numbers
 against the budgets, and `pnpm size:report` breaks a build down by module and
 dependency. `pnpm bench` measures the performance numbers.
@@ -952,8 +959,7 @@ Limits you should know about today:
   planned for later.
 - **A task may span at most 10 years** (`too-long`).
 - **Rows have one height**, and a row holds one task.
-- `scheduling.propagation: 'push-forward'` is reported as `unsupported-option` and behaves as
-  `'preserve-lag'`; `direction: 'rtl'` is stored but not mirrored.
+- `direction: 'rtl'` is stored but not mirrored.
 - Unknown option keys are ignored; only the development build warns about a top-level one, and keys
   inside a group are not looked at.
 - `fromFrappeGanttOptions` converts options, not tasks or event handlers, and does not know the
@@ -962,8 +968,7 @@ Limits you should know about today:
 The [API reference](https://ganttlane.github.io/ganttlane/api/) is generated from the TSDoc of the
 sources and is on the documentation site.
 
-Planned for 1.0: `push-forward` propagation, week-start and weekend
-defaults from the locale, RTL. Later: zoned dates, working hours, baselines, critical path, rollup
+Planned for 1.0: week-start and weekend defaults from the locale, RTL. Later: zoned dates, working hours, baselines, critical path, rollup
 of parent dates.
 
 ## License

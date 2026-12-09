@@ -14,8 +14,10 @@ propagation at all.
 
 - A drag or an `updateTask` call becomes new dates for one task. Propagation then moves the tasks
   linked to it, and the children pinned to it. The result is one [`ChangeSet`](../change-sets-and-hooks/).
-- A link is **rigid**: it keeps its lag, in both directions in time. Move the predecessor later or
-  earlier and the successor follows.
+- By default a link is **rigid**: it keeps its lag, in both directions in time. Move the
+  predecessor later or earlier and the successor follows. With
+  `scheduling.propagation: 'push-forward'` a link is only a minimum, see
+  [Push forward](#push-forward).
 - Propagation never refuses an edit. If the result breaks a rule (a bar on a day off, a child
   outside its parent, a link whose gap is too small), the ChangeSet carries a **conflict**, and
   your before-hook decides what to do.
@@ -27,7 +29,7 @@ propagation at all.
 
 | Related task                                    | Moves when the edited task moves?                                                             |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| A **successor** along a link of any type        | Yes, keeping the link's lag. Only an edge that changed moves its dependents.                  |
+| A **successor** along a link of any type        | Yes, keeping the link's lag; with `'push-forward'` only later, when its link would break.     |
 | A **predecessor**                               | No. Editing a task never pushes its predecessors. A gap that becomes too small is a conflict. |
 | A **child** that has `followParent: true`       | Yes, by the edges of its `parentAnchor`.                                                      |
 | Any other child, with `moveChildren: 'all'`     | Yes, when the parent's **start** changes: the child keeps its offset from it.                 |
@@ -42,14 +44,14 @@ and children move too, each task at most once.
 
 ## The options
 
-| Option                          | Values                                | Default                                         | What it decides                                                                                     |
-| ------------------------------- | ------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `scheduling.propagation`        | `'preserve-lag'` \| `'none'`          | `'preserve-lag'`                                | Whether edits travel along links. `'push-forward'` is reserved (see below).                         |
-| `hierarchy.moveChildren`        | `'all'` \| `'following'` \| `'none'`  | `'all'`                                         | Which children move with a moved parent: all, only those with `followParent`, or none.              |
-| `hierarchy.childAnchor`         | a link type, or a list of them        | `'SS'`                                          | The default `parentAnchor` of a child with `followParent`: which edges are pinned to the parent's.  |
-| `scheduling.skipNonWorkingDays` | `{ move, resize, progress }` booleans | `{ move: true, resize: false, progress: true }` | Whether the edited edge of a **drag** skips days off. `updateTask` does only with `{ snap: true }`. |
-| `scheduling.durationMode`       | `'calendar'` \| `'working'`           | `'calendar'`                                    | Whether lengths and lags count all time or working time. `task.durationMode` overrides it.          |
-| `scheduling.keepDayPrecision`   | `boolean`                             | `true`                                          | Whether a day-precision task stays on whole days when edited.                                       |
+| Option                          | Values                                           | Default                                         | What it decides                                                                                                                                                    |
+| ------------------------------- | ------------------------------------------------ | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `scheduling.propagation`        | `'preserve-lag'` \| `'push-forward'` \| `'none'` | `'preserve-lag'`                                | Whether edits travel along links, and whether a link keeps its lag or is only a minimum.                                                                           |
+| `hierarchy.moveChildren`        | `'all'` \| `'following'` \| `'none'`             | `'all'`                                         | Which children move with a moved parent: all, only those with `followParent`, or none.                                                                             |
+| `hierarchy.childAnchor`         | a link type, or a list of them                   | `'SS'`                                          | The default `parentAnchor` of a child with `followParent`: which edges are pinned to the parent's.                                                                 |
+| `scheduling.skipNonWorkingDays` | `{ move, resize, progress }` booleans            | `{ move: true, resize: false, progress: true }` | Whether the edited edge of a **drag** skips days off (`updateTask` does only with `{ snap: true }`); `move` also decides it for the starts `'push-forward'` picks. |
+| `scheduling.durationMode`       | `'calendar'` \| `'working'`                      | `'calendar'`                                    | Whether lengths and lags count all time or working time. `task.durationMode` overrides it.                                                                         |
+| `scheduling.keepDayPrecision`   | `boolean`                                        | `true`                                          | Whether a day-precision task stays on whole days when edited.                                                                                                      |
 
 Some fields of tasks and links take part as well:
 
@@ -134,9 +136,9 @@ Step by step, this is what happened:
 
 1. **The edited task gets its new dates.** From a drag they are already snapped; from
    `updateTask` they are exact (aligned to the granularity, never rolled onto working days) unless
-   it is called with [`{ snap: true }`](../../methods/#snapping-an-update). An
-   unknown task, a task without a bar, a `locked` task or an edit that changes nothing gives an
-   empty ChangeSet, and nothing is committed.
+   it is called with [`{ snap: true }`](../../methods/#snapping-an-update), or `'push-forward'`
+   holds the task back. An unknown task, a task without a bar, a `locked` task or an edit that
+   changes nothing gives an empty ChangeSet, and nothing is committed.
 2. **The direction is decided.** An edit is _forward_ when either edge moves later, and _backward_
    otherwise. It matters when several links hit the same edge, and for rounding ties.
 3. **The reachable tasks are collected and sorted.** The chain is followed from predecessors to
@@ -172,13 +174,51 @@ another link of the task can end up short, and that is reported as a `link-viola
 
 ### Lag is a rule, not a minimum
 
-A link with a `lag` puts the successor **exactly** that far from its predecessor after every
-propagation, not at least that far. A link without a `lag` keeps the gap the data has when it is
+With `'preserve-lag'`, a link with a `lag` puts the successor **exactly** that far from its
+predecessor after every propagation, not at least that far. A link without a `lag` keeps the gap the data has when it is
 read, measured in the successor's `durationMode`. `getLink(id).lag` shows the result as
 `{ ms, days, mode, derived }`, and `derived` is `true` for a measured gap.
 
 Data whose gaps do not match the lags you wrote will jump on the first propagation. Write the
 dates that the lag implies, or leave the lag out.
+
+## Push forward
+
+`scheduling.propagation: 'push-forward'` schedules as soon as possible: every link is a minimum, the
+same one a [`link-violated` conflict](#conflicts) checks. That is the `lag` when the link has one,
+and no more overlap than the data had when it has none.
+
+```ts
+const gantt = createGantt(container, {
+  tasks,
+  links,
+  scheduling: { propagation: 'push-forward' },
+});
+```
+
+With the four tasks above, moving Design one day later moves only Docs, whose link has a lag of
+seven days: Design still ends before Build starts. Moving Design a week earlier moves nothing else.
+Moving it a week later ends like the table above.
+
+- **Only when needed, only later.** A successor moves when the edit would leave one of its links
+  short, and only as far as that takes. It then holds all its links, those from tasks that did not
+  move too. A predecessor that moves earlier pulls nothing back.
+- **The edited task is held back by its own links.** A drag, a keyboard step or `updateTask` cannot
+  put it before what they allow: a move shifts the whole bar later, a resize stops the dragged edge,
+  and a step that cannot go anywhere changes nothing. A link your data already breaks is mended by
+  the first edit of the edge it holds, even one that drags it earlier.
+- **Links into both edges stretch.** When links hold both the start and the end of a task (an `SS`
+  and an `FF` link), each edge moves on its own and the length changes. A milestone or a
+  `fixedDuration` task only moves.
+- **Days off.** A start the chart picks leaves non-working days with `skipNonWorkingDays.move`
+  (default `true`), in calendar mode too; a working-mode task is always placed on working time. In
+  calendar mode an end that moves on its own can land on a day off.
+- **Children** follow a moved parent as with `'preserve-lag'`, earlier too, and are then pushed to
+  where their own links hold.
+
+Only an edit pushes: loading data, `setTasks`, creating a link and the replacement a before-hook
+returns move nothing. A link into a `locked` task, a link on a cycle and a link into the edge that a
+resize does not drag can stay short; they are reported as conflicts.
 
 ## Conflicts
 
@@ -231,20 +271,7 @@ Two more things to know about timing:
   the check, to stay fast. The conflicts are computed once, when the drag is committed.
 - **Backward edits can short a link from a task that did not move.** Propagation follows changed
   tasks only. Pull a task earlier and it can end up before another, unchanged predecessor. That is
-  reported as `link-violated`, not fixed.
-
-## Reserved values
-
-`scheduling.propagation: 'push-forward'` is not available yet. The value is accepted, it reports
-an `unsupported-option` issue (`path: 'scheduling.propagation'`, `suggested: 'preserve-lag'`), and
-the chart behaves as `'preserve-lag'`. Any other value that is not `'preserve-lag'` or `'none'` is
-an `invalid-option` issue, and the default is used. See [Issues](../issues/).
-
-```ts
-const issues = gantt.setOptions({ scheduling: { propagation: 'push-forward' } });
-// [{ code: 'unsupported-option', severity: 'error', path: 'scheduling.propagation',
-//    value: 'push-forward', suggested: 'preserve-lag', message: '...' }]
-```
+  reported as `link-violated`, not fixed; `'push-forward'` stops the edited task there instead.
 
 ## A drag, from preview to commit
 
@@ -259,8 +286,8 @@ change. `Escape` during the drag cancels it and nothing is committed.
 
 `updateTask` takes the same path with two differences. Its values are exact: no snapping to the
 view mode's step and no rolling onto working days
-([`{ snap: true }`](../../methods/#snapping-an-update) asks for both). And it has no preview, since
-nothing is being dragged.
+([`{ snap: true }`](../../methods/#snapping-an-update) asks for both), though `'push-forward'` still
+holds the task back at its links. And it has no preview, since nothing is being dragged.
 
 ## Turning propagation off
 
@@ -335,7 +362,8 @@ To pin one task in place, set `locked: true` on it. Then it cannot be edited eit
 ## Traps
 
 - **Predecessors are not pushed.** Dragging a successor earlier than its predecessor ends is
-  allowed and reported as a conflict, not prevented. Cancel it in the hook if you want a hard rule.
+  allowed and reported as a conflict, not prevented. Use `'push-forward'` to stop it there, or
+  cancel it in the hook.
 - **A locked task cuts the chain.** Tasks behind a locked one do not move for an edit before it,
   even though they are linked.
 - **A cycle in the data takes its links out of propagation.** They are drawn in the conflict

@@ -6,9 +6,9 @@ description: 'How tasks depend on each other: the four link types, lags and lead
 import { Aside } from '@astrojs/starlight/components';
 
 A [`Link`](../../../api/ganttlane/core/interfaces/link/) ties an edge of one task to an edge of
-another. It is drawn as an arrow, it moves the successor when you edit the predecessor (unless
-`scheduling.propagation` is `'none'`), and it reports a conflict when the gap between the two gets
-too small. After this page you can choose a
+another. It is drawn as an arrow, it moves the successor when you edit the predecessor (as
+[`scheduling.propagation`](../propagation-and-conflicts/) says, and never with `'none'`), and it
+reports a conflict when the gap between the two gets too small. After this page you can choose a
 link type, express a gap or an overlap, write links in either of the two forms, and read what the
 chart says about links it could not use.
 

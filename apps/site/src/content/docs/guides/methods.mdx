@@ -192,7 +192,7 @@ The update behaves like the drag it stands for:
   `ChangeSet` of the `tasksChange` event, whose `reason` is `'api'`.
 - It runs **`onBeforeTaskChange`**, which sees `reason: 'api'` and may pass, cancel or rewrite it.
 - Undo restores it like any other action.
-- Values are **exact** unless you [ask for snapping](#snapping-an-update): no snapping to the view mode and no rolling onto working days. A value off
+- Values are **exact** unless you [ask for snapping](#snapping-an-update): no snapping to the view mode and no rolling onto working days (only [`'push-forward'`](../concepts/propagation-and-conflicts/#push-forward) holds the task back at its own links). A value off
   `scheduling.granularity` is aligned as `scheduling.alignInput` says and reported as a
   `misaligned` issue (with `alignInput: 'reject'` the update is refused). A day-precision task
   stays on whole days unless `scheduling.keepDayPrecision` is `false`.

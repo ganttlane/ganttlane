@@ -60,7 +60,8 @@ on the time scale of the current view mode, and the renderer draws only what is 
 ### Writing
 
 An edit starts as new dates for one task: a drag, or `updateTask`. The edit is then **propagated**:
-the tasks linked to it, and the children pinned to it, move so that their links keep their lags. The
+the tasks linked to it, and the children pinned to it, move so that their links keep their lags (or,
+with `'push-forward'`, are no shorter than their links require). The
 result is one `ChangeSet` with every task the edit touched, before and after, and the conflicts of
 the result.
 
@@ -162,7 +163,7 @@ and [Methods](../methods/) guides. The concept pages explain what they mean.
 | **TimeScale**       | The linear map between dates and pixels, made from the zoom (`pxPerDay`) of the view mode.                                                                | [`TimeScale`](../../api/ganttlane/core/interfaces/timescale/)            |
 | **ViewMode**        | A named scale preset (`'day'`, `'week'`, …): column unit, zoom, header rows and drag snap. You can override presets and add your own.                     | [Options](../options/), [view modes example](../../examples/view-modes/) |
 | **Granularity**     | The data step, `'1d'` by default. Every date, duration and lag is a multiple of it.                                                                       | [Granularity and alignment](./granularity-and-alignment/)                |
-| **Propagation**     | Moving the tasks linked to an edited task, and its pinned children, so that links keep their lags.                                                        | [Propagation and conflicts](./propagation-and-conflicts/)                |
+| **Propagation**     | Moving the tasks linked to an edited task, and its pinned children, as `scheduling.propagation` says.                                                     | [Propagation and conflicts](./propagation-and-conflicts/)                |
 | **Conflict**        | A warning in a ChangeSet or a record: a bar on a day off, a child outside its parent, a violated link. Never blocks a change.                             | [Propagation and conflicts](./propagation-and-conflicts/#conflicts)      |
 | **ChangeSet**       | The outcome of one action: every task it changed, before and after, with the conflicts of the result.                                                     | [Change sets and hooks](./change-sets-and-hooks/)                        |
 | **Before-hook**     | `onBeforeTaskChange` and `onBeforeLinkCreate`: your function, run before a commit, that allows, cancels or rewrites it.                                   | [Change sets and hooks](./change-sets-and-hooks/#before-hooks)           |

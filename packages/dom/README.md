@@ -227,7 +227,8 @@ the details are in [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/bl
   days work; `durationMode: 'working'` counts durations in working time, and drags land on working
   days (`scheduling.skipNonWorkingDays`).
 - **Propagation.** An edit moves the tasks linked to it, and the children pinned to it, keeping their
-  lags (`scheduling.propagation`). The result is one `ChangeSet` with every task touched, and its
+  lags, or with `scheduling.propagation: 'push-forward'` only later and only when a link would break
+  (`'none'` leaves linked tasks alone). The result is one `ChangeSet` with every task touched, and its
   `conflicts` (a bar on a day off, a child outside its parent, a violated link).
 - **Controlled and uncontrolled data.** By default the chart owns the tasks: a drag changes them and
   `onTasksChange` tells you. With `dataMode: 'controlled'` you own them: every committed change is
@@ -488,7 +489,8 @@ behind.
 - **`updateTask(id, { start, end, progress })`** is a change from code. It propagates exactly like
   the drag it stands for (`start` alone moves the task, `end` alone moves its end edge, both set
   both) and runs `onBeforeTaskChange` with `reason: 'api'`. Values are exact (no snapping to the
-  view mode and no rolling onto working days), and a value off the granularity follows
+  view mode and no rolling onto working days; only `'push-forward'` holds the task back at its own
+  links), and a value off the granularity follows
   `scheduling.alignInput`; pass `{ snap: true }` as the third argument to snap the change like that
   drag instead. A locked task is `'unchanged'`; an unknown task or an end that is not
   after the start is `'rejected'` (`reason` `'unknown-task'` or `'invalid-value'`, with `issues`); a
@@ -554,7 +556,7 @@ array, a `range` without both ends, a `match` that is no function, a `label` tha
 string nor a function, a `className` or `color` that is no string) is dropped and the highlight
 stays. A value planned for a later release (`toolbar` when it is on, `direction: 'rtl'`,
 `tooltip.trigger: 'focus'`)
-is an `unsupported-option` (so is the core's `scheduling.propagation: 'push-forward'`). All of it is
+is an `unsupported-option`. All of it is
 in `getIssues().options`, in what `setOptions` returns and in the `issues` event (`onIssues` or `gantt.on('issues', …)`,
 `source: 'options'`), which fires when the list changes, also when the chart is created. A
 listener that throws does not stop the others; its error goes to `onError` when the core's issues
@@ -1646,7 +1648,7 @@ input is tested in Chromium only, and iOS momentum scrolling is not tested autom
 ## Size
 
 Minified and gzipped, the JavaScript of this package is about 25 kB on top of
-[`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 59 kB for the part `createGantt` uses.
+[`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 60 kB for the part `createGantt` uses.
 The [task list](#task-list), a subpath of its own, adds about 5.4 kB when you import it.
 The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 33 kB, which is
 7.9 kB gzipped. A build that minifies your CSS brings it to about 19 kB, under 4 kB gzipped.
@@ -1678,7 +1680,7 @@ Limits you should know about today (what is planned for 1.0 is listed at the end
   [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#limits-and-roadmap)).
 
 Planned for 1.0: a toolbar, markers, right-to-left charts, week-start and weekend defaults from the
-locale, the `push-forward` propagation policy and a context menu.
+locale and a context menu.
 
 The generated [API reference](https://ganttlane.github.io/ganttlane/api/) is not on that list: it
 exists, on the [documentation site](https://ganttlane.github.io/ganttlane/), next to the guides and

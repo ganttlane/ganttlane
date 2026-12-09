@@ -78,8 +78,7 @@ pnpm add @ganttlane/react react react-dom   # React
   is not one of its values is reported. TypeScript catches the first; the second is what a config
   file or a form can give you, which is why this example casts its two bad values.
 - **Some values are reserved.** A few options are planned and not available yet (the toolbar, a
-  right-to-left chart, `scheduling.propagation: 'push-forward'`): they are reported as
-  `unsupported-option`, and the default is used.
+  right-to-left chart): they are reported as `unsupported-option`, and the default is used.
 - **`message` is for people.** The development build (export condition `development`, which Vite
   sets in development) spells it out; the production build keeps the short form `'<path>: <code>'`.
   Never parse it: `code`, `path`, `value` and `suggested` are the same in both builds (the one

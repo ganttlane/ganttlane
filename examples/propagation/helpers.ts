@@ -1,7 +1,7 @@
 import type { Change, ChangeSet, Conflict, TaskId, TaskRecord } from '@ganttlane/core';
 
 /** The values of `scheduling.propagation` that are available. */
-export const PROPAGATION = ['preserve-lag', 'none'] as const;
+export const PROPAGATION = ['preserve-lag', 'push-forward', 'none'] as const;
 export type Propagation = (typeof PROPAGATION)[number];
 
 const DAY = 24 * 60 * 60 * 1000;

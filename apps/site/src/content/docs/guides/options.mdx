@@ -348,7 +348,7 @@ How an edit is scheduled: durations, propagation along links, the data step and 
 | Option                          | Type                                                       | Default                                         | What it does                                                                                                                      |
 | ------------------------------- | ---------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `scheduling.durationMode`       | `'calendar' \| 'working'`                                  | `'calendar'`                                    | Default `Task.durationMode`: whether a duration counts all days or working days. A link's lag is counted in the successor's mode. |
-| `scheduling.propagation`        | `'preserve-lag' \| 'none'`                                 | `'preserve-lag'`                                | How an edit spreads along links. `'push-forward'` is not available yet.                                                           |
+| `scheduling.propagation`        | `'preserve-lag' \| 'push-forward' \| 'none'`               | `'preserve-lag'`                                | How an edit spreads along links.                                                                                                  |
 | `scheduling.defaultLinkType`    | `'FS' \| 'SS' \| 'FF' \| 'SF'`                             | `'FS'`                                          | The type of a link that names none.                                                                                               |
 | `scheduling.granularity`        | `DurationInput`                                            | `'1d'`                                          | The data step: the smallest step of dates, durations and lags.                                                                    |
 | `scheduling.alignInput`         | `'expand' \| 'nearest' \| 'reject'`                        | `'expand'`                                      | What to do with a date, duration or lag that is not a multiple of the granularity.                                                |
@@ -397,8 +397,12 @@ type SnapInput =
   [above](#changing-options-with-setoptions)): give all the fields you want to change in one object.
   `progress` is read for the progress handle.
 - **`propagation`**: `'preserve-lag'` moves the linked tasks with the edited one, later and
-  earlier, so that every link keeps its lag. `'none'` only draws the links: an edit moves no linked
-  task. In both cases children follow their parent per `hierarchy.moveChildren`.
+  earlier, so that every link keeps its lag. `'push-forward'` takes a link for a minimum: a task
+  moves only when an edit would leave a link short, and only later, and the edited task cannot be
+  put before what its own links allow, see
+  [Push forward](../concepts/propagation-and-conflicts/#push-forward). `'none'` only draws the
+  links: an edit moves no linked task. In every case children follow their parent per
+  `hierarchy.moveChildren`.
 - A field with a wrong value is an `invalid-option` issue at its path (`scheduling.alignInput`), with
   the default as `suggested`.
 
@@ -1154,13 +1158,12 @@ These are accepted, but they have no effect yet. A value that is reported is an
 `unsupported-option` issue at the path in the table; the last column says what the chart does
 instead.
 
-| Option                                                                                        | Today                                                                                                                  |
-| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `toolbar` (anything but `false` or `undefined`), with `todayButton`, `viewModeSelect`, `zoom` | An `unsupported-option` issue at `toolbar`. Nothing is drawn.                                                          |
-| `direction: 'rtl'`                                                                            | An `unsupported-option` issue at `direction`. The chart is drawn left to right.                                        |
-| `scheduling.propagation: 'push-forward'`                                                      | An `unsupported-option` issue at `scheduling.propagation`, suggested `'preserve-lag'`. It behaves as `'preserve-lag'`. |
-| `tooltip.trigger: 'focus'`                                                                    | An `unsupported-option` issue at `tooltip.trigger`. No tooltip opens, as with `'none'`.                                |
-| `strings.today`, `zoomIn`, `zoomOut`, `viewMode` and the view mode names                      | Accepted, no issue. Nothing draws them.                                                                                |
+| Option                                                                                        | Today                                                                                   |
+| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `toolbar` (anything but `false` or `undefined`), with `todayButton`, `viewModeSelect`, `zoom` | An `unsupported-option` issue at `toolbar`. Nothing is drawn.                           |
+| `direction: 'rtl'`                                                                            | An `unsupported-option` issue at `direction`. The chart is drawn left to right.         |
+| `tooltip.trigger: 'focus'`                                                                    | An `unsupported-option` issue at `tooltip.trigger`. No tooltip opens, as with `'none'`. |
+| `strings.today`, `zoomIn`, `zoomOut`, `viewMode` and the view mode names                      | Accepted, no issue. Nothing draws them.                                                 |
 
 ## Related
 
