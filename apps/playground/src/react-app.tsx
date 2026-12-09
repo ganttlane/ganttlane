@@ -496,7 +496,9 @@ function FixtureView({ entry, settings, onSettings }: FixtureViewProps): ReactEl
           {...(slots && {
             tooltip: { trigger: 'click' as const },
             display: sticky
-              ? { barLabel: 'inside' as const, stickyBarLabels: true }
+              ? // No toggle on the groups: these pages are about the label (`group-toggle.spec.ts`
+                // is about the toggle).
+                { barLabel: 'inside' as const, stickyBarLabels: true, groupToggle: false }
               : { barLabel: labels === 'outside' ? ('outside' as const) : ('auto' as const) },
             renderTooltip: (context: TaskTooltipContext) => (
               <TaskCard context={context} onRename={rename} />

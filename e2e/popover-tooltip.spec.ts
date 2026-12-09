@@ -46,8 +46,9 @@ test.describe('tooltips (plan step 4.8, FR-TIP-1, FR-TIP-2)', () => {
   test('it stays inside the chart and the viewport at the right edge', async ({ page }) => {
     // A narrow page, so that a bar well to the right can be scrolled to the right edge.
     await page.setViewportSize({ width: 600, height: 800 });
-    await openChart(page, { tooltip: { delay: 0 } });
-    // Only the first 24 px of the bar of group 2 are in view, at the right edge of the chart.
+    // Only the first 24 px of the bar of group 2 are in view, at the right edge of the chart: that
+    // is where the toggle of a group would be, which opens no tooltip.
+    await openChart(page, { tooltip: { delay: 0 }, groupToggle: false });
     await scrollBarToRightEdge(page, 'group-2', 24);
     await expect(bar(page, 'group-2')).toBeAttached();
     const scroller = await boxOf(page.locator('#gantt .gantt__scroller'));

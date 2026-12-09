@@ -33,7 +33,9 @@ interface CoreHandle {
 
 async function open(page: Page, display: object): Promise<void> {
   const query = new URLSearchParams({
-    display: JSON.stringify(display),
+    // These are about the label on a bar of its own: the toggle that a group has takes the start of
+    // the bar (its place is in `group-toggle.spec.ts`).
+    display: JSON.stringify({ groupToggle: false, ...display }),
     now: '2026-03-26',
     scroll: 'first-task',
   });

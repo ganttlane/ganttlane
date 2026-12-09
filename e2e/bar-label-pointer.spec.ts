@@ -137,7 +137,15 @@ const misplaced = (
         const label = bar.querySelector('.gantt__bar-label');
         const node = label?.querySelector(selector);
         if (!track || !label || !node) continue;
-        const room = Number(track.getAttribute('width'));
+        // A toggle inside the bar (a group) takes the start of it: the label has what is left.
+        const hit = bar.querySelector('.gantt__toggle[data-placement="inside"] .gantt__toggle-hit');
+        const taken =
+          hit === null
+            ? 0
+            : Number(hit.getAttribute('x')) +
+              Number(hit.getAttribute('width')) -
+              Number(track.getAttribute('x'));
+        const room = Number(track.getAttribute('width')) - taken;
         const width = (node as HTMLElement).offsetWidth;
         const where = label.getAttribute('data-placement') as 'inside' | 'outside';
         counts[where] += 1;
