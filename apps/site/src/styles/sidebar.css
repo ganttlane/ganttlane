@@ -1,0 +1,47 @@
+/*
+ * A link of the sidebar that stands for a branch the page is not in (`src/route-data.ts`) is drawn
+ * as the closed group it stands for: the label of a group, and the arrow of one at the end of the
+ * row, as Starlight draws them (`SidebarSublist.astro`), so that the row is where it was and as
+ * high when the link has led to the page and the group is open. The arrow is an image of the CSS,
+ * not an element, so it costs a page nothing and is not in the accessibility tree: the hint is the
+ * description of the link (`src/components/Sidebar.astro`).
+ */
+
+#starlight__sidebar a[data-branch] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.2em var(--sl-sidebar-item-padding-inline);
+  font-size: inherit;
+}
+
+#starlight__sidebar a[data-branch] > span {
+  font-size: var(--sl-text-lg);
+  font-weight: 600;
+  color: var(--sl-color-white);
+}
+
+#starlight__sidebar a[data-branch]::after {
+  content: '';
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: var(--sl-color-gray-2);
+  /* The `right-caret` icon of Starlight. */
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z'/%3E%3C/svg%3E")
+    center / 100% no-repeat;
+}
+
+@media (min-width: 50rem) {
+  #starlight__sidebar a[data-branch] > span {
+    font-size: var(--sl-text-base);
+  }
+}
+
+/* The browser sets its own colours: the mask would be drawn in the background of the page. */
+@media (forced-colors: active) {
+  #starlight__sidebar a[data-branch]::after {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+}

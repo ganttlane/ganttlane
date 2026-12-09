@@ -17,21 +17,20 @@ import { apiSidebar } from './typedoc/sidebar.ts';
 const here = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
 
 /**
- * The top-level groups of the sidebar start closed (`collapsed`), and Starlight opens the one that
- * holds the page being read; the groups inside it are open, so nothing there needs a click.
- * Starlight also saves which groups were open and where the sidebar was scrolled, and applies both
- * to the next page. This script, run before the sidebar is drawn, drops the saved groups, which
- * would override the above. Once the page is parsed it scrolls the sidebar to the entry of the
- * page if that is out of sight, as it is when the saved position belongs to another group or there
- * is none. `sl-sidebar-state` and `starlight__sidebar` are Starlight's names; the site tests watch
- * the result.
+ * A page's sidebar holds the branch of that page, open (`src/route-data.ts`). Starlight saves which
+ * groups the reader opened or closed and where the sidebar was scrolled, and applies both to the
+ * next page. This script, run before the sidebar is drawn, drops the saved groups, which could
+ * close the branch of the page. Once the page is parsed it scrolls the sidebar to the entry of the
+ * page if that is out of sight, as it is far down a long branch; on a narrow screen it does so
+ * when the menu is opened, as the sidebar is not laid out before. `sl-sidebar-state` and
+ * `starlight__sidebar` are Starlight's names; the site tests watch the result.
  */
 const SIDEBAR_SCRIPT = `
 try {
   const state = JSON.parse(sessionStorage.getItem('sl-sidebar-state'));
   if (state) sessionStorage.setItem('sl-sidebar-state', JSON.stringify({ ...state, open: [] }));
 } catch {}
-addEventListener('DOMContentLoaded', () => {
+function revealCurrent() {
   const pane = document.getElementById('starlight__sidebar');
   const link = pane?.querySelector('a[aria-current="page"]');
   // Not laid out: the closed menu of a narrow screen.
@@ -40,6 +39,12 @@ addEventListener('DOMContentLoaded', () => {
   const inner = link.getBoundingClientRect();
   if (inner.top >= outer.top && inner.bottom <= outer.bottom) return;
   pane.scrollTop += inner.top - outer.top - (outer.height - inner.height) / 2;
+}
+addEventListener('DOMContentLoaded', () => {
+  revealCurrent();
+  document.getElementById('starlight__sidebar')?.addEventListener('toggle', (event) => {
+    if (event.newState === 'open') revealCurrent();
+  });
 });
 `;
 
@@ -48,7 +53,6 @@ function exampleSidebar() {
   const groups = groupByCategory(readExamples(here('../../examples')));
   return {
     label: 'Examples',
-    collapsed: true,
     items: [
       { label: 'All examples', link: '/examples/' },
       ...groups.map(({ category, examples }) => ({
@@ -77,7 +81,6 @@ const CONCEPTS = [
 /** The Guides group of the sidebar: the concepts, then one page per topic. */
 const guidesSidebar = {
   label: 'Guides',
-  collapsed: true,
   items: [
     {
       label: 'Concepts',
@@ -131,18 +134,18 @@ export default defineConfig({
       ],
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/ganttlane/ganttlane' }],
       editLink: { baseUrl: 'https://github.com/ganttlane/ganttlane/edit/main/apps/site/' },
-      customCss: ['./src/styles/site.css'],
+      customCss: ['./src/styles/site.css', './src/styles/sidebar.css'],
+      components: { Sidebar: './src/components/Sidebar.astro' },
       // The 404 page is `src/pages/404.astro`. Starlight's own route reads an entry `404` of the
       // docs collection, which `[...slug]` then renders a second time (a build warning).
       disable404Route: true,
-      // Shows the export being read under its module in the sidebar.
+      // Leaves each page the branch of the sidebar it sits on.
       routeMiddleware: './src/route-data.ts',
       // The API sidebar is finished by `apiSidebar`, so it must come after TypeDoc's plugin.
       plugins: [starlightTypeDoc(typeDocOptions), apiSidebar()],
       sidebar: [
         {
           label: 'Getting started',
-          collapsed: true,
           items: ['introduction', 'installation', 'quick-start'].map((page) => ({
             slug: `getting-started/${page}`,
           })),

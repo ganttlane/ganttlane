@@ -3,6 +3,10 @@ title: API reference
 description: The generated API reference of the three packages, one page per export, from the TSDoc of the source.
 sidebar:
   label: Overview
+# The sidebar calls the page of the first module "Overview", which says nothing as the next page.
+next:
+  link: ganttlane/core/
+  label: '@ganttlane/core'
 ---
 
 import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
@@ -90,11 +94,11 @@ page where the type is defined, which is the core's.
 
 ## How to read a page
 
-- **Exports are listed by kind.** The sidebar lists the entry points. The page of one lists what
-  it defines under Functions, Interfaces, Type Aliases and Variables, and what it re-exports under
-  References. Each export has one page, in the entry that defines it; search finds it by name. A
-  type that is an object shape, such as an options or a payload type, is an interface or a type
-  alias; a React component is a variable.
+- **Pages are by kind.** The sidebar opens the entry point of the page you are on, with its pages
+  under Functions, Interfaces, Type Aliases and Variables, and what it re-exports under
+  References; the other entry points are links to their own pages. Each export has one page, in
+  the entry that defines it; search finds it by name. A type that is an object shape, such as an
+  options or a payload type, is an interface or a type alias; a React component is a variable.
 - **Type parameters.** `TData` is the type of `task.data`. It flows from the options to every
   handler and result, so a chart made with `createGantt<MyData>(...)` hands you `MyData` back.
 - **Defaults** are in the description of a field (for example "Default `'today'`"); the

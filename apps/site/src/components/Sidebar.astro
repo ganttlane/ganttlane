@@ -1,0 +1,10 @@
+---
+// Starlight's sidebar, and the hint the links that stand for a branch point to
+// (`src/route-data.ts`): one hidden element a page, not a text in each link.
+import Default from '@astrojs/starlight/components/Sidebar.astro';
+
+import { BRANCH_HINT, BRANCH_HINT_ID } from '../lib/branch';
+---
+
+<Default {...Astro.props} />
+<span id={BRANCH_HINT_ID} hidden>{BRANCH_HINT}</span>

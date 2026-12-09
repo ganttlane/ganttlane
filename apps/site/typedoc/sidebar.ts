@@ -7,6 +7,7 @@ const API_GROUP = 'API reference';
 interface Group {
   label: string;
   items: unknown[];
+  collapsed?: boolean;
 }
 
 function isGroup(item: unknown): item is Group {
@@ -26,12 +27,19 @@ function modulePage(label: string): string | undefined {
   return match?.[1] === undefined ? undefined : `/api/ganttlane/${match[1]}/`;
 }
 
+/** Closes the `References` groups (the re-exports) so that an entry point's own exports lead. */
+function collapseReferences(group: Group): Group {
+  return {
+    ...group,
+    ...(group.label === 'References' ? { collapsed: true } : {}),
+    items: group.items.map((item) => (isGroup(item) ? collapseReferences(item) : item)),
+  };
+}
+
 /**
  * Finishes the sidebar group `starlight-typedoc` generates (it must run after that plugin): the
- * hand-written overview page leads the group, and each module is one link, to its page. The
- * generator lists the page of every export; Starlight renders the whole sidebar into every page,
- * so that list alone was over 300 kB on each of the pages of the site. A module's page lists its
- * exports, and `src/route-data.ts` shows the one being read under its module.
+ * hand-written overview page leads the group, each entry point's page leads its own group (the
+ * generator lists only the pages of its members), and the long lists of re-exports start closed.
  *
  * @returns The Starlight plugin.
  */
@@ -51,7 +59,10 @@ export function apiSidebar(): StarlightPlugin {
               ...item.items.map((entry) => {
                 if (!isGroup(entry)) return entry;
                 const page = modulePage(entry.label);
-                return page === undefined ? entry : { label: entry.label, link: page };
+                const group = collapseReferences(entry);
+                return page === undefined
+                  ? group
+                  : { ...group, items: [{ label: 'Overview', link: page }, ...group.items] };
               }),
             ],
           };
