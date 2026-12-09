@@ -3,7 +3,7 @@ title: Highlighted days
 description: Days marked for the eye as dates, ranges and rules, with labels and colours, and how the weekends and holidays are drawn.
 category: Time scale
 order: 140
-height: 460
+height: 464
 ---
 
 # Highlighted days

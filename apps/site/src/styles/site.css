@@ -1,7 +1,7 @@
 /*
  * The look of the live demos (`src/components/Demo.astro`). The examples are plain user code and
- * bring no styles of their own: their toolbars, buttons and status lines are styled here, from
- * the colours of Starlight, so they follow its light and dark themes. The charts themselves are
+ * bring no styles of their own: their toolbars, buttons, fields and status lines are styled here,
+ * from the colours of Starlight, so they follow its light and dark themes. The charts themselves are
  * styled by `@ganttlane/dom/styles.css` where an example imports it, and the site puts it on the
  * page only while that demo is shown (`src/lib/example-css.ts`).
  */
@@ -110,6 +110,250 @@
 .demo__stage button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/*
+ * The fields beside the buttons: selects, inputs, textareas, checkboxes, radios and ranges, and the
+ * labels around them. They keep their native elements (the keyboard, the screen readers and the
+ * pickers are the browser's) and take the look of a button: its box, border, radius, colours, font
+ * and its hover, focus and disabled states.
+ *
+ * The box that the text-like fields share is picked with `:where()`, which adds no weight, so the
+ * stylesheet of an example (in its `@scope`) wins where it restyles one of them. The rules for one
+ * kind of control (the chevron, the checkboxes, the ranges, the states) weigh like the rules of the
+ * buttons above, which are left as they were: an example that restyles a button with two classes
+ * (`.inspector .inspector__pick`) still wins over them.
+ */
+.demo__stage {
+  /* What a button is high: a line of text, the padding and the border. A date field keeps a line
+     of its own inside, and a select in Safari draws its own box: both are held to this height. */
+  --demo-control-height: calc(var(--sl-text-sm) * var(--sl-line-height) + 0.5rem + 2px);
+  /* The chevron of a select: a stroke, so a colour is written into it (the grey of the text of
+     each theme, `--sl-color-gray-3`). */
+  --demo-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23555962' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 6 4.5 4.5L12.5 6'/%3E%3C/svg%3E");
+}
+
+:root[data-theme='dark'] .demo__stage {
+  --demo-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23888c96' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 6 4.5 4.5L12.5 6'/%3E%3C/svg%3E");
+}
+
+/* ---- Selects and inputs that hold text, numbers and dates ---- */
+.demo__stage
+  :where(
+    select,
+    textarea,
+    input:not(
+      [type='checkbox'],
+      [type='radio'],
+      [type='range'],
+      [type='color'],
+      [type='file'],
+      [type='hidden'],
+      [type='image']
+    )
+  ) {
+  box-sizing: border-box;
+  min-block-size: var(--demo-control-height);
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--sl-color-gray-4);
+  border-radius: 0.375rem;
+  background-color: var(--sl-color-gray-6);
+  color: var(--sl-color-text);
+  font: inherit;
+  font-size: var(--sl-text-sm);
+}
+
+.demo__stage
+  :where(
+    input[type='date'],
+    input[type='time'],
+    input[type='datetime-local'],
+    input[type='month'],
+    input[type='week']
+  ) {
+  padding-block: 0;
+  block-size: var(--demo-control-height);
+}
+
+.demo__stage :where(input, textarea)::placeholder {
+  color: var(--sl-color-gray-3);
+}
+
+.demo__stage select {
+  appearance: none;
+  padding-inline-end: 2rem;
+  background-image: var(--demo-chevron);
+  background-repeat: no-repeat;
+  background-position: right 0.625rem center;
+  background-size: 0.875rem;
+}
+
+.demo__stage :where(select, input:is([type='button'], [type='submit'], [type='reset'])) {
+  cursor: pointer;
+}
+
+/* ---- Checkboxes and radios: a box with the border of a button, and a mark that fills it ---- */
+.demo__stage input:is([type='checkbox'], [type='radio']) {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0;
+  border: 1px solid var(--sl-color-gray-4);
+  border-radius: 0.25rem;
+  background-color: var(--sl-color-gray-6);
+  cursor: pointer;
+}
+
+.demo__stage input[type='radio'] {
+  border-radius: 50%;
+}
+
+.demo__stage input:is([type='checkbox'], [type='radio'])::before {
+  content: '';
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  background: var(--sl-color-text-invert);
+  transform: scale(0);
+  transition: transform 0.1s;
+}
+
+.demo__stage input[type='checkbox']::before {
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+
+.demo__stage input[type='radio']::before {
+  border-radius: 50%;
+}
+
+.demo__stage input[type='checkbox']:indeterminate::before {
+  clip-path: inset(40% 5%);
+}
+
+.demo__stage input:is([type='checkbox'], [type='radio']):is(:checked, :indeterminate) {
+  border-color: var(--sl-color-accent);
+  background-color: var(--sl-color-accent);
+}
+
+.demo__stage input:is([type='checkbox'], [type='radio']):is(:checked, :indeterminate)::before {
+  transform: scale(1);
+}
+
+/* ---- Ranges: a thin track and a round thumb ---- */
+.demo__stage input[type='range'] {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  block-size: 1.125rem;
+  cursor: pointer;
+}
+
+.demo__stage input[type='range']::-webkit-slider-runnable-track {
+  block-size: 0.25rem;
+  border-radius: 999px;
+  background: var(--sl-color-gray-5);
+}
+
+.demo__stage input[type='range']::-moz-range-track {
+  block-size: 0.25rem;
+  border-radius: 999px;
+  background: var(--sl-color-gray-5);
+}
+
+.demo__stage input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin-block-start: -0.375rem;
+  border: 1px solid var(--sl-color-accent);
+  border-radius: 50%;
+  background: var(--sl-color-accent);
+}
+
+.demo__stage input[type='range']::-moz-range-thumb {
+  box-sizing: border-box;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border: 1px solid var(--sl-color-accent);
+  border-radius: 50%;
+  background: var(--sl-color-accent);
+}
+
+/* ---- States: hover, focus and disabled, as the buttons have them ---- */
+.demo__stage :where(select, textarea, input:not([type='range'])):hover:not(:disabled),
+.demo__stage label:hover > input:is([type='checkbox'], [type='radio']):not(:disabled) {
+  border-color: var(--sl-color-accent);
+}
+
+.demo__stage input[type='range']:hover:not(:disabled)::-webkit-slider-thumb {
+  box-shadow: 0 0 0 0.25rem var(--sl-color-accent-low);
+}
+
+.demo__stage input[type='range']:hover:not(:disabled)::-moz-range-thumb {
+  box-shadow: 0 0 0 0.25rem var(--sl-color-accent-low);
+}
+
+.demo__stage :where(select, textarea, input):focus-visible {
+  outline: 2px solid var(--sl-color-accent-high);
+  outline-offset: 2px;
+}
+
+.demo__stage :where(select, textarea, input):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---- The text around a field: the label and its field sit on a line, and a click on either works ---- */
+.demo__stage label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-inline-end: 0.375rem;
+}
+
+.demo__stage label:has(> input:is([type='checkbox'], [type='radio']):enabled) {
+  cursor: pointer;
+}
+
+/* A label of a disabled field is dimmed as a whole, and the field is not dimmed twice. */
+.demo__stage label:has(> :disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.demo__stage label > :disabled {
+  opacity: 1;
+}
+
+.demo__stage output {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo__stage input:is([type='checkbox'], [type='radio'])::before {
+    transition: none;
+  }
+}
+
+/* In forced colours the browser draws the controls itself, in the colours the reader chose. */
+@media (forced-colors: active) {
+  .demo__stage select {
+    appearance: auto;
+    background-image: none;
+  }
+
+  .demo__stage input:is([type='checkbox'], [type='radio'], [type='range']) {
+    appearance: auto;
+  }
+
+  .demo__stage input:is([type='checkbox'], [type='radio'])::before {
+    display: none;
+  }
 }
 
 .demo__stage p {

@@ -3,7 +3,7 @@ title: Events log
 description: Every public event of a chart, logged live with its payload, a filter by kind, and the buttons and gestures that make each one fire.
 category: Editing
 order: 460
-height: 720
+height: 748
 ---
 
 # Events log
