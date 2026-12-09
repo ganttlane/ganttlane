@@ -565,11 +565,11 @@ export function Plan() {
 
 The contexts:
 
-| Context              | Fields                                                                                                                                                                                                                            |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `TaskTooltipContext` | `task` (a `TaskRecord`), `preview` (while dragging: `start`, `end`, `endExclusive`, `progress`, `workingDays`), `isDragging`, `gesture`, `parent`, `predecessors`, `successors`, `locale`, `api` (`getTask`, `getLink`, `hide()`) |
-| `LinkMenuContext`    | `link`, `source`, `target` (`TaskRecord`s), `canRemove`, `remove()`, `locale`, `api`                                                                                                                                              |
-| `BarLabelContext`    | `id`, `name`, `task` (the `Task` as you gave it), `progress`                                                                                                                                                                      |
+| Context              | Fields                                                                                                                                                                                                                                                                                  |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TaskTooltipContext` | `task` (a `TaskRecord`), `preview` (while dragging: `start`, `end`, `endExclusive`, `progress`, `workingDays`), `isDragging`, `gesture`, `parent`, `predecessors`, `successors`, `locale`, `expectedProgress` (with `display.expectedProgress`), `api` (`getTask`, `getLink`, `hide()`) |
+| `LinkMenuContext`    | `link`, `source`, `target` (`TaskRecord`s), `canRemove`, `remove()`, `locale`, `api`                                                                                                                                                                                                    |
+| `BarLabelContext`    | `id`, `name`, `task` (the `Task` as you gave it), `progress`                                                                                                                                                                                                                            |
 
 The vanilla functions (`tooltip.render`, `linkMenu.render`, `display.renderBarLabel`, returning a
 DOM node) still work. When both a slot prop and its vanilla option are given, the slot is used and

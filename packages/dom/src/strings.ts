@@ -19,6 +19,11 @@ export interface GanttStrings {
   /** The progress line. `percent` is `0` … `100`, a whole number. */
   readonly progress: (percent: number, locale: string) => string;
   /**
+   * Where the task should be by now (`display.expectedProgress`): `percent` is `0` … `100`, a
+   * whole number. It follows the progress line, in the tooltip and in the name of a bar.
+   */
+  readonly expectedProgress: (percent: number, locale: string) => string;
+  /**
    * The length line, in working days: `days` is rounded to one decimal (a task with a time of
    * day has fractions). It is a plural: `1` is not `2`, and many languages have more forms.
    */
@@ -106,6 +111,8 @@ export const DEFAULT_STRINGS: GanttStrings = Object.freeze<GanttStrings>({
   chartLabel: 'Gantt chart',
   progress: (percent, locale) =>
     `${count(percent / 100, locale, { style: 'percent', maximumFractionDigits: 0 })} done`,
+  expectedProgress: (percent, locale) =>
+    `${count(percent / 100, locale, { style: 'percent', maximumFractionDigits: 0 })} expected`,
   workingDays: (days, locale) =>
     `${count(days, locale, { maximumFractionDigits: 1 })} working ${days === 1 ? 'day' : 'days'}`,
   dateRange: (from, to) => `${from} – ${to}`,

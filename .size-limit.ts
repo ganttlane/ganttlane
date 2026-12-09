@@ -19,9 +19,9 @@ import type { SizeLimitConfig } from 'size-limit';
  * `@ganttlane/dom` and `@ganttlane/react` are "on top of what they are built on": the packages
  * below them are marked external via `ignore` (core for dom; core, dom with all its subpaths
  * (`/facade`, `/dom-utils`) and React for react), so the number is what the package adds to an app
- * that already ships those. dom is 24.29 kB of 29.5; its subpath `task-list` is 5.38 kB of 6
+ * that already ships those. dom is 24.87 kB of 29.5; its subpath `task-list` is 5.38 kB of 6
  * (ADR-031, raised for the cell navigation of 7.11); react is 8.91 kB of 10 (an app that imports
- * only `<Gantt>` ships 6.64 of it, see the entry below); the stylesheet is 7.49 kB of 8.5.
+ * only `<Gantt>` ships 6.64 of it, see the entry below); the stylesheet is 7.80 kB of 8.5.
  * `pnpm size:report --package dom` breaks the dom number down by layer, shared helper and file
  * (plan step 4.5); `pnpm bench` prints every entry next to its limit with the performance numbers
  * (`docs/perf.md`).
@@ -102,7 +102,7 @@ const config: SizeLimitConfig = [
     gzip: true,
   },
   // Subpaths of their own (plan step 7.6): what an app pays for them, valibot included (schema
-  // 2.02 kB, migrate 3.16 kB). Neither is in `createGanttCore` or in the main entry of the
+  // 2.02 kB, migrate 3.17 kB). Neither is in `createGanttCore` or in the main entry of the
   // production build; the development build of the main entry holds the hints for unknown options
   // (the table of old names), which is why its limit is above.
   {

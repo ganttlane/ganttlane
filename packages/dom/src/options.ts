@@ -475,9 +475,8 @@ export const ISSUE_KEYS: readonly string[] = CHECKED.map((key) =>
  * keys it gives and leaves the others. The core checks its own options.
  *
  * Also reported as `unsupported-option` (reserved for a later release): an enabled `toolbar`,
- * `direction: 'rtl'` (accepted, and drawn as `'ltr'`), `tooltip.trigger: 'focus'` (opens
- * nothing yet, like `'none'`) and `display.stickyBarLabels` / `display.expectedProgress` set to
- * `true` (accepted, and drawn as if off).
+ * `direction: 'rtl'` (accepted, and drawn as `'ltr'`) and `tooltip.trigger: 'focus'` (opens
+ * nothing yet, like `'none'`).
  *
  * @param source - Options or a patch of them.
  * @returns The issues by key.
@@ -505,11 +504,6 @@ export function checkVisual(source: Fields): ReadonlyMap<string, readonly Option
       testGroup(key, value, GROUPS[key] ?? {}, issues);
       if (key === 'tooltip' && isRecord(value) && value.trigger === 'focus') {
         issues.push(unsupported('tooltip.trigger', 'focus'));
-      }
-      if (key === 'display' && isRecord(value)) {
-        for (const field of ['stickyBarLabels', 'expectedProgress']) {
-          if (value[field] === true) issues.push(unsupported(`display.${field}`, true));
-        }
       }
     }
     found.set(ISSUE_KEYS[index] ?? key, issues);

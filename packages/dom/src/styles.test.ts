@@ -183,6 +183,7 @@ const RENDERER_INPUTS = [
   '--gantt-body-height',
   '--gantt-height',
   '--gantt-bar-progress-color',
+  '--gantt-bar-label-shift',
   '--gantt-popover-x',
   '--gantt-popover-y',
   '--gantt-task-list-width',
@@ -195,6 +196,9 @@ const RENDERER_INPUTS = [
   '--gantt-task-list-depth',
   '--gantt-task-list-indent',
 ];
+
+/** Properties the sheet only reads, for the application to set: it derives a default itself. */
+const APP_INPUTS = ['--gantt-bar-expected-color'];
 
 /** Every class of the unstyled contract. */
 const CONTRACT_CLASSES = [
@@ -226,6 +230,7 @@ const CONTRACT_CLASSES = [
   'gantt__today',
   'gantt__bar',
   'gantt__bar-track',
+  'gantt__bar-expected',
   'gantt__bar-progress',
   'gantt__bar-label',
   'gantt__bar-label-content',
@@ -317,6 +322,7 @@ const CONTRACT_ATTRIBUTES = [
   'data-toggle',
   'data-widened',
   'data-pinch',
+  'data-stuck',
 ];
 /** Contract attributes that are hooks for the application (ids, kinds), not visual states. */
 const UNSTYLED_ATTRIBUTES = [
@@ -716,7 +722,7 @@ describe('styles.css: tokens', () => {
     const fallbackOnly = usedTokens
       .filter(({ name }) => !lightTokens.has(name))
       .map(({ name }) => name);
-    expect([...new Set(fallbackOnly)].sort()).toEqual([...RENDERER_INPUTS].sort());
+    expect([...new Set(fallbackOnly)].sort()).toEqual([...RENDERER_INPUTS, ...APP_INPUTS].sort());
   });
 
   it('FR-THEME-1: tokens are `--gantt-` lowercase words', () => {
@@ -792,6 +798,24 @@ describe('styles.css: themes', () => {
       property: 'fill-opacity',
       value: 'var(--gantt-bar-progress-shade)',
     });
+  });
+});
+
+describe('styles.css: the expected progress (FR-BAR-7)', () => {
+  it('FR-BAR-7: its colour derives from the bar, lighter than the done part, and can be set', () => {
+    const supported = rulesFor('.gantt__bar-expected', [LAYER, SUPPORTS_COLOR_MIX])
+      .flatMap((rule) => rule.declarations)
+      .find((declaration) => declaration.property === 'fill');
+    expect(supported?.value).toMatch(/^var\( ?--gantt-bar-expected-color,/);
+    expect(supported?.value).toContain('var(--gantt-bar-color)');
+    const shade = Number(
+      /var\(--gantt-bar-progress-shade-color\) (\d+)%/.exec(supported?.value ?? '')?.[1],
+    );
+    for (const tokens of [lightTokens, darkTokens]) {
+      const done = Number.parseFloat(tokens.get('--gantt-bar-progress-shade') ?? '');
+      expect(shade).toBeGreaterThan(0);
+      expect(shade).toBeLessThan(done);
+    }
   });
 });
 
@@ -944,13 +968,15 @@ describe('README.md documents the sheet', () => {
   });
 
   it('FR-THEME-1: documents no token the sheet does not declare', () => {
-    // The tables also list the properties the renderer writes, which the sheet only reads.
-    const known = new Set([...lightTokens.keys(), ...RENDERER_INPUTS]);
+    // The tables also list the properties the sheet only reads.
+    const known = new Set([...lightTokens.keys(), ...RENDERER_INPUTS, ...APP_INPUTS]);
     expect([...rows.keys()].filter((name) => !known.has(name))).toEqual([]);
   });
 
   it('FR-THEME-1: names the structural and per-element custom properties', () => {
-    for (const name of RENDERER_INPUTS) expect(readme, name).toContain(`\`${name}\``);
+    for (const name of [...RENDERER_INPUTS, ...APP_INPUTS]) {
+      expect(readme, name).toContain(`\`${name}\``);
+    }
   });
 
   it('FR-THEME-5: names every class and `data-*` attribute of the contract', () => {

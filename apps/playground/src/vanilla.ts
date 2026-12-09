@@ -16,7 +16,9 @@
  * `edit`, default `edit`), `locale`, `strings` (`uk` or a JSON object), `display` (display
  * options as JSON, popover groups included), `infinite`, `height` (`auto` or px: `layout.height`),
  * `shadow` (mount the chart inside an open shadow root, as a web component would host it),
- * `strict` (`zoom.strict`).
+ * `strict` (`zoom.strict`), `now` (the date the chart takes for the present: the `now` option, so
+ * that a fixture of any time shows its today line and expected progress), `scroll`
+ * (`scroll.initial`: `today`, `start`, `end`, `first-task` or `none`).
  *
  * The strings of the chart follow the locale picker: the Ukrainian pack goes with `uk`, and the
  * `?strings=` overrides stay on top of it whatever the locale, also when the chart is mounted
@@ -288,6 +290,8 @@ function heightFromUrl(): 'auto' | number | undefined {
   return raw !== null && Number.isFinite(height) && height > 0 ? height : undefined;
 }
 
+type ScrollOption = NonNullable<GanttOptions['scroll']>;
+
 /** The display options of the chart as JSON in the URL, split the way `createGantt` takes them. */
 type VisualOptions = Pick<
   GanttOptions,
@@ -408,6 +412,8 @@ function mount(): void {
   if (!fixture) return;
   unmount();
   const height = heightFromUrl();
+  const now = params.get('now');
+  const initialScroll = params.get('scroll') as ScrollOption['initial'] | null;
   const instance = createGantt(chartParent, {
     tasks: fixture.tasks,
     links: fixture.links,
@@ -427,6 +433,8 @@ function mount(): void {
     // `?height=auto` (the page scrolls the chart) or `?height=<px>`; otherwise the container's.
     ...(height !== undefined && { layout: { height } }),
     ...visualFromUrl(),
+    ...(now !== null && { now: () => now }),
+    ...(initialScroll !== null && { scroll: { initial: initialScroll } }),
     onTasksChange: (changeSet) => {
       note(`tasksChange: ${changeSet.reason}, ${String(changeSet.changes.length)} tasks`);
       showSession();

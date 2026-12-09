@@ -14,6 +14,8 @@ const DATE_TIME: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 
 export interface SummaryStrings {
   /** The progress line, `percent` a whole number. */
   readonly progress: (percent: number, locale: string) => string;
+  /** Where the task should be by now, `percent` a whole number (`display.expectedProgress`). */
+  readonly expectedProgress: (percent: number, locale: string) => string;
   /** The length line, in working days. */
   readonly workingDays: (days: number, locale: string) => string;
   /** The dates line of a task that spans more than one moment. */
@@ -81,6 +83,7 @@ export function taskTexts(
   preview: SummaryPreview | undefined,
   locale: string,
   strings: SummaryStrings,
+  expected?: number,
 ): TaskTexts {
   const shown = preview ?? task;
   const { start, end } = shown;
@@ -96,7 +99,13 @@ export function taskTexts(
     subtitle: milestone || from === to ? from : strings.dateRange(from, to, locale),
     details: milestone
       ? undefined
-      : `${strings.progress(Math.round(shown.progress), locale)} · ${strings.workingDays(Math.round(days * 10) / 10, locale)}`,
+      : [
+          strings.progress(Math.round(shown.progress), locale),
+          expected === undefined ? undefined : strings.expectedProgress(expected, locale),
+          strings.workingDays(Math.round(days * 10) / 10, locale),
+        ]
+          .filter((part) => part !== undefined)
+          .join(' · '),
   };
 }
 
@@ -117,12 +126,14 @@ export function taskSummary(
   strings: SummaryStrings,
   progress: number = task.progress,
   preview?: SummaryPreview,
+  expected?: number,
 ): string {
   const { title, subtitle, details } = taskTexts(
     progress === task.progress ? task : { ...task, progress },
     preview,
     locale,
     strings,
+    expected,
   );
   return [title === '' ? String(task.id) : title, subtitle, details]
     .filter((line) => line !== undefined && line !== '')

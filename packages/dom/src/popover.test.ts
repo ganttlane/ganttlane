@@ -1,4 +1,4 @@
-import type { GanttCore, TaskId } from '@ganttlane/core';
+import { createGanttCore, type GanttCore, type TaskId } from '@ganttlane/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { DisplayOptions } from './display';
@@ -71,6 +71,39 @@ function hover(chart: Chart, id: TaskId): void {
 }
 
 describe('popovers in the renderer', () => {
+  it('FR-BAR-7: the tooltip and the name of the bar say the expected progress, day by day', () => {
+    let now = '2026-03-04T12:00';
+    const core = createGanttCore({
+      tasks: [{ id: 'a', name: 'A', start: '2026-03-02', end: '2026-03-13', progress: 10 }],
+      now: () => now,
+    });
+    const chart = mount({ expectedProgress: true, barFocus: true, tooltip: { delay: 0 } }, core);
+    chart.frames.step();
+    const name = (): string | null =>
+      chart.container.querySelector('.gantt__bar[data-task-id="a"]')!.getAttribute('aria-label');
+    const details = (): string | undefined =>
+      chart.popover()?.querySelector('.gantt__popover-details')?.textContent;
+
+    hover(chart, 'a');
+    // Two days of twelve are over.
+    expect(name()).toContain('10% done · 17% expected');
+    expect(details()).toContain('10% done · 17% expected');
+
+    now = '2026-03-05T00:00';
+    core.refreshNow();
+    chart.frames.step();
+
+    expect(name()).toContain('25% expected');
+    expect(details()).toContain('25% expected');
+
+    chart.renderer.setDisplay({ expectedProgress: false });
+    chart.frames.step();
+
+    expect(name()).not.toContain('expected');
+    expect(details()).not.toContain('expected');
+    chart.renderer.destroy();
+  });
+
   it('FR-TIP-1: a hovered bar gets its tooltip in the layer, from the core and display options', () => {
     const chart = mount({ tooltip: { delay: 0 } });
     expect(chart.popover()).toBeNull();

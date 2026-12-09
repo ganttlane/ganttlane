@@ -7,6 +7,7 @@ import {
 import { generateFixture } from '@ganttlane/fixtures';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import type { DisplayOptions } from './display';
 import type { LayerName } from './layers/types';
 import { mountRenderer } from './renderer';
 import {
@@ -51,7 +52,12 @@ interface Chart {
 }
 
 /** A renderer with the built-in layers, each timed, over a generated plan. */
-function mount(options: Partial<GanttCoreOptions>, count: number, hourly = false): Chart {
+function mount(
+  options: Partial<GanttCoreOptions>,
+  count: number,
+  hourly = false,
+  display?: DisplayOptions,
+): Chart {
   const fixture = generateFixture(
     hourly ? { count, granularity: '1h', precision: 'time' } : { count },
   );
@@ -70,7 +76,7 @@ function mount(options: Partial<GanttCoreOptions>, count: number, hourly = false
   const layers = instrumentLayers((name, ms) => {
     layerMs.set(name, (layerMs.get(name) ?? 0) + ms);
   });
-  const renderer = mountRenderer(container, core, { frames, layers });
+  const renderer = mountRenderer(container, core, { frames, layers, display });
   const scroller = container.querySelector<HTMLElement>('.gantt__scroller');
   if (!scroller) throw new Error('no scroller');
   return {
@@ -158,6 +164,25 @@ describe.each([1000, 10_000])('render path (%i generated tasks)', (count) => {
     expect(vertical).toBeLessThan(FRAME_MS / 4);
     // The page holds the window, not the plan.
     expect(nodes).toBeLessThan(3000);
+    chart.destroy();
+  });
+
+  it('NFR-PERF-2, FR-BAR-7, FR-BAR-8: with sticky labels and expected progress a scroll frame stays cheap', async ({
+    annotate,
+  }) => {
+    const chart = mount({}, count, false, { stickyBarLabels: true, expectedProgress: true });
+    const left = chart.core.getSnapshot().timeline.scrollLeft;
+    chart.layerMs.clear();
+    let runs = 0;
+    const horizontal = mean(5000, (i) => {
+      runs++;
+      scrollFrame(chart, left + (i % 60), 0);
+    });
+
+    await annotate(
+      `${count} tasks, sticky labels and expected progress: horizontal scroll frame ${(horizontal * 1000).toFixed(1)} µs (${breakdown(chart, runs)})`,
+    );
+    expect(horizontal).toBeLessThan(FRAME_MS / 8);
     chart.destroy();
   });
 

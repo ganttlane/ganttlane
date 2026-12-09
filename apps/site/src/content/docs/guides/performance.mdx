@@ -6,7 +6,7 @@ description: How the chart stays smooth with thousands of tasks, what each packa
 import { Aside } from '@astrojs/starlight/components';
 
 A chart that draws only what is on screen stays smooth whether the plan has a hundred tasks or ten
-thousand, and a library that ships in about 91 kB (minified and gzipped, its dependencies and
+thousand, and a library that ships in about 92 kB (minified and gzipped, its dependencies and
 stylesheet included) does not weigh on a page. This guide explains how the renderer keeps its work proportional to what the
 viewer sees, what each package costs, the budgets the repository checks on every change, and how
 to take the same measurements yourself.
@@ -105,23 +105,23 @@ an entry is over its **budget**:
 | `@ganttlane/core`, `createGanttCore` only                             | 59.33 kB | 60.4 kB |
 | `@ganttlane/core`, development build (`development` condition)        | 68.00 kB | 69.1 kB |
 | `@ganttlane/core/schema`                                              | 2.02 kB  | 2.5 kB  |
-| `@ganttlane/core/migrate`                                             | 3.16 kB  | 3.2 kB  |
-| `@ganttlane/dom`, on top of the core                                  | 24.29 kB | 29.5 kB |
+| `@ganttlane/core/migrate`                                             | 3.17 kB  | 3.2 kB  |
+| `@ganttlane/dom`, on top of the core                                  | 24.87 kB | 29.5 kB |
 | `@ganttlane/dom/task-list`, on top of the core and dom                | 5.38 kB  | 6 kB    |
 | `@ganttlane/react`, on top of the core and dom, without React         | 8.91 kB  | 10 kB   |
 | `@ganttlane/react`, `<Gantt>` only                                    | 6.64 kB  | 7 kB    |
-| `@ganttlane/dom/styles.css` (`@ganttlane/react/styles.css` is a copy) | 7.49 kB  | 8.5 kB  |
-| `@ganttlane/dom/dist/styles.min.css`                                  | 3.60 kB  | 4.5 kB  |
-| `@ganttlane/dom/dist/ganttlane.global.prod.js`, for a `<script>` tag  | 92.27 kB | 100 kB  |
+| `@ganttlane/dom/styles.css` (`@ganttlane/react/styles.css` is a copy) | 7.80 kB  | 8.5 kB  |
+| `@ganttlane/dom/dist/styles.min.css`                                  | 3.69 kB  | 4.5 kB  |
+| `@ganttlane/dom/dist/ganttlane.global.prod.js`, for a `<script>` tag  | 92.84 kB | 100 kB  |
 
 The budgets leave room for the features still planned for 1.0, and come down to the measured sizes
 at that release.
 
 What an app ships is the sum of what it imports. A vanilla chart is `@ganttlane/dom` on top of the
-core: about 59 kB (the part `createGantt` uses) plus 24 kB plus the stylesheet, so about 91 kB
+core: about 59 kB (the part `createGantt` uses) plus 25 kB plus the stylesheet, so about 92 kB
 including CSS. A React chart adds about 7 kB for `<Gantt>` alone and 9 kB with the compound
-components, React itself excluded. The stylesheet is shipped as written, not minified: 31 kB,
-7.5 kB gzipped. A build that minifies your CSS brings it to about 18 kB, under 4 kB gzipped.
+components, React itself excluded. The stylesheet is shipped as written, not minified: 33 kB,
+7.8 kB gzipped. A build that minifies your CSS brings it to about 19 kB, under 4 kB gzipped.
 
 ### Single utilities tree-shake
 

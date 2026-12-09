@@ -13,6 +13,7 @@ describe('DEFAULT_STRINGS', () => {
       [
         'chartLabel',
         'progress',
+        'expectedProgress',
         'workingDays',
         'dateRange',
         'linkTitle',

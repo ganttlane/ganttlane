@@ -916,8 +916,8 @@ default. The popovers (`tooltip`, `linkMenu`, `highlightTooltip`) and the list `
 | `display.renderBarLabel`       | `(context) => Node \| DisposableNode \| string \| null \| undefined` | the task name | Custom label content. `null` or `undefined` falls back to the name.                                              |
 | `display.headerRangeHighlight` | `boolean`                                                            | `true`        | Highlights the hovered bar's range in the header.                                                                |
 | `display.linkCurveRadius`      | `number` (px)                                                        | `5`           | The largest corner radius of a link's route. Finite, `0` or more.                                                |
-| `display.stickyBarLabels`      | `boolean`                                                            | `false`       | Not available yet.                                                                                               |
-| `display.expectedProgress`     | `boolean`                                                            | `false`       | Not available yet.                                                                                               |
+| `display.stickyBarLabels`      | `boolean`                                                            | `false`       | A label inside its bar stays in view while the bar scrolls out at the start of the chart.                        |
+| `display.expectedProgress`     | `boolean`                                                            | `false`       | A band under the done part of each task bar shows where the task should be by now.                               |
 
 **Notes**
 
@@ -925,10 +925,17 @@ default. The popovers (`tooltip`, `linkMenu`, `highlightTooltip`) and the list `
   parsed. A node is used as it is. For `'auto'` placement a plain node counts with the width of its
   text; a `DisposableNode` has an unknown width and goes inside the bar. Choose `'inside'` or
   `'outside'` when you need one of them. In React use the prop `renderBarLabel`.
+- With `stickyBarLabels`, only a label that fits inside its bar is held at the edge: one outside
+  its bar, one wider than its bar (`barLabel: 'inside'`) and a milestone's scroll with the chart.
+  The chart does not know the width of a React label or a `DisposableNode`: when one can be wider
+  than its bar, give it `width: 100%` with `overflow: hidden` and `text-overflow: ellipsis`, so
+  that it stays in the part of the bar in view.
+- `expectedProgress` is the share of the task's time that has passed by `now`, in working or calendar
+  time (`durationMode`) and in whole steps of `scheduling.granularity`: with day data, today counts
+  once it is over. Parents have it too; milestones, placeholders and tasks without dates do not. The
+  tooltip and the name of a focused bar say it (`strings.expectedProgress`).
 - Days narrower than 2 px (the year view) are not drawn as non-working days or highlights.
 - A bad value is an `invalid-option` issue at `display.<field>` and takes its default.
-  `display.stickyBarLabels: true` and `display.expectedProgress: true` are accepted and drawn as off,
-  with an `unsupported-option` issue.
 - `display` that is not an object, or `undefined`, puts every field back to its default. Keys of
   `display` that are not listed here, including `tooltip`, are ignored.
 
@@ -1079,6 +1086,7 @@ the **strings** are the words the chart writes itself.
 | -------------------------------------------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `chartLabel`                                                               | `string`                                                      | `'Gantt chart'`                                                                              | The accessible name (`aria-label`) of the chart's focusable region.                                                                      |
 | `progress`                                                                 | `(percent: number, locale: string) => string`                 | `'60% done'`                                                                                 | The progress line of the tooltip.                                                                                                        |
+| `expectedProgress`                                                         | `(percent: number, locale: string) => string`                 | `'40% expected'`                                                                             | After the progress, with `display.expectedProgress`; `percent` is a whole number.                                                        |
 | `workingDays`                                                              | `(days: number, locale: string) => string`                    | `'2.5 working days'`                                                                         | The length line of the tooltip; `days` has one decimal at most.                                                                          |
 | `dateRange`                                                                | `(from: string, to: string, locale: string) => string`        | `'Mar 2, 2026 – Mar 6, 2026'`                                                                | The dates line of a task that spans more than one moment.                                                                                |
 | `linkTitle`                                                                | `(source: string, target: string, locale: string) => string`  | `'Design → Build'`                                                                           | The title of the link menu.                                                                                                              |
@@ -1154,8 +1162,6 @@ instead.
 | `direction: 'rtl'`                                                                            | An `unsupported-option` issue at `direction`. The chart is drawn left to right.                                        |
 | `scheduling.propagation: 'push-forward'`                                                      | An `unsupported-option` issue at `scheduling.propagation`, suggested `'preserve-lag'`. It behaves as `'preserve-lag'`. |
 | `tooltip.trigger: 'focus'`                                                                    | An `unsupported-option` issue at `tooltip.trigger`. No tooltip opens, as with `'none'`.                                |
-| `display.stickyBarLabels: true`                                                               | An `unsupported-option` issue at `display.stickyBarLabels`. Drawn as if `false`.                                       |
-| `display.expectedProgress: true`                                                              | An `unsupported-option` issue at `display.expectedProgress`. Drawn as if `false`.                                      |
 | `strings.today`, `zoomIn`, `zoomOut`, `viewMode` and the view mode names                      | Accepted, no issue. Nothing draws them.                                                                                |
 
 ## Related

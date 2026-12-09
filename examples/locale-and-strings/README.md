@@ -47,6 +47,7 @@ The keys of `strings`, with their English default and what they are used for:
 | -------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------- |
 | `chartLabel`                                                               | `Gantt chart`                               | The `aria-label` of the chart's focusable region              |
 | `progress(percent, locale)`                                                | `60% done`                                  | The progress line of the task tooltip                         |
+| `expectedProgress(percent, locale)`                                        | `40% expected`                              | After the progress, with `display.expectedProgress`           |
 | `workingDays(days, locale)`                                                | `1 working day`, `2.5 working days`         | The length line of the task tooltip                           |
 | `dateRange(from, to, locale)`                                              | `Mar 2, 2026 – Mar 6, 2026`                 | The dates line of the task tooltip                            |
 | `linkTitle(source, target, locale)`                                        | `Design → Build`                            | The title of the link menu                                    |

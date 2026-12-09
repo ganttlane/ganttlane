@@ -39,6 +39,7 @@ Coming from frappe-gantt, or from a modified fork of it? See the [migration guid
   - [CSS support](#css-support)
 - [Unstyled contract](#unstyled-contract)
 - [Behaviour](#behaviour)
+  - [Expected progress](#expected-progress), [sticky bar labels](#sticky-bar-labels)
   - [Pointer input](#pointer-input)
   - [Scrolling](#scrolling), [initial scroll and `scrollTo*`](#initial-scroll-and-scrollto), [height](#height)
   - [Performance](#performance)
@@ -106,10 +107,10 @@ from 1.0) takes fixes and never a breaking change.
   give no file.
 - **`dist/ganttlane.global.js`** is the readable build, with the full issue messages and the hints
   for old option names. Use it while you write the page or move from frappe-gantt.
-- **`dist/styles.min.css`** is `styles.css` minified (3.6 kB gzipped).
+- **`dist/styles.min.css`** is `styles.css` minified (3.7 kB gzipped).
 - **`dist/THIRD-PARTY-LICENSES.txt`** holds the licences of the code inside the scripts.
 - The files are not in `exports`: a bundler never picks them up, and `import '@ganttlane/dom'` is
-  unchanged. If you have a bundler, use the package: the script is about 280 kB (92 kB gzipped)
+  unchanged. If you have a bundler, use the package: the script is about 280 kB (93 kB gzipped)
   because it holds the whole library with its calendar, where frappe-gantt's file is 25.6 kB.
 - To load the package as a module instead, import it in a `<script type="module">` from
   `https://cdn.jsdelivr.net/npm/@ganttlane/dom@VERSION/+esm` (or `https://esm.sh/@ganttlane/dom@VERSION`).
@@ -314,8 +315,8 @@ type argument it is inferred from `tasks`.
 | `display.renderBarLabel`       | `(context) => Node \| DisposableNode \| string \| null`                  | the name                                                                                                                      | Custom label content: [Tooltips](#tooltips-the-link-menu-and-day-labels) has the node rules                            |
 | `display.headerRangeHighlight` | `boolean`                                                                | `true`                                                                                                                        | Highlights the hovered bar's range in the header                                                                       |
 | `display.linkCurveRadius`      | `number` (px)                                                            | `5`                                                                                                                           | The largest corner radius of an arrow                                                                                  |
-| `display.stickyBarLabels`      | `boolean`                                                                | `false`                                                                                                                       | Reserved: `true` is an `unsupported-option` and draws as off                                                           |
-| `display.expectedProgress`     | `boolean`                                                                | `false`                                                                                                                       | Reserved: the same                                                                                                     |
+| `display.stickyBarLabels`      | `boolean`                                                                | `false`                                                                                                                       | Labels inside bars stay in view while scrolling sideways: [Sticky bar labels](#sticky-bar-labels)                      |
+| `display.expectedProgress`     | `boolean`                                                                | `false`                                                                                                                       | A band showing where each task should be by now: [Expected progress](#expected-progress)                               |
 | `highlights`                   | `{ id, dates?, range?, match?, label?, className?, color? }[]`           | none                                                                                                                          | Highlighted days, visual only: they change no schedule (details below)                                                 |
 | `tooltip`                      | `{ trigger, followCursor, showWhileDragging, render, delay, placement }` | `'hover'`, `false`, `true`, built in, `150`, `'top'` (a field left out takes its default; `setOptions` takes the group whole) | The task tooltip: [Tooltips](#tooltips-the-link-menu-and-day-labels)                                                   |
 | `linkMenu`                     | `{ render, onRemove }`                                                   | a remove action; `onRemove` is `removeLink`                                                                                   | The menu a click on an arrow opens                                                                                     |
@@ -552,7 +553,7 @@ left out (`highlights[2]`, `highlights[2].id`); a field of the wrong kind (`date
 array, a `range` without both ends, a `match` that is no function, a `label` that is neither a
 string nor a function, a `className` or `color` that is no string) is dropped and the highlight
 stays. A value planned for a later release (`toolbar` when it is on, `direction: 'rtl'`,
-`tooltip.trigger: 'focus'`, `display.stickyBarLabels` and `display.expectedProgress` when `true`)
+`tooltip.trigger: 'focus'`)
 is an `unsupported-option` (so is the core's `scheduling.propagation: 'push-forward'`). All of it is
 in `getIssues().options`, in what `setOptions` returns and in the `issues` event (`onIssues` or `gantt.on('issues', …)`,
 `source: 'options'`), which fires when the list changes, also when the chart is created. A
@@ -602,17 +603,17 @@ gantt.hideTooltip(); // closes the popover that is open
 The options of the three groups and their defaults (a field left out, or of the wrong kind, takes the
 default, which an issue then suggests when it is a plain value):
 
-| Option                          | Default                                                      | Meaning                                                                                                           |
-| ------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `tooltip.trigger`               | `'hover'`                                                    | What opens it: `'hover'`, `'click'` or `'none'` (`'focus'` is reserved and opens nothing)                         |
-| `tooltip.followCursor`          | `false`                                                      | It sits above the cursor and follows it, instead of sitting on the bar                                            |
-| `tooltip.showWhileDragging`     | `true`                                                       | It stays during a drag and shows the previewed dates (`trigger: 'none'` shows none)                               |
-| `tooltip.render`                | the built-in content: name, dates, progress, working days    | The content (see below); `null` shows nothing                                                                     |
-| `tooltip.delay`                 | `150`                                                        | Milliseconds a hovered bar waits before its tooltip opens, `0` for none; a hovered highlighted day waits the same |
-| `tooltip.placement`             | `'top'`                                                      | The side of the bar (or the cursor) it prefers, `'top'` or `'bottom'`; it flips when there is no room             |
-| `linkMenu.render`               | a menu with one action, remove, when the link can be removed | The content of the menu a click on an arrow opens; `null` shows no menu                                           |
-| `linkMenu.onRemove`             | the chart's own `removeLink`                                 | What the remove action calls, with the link's record                                                              |
-| `highlightTooltip.followCursor` | `false`                                                      | The label of a highlighted day or a holiday follows the cursor, instead of staying where it opened                |
+| Option                          | Default                                                                                   | Meaning                                                                                                           |
+| ------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `tooltip.trigger`               | `'hover'`                                                                                 | What opens it: `'hover'`, `'click'` or `'none'` (`'focus'` is reserved and opens nothing)                         |
+| `tooltip.followCursor`          | `false`                                                                                   | It sits above the cursor and follows it, instead of sitting on the bar                                            |
+| `tooltip.showWhileDragging`     | `true`                                                                                    | It stays during a drag and shows the previewed dates (`trigger: 'none'` shows none)                               |
+| `tooltip.render`                | the built-in content: name, dates, progress (and the expected one, when on), working days | The content (see below); `null` shows nothing                                                                     |
+| `tooltip.delay`                 | `150`                                                                                     | Milliseconds a hovered bar waits before its tooltip opens, `0` for none; a hovered highlighted day waits the same |
+| `tooltip.placement`             | `'top'`                                                                                   | The side of the bar (or the cursor) it prefers, `'top'` or `'bottom'`; it flips when there is no room             |
+| `linkMenu.render`               | a menu with one action, remove, when the link can be removed                              | The content of the menu a click on an arrow opens; `null` shows no menu                                           |
+| `linkMenu.onRemove`             | the chart's own `removeLink`                                                              | What the remove action calls, with the link's record                                                              |
+| `highlightTooltip.followCursor` | `false`                                                                                   | The label of a highlighted day or a holiday follows the cursor, instead of staying where it opened                |
 
 - **Content is safe by type.** `render` (and `linkMenu.render`) return a `string` (inserted as
   **text**, never parsed), a `Node` (appended as it is), `{ html }` (the one way to insert
@@ -663,8 +664,8 @@ default, which an issue then suggests when it is a plain value):
 
 - **`render` runs when its inputs change** (another task, a new record, new previewed values),
   not on every mouse move. The context carries the task's record, its predecessors and
-  successors with their links (and lag), its parent, `isDragging`, the `preview` while dragging
-  and `api` (`getTask`, `getLink`, `hide`). A `render` that throws closes the popover that was
+  successors with their links (and lag), its parent, `isDragging`, the `preview` while dragging,
+  [`expectedProgress`](#expected-progress) and `api` (`getTask`, `getLink`, `hide`). A `render` that throws closes the popover that was
   open and rethrows (from the frame, or from the timer of a delayed hover); it is not asked again
   for the same inputs.
 - **The link menu** opens on a click on a link, near the click, with the remove action (the
@@ -889,6 +890,7 @@ createGantt(container, { tasks, locale: 'uk', strings: uk });
 | -------------------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------- |
 | `chartLabel`                                                               | `Gantt chart`                                   | The `aria-label` of the chart's focusable region                       |
 | `progress(percent, locale)`                                                | `60% done`                                      | The progress line of the task tooltip (whole percent)                  |
+| `expectedProgress(percent, locale)`                                        | `40% expected`                                  | After the progress, with `display.expectedProgress` (whole percent)    |
 | `workingDays(days, locale)`                                                | `1 working day`, `2.5 working days`             | The length line of the task tooltip (days to one decimal)              |
 | `dateRange(from, to, locale)`                                              | `Mar 2, 2026 – Mar 6, 2026`                     | The dates line of a task of more than one moment                       |
 | `linkTitle(source, target, locale)`                                        | `Design → Build`                                | The title of the link menu                                             |
@@ -991,11 +993,12 @@ Some tokens are also written by the renderer on a single element, through the CS
 `style` text, so a strict `style-src` CSP is fine). An element without its own value
 inherits the one of the theme.
 
-| Property                     | Set on         | From                                                             |
-| ---------------------------- | -------------- | ---------------------------------------------------------------- |
-| `--gantt-bar-color`          | `.gantt__bar`  | `task.color`. The progress colour is derived from it, see below. |
-| `--gantt-bar-progress-color` | `.gantt__bar`  | `task.progressColor`: replaces the derived progress colour.      |
-| `--gantt-highlight-color`    | highlight node | The highlight's `color`.                                         |
+| Property                     | Set on                      | From                                                                                        |
+| ---------------------------- | --------------------------- | ------------------------------------------------------------------------------------------- |
+| `--gantt-bar-color`          | `.gantt__bar`               | `task.color`. The progress colour is derived from it, see below.                            |
+| `--gantt-bar-progress-color` | `.gantt__bar`               | `task.progressColor`: replaces the derived progress colour.                                 |
+| `--gantt-bar-label-shift`    | `.gantt__bar-label-content` | Px of the bar scrolled out, while a custom label is [held at the edge](#sticky-bar-labels). |
+| `--gantt-highlight-color`    | highlight node              | The highlight's `color`.                                                                    |
 
 The progress colour is `color-mix(in srgb, <bar colour>, <shade> <amount>)`, with the shade and
 the amount taken from `--gantt-bar-progress-shade-color` and `--gantt-bar-progress-shade`. A
@@ -1005,6 +1008,10 @@ colour. It does not for `task.progressColor`: the overlay keeps the opacity of t
 `--gantt-bar-progress-shade` amount: 30% in the light theme, 35% in the dark one), so a colour you
 set is drawn translucent over the bar instead of as given. The outline of a hovered bar is a
 `color-mix()` too, and there it is not drawn.
+
+The [expected part](#expected-progress) of a bar is the bar colour mixed 14% towards the same
+shade, fainter than the done part. Set `--gantt-bar-expected-color` (on `.gantt` for every bar, or
+on a task's `className`) to give it a colour of its own.
 
 ### Tokens
 
@@ -1122,10 +1129,11 @@ div.gantt[data-theme][data-height]
                     [data-resizing][data-locked][data-readonly][data-movable][data-invalid]
                     [data-conflict][data-widened]
           rect.gantt__bar-track
+          rect.gantt__bar-expected                    (with display.expectedProgress)
           rect.gantt__bar-progress
-          polygon.gantt__bar-milestone                (a milestone instead of the two rects)
-          text.gantt__bar-label[data-placement]
-          foreignObject.gantt__bar-label[data-placement]    (custom label: instead of the text)
+          polygon.gantt__bar-milestone                (a milestone instead of the rects)
+          text.gantt__bar-label[data-placement][data-stuck]
+          foreignObject.gantt__bar-label[data-placement][data-stuck]    (custom label: instead of the text)
             div.gantt__bar-label-content
           rect.gantt__handle[data-handle]
           circle.gantt__link-handle[data-side]
@@ -1157,28 +1165,29 @@ of an action in the content it was rendered from.
 
 ### States
 
-| Attribute                        | On                | Meaning                                                  |
-| -------------------------------- | ----------------- | -------------------------------------------------------- |
-| `data-selected`                  | bar, link         | Selected                                                 |
-| `data-hovered`                   | bar               | The pointer is over it (the sheet also uses `:hover`)    |
-| `data-dragging`, `data-resizing` | bar               | A drag or a resize of it is in progress                  |
-| `data-locked`                    | bar               | The task is locked                                       |
-| `data-readonly`                  | bar               | The task cannot be edited                                |
-| `data-movable`                   | bar               | The task may be moved: its body can be dragged           |
-| `data-widened`                   | bar               | Wider than its time (`zoom.minBarWidth`): no resizing    |
-| `data-pinch`                     | scroller          | A pinch zooms the chart (`zoom.pinch`)                   |
-| `data-invalid`                   | bar, row          | The task is invalid                                      |
-| `data-conflict`                  | bar, link         | The schedule violates a link                             |
-| `data-cycle`                     | link              | The link closes a cycle (drawn dashed)                   |
-| `data-stripe`                    | row               | Gets the stripe colour                                   |
-| `data-placeholder`               | row               | The row of a placeholder task                            |
-| `data-current`                   | header cell       | The cell contains today                                  |
-| `data-major`                     | header cell, line | A major boundary                                         |
-| `data-minor`                     | line              | A minor line (the snap steps; the sheet draws it dotted) |
-| `data-sticky`                    | header label      | The label stays in view while its cell scrolls out       |
-| `data-valid`                     | link preview      | The link being created is allowed                        |
-| `data-cursor`                    | root (`.gantt`)   | The cursor of the gesture in progress; absent otherwise  |
-| `data-interactive`               | popover           | Has actions: takes pointer events (the rest do not)      |
+| Attribute                        | On                | Meaning                                                                                                                           |
+| -------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `data-selected`                  | bar, link         | Selected                                                                                                                          |
+| `data-hovered`                   | bar               | The pointer is over it (the sheet also uses `:hover`)                                                                             |
+| `data-dragging`, `data-resizing` | bar               | A drag or a resize of it is in progress                                                                                           |
+| `data-locked`                    | bar               | The task is locked                                                                                                                |
+| `data-readonly`                  | bar               | The task cannot be edited                                                                                                         |
+| `data-movable`                   | bar               | The task may be moved: its body can be dragged                                                                                    |
+| `data-widened`                   | bar               | Wider than its time (`zoom.minBarWidth`): no resizing                                                                             |
+| `data-pinch`                     | scroller          | A pinch zooms the chart (`zoom.pinch`)                                                                                            |
+| `data-invalid`                   | bar, row          | The task is invalid                                                                                                               |
+| `data-conflict`                  | bar, link         | The schedule violates a link                                                                                                      |
+| `data-cycle`                     | link              | The link closes a cycle (drawn dashed)                                                                                            |
+| `data-stripe`                    | row               | Gets the stripe colour                                                                                                            |
+| `data-placeholder`               | row               | The row of a placeholder task                                                                                                     |
+| `data-current`                   | header cell       | The cell contains today                                                                                                           |
+| `data-major`                     | header cell, line | A major boundary                                                                                                                  |
+| `data-minor`                     | line              | A minor line (the snap steps; the sheet draws it dotted)                                                                          |
+| `data-sticky`                    | header label      | The label stays in view while its cell scrolls out                                                                                |
+| `data-stuck`                     | bar label         | `stickyBarLabels` holds it: a text label at the start edge of the view, the box of a custom label once its bar starts out of view |
+| `data-valid`                     | link preview      | The link being created is allowed                                                                                                 |
+| `data-cursor`                    | root (`.gantt`)   | The cursor of the gesture in progress; absent otherwise                                                                           |
+| `data-interactive`               | popover           | Has actions: takes pointer events (the rest do not)                                                                               |
 
 `data-movable` is the `move` permission of the task (`resolvePermissions` over the chart's
 `editing` option and the task's `editable`, `locked`, …) and nothing else: a bar that may only be
@@ -1246,6 +1255,10 @@ On top of that:
 - A `.gantt__bar-label` is SVG text or HTML in a `foreignObject`: set both `fill` and `color`.
   The HTML node a `renderBarLabel` returns lives in `.gantt__bar-label-content` inside it: its box
   is the bar's (inside) or as wide as the estimated text (outside, where the node may overflow).
+  With `data-stuck` that box starts at the edge of the view instead of at the bar, and the node
+  stays where it was by two flex spacers, the second `--gantt-bar-label-shift` wide, with
+  `flex-shrink: 0` on the node: a sheet that replaces ours copies those four rules, or the node is
+  centred in what is left of the bar.
 - Presentation attributes the renderer writes on the nodes, which a stylesheet should leave alone:
   `fill="none"` on `.gantt__link-path`, `.gantt__link-hit` and `.gantt__row-hover` (so they are not
   filled black without a sheet), `fill="url(#<prefix>-stripes)"` on `.gantt__nonworking-day` in `stripes` mode,
@@ -1262,6 +1275,37 @@ theme, and every token is documented here with its default.
 ## Behaviour
 
 How the chart reacts to the pointer, the scroll and the size of its container.
+
+### Expected progress
+
+With `display.expectedProgress` every task bar, parents included, shows where the task should be by
+now: the share of its time that has passed, as a lighter band under the done part. What shows past
+the done part is what is late; a task that is ahead covers the band.
+
+- It is counted as the task's progress is, in working or calendar time (`durationMode`), and in
+  whole steps of `scheduling.granularity`: with day data, today counts once it is over, so on the
+  Wednesday of a Monday to Friday task it is 40%.
+- "Now" is the chart's (`now`, the clock of the today line), read again once a minute.
+- The task tooltip and the name of a focused bar say it after the progress
+  (`strings.expectedProgress`), and `tooltip.render` receives it as `context.expectedProgress`
+  (not rounded; on the previewed dates while the task is dragged).
+- A milestone, a placeholder and a task without dates have none.
+- The same number outside the chart is `dateToProgress` of `@ganttlane/core`, given `now` aligned
+  down to your data step.
+
+### Sticky bar labels
+
+With `display.stickyBarLabels` a label inside its bar stays in view while the bar is partly
+scrolled out at the start of the viewport: it holds at the edge until the end of the bar takes it
+away. A label that is outside its bar, or wider than its bar (`barLabel: 'inside'`), scrolls with
+the chart, as does a milestone's. It works for custom labels (`renderBarLabel`), and in a fixed or
+automatic height. Labels move when the browser reports a scroll to the page, and a browser may
+scroll ahead of that: during a fast fling a label can lag behind the edge for a moment.
+
+A custom label that can be wider than its bar should be as wide as its box, for example
+`.gantt__bar-label-content > * { width: 100%; overflow: hidden; text-overflow: ellipsis }`: it then
+stays in the part of the bar in view. Otherwise, once the bar starts out of view, such a label shows
+its end: its width is not known to the chart (a React label, a `DisposableNode`).
 
 ### Keyboard focus on the bars
 
@@ -1580,7 +1624,7 @@ What the chart does today:
 The [task list](#task-list) is a `role="treegrid"` that the keyboard walks, with a focusable
 splitter, and it is the way to give keyboard users the plan as a table. Beside the chart, switch on
 `keyboard.barFocus`, `keyboard.edit` and `keyboard.announce`, and the bars are a second way in: each
-is a button named with its dates, the arrow keys move and resize it, and a live region says what
+is a button named with its dates and progress (the expected one too, when on), the arrow keys move and resize it, and a live region says what
 happened. The chart has no grid roles of its own: the list is the grid.
 
 What it does not do: links and the handles of a bar are not focusable (the arrow keys on the bar
@@ -1601,11 +1645,11 @@ input is tested in Chromium only, and iOS momentum scrolling is not tested autom
 
 ## Size
 
-Minified and gzipped, the JavaScript of this package is about 24 kB on top of
+Minified and gzipped, the JavaScript of this package is about 25 kB on top of
 [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 59 kB for the part `createGantt` uses.
 The [task list](#task-list), a subpath of its own, adds about 5.4 kB when you import it.
-The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 31 kB, which is
-7.5 kB gzipped. A build that minifies your CSS brings it to about 18 kB, under 4 kB gzipped.
+The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 33 kB, which is
+7.8 kB gzipped. A build that minifies your CSS brings it to about 19 kB, under 4 kB gzipped.
 `pnpm size` in the repository checks the budgets, `pnpm size:report --package dom` breaks the
 package down by layer, and `pnpm bench` measures the performance numbers.
 
@@ -1622,8 +1666,7 @@ Limits you should know about today (what is planned for 1.0 is listed at the end
 - **Left to right only.** `.gantt` sets `direction: ltr` whatever the page says; `direction: 'rtl'`
   is reported as unsupported.
 - **No toolbar:** its options are reserved.
-- **There is no** Shift + click range, context menu, sticky bar labels, expected-progress marker or
-  markers.
+- **There is no** Shift + click range, context menu or markers.
 - **Zoom keeps the view mode's units:** far out the header cells get narrow and their labels are
   left out; `setViewMode` changes the units.
 - With `layout.height: 'auto'` no ancestor between the chart and what scrolls it may clip
@@ -1634,9 +1677,8 @@ Limits you should know about today (what is planned for 1.0 is listed at the end
   divides a day, a task spans at most 10 years (see
   [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#limits-and-roadmap)).
 
-Planned for 1.0: a toolbar, markers, sticky labels and the expected-progress
-marker, right-to-left charts, week-start and weekend defaults from the locale, the `push-forward`
-propagation policy and a context menu.
+Planned for 1.0: a toolbar, markers, right-to-left charts, week-start and weekend defaults from the
+locale, the `push-forward` propagation policy and a context menu.
 
 The generated [API reference](https://ganttlane.github.io/ganttlane/api/) is not on that list: it
 exists, on the [documentation site](https://ganttlane.github.io/ganttlane/), next to the guides and

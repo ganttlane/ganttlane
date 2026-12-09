@@ -98,7 +98,7 @@ only `@ganttlane/react`. `npm install`, `yarn add` and `bun add` take the same a
   the version you tested, e.g. `0.4`) sets the global `Ganttlane` (`Ganttlane.createGantt`,
   `Ganttlane.fromFrappeGanttOptions`, `Ganttlane.createTaskList`), and `dist/styles.min.css` next to
   it is the stylesheet for a `<link>`. `dist/ganttlane.global.js` is the readable build with the
-  hints for old option names, handy while you convert. It is about 280 kB (92 kB gzipped) against
+  hints for old option names, handy while you convert. It is about 280 kB (93 kB gzipped) against
   25.6 kB for `frappe-gantt.umd.js`, because the calendar and the schedule are inside; with a
   bundler the npm packages cost less. See
   [Without a bundler](packages/dom/README.md#without-a-bundler) for the exact version, SRI and the
@@ -329,8 +329,8 @@ const gantt = createGantt(container, { tasks, links, ...options });
   of two `view_modes` entries with the same name the later replaces the earlier without a report.
   The `reason` says what to do: `'manual'` (it has a place now, with another contract: `popup`,
   `holidays`, `ignore`, `is_weekend`, the `on_*` events and the functions of a view mode; read the table below),
-  `'unsupported'` (turned on, and ganttlane cannot do it yet: `today_button`, `view_mode_select`,
-  `auto_move_label`, `show_expected_progress`), `'removed'` (no such option now) or `'unknown'`
+  `'unsupported'` (turned on, and ganttlane cannot do it yet: `today_button`,
+  `view_mode_select`), `'removed'` (no such option now) or `'unknown'`
   (not an option of frappe-gantt, a misspelling for one). A view mode of your own comes back with a
   `suggested` start to complete with `headers`.
 - `notes` are about what was converted but is not the same: `padding` is the gap between bars there
@@ -370,8 +370,8 @@ something to keep in the application.
 | Upstream                 | Default              | Now                        | Notes                                                                                                                                                                    |
 | ------------------------ | -------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `lines`                  | `'both'`             | `display.gridLines`        | The same four values: `'both'`, `'vertical'`, `'horizontal'`, `'none'`.                                                                                                  |
-| `auto_move_label`        | `false`              | `display.stickyBarLabels`  | **Not available yet.** Reserved.                                                                                                                                         |
-| `show_expected_progress` | `false`              | `display.expectedProgress` | **Not available yet.** Reserved.                                                                                                                                         |
+| `auto_move_label`        | `false`              | `display.stickyBarLabels`  | A label that fits inside its bar stays at the start edge of the view while the bar scrolls out; the others scroll with the chart.                                        |
+| `show_expected_progress` | `false`              | `display.expectedProgress` | A band under the done part. Counted in whole data steps (with day data, today counts once it is over) and, per `durationMode`, in working time; the tooltip says it too. |
 | `today_button`           | `true`               | `toolbar.todayButton`      | **Not available yet:** nothing draws a toolbar. Add your own button and call `gantt.scrollToToday()`.                                                                    |
 | `view_mode_select`       | `false`              | `toolbar.viewModeSelect`   | **Not available yet.** Build a select with `gantt.setViewMode(id)` and `onViewModeChange`.                                                                               |
 | `date_format`            | `'YYYY-MM-DD HH:mm'` | removed                    | It never formatted what you see: it was the key of CSS classes and of the "today" lookup. Dates in the tooltip follow `locale`; header labels are `viewModes[].headers`. |
@@ -693,7 +693,7 @@ createGantt(container, {
 - `render` returns a `string` (text), a `Node`, `{ html }` (the one way to insert markup, and
   sanitising it is your job), or `{ title, subtitle, details, actions }`. `null`, `''` or `{}` shows
   nothing (upstream's `false`).
-- The context is `{ task, preview, isDragging, gesture, parent, predecessors, successors, locale, api }`.
+- The context is `{ task, preview, isDragging, gesture, parent, predecessors, successors, locale, expectedProgress, api }`.
   `task` is the `TaskRecord` (dates, working days, progress, issues), `predecessors` and `successors`
   carry the links with their lag, and `api` has `getTask`, `getLink` and `hide()`.
 - An action calls `onSelect(context)` and closes the popover; it replaces `add_action`.
@@ -1010,8 +1010,8 @@ note says so.
 | `arrow_width`, `arrow_selected_width`        | `1`, `2`        | `--gantt-link-width`, `--gantt-link-selected-width`        |                                                                                                                                                            |
 | `arrow_hit_width`                            | `8`             | `--gantt-link-hit-width`                                   |                                                                                                                                                            |
 | `arrow_curve`                                | `5`             | `display.linkCurveRadius`                                  |                                                                                                                                                            |
-| `auto_move_label`                            | `false`         | `display.stickyBarLabels`                                  | **Not available yet** (reserved).                                                                                                                          |
-| `show_expected_progress`                     | `false`         | `display.expectedProgress`                                 | **Not available yet** (reserved).                                                                                                                          |
+| `auto_move_label`                            | `false`         | `display.stickyBarLabels`                                  | Holds a label that fits inside its bar at the start edge of the view.                                                                                      |
+| `show_expected_progress`                     | `false`         | `display.expectedProgress`                                 | A band under the done part; whole data steps, working or calendar time per `durationMode`.                                                                 |
 | `children_row_color_inherit`                 | `true`          | `display.rowStripes: 'group'`                              | Off by default now (`false`). It works: the fork's option did not.                                                                                         |
 | `display_ignored_days`, `ignored_days_mask`  | `true`, `true`  | `display.nonWorkingDays: 'fill' \| 'stripes' \| false`     | The mask maps to `'stripes'`; the new default is `'fill'`.                                                                                                 |
 | `holidays` (visual)                          | weekends        | `highlights[]`                                             | See below.                                                                                                                                                 |
@@ -1095,13 +1095,13 @@ has `followParent: true`; `parentAnchor` is not read for any other child).
 
 ### Tooltips and menus
 
-| Fork option            | Fork default | Now                         | Notes                                                                                                                                                                                                         |
-| ---------------------- | ------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `popup`                | a function   | `tooltip.render`            | Returns text, a `Node`, `{ html }` or `{ title, subtitle, details, actions }`: see [Popups](#popups). The context is `{ task, preview, isDragging, gesture, parent, predecessors, successors, locale, api }`. |
-| `popup_on`             | `'click'`    | `tooltip.trigger`           | `'hover'` (**the default now**), `'click'` or `'none'`.                                                                                                                                                       |
-| `popup_follows_cursor` | `false`      | `tooltip.followCursor`      |                                                                                                                                                                                                               |
-| `popup_show_on_drag`   | `false`      | `tooltip.showWhileDragging` | **Default `true` now.** The tooltip shows the previewed dates while dragging, and `render` is called when its inputs change, not on every mouse move.                                                         |
-| `dependency_popup`     | a function   | `linkMenu.render`           | The default menu has a remove action when `editing.links` allows it; `linkMenu.onRemove` defaults to `removeLink`. Its context has `link`, `source`, `target`, `canRemove` and `remove()`.                    |
+| Fork option            | Fork default | Now                         | Notes                                                                                                                                                                                                                           |
+| ---------------------- | ------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `popup`                | a function   | `tooltip.render`            | Returns text, a `Node`, `{ html }` or `{ title, subtitle, details, actions }`: see [Popups](#popups). The context is `{ task, preview, isDragging, gesture, parent, predecessors, successors, locale, expectedProgress, api }`. |
+| `popup_on`             | `'click'`    | `tooltip.trigger`           | `'hover'` (**the default now**), `'click'` or `'none'`.                                                                                                                                                                         |
+| `popup_follows_cursor` | `false`      | `tooltip.followCursor`      |                                                                                                                                                                                                                                 |
+| `popup_show_on_drag`   | `false`      | `tooltip.showWhileDragging` | **Default `true` now.** The tooltip shows the previewed dates while dragging, and `render` is called when its inputs change, not on every mouse move.                                                                           |
+| `dependency_popup`     | a function   | `linkMenu.render`           | The default menu has a remove action when `editing.links` allows it; `linkMenu.onRemove` defaults to `removeLink`. Its context has `link`, `source`, `target`, `canRemove` and `remove()`.                                      |
 
 ## Task fields
 
@@ -1424,8 +1424,6 @@ complete lists are in "Limits and roadmap" in the READMEs of
   whose arguments differ. No adapter for the extended fork's options is planned yet.
 - **The toolbar.** `today_button`, `view_mode_select` and zoom buttons: the `toolbar` options are
   reserved. Use `scrollToToday()`, `setViewMode(id)` and `zoomTo(pxPerDay)` from your own controls.
-- **Sticky bar labels and the expected-progress marker** (`auto_move_label`, `show_expected_progress`):
-  the options are reserved.
 - **The fork's "adjust" button** (back to the bars): `getVisibleRange()` and `scrollToTask(id)` are the
   pieces to build one. A left-hand task list is there now: `createTaskList` of
   `@ganttlane/dom/task-list`, `<TaskList>` of `@ganttlane/react`.

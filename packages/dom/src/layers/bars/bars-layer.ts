@@ -1,7 +1,18 @@
-import { type BarGeometry, barsInWindow, type GanttSnapshot, type TaskId } from '@ganttlane/core';
+import {
+  type BarGeometry,
+  barsInWindow,
+  type GanttSnapshot,
+  type TaskId,
+  type TimeScale,
+} from '@ganttlane/core';
 
 import { throwCollected } from '../../dom-utils/errors';
-import { createReconciler, type Reconciler } from '../../shared';
+import {
+  createReconciler,
+  type ExpectedProgress,
+  expectedProgressOf,
+  type Reconciler,
+} from '../../shared';
 import type { LayerContext, LayerSlots, RendererLayer } from '../types';
 import {
   BAR_FLAGS,
@@ -36,6 +47,18 @@ interface Seen {
   readonly feedback: GanttSnapshot['feedback'];
   readonly focused: TaskId | undefined;
   readonly epoch: number;
+  /** The inline-start edge of the view and "now", only where an option draws from them. */
+  readonly left: number | undefined;
+  readonly now: number | undefined;
+}
+
+/** How wide the expected part of a bar is drawn, as the done part is (`barGeometry`). */
+function expectedWidthOf(bar: BarGeometry, expected: ExpectedProgress, scale: TimeScale): number {
+  const { start, endExclusive, date } = expected;
+  const width = bar.widened
+    ? Math.round((bar.width * (date - start)) / (endExclusive - start))
+    : Math.round(scale.dateToX(date)) - bar.x;
+  return Math.min(Math.max(width, 0), bar.width);
 }
 
 /** Whether two lists hold the same objects in the same order. */
@@ -56,7 +79,8 @@ function sameList<T>(a: readonly T[], b: readonly T[]): boolean {
  *   (`0` on the one tab stop: the focused bar, else the last one that was if it is still drawn,
  *   else the first drawn), `role="button"`, `aria-label`, and `aria-pressed` where a click selects,
  *   and the focused bar is drawn wherever it is, because the browser would lose the focus with its
- *   node. Children: `rect.gantt__bar-track` and
+ *   node. Children: `rect.gantt__bar-track`, `rect.gantt__bar-expected` (with
+ *   `display.expectedProgress`, once some of the task's time has passed) and
  *   `rect.gantt__bar-progress`, or
  *   `polygon.gantt__bar-milestone`; the label `.gantt__bar-label[data-placement]` (a `text`, or
  *   a `foreignObject` for a custom node); and, only where the task's permissions allow the
@@ -70,6 +94,16 @@ function sameList<T>(a: readonly T[], b: readonly T[]): boolean {
  *   nothing in the theme can change it. An outside label starts beyond the link handle
  *   (`linkOffset + link` of those sizes, then the label padding) on every bar, also on one that
  *   has no handle (a read-only chart, `linkable: false`): the gap belongs to the chart.
+ * - **Expected progress** (`display.expectedProgress`) is the share of the task's time that has
+ *   passed by `snapshot.now`, in whole data steps (`expectedProgressOf`): drawn under the done
+ *   part, so what shows past it is late, and said after the progress in the name of a bar. It is
+ *   on the dates of the draft while a task is dragged. A milestone has none.
+ * - **Sticky labels** (`display.stickyBarLabels`): a label that fits inside its bar stays at the
+ *   start edge of the view while its bar is partly scrolled out there, until the end of the bar
+ *   takes it away (`data-stuck`). A text label is moved by its `x`; a custom node keeps its
+ *   `foreignObject`, which starts at the edge, and the stylesheet places it
+ *   (`--gantt-bar-label-shift`). A label outside its bar, and one wider than its bar, scrolls with
+ *   the chart. It follows `snapshot.timeline.scrollLeft`, so no layout is read.
  * - **Labels with a lifetime.** A document fragment from `renderBarLabel` can be shown once (its
  *   children move into the label), and a `DisposableNode` is disposed when its label is hidden,
  *   when the label's inputs change (the new content is made first), when the bar leaves the
@@ -150,7 +184,9 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
 
       const { derived, draft } = snapshot.state;
       const { selection, feedback } = snapshot;
-      const { barFocus } = display;
+      const { barFocus, expectedProgress } = display;
+      const left = display.stickyBarLabels ? snapshot.timeline.scrollLeft : undefined;
+      const now = expectedProgress ? snapshot.now : undefined;
       const focused = barFocus ? snapshot.focusedTask : undefined;
       let bars = barsInWindow(snapshot.window, snapshot.layout);
       const pinned = focused === undefined ? undefined : snapshot.layout.getBarRect(focused);
@@ -167,6 +203,8 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
         last.selection === selection &&
         last.feedback === feedback &&
         last.focused === focused &&
+        last.left === left &&
+        last.now === now &&
         sameList(last.bars, bars)
       ) {
         return;
@@ -197,11 +235,20 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
         if (active === bar.id) flags |= resizing ? BAR_FLAGS.resizing : BAR_FLAGS.dragging;
         if (derived.conflicts.has(bar.id)) flags |= BAR_FLAGS.conflict;
         if (barFocus && tabStop === bar.id) flags |= BAR_FLAGS.tabStop;
+        const patch = draft?.patches.get(bar.id);
+        const expected = expectedProgress ? expectedProgressOf(snapshot, model, patch) : undefined;
         items.push({
           bar,
           model,
-          progress: draft?.patches.get(bar.id)?.progress ?? model.progress,
+          progress: patch?.progress ?? model.progress,
           flags,
+          expected: expected && Math.round(expected.progress),
+          expectedWidth: expected ? expectedWidthOf(bar, expected, snapshot.layout.scale) : 0,
+          // The part of the bar that is scrolled out at the start edge of the view.
+          hidden:
+            left !== undefined && bar.kind === 'bar' && left > bar.x && left < bar.x + bar.width
+              ? left - bar.x
+              : 0,
         });
       }
       views.sync(items);
@@ -214,6 +261,8 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
         feedback,
         focused,
         epoch: env.epoch,
+        left,
+        now,
       };
       throwCollected(env.errors.splice(0), 'Several bar labels failed to render');
     },

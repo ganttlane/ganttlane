@@ -486,6 +486,26 @@
     }
   }
 
+  /*
+   * Where the task should be by now (`display.expectedProgress`), under the done part: what shows
+   * past it is late. A lighter mix than the done part's; without color-mix() a fainter shade.
+   */
+  .gantt__bar-expected {
+    fill: var(--gantt-bar-expected-color, var(--gantt-bar-progress-shade-color));
+    fill-opacity: 0.14;
+    stroke: none;
+  }
+
+  @supports (color: color-mix(in srgb, red, blue)) {
+    .gantt__bar-expected {
+      fill: var(
+        --gantt-bar-expected-color,
+        color-mix(in srgb, var(--gantt-bar-color), var(--gantt-bar-progress-shade-color) 14%)
+      );
+      fill-opacity: 1;
+    }
+  }
+
   /* A label is SVG text or HTML in a foreignObject, so it sets both `fill` and `color`. */
   .gantt__bar-label {
     fill: var(--gantt-bar-label-color);
@@ -521,6 +541,30 @@
   .gantt__bar-label[data-placement='outside'] .gantt__bar-label-content {
     justify-content: flex-start;
     overflow: visible;
+  }
+
+  /*
+   * A custom label held at the start edge of the view (`display.stickyBarLabels`): its box starts
+   * at that edge, and the second spacer keeps the part scrolled out, so the node stays where it
+   * was until it meets the edge, then leaves with the end of the bar, whatever its width.
+   */
+  .gantt__bar-label[data-stuck] .gantt__bar-label-content {
+    justify-content: flex-end;
+  }
+
+  .gantt__bar-label[data-stuck] .gantt__bar-label-content::before,
+  .gantt__bar-label[data-stuck] .gantt__bar-label-content::after {
+    content: '';
+    flex: 1 1 0;
+  }
+
+  .gantt__bar-label[data-stuck] .gantt__bar-label-content::after {
+    flex-basis: var(--gantt-bar-label-shift, 0);
+  }
+
+  /* The spacers give way, not the label. */
+  .gantt__bar-label[data-stuck] .gantt__bar-label-content > * {
+    flex-shrink: 0;
   }
 
   .gantt__bar:is([data-hovered], :hover) {

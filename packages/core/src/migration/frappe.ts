@@ -94,8 +94,8 @@ export interface MigratedOptions {
   readonly display?: {
     readonly gridLines?: 'both' | 'vertical' | 'horizontal' | 'none';
     readonly linkCurveRadius?: number;
-    readonly stickyBarLabels?: false;
-    readonly expectedProgress?: false;
+    readonly stickyBarLabels?: boolean;
+    readonly expectedProgress?: boolean;
   };
   readonly toolbar?: false;
   readonly tooltip?: { readonly trigger?: 'click' | 'hover' };
@@ -173,6 +173,8 @@ const DIRECT: Readonly<Record<string, readonly [path: string, accepts: Check]>> 
     container_height: ['layout.height', (value) => isSize(value) || value === 'auto'],
     arrow_curve: ['display.linkCurveRadius', isSize],
     lines: ['display.gridLines', GRID_LINES],
+    auto_move_label: ['display.stickyBarLabels', isBoolean],
+    show_expected_progress: ['display.expectedProgress', isBoolean],
     popup_on: ['tooltip.trigger', POPUP_ON],
     infinite_padding: ['timeline.infinite', isBoolean],
     scroll_to: ['scroll.initial', (value) => isString(value) || value instanceof Date],
@@ -184,8 +186,6 @@ const DIRECT: Readonly<Record<string, readonly [path: string, accepts: Check]>> 
  * `false`), on is `'unsupported'`.
  */
 const RESERVED: Readonly<Record<string, string>> = /* @__PURE__ */ Object.freeze({
-  auto_move_label: 'display.stickyBarLabels',
-  show_expected_progress: 'display.expectedProgress',
   today_button: 'toolbar',
   view_mode_select: 'toolbar',
 });

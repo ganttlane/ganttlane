@@ -1216,27 +1216,32 @@ describe('createGantt: onIssues is validated (FR-DATA-4, FR-EVT-1)', () => {
 });
 
 describe('createGantt: options of a later release are reported (FR-DATA-4)', () => {
-  it('FR-DATA-4: display.stickyBarLabels and display.expectedProgress are unsupported-option when true', () => {
-    const { gantt } = chart({ display: { stickyBarLabels: true, expectedProgress: true } });
+  it('FR-BAR-7, FR-BAR-8: display.stickyBarLabels and display.expectedProgress are options, set at once or later', () => {
+    const { gantt, mounted } = chart({
+      display: { stickyBarLabels: true, expectedProgress: true },
+    });
 
-    expect(gantt.getIssues().options.map((item) => [item.code, item.path, item.value])).toEqual([
-      ['unsupported-option', 'display.stickyBarLabels', true],
-      ['unsupported-option', 'display.expectedProgress', true],
+    expect(gantt.getIssues().options).toEqual([]);
+    expect([mounted.display.stickyBarLabels, mounted.display.expectedProgress]).toEqual([
+      true,
+      true,
     ]);
+
+    const { gantt: later, mounted: laterMounted } = chart();
+    expect(later.setOptions({ display: { expectedProgress: true } })).toEqual([]);
+    expect(laterMounted.display.expectedProgress).toBe(true);
   });
 
-  it('FR-DATA-4: false and undefined are fine, and a value of the wrong kind is still invalid', () => {
-    expect(
-      chart({ display: { stickyBarLabels: false, expectedProgress: undefined } }).gantt.getIssues()
-        .options,
-    ).toEqual([]);
-    const { gantt } = chart({ display: { stickyBarLabels: 'yes' as never } });
+  it('FR-BAR-7, FR-BAR-8: they are off by default, and a value of the wrong kind is invalid and off', () => {
+    const plain = chart();
+    expect([plain.mounted.display.stickyBarLabels, plain.mounted.display.expectedProgress]).toEqual(
+      [false, false],
+    );
+
+    const { gantt, mounted } = chart({ display: { stickyBarLabels: 'yes' as never } });
     expect(gantt.getIssues().options.map((item) => [item.code, item.path])).toEqual([
       ['invalid-option', 'display.stickyBarLabels'],
     ]);
-    gantt.setOptions({ display: { expectedProgress: true } });
-    expect(gantt.getIssues().options.map((item) => [item.code, item.path])).toEqual([
-      ['unsupported-option', 'display.expectedProgress'],
-    ]);
+    expect(mounted.display.stickyBarLabels).toBe(false);
   });
 });

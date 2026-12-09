@@ -269,6 +269,13 @@
   fill: var(--accent);
 }
 
+/* Where the task should be by now (`display.expectedProgress`): fainter than the progress. */
+.paper .gantt__bar-expected {
+  fill: var(--accent);
+  fill-opacity: 0.15;
+  stroke: none;
+}
+
 /* Progress is a wash of the accent over the track, so the label stays readable on both. */
 .paper .gantt__bar-progress {
   fill: var(--accent);

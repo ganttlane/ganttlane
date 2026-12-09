@@ -19,7 +19,15 @@ import {
   type Size,
   viewportRect,
 } from '../../dom-utils';
-import { createHtml, disposableOf, previewOf, px, setAttr, setCssVars } from '../../shared';
+import {
+  createHtml,
+  disposableOf,
+  expectedProgressOf,
+  previewOf,
+  px,
+  setAttr,
+  setCssVars,
+} from '../../shared';
 import type { LayerContext, LayerSlots, RendererLayer } from '../types';
 import { fillContent, isEmptyContent } from './content';
 import { defaultTaskContent } from './task-content';
@@ -394,6 +402,14 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
 
   // ---- task tooltips ----
 
+  /** `display.expectedProgress` of a task, on its dates in the draft while it is edited. */
+  const expectedOf = (snap: GanttSnapshot, id: TaskId): number | undefined => {
+    const model = snap.state.derived.model.taskById.get(id);
+    return ctx.display.expectedProgress && model !== undefined
+      ? expectedProgressOf(snap, model, snap.state.draft?.patches.get(id))?.progress
+      : undefined;
+  };
+
   const taskContext = (snap: GanttSnapshot, task: TaskRecord): TaskTooltipContext => {
     const { feedback } = snap;
     const { graph } = snap.state.derived;
@@ -407,6 +423,7 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
       predecessors: graph.predecessorsOf(task.id),
       successors: graph.successorsOf(task.id),
       locale: snap.header.locale,
+      expectedProgress: expectedOf(snap, task.id),
       api,
     };
   };
@@ -479,6 +496,8 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
                 snap.header.locale,
                 ctx.strings,
                 tooltip,
+                // A new day (or step) moves it under an open tooltip.
+                expectedOf(snap, id),
               ]
             : undefined;
         },

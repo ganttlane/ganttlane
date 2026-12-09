@@ -106,6 +106,12 @@ export interface TaskTooltipContext<TData = unknown> {
   readonly successors: readonly ActiveLinkRecord[];
   /** The chart's locale (BCP 47, the core's `locale` option), for `Intl`. */
   readonly locale: string;
+  /**
+   * With `display.expectedProgress`: where the task should be by now, in percent (`0` … `100`,
+   * not rounded), on its previewed dates while it is dragged. `undefined` without the option and
+   * for a milestone or a row without dates.
+   */
+  readonly expectedProgress: number | undefined;
   /** Read helpers and `hide()`. */
   readonly api: TooltipApi<TData>;
 }

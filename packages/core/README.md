@@ -872,8 +872,7 @@ createGantt(container, { tasks, links, ...options });
 - **Nothing is dropped silently.** Every key is either in `options`, or in `unmapped` with a reason:
   `'manual'` (it has a place in ganttlane but another contract: `popup`, `holidays`, `ignore`,
   `is_weekend`, the `on_*` events, the functions of a view mode), `'unsupported'` (it is on, and
-  ganttlane cannot do it yet: `today_button`, `view_mode_select`, `auto_move_label`,
-  `show_expected_progress`), `'removed'` (ganttlane has no such option: `date_format`,
+  ganttlane cannot do it yet: `today_button`, `view_mode_select`), `'removed'` (ganttlane has no such option: `date_format`,
   `hover_on_date`, `on_date_click`) or `'unknown'` (not an option of frappe-gantt). A value of the
   wrong type is reported, not copied. The one exception: of two `view_modes` entries with the same
   name the later replaces the earlier without a report.

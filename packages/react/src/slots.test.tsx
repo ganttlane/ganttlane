@@ -677,6 +677,37 @@ describe('renderBarLabel (FR-REACT-4, FR-BAR-5)', () => {
     await view.unmount();
   });
 
+  it('FR-BAR-8: a sticky label of React is held at the edge of the view and stays mounted', async () => {
+    const handle: Handle = createRef();
+    const view = await renderInto(
+      chart(
+        {
+          defaultTasks: [{ id: 'a', name: 'A', start: '2026-03-02', end: '2026-04-30' }],
+          defaultLinks: [],
+          display: { barLabel: 'inside', stickyBarLabels: true },
+          renderBarLabel: ({ name }) => <Probe label={`label ${name}`} text={name} />,
+        },
+        handle,
+      ),
+    );
+    await frame();
+    const box = view.container.querySelector('.gantt__bar foreignObject')!;
+    const bar = handle.current!.getBarRect('a')!;
+
+    await act(async () => {
+      handle.current!.core.scroll({ left: bar.x + 200, top: 0 });
+      frames.step();
+      await Promise.resolve();
+    });
+
+    // 5 px of margin after the edge of the view.
+    expect(box.getAttribute('x')).toBe(String(bar.x + 205));
+    expect(box.hasAttribute('data-stuck')).toBe(true);
+    expect(box.querySelector('[data-probe="label A"]')).toBe(probe('label A'));
+    expect(log).toEqual(['mount label A']);
+    await view.unmount();
+  });
+
   it('FR-REACT-4: a state change in the parent draws the labels again, and the bars are not touched', async () => {
     function Parent(): ReactElement {
       const [count, setCount] = useState(0);

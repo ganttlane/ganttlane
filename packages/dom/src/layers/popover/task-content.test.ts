@@ -41,7 +41,7 @@ function record(fields: Partial<TaskRecord> = {}): TaskRecord {
 
 function context(
   task: TaskRecord,
-  fields: { preview?: TaskPreview; locale?: string } = {},
+  fields: { preview?: TaskPreview; locale?: string; expectedProgress?: number } = {},
 ): TaskTooltipContext {
   return {
     task,
@@ -52,6 +52,7 @@ function context(
     predecessors: [],
     successors: [],
     locale: fields.locale ?? 'en',
+    expectedProgress: fields.expectedProgress,
     api: { getTask: () => undefined, getLink: () => undefined, hide: () => undefined },
   };
 }
@@ -68,6 +69,24 @@ describe('defaultTaskContent', () => {
       subtitle: 'Mar 2, 2026 – Mar 6, 2026',
       details: '60% done · 5 working days',
     });
+  });
+
+  it('FR-BAR-7: says the expected progress after the done one, rounded, when there is one', () => {
+    const { details } = contentOf(context(record(), { expectedProgress: 66.6 }));
+    expect(details).toBe('60% done · 67% expected · 5 working days');
+    // 0 is a value of its own: a task that has not started yet.
+    expect(contentOf(context(record(), { expectedProgress: 0 })).details).toBe(
+      '60% done · 0% expected · 5 working days',
+    );
+  });
+
+  it('FR-BAR-7, FR-I18N-2: the words of the expected progress come from the strings', () => {
+    const strings = resolveStrings({
+      expectedProgress: (percent, locale) => `мало б бути ${percent} % (${locale})`,
+    });
+    expect(
+      contentOf(context(record(), { expectedProgress: 40, locale: 'uk' }), strings).details,
+    ).toBe('60% done · мало б бути 40 % (uk) · 5 working days');
   });
 
   it('FR-TIP-1: a task with a time of day shows it', () => {

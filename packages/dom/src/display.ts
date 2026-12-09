@@ -146,13 +146,18 @@ export interface DisplayOptions<TData = unknown> {
   /** Largest corner radius of link routes, in px. Default `5`. */
   readonly linkCurveRadius?: number | undefined;
   /**
-   * Bar labels that stay in view while scrolling. Default `false`. Not available yet:
-   * the renderer ignores it, and `createGantt` reports `true` as an `unsupported-option`.
+   * Bar labels that stay in view while scrolling sideways. Default `false`. A label that fits
+   * inside its bar is held at the start edge of the view while the bar is partly scrolled out
+   * there, until the end of the bar takes it away. A label outside its bar, and one wider than
+   * its bar, scrolls with the chart.
    */
   readonly stickyBarLabels?: boolean | undefined;
   /**
-   * The expected-progress marker. Default `false`. Not available yet: the renderer ignores
-   * it, and `createGantt` reports `true` as an `unsupported-option`.
+   * Where each task should be by now. Default `false`. A lighter band under the done part shows
+   * the share of the task's time that has passed, counted as progress is (working or calendar
+   * time, `durationMode`) and in whole steps of `scheduling.granularity`, so today counts once it
+   * is over. The tooltip and the name of a focused bar say it
+   * (`strings.expectedProgress`). Milestones show none.
    */
   readonly expectedProgress?: boolean | undefined;
 

@@ -18,6 +18,7 @@ import {
 import {
   createHtml,
   createSvg,
+  px,
   setAttrs,
   setCssVar,
   type SummaryStrings,
@@ -47,6 +48,12 @@ export interface BarItem {
   readonly progress: number;
   /** A bit set of {@link BAR_FLAGS}. */
   readonly flags: number;
+  /** Where the task should be by now, in percent; `undefined` without `expectedProgress`. */
+  readonly expected: number | undefined;
+  /** The width of that part in px. */
+  readonly expectedWidth: number;
+  /** Px of the bar scrolled out at the start edge of the view; `0` without `stickyBarLabels`. */
+  readonly hidden: number;
 }
 
 /** What every view of a layer shares; the layer updates it before each sync. */
@@ -77,24 +84,26 @@ export interface BarEnv {
 type HandlePart = 'resize-start' | 'resize-end' | 'progress-handle' | 'link-start' | 'link-end';
 
 /** The parts a bar is made of; a view creates each on first use. */
-type Part = 'track' | 'milestone' | 'progress' | 'text' | 'object' | HandlePart;
+type Part = 'track' | 'milestone' | 'expected' | 'progress' | 'text' | 'object' | HandlePart;
 
 /** Child order: a slot holds one part at most, and the parts of a slot exclude each other. */
 const SLOT = {
   track: 0,
   milestone: 0,
-  progress: 1,
-  text: 2,
-  object: 2,
-  'resize-start': 3,
-  'resize-end': 4,
-  'progress-handle': 5,
-  'link-start': 6,
-  'link-end': 7,
+  expected: 1,
+  progress: 2,
+  text: 3,
+  object: 3,
+  'resize-start': 4,
+  'resize-end': 5,
+  'progress-handle': 6,
+  'link-start': 7,
+  'link-end': 8,
 } as const satisfies Record<Part, number>;
+const EXPECTED_SLOT = SLOT.expected;
 const PROGRESS_SLOT = SLOT.progress;
 const LABEL_SLOT = SLOT.text;
-const SLOT_COUNT = 8;
+const SLOT_COUNT = 9;
 
 /** How each handle is made, where `barHandles` puts it and which permission it needs. */
 interface HandleSpec {
@@ -161,7 +170,13 @@ export interface BarView {
   drawn: { readonly item: BarItem; readonly epoch: number } | undefined;
   /** The accessible name made last, with what it was made of. */
   name:
-    | { readonly model: TaskModel; readonly progress: number; readonly epoch: number; text: string }
+    | {
+        readonly model: TaskModel;
+        readonly progress: number;
+        readonly expected: number | undefined;
+        readonly epoch: number;
+        text: string;
+      }
     | undefined;
 }
 
@@ -256,10 +271,16 @@ function dropLabel(view: BarView): void {
   }
 }
 
-/** Draws the body of a bar: a rounded track with the done part on it, or a milestone diamond. */
-function drawShape(view: BarView, env: BarEnv, bar: BarGeometry): void {
+/**
+ * Draws the body of a bar: a rounded track with the expected part and then the done part on it,
+ * or a milestone diamond.
+ */
+function drawShape(view: BarView, env: BarEnv, item: BarItem): void {
+  const { bar, expectedWidth } = item;
   const { x, y, width, height } = bar;
   if (bar.kind === 'milestone') {
+    // A task that became a milestone keeps its group.
+    vacate(view, EXPECTED_SLOT);
     vacate(view, PROGRESS_SLOT);
     const diamond = place(view, 'milestone', () =>
       createSvg(env.document, 'polygon', { class: 'gantt__bar-milestone' }),
@@ -275,6 +296,16 @@ function drawShape(view: BarView, env: BarEnv, bar: BarGeometry): void {
     createSvg(env.document, 'rect', { class: 'gantt__bar-track' }),
   );
   setAttrs(track, { x, y, width, height, rx: bar.radius, ry: bar.radius });
+  // Under the done part: what shows past it is what is late.
+  if (expectedWidth > 0) {
+    const rect = place(view, 'expected', () =>
+      createSvg(env.document, 'rect', { class: 'gantt__bar-expected' }),
+    );
+    const r = Math.min(bar.radius, expectedWidth / 2);
+    setAttrs(rect, { x, y, width: expectedWidth, height, rx: r, ry: r });
+  } else {
+    vacate(view, EXPECTED_SLOT);
+  }
   const progress = place(view, 'progress', () =>
     createSvg(env.document, 'rect', { class: 'gantt__bar-progress' }),
   );
@@ -306,16 +337,23 @@ function drawLabel(view: BarView, env: BarEnv, item: BarItem): void {
     return;
   }
   const where = placement.inside ? 'inside' : 'outside';
+  const pad = LAYOUT_DEFAULTS.labelPadding;
+  // Only a label that fits inside the bar is held at the edge of the view.
+  const hidden = placement.inside && content.width + 2 * pad <= bar.width ? item.hidden : 0;
   if (content.node === undefined) {
     const text = place(view, 'text', () =>
       createSvg(env.document, 'text', { class: 'gantt__bar-label' }),
     );
     if (view.wrapper?.hasChildNodes() === true) dropLabel(view);
     if (text.textContent !== content.text) text.textContent = content.text;
+    // At the edge until the end of the bar pushes it out of the view.
+    const held = Math.min(bar.x + hidden + pad, bar.x + bar.width - pad - content.width);
+    const stuck = hidden > 0 && held > bar.x + (bar.width - content.width) / 2;
     setAttrs(text, {
-      x: placement.x,
+      x: stuck ? held : placement.x,
       y: placement.y,
-      'text-anchor': placement.anchor,
+      'text-anchor': stuck ? 'start' : placement.anchor,
+      'data-stuck': stuck,
       // Centres the line on `y` without reading the font metrics.
       dy: '0.35em',
       'data-placement': where,
@@ -338,13 +376,18 @@ function drawLabel(view: BarView, env: BarEnv, item: BarItem): void {
     ) {
       wrapper.replaceChildren(content.node);
     }
-    const pad = LAYOUT_DEFAULTS.labelPadding;
+    const inner = Math.max(bar.width - 2 * pad, 0);
+    // The box starts where the view does, and the stylesheet keeps the node where it was until
+    // it meets that edge, whatever its width.
+    const shift = Math.min(hidden, inner);
+    if (wrapper !== undefined) {
+      setCssVar(wrapper, '--gantt-bar-label-shift', shift > 0 ? px(shift) : undefined);
+    }
     setAttrs(box, {
-      x: placement.inside ? bar.x + pad : placement.x,
+      x: placement.inside ? bar.x + pad + shift : placement.x,
       y: bar.y,
-      width: placement.inside
-        ? Math.max(bar.width - 2 * pad, 0)
-        : Math.ceil(content.width) + 2 * pad,
+      width: placement.inside ? inner - shift : Math.ceil(content.width) + 2 * pad,
+      'data-stuck': shift > 0,
       height: bar.height,
       overflow: placement.inside ? null : 'visible',
       'data-placement': where,
@@ -384,7 +427,10 @@ function nameOf(view: BarView, item: BarItem, env: BarEnv): string {
   if (
     last !== undefined &&
     (live ||
-      (last.model === item.model && last.progress === item.progress && last.epoch === env.epoch))
+      (last.model === item.model &&
+        last.progress === item.progress &&
+        last.expected === item.expected &&
+        last.epoch === env.epoch))
   ) {
     return last.text;
   }
@@ -392,8 +438,9 @@ function nameOf(view: BarView, item: BarItem, env: BarEnv): string {
   const text =
     task === undefined
       ? String(item.bar.id)
-      : taskSummary(task, env.locale, env.strings, item.progress);
-  view.name = { model: item.model, progress: item.progress, epoch: env.epoch, text };
+      : taskSummary(task, env.locale, env.strings, item.progress, undefined, item.expected);
+  const { model, progress, expected } = item;
+  view.name = { model, progress, expected, epoch: env.epoch, text };
   return text;
 }
 
@@ -414,6 +461,9 @@ export function updateBarView(view: BarView, item: BarItem, env: BarEnv): void {
     last.item.model === model &&
     last.item.progress === item.progress &&
     last.item.flags === flags &&
+    last.item.expected === item.expected &&
+    last.item.expectedWidth === item.expectedWidth &&
+    last.item.hidden === item.hidden &&
     sameBar(last.item.bar, bar)
   ) {
     return;
@@ -452,7 +502,7 @@ export function updateBarView(view: BarView, item: BarItem, env: BarEnv): void {
     '--gantt-bar-progress-color',
     typeof task.progressColor === 'string' ? task.progressColor : undefined,
   );
-  drawShape(view, env, bar);
+  drawShape(view, env, item);
   drawLabel(view, env, item);
   drawHandles(view, env, bar, can);
   view.drawn = { item, epoch: env.epoch };

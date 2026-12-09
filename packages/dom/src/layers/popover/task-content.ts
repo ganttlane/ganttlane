@@ -18,5 +18,7 @@ export function defaultTaskContent(
   context: TaskTooltipContext,
   strings: GanttStrings,
 ): TooltipSections {
-  return taskTexts(context.task, context.preview, context.locale, strings);
+  const { task, preview, locale, expectedProgress } = context;
+  const expected = expectedProgress === undefined ? undefined : Math.round(expectedProgress);
+  return taskTexts(task, preview, locale, strings, expected);
 }

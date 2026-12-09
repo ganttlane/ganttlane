@@ -8,6 +8,7 @@ import type { GanttStringsInput } from '@ganttlane/dom';
 export const UKRAINIAN: GanttStringsInput = {
   chartLabel: 'Діаграма Ганта',
   progress: (percent, locale) => `${percent.toLocaleString(locale)}% виконано`,
+  expectedProgress: (percent, locale) => `${percent.toLocaleString(locale)}% очікується`,
   workingDays: (days, locale) => {
     const forms = {
       one: 'робочий день',

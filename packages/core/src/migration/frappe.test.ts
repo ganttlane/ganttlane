@@ -259,22 +259,30 @@ describe('FR-DATA-10: fromFrappeGanttOptions', () => {
   });
 
   it('FR-DATA-10: the switches that ganttlane reserves are off, or unsupported when on', () => {
-    const off = fromFrappeGanttOptions({
-      auto_move_label: false,
-      show_expected_progress: false,
-      today_button: false,
-      view_mode_select: false,
-    });
-    const on = fromFrappeGanttOptions({ auto_move_label: true, today_button: true });
+    const off = fromFrappeGanttOptions({ today_button: false, view_mode_select: false });
+    const on = fromFrappeGanttOptions({ today_button: true });
 
-    expect(off.options).toEqual({
-      display: { stickyBarLabels: false, expectedProgress: false },
-      toolbar: false,
-    });
+    expect(off.options).toEqual({ toolbar: false });
     expect(on.options).toEqual({});
     expect(on.unmapped.map(({ key, reason }) => [key, reason])).toEqual([
-      ['auto_move_label', 'unsupported'],
       ['today_button', 'unsupported'],
+    ]);
+  });
+
+  it('FR-DATA-10, FR-BAR-7, FR-BAR-8: auto_move_label and show_expected_progress are the display options, on or off', () => {
+    for (const value of [true, false]) {
+      const { options, unmapped } = fromFrappeGanttOptions({
+        auto_move_label: value,
+        show_expected_progress: value,
+      });
+
+      expect(options).toEqual({ display: { stickyBarLabels: value, expectedProgress: value } });
+      expect(unmapped).toEqual([]);
+    }
+    const wrong = fromFrappeGanttOptions({ auto_move_label: 'yes' as never });
+    expect(wrong.options).toEqual({});
+    expect(wrong.unmapped.map(({ key, reason }) => [key, reason])).toEqual([
+      ['auto_move_label', 'manual'],
     ]);
   });
 
