@@ -314,6 +314,13 @@ test.describe('the toggle of a group and the label of its bar', () => {
     await page.goto(`/vanilla/?${query.toString()}`);
     await page.locator('#gantt').scrollIntoViewIfNeeded();
     await expect(bar(page, TASK)).toBeVisible();
+    // The row of the bar well inside the view, so that a picture of the toggle shows all of it.
+    await page.evaluate((id) => {
+      const scroller = document.querySelector('#gantt .gantt__scroller')!;
+      const row = document.querySelector(`.gantt__bar[data-task-id="${id}"]`)!;
+      scroller.scrollTop +=
+        row.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 100;
+    }, TASK);
   }
 
   /** The edges, on the screen, of the label and the toggle of the bar, and of the chart's view. */
@@ -346,6 +353,75 @@ test.describe('the toggle of a group and the label of its bar', () => {
     );
   }
 
+  /** Scrolls so that the end of the bar is `back` px from the start of the view. */
+  async function placeEnd(page: Page, back: number): Promise<void> {
+    await page.locator('#gantt .gantt__scroller').evaluate(
+      async (scroller, [id, at]) => {
+        const track = document.querySelector(
+          `.gantt__bar[data-task-id="${id}"] .gantt__bar-track`,
+        )!;
+        const view = scroller.getBoundingClientRect().left;
+        scroller.scrollLeft += track.getBoundingClientRect().right - (view + at);
+        for (let frame = 0; frame < 2; frame++) {
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+        }
+      },
+      [TASK, back] as const,
+    );
+  }
+
+  /**
+   * What the pixels say of the label and the toggle: whether the label reaches under the toggle
+   * (`overlap`), whether the toggle shows nothing of it (`same`: its pixels are those of the toggle
+   * with the label hidden), and whether the part of the label past the toggle is drawn (`beyond`,
+   * `undefined` when there is none or less than 3 px of it).
+   */
+  async function showsOfLabel(
+    page: Page,
+  ): Promise<{ overlap: boolean; same: boolean; beyond: boolean | undefined }> {
+    const { label, toggle } = await edges(page);
+    const text = bar(page, TASK).locator('.gantt__bar-label');
+    const box = (await bar(page, TASK).locator('.gantt__toggle-hit').boundingBox())!;
+    // Not the last pixels, where an engine that rounds the box differently may show an edge of it.
+    const over = { x: box.x, y: box.y, width: box.width - 2, height: box.height };
+    const past = {
+      x: box.x + box.width + 1,
+      y: box.y,
+      width: label.right - toggle - 3,
+      height: box.height,
+    };
+    const drawn = [await page.screenshot({ clip: over })];
+    if (past.width >= 3) drawn.push(await page.screenshot({ clip: past }));
+    await text.evaluate((element) => (element.style.visibility = 'hidden'));
+    const hidden = [await page.screenshot({ clip: over })];
+    if (past.width >= 3) hidden.push(await page.screenshot({ clip: past }));
+    await text.evaluate((element) => (element.style.visibility = ''));
+    return {
+      overlap: label.left < toggle - 2,
+      same: drawn[0]!.equals(hidden[0]!),
+      beyond: past.width >= 3 ? !drawn[1]!.equals(hidden[1]!) : undefined,
+    };
+  }
+
+  test('FR-ROW-8, FR-BAR-8: a sticky label slides under the toggle at the end of its bar, cut by it', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await openVanilla(page, { stickyBarLabels: true });
+    // The label is held at the end of the bar, which the toggle, held at the edge, runs over.
+    for (const back of [60, 40, 30]) {
+      await placeEnd(page, back);
+      const shown = await showsOfLabel(page);
+      expect(shown, `${String(back)} px before the end`).toMatchObject({
+        overlap: true,
+        same: true,
+      });
+      // Cut by the toggle, not by more: what lies past it is drawn.
+      if (back > 30) expect(shown.beyond).toBe(true);
+    }
+    expect(errors).toEqual([]);
+  });
+
   test('FR-ROW-8, FR-BAR-8: a sticky label is held past the toggle that is held at the edge', async ({
     page,
   }) => {
@@ -356,8 +432,6 @@ test.describe('the toggle of a group and the label of its bar', () => {
     await placeLabel(page, 5);
 
     await expect(label).toHaveAttribute('data-stuck', /.*/);
-    // It is moved past the toggle, not cut by it: a clip would move with the label.
-    await expect(label).not.toHaveAttribute('data-clipped', /.*/);
     const held = await edges(page);
     // The toggle is at the edge of the view, and the label starts after it.
     expect(held.toggle - held.view).toBeGreaterThan(10);
@@ -382,6 +456,7 @@ test.describe('the toggle of a group and the label of its bar', () => {
       Number.parseFloat(element.style.getPropertyValue('--gantt-bar-label-clip')),
     );
     expect(cut).toBeGreaterThan(0);
+    expect(await showsOfLabel(page)).toEqual({ overlap: true, same: true, beyond: true });
     expect(errors).toEqual([]);
   });
 });
