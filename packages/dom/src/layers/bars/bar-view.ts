@@ -526,8 +526,20 @@ function drawToggle(view: BarView, env: BarEnv, item: BarItem): void {
     return;
   }
   const group = place(view, 'toggle', () => {
-    const hit = createSvg(env.document, 'rect', { class: 'gantt__toggle-hit' });
-    const icon = createSvg(env.document, 'path', { class: 'gantt__toggle-icon' });
+    // Presentation attributes, for a sheet that does not style the toggle: a hit area that is
+    // seen by nobody and still takes the pointer, and a chevron that is a line, not a black wedge.
+    const hit = createSvg(env.document, 'rect', {
+      class: 'gantt__toggle-hit',
+      fill: 'transparent',
+    });
+    const icon = createSvg(env.document, 'path', {
+      class: 'gantt__toggle-icon',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': 2,
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+    });
     return createSvg(
       env.document,
       'g',

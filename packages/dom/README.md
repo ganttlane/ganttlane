@@ -1285,12 +1285,13 @@ On top of that:
   `--gantt-bar-label-shift` and `--gantt-bar-label-room` on it; the rules of our sheet that name
   `data-stuck` move it. A sheet that replaces ours copies them, or labels scroll with their bars.
 - The toggle of a group (`g.gantt__toggle`, see [Group toggle](#group-toggle)) is drawn by the
-  renderer, geometry and all, and needs from a sheet that it takes the pointer and is seen: the hit
-  area `.gantt__toggle-hit` needs `pointer-events: all` and a fill (ours is `currentcolor` at zero
-  opacity, 18% on `:hover`), the chevron `.gantt__toggle-icon` needs `fill: none` and a `stroke`
-  (ours is `currentcolor`, with `color` set on `.gantt__toggle` to the label colour, inside a bar,
-  or the outside label colour, for `[data-placement='outside']`), and `.gantt__toggle` a
-  `cursor: pointer`. While a toggle is held at the edge of the view the renderer marks the label it
+  renderer, geometry and all, with fallbacks written as attributes (`fill="transparent"` on
+  `.gantt__toggle-hit`, which takes the pointer, and `fill="none"`, `stroke="currentColor"`,
+  `stroke-width="2"` and round caps and joins on `.gantt__toggle-icon`), which a rule of a sheet
+  outranks. A sheet that replaces ours sets `color` on `.gantt__toggle` (ours: the label colour,
+  inside a bar, or the outside label colour, for `[data-placement='outside']`) and
+  `cursor: pointer`, and may tint the hit area on `:hover` (ours is `fill: currentcolor` at zero
+  opacity, 18% on `:hover`, with `pointer-events: all`). While a toggle is held at the edge of the view the renderer marks the label it
   lies over with `data-clipped` and `--gantt-bar-label-clip`; a sheet that replaces ours copies
   `.gantt__bar-label[data-clipped] { clip-path: inset(0 0 0 var(--gantt-bar-label-clip, 0px)) view-box }`,
   or the label shows through the chevron.

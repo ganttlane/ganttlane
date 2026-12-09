@@ -344,8 +344,43 @@
 }
 
 /* A bar that may be moved takes the whole touch (the renderer cancels it where CSS cannot). */
-.paper .gantt__bar[data-movable] > :not(.gantt__bar-label) {
+.paper .gantt__bar[data-movable] > :not(.gantt__bar-label, .gantt__toggle) {
   touch-action: none;
+}
+
+/*
+ * The chevron on the bar of a group (`display.groupToggle`): a hit area as tall as the bar, which
+ * must take the pointer, and a line for the chevron. A press on it opens or shuts the group.
+ */
+.paper .gantt__toggle {
+  color: var(--ink);
+  cursor: pointer;
+  stroke: none;
+}
+
+.paper .gantt__toggle-hit {
+  fill: currentcolor;
+  fill-opacity: 0;
+  pointer-events: all;
+}
+
+.paper .gantt__toggle:hover .gantt__toggle-hit {
+  fill-opacity: 0.18;
+}
+
+.paper .gantt__toggle-icon {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+/*
+ * While the chevron is held at the edge of the view, the renderer marks the label it lies over and
+ * says where the chevron ends: the label is cut there.
+ */
+.paper .gantt__bar-label[data-clipped] {
+  clip-path: inset(0 0 0 var(--gantt-bar-label-clip, 0px)) view-box;
 }
 
 /* Handles are always in the DOM; they show while their bar is hovered, selected or dragged. */

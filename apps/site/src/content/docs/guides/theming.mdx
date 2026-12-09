@@ -665,9 +665,11 @@ On top of that, a replacement sheet must honour these rules:
   For `display.stickyBarLabels`, copy the rules of the shipped sheet that name `data-stuck`, or
   labels scroll with their bars.
 - The toggle of a group (`g.gantt__toggle`, `display.groupToggle`) is drawn by the renderer, geometry
-  and all. A sheet that replaces ours gives `.gantt__toggle-hit` `pointer-events: all` and a fill
-  (ours is `currentcolor` at zero opacity, 18% on hover), `.gantt__toggle-icon` `fill: none`, a
-  `stroke` and `pointer-events: none`, and `.gantt__toggle` a `color` and `cursor: pointer`. While a
+  and all, with fallbacks written as attributes (`fill="transparent"` on `.gantt__toggle-hit`, which
+  takes the pointer, and `fill="none"`, `stroke="currentColor"` and `stroke-width="2"` on
+  `.gantt__toggle-icon`), which a rule of a sheet outranks. A sheet that replaces ours sets `color`
+  on `.gantt__toggle` and `cursor: pointer`, and may tint the hit area on hover (ours is
+  `fill: currentcolor` at zero opacity, 18% on hover, with `pointer-events: all`). While a
   toggle is held at the edge of the view the renderer marks the label under it with `data-clipped`
   and `--gantt-bar-label-clip`: copy
   `.gantt__bar-label[data-clipped] { clip-path: inset(0 0 0 var(--gantt-bar-label-clip, 0px)) view-box }`,
