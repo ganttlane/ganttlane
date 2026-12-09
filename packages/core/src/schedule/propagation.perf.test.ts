@@ -42,14 +42,20 @@ describe('propagation performance (10 000 generated tasks)', () => {
     return { mean: (Date.now() - start) / RUNS, changeSet };
   }
 
-  it.for(['calendar', 'working'] as const)(
-    'FR-SCH-5, FR-SCH-6, NFR-PERF-1: moves the first task of a chain-heavy plan within budget (%s)',
-    async (durationMode, { annotate }) => {
+  it.for([
+    ['calendar', 'preserve-lag'],
+    ['working', 'preserve-lag'],
+    ['calendar', 'push-forward'],
+    ['working', 'push-forward'],
+  ] as const)(
+    'FR-SCH-1, FR-SCH-5, NFR-PERF-1: moves the first task of a chain-heavy plan within budget (%s, %s)',
+    async ([durationMode, propagation], { annotate }) => {
       const model = normalizeModel(fixture, { calendar, durationMode });
       const context: PropagationContext = {
         model,
         hierarchy: buildHierarchy(model),
         graph: buildLinkGraph(model),
+        options: { propagation },
       };
       const first = model.tasks[0]!;
       const command: PropagationCommand = {
@@ -59,10 +65,10 @@ describe('propagation performance (10 000 generated tasks)', () => {
       };
       const commit = measure(command, context);
       // A drag preview (plan step 3.7) skips the conflicts: the same changes, no conflict checks.
-      const preview = measure(command, { ...context, options: { conflicts: false } });
+      const preview = measure(command, { ...context, options: { propagation, conflicts: false } });
       const { changeSet } = commit;
       await annotate(
-        `propagate (${durationMode}): ${changeSet.changes.length} of ${model.tasks.length} tasks changed (${model.links.length} links), ${changeSet.conflicts.length} conflicts, in ${commit.mean.toFixed(2)} ms (target ≤ 25 ms); preview without conflicts in ${preview.mean.toFixed(2)} ms (target ≤ 20 ms)`,
+        `propagate (${durationMode}, ${propagation}): ${changeSet.changes.length} of ${model.tasks.length} tasks changed (${model.links.length} links), ${changeSet.conflicts.length} conflicts, in ${commit.mean.toFixed(2)} ms (target ≤ 25 ms); preview without conflicts in ${preview.mean.toFixed(2)} ms (target ≤ 20 ms)`,
       );
       expect(changeSet.changes.length).toBeGreaterThan(model.tasks.length / 2);
       expect(preview.changeSet.changes).toEqual(changeSet.changes);

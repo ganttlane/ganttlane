@@ -17,6 +17,7 @@ import type {
 } from '../model';
 import {
   asDateTimeMs,
+  type DateTimeMs,
   type DayKey,
   durationToString,
   fromDayKey,
@@ -29,6 +30,7 @@ import {
   anchorTime,
   linkAnchors,
   type LinkGraph,
+  type LinkLag,
   measureLag,
 } from './graph';
 import type { ScheduleHierarchy } from './hierarchy-view';
@@ -100,7 +102,9 @@ export function applyChangeSet(
  *   minimum it requires: the lag itself for an explicit `Link.lag`; `min(lag, 0)` for a lag
  *   derived from the initial gap. So a link without a lag only conflicts when its
  *   successor now overlaps its predecessor (an `FS` successor starts before the predecessor's
- *   end, …) by more than it did when the model was loaded; widening the gap never does. With
+ *   end, …) by more than it did when the model was loaded; widening the gap never does.
+ *   `'push-forward'` pushes successors to exactly this minimum (see `propagate` for what it cannot
+ *   mend). With
  *   `'preserve-lag'` propagation keeps the lag of every link it travels, so this flags the others:
  *   links into a `locked` successor, every link under `'none'`, links ignored on a cycle through
  *   parents, pins that lost to another pin of the same edge, and links from predecessors that did
@@ -319,11 +323,9 @@ function linkViolated(
   const anchors = linkAnchors(link.type);
   const from = anchorTime(sourceBounds, anchors.source);
   const to = anchorTime(targetBounds, anchors.target);
-  const required = lag.derived ? Math.min(lag.ms, 0) : lag.ms;
-  if (enoughGap(to - from, required, lag.mode)) return;
-  const actual = measureLag(from, to, lag.mode, options);
-  // `NaN` (a gap outside the calendar) is no conflict.
-  if (!(actual < required)) return;
+  const required = requiredGap(lag);
+  const actual = shortGap(from, to, required, lag.mode, options);
+  if (actual === undefined) return;
   const requiredMs = withoutNegativeZero(required);
   const actualMs = withoutNegativeZero(actual);
   const unit = lag.mode === 'working' ? ' of working time' : '';
@@ -341,6 +343,34 @@ function linkViolated(
       actualMs,
     }),
   );
+}
+
+/**
+ * The smallest gap a link allows: its explicit lag, or `min(lag, 0)` for a derived one.
+ *
+ * @internal
+ */
+export function requiredGap(lag: LinkLag): number {
+  return lag.derived ? Math.min(lag.ms, 0) : lag.ms;
+}
+
+/**
+ * The gap between two anchors, counted like a lag, when it is below `required`; else `undefined`.
+ * `link-violated` and `'push-forward'` ask this one question.
+ *
+ * @internal
+ */
+export function shortGap(
+  from: DateTimeMs,
+  to: DateTimeMs,
+  required: number,
+  mode: DurationMode,
+  options: Pick<ResolvedModelOptions, 'calendar' | 'granularity'>,
+): number | undefined {
+  if (enoughGap(to - from, required, mode)) return undefined;
+  const actual = measureLag(from, to, mode, options);
+  // `NaN` (a gap outside the calendar) is not short.
+  return actual < required ? actual : undefined;
 }
 
 /**

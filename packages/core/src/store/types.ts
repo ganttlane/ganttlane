@@ -55,13 +55,8 @@ export interface StoreDatesOptions {
 export interface StoreSchedulingOptions {
   /** Default `Task.durationMode`; default `'calendar'`. */
   readonly durationMode?: DurationMode | undefined;
-  /**
-   * How edits spread along links; default `'preserve-lag'`. `'push-forward'` is planned
-   * and resolved like the facade's fallback for it: the default,
-   * `'preserve-lag'` (`settings.propagation.propagation` is `undefined`). The store reports
-   * nothing; the facade reports it as `'unsupported-option'`.
-   */
-  readonly propagation?: PropagationPolicy | 'push-forward' | undefined;
+  /** How edits spread along links; default `'preserve-lag'`. */
+  readonly propagation?: PropagationPolicy | undefined;
   /** Default `Link.type`; default `'FS'`. */
   readonly defaultLinkType?: LinkType | undefined;
   /** The data step; default `'1d'`. */

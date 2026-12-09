@@ -75,7 +75,7 @@ export function isHandlerKey(key: string): boolean {
  * `suggested` when it is a plain value):
  * - `'invalid-option'`: an option has the wrong type or an unusable value;
  * - `'unsupported-option'`: a value that is planned for a later release and not available yet,
- *   such as `scheduling.propagation: 'push-forward'`;
+ *   such as an enabled `toolbar` of `@ganttlane/dom`;
  * - `'unknown-option'`: a warning, and only in the development build (export condition
  *   `development`): a top-level key that is no option, ignored as it always was, with a hint when
  *   it is a name from frappe-gantt (`bar_height` is `layout.barHeight` now). The production build
@@ -216,7 +216,7 @@ const FIELDS: Readonly<Record<string, Readonly<Record<string, readonly unknown[]
   dates: { endInclusive: ON },
   scheduling: {
     durationMode: ['calendar', 'working'],
-    propagation: ['preserve-lag', 'none'],
+    propagation: ['preserve-lag', 'none', 'push-forward'],
     defaultLinkType: ['FS', 'SS', 'FF', 'SF'],
     alignInput: ['expand', 'nearest', 'reject'],
     keepDayPrecision: ON,
@@ -226,11 +226,6 @@ const FIELDS: Readonly<Record<string, Readonly<Record<string, readonly unknown[]
   editing: { move: ON, resize: ON, progress: ON, links: ON },
   selection: { onClick: OFF, clearOnEmptyClick: OFF, multiple: OFF },
   zoom: { strict: OFF, wheel: OFF, pinch: OFF },
-};
-
-/** Values that are planned for a later release and not available yet, by option path. */
-const LATER: Readonly<Record<string, readonly unknown[]>> = {
-  'scheduling.propagation': ['push-forward'],
 };
 
 /** A checked option patch: the accepted values by key and the issues of each key given. */
@@ -358,8 +353,8 @@ function checkGroup(key: string, value: unknown, issues: OptionIssue[]): unknown
 
 /**
  * `value` (the object at `path`) with its fields listed in {@link FIELDS} checked: an unusable
- * one is reported with its default as `suggested` and set to `undefined`; a value listed in
- * {@link LATER} is `'unsupported-option'`. `value` itself when every field is usable.
+ * one is reported with its default as `suggested` and set to `undefined`. `value` itself when
+ * every field is usable.
  */
 function checkFields(
   path: string,
@@ -380,13 +375,8 @@ function checkFields(
         checked = undefined;
       }
     } else if (allowed !== undefined && !allowed.includes(given)) {
-      const later = LATER[at]?.includes(given) === true;
-      const message = !DEV
-        ? ''
-        : later
-          ? `is not supported yet, ${show(allowed[0])} is used`
-          : `is not ${allowed.map(show).join(' or ')}`;
-      report(issues, at, message, given, allowed[0], later);
+      const message = DEV ? `is not ${allowed.map(show).join(' or ')}` : '';
+      report(issues, at, message, given, allowed[0]);
       checked = undefined;
     }
     if (checked === given) continue;
@@ -403,10 +393,9 @@ function report(
   message: string,
   value: unknown,
   suggested?: unknown,
-  later = false,
 ): void {
   const text = DEV ? `${show(value)} ${message}` : '';
-  issues.push(issue(path, text, value, suggested, later ? 'unsupported-option' : 'invalid-option'));
+  issues.push(issue(path, text, value, suggested));
 }
 
 function checkHierarchy(

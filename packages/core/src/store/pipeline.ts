@@ -157,8 +157,7 @@ function resolveSettings<TData>(
     }),
     hierarchy: reuse(old?.hierarchy, { childAnchor: h.childAnchor }),
     propagation: reuse(old?.propagation, {
-      // The planned `'push-forward'` is the default until it exists, as in the facade.
-      propagation: s.propagation === 'push-forward' ? undefined : s.propagation,
+      propagation: s.propagation,
       moveChildren: h.moveChildren,
       skipNonWorkingDays: s.skipNonWorkingDays,
       keepDayPrecision: s.keepDayPrecision,

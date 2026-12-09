@@ -1526,9 +1526,7 @@ export function createGanttCore<TData = unknown>(
       // drops it with a `'locked-task'` issue, for dates as for progress.
       changes.push(direct({ start, endExclusive, progress }));
     } else {
-      const options = snapping
-        ? settings.propagation
-        : { ...settings.propagation, skipNonWorkingDays: { move: false, resize: false } };
+      const options = snapping ? settings.propagation : { ...settings.propagation, exact: true };
       if (command !== undefined) {
         propagated = propagate(command, { model, hierarchy, graph, options });
         changes.push(...propagated.changes);

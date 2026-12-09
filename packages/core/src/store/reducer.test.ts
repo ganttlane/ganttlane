@@ -286,16 +286,14 @@ describe('reduceStore', () => {
     expect(state.derived.model.issues.map((issue) => issue.code)).toContain('invalid-granularity');
   });
 
-  it('FR-SCH-1: the planned push-forward propagation resolves like the facade’s fallback, preserve-lag', () => {
-    expectTypeOf<'push-forward'>().toExtend<StoreSchedulingOptions['propagation']>();
+  it('FR-SCH-1: push-forward reaches the propagation settings', () => {
     const state = initial({ options: { scheduling: { propagation: 'push-forward' } } });
-    // The default, as when the facade replaces the value with `undefined`.
-    expect(state.settings.propagation).toEqual(initial().settings.propagation);
-    expect(state.settings.propagation.propagation).toBeUndefined();
-    // Successors follow along their links, as with `'preserve-lag'` (not as with `'none'`).
-    const moved = changeSetOf(state, MOVE_DESIGN).changes.map((change) => change.id);
-    expect(moved).toEqual(changeSetOf(initial(), MOVE_DESIGN).changes.map((change) => change.id));
-    expect(moved).toContain('build');
+    expect(state.settings.propagation.propagation).toBe('push-forward');
+    // `build` starts after `design` still ends: unlike with `'preserve-lag'` it stays.
+    const earlier: PropagationCommand = { kind: 'move', id: 'design', start: at('2026-02-26') };
+    const moved = changeSetOf(state, earlier).changes.map((change) => change.id);
+    expect(moved).toEqual(['design']);
+    expect(changeSetOf(initial(), earlier).changes.map((change) => change.id)).toContain('build');
   });
 
   it('throws for a command untyped callers made up', () => {

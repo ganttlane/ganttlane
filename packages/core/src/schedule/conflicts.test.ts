@@ -711,8 +711,7 @@ describe('fixtures', () => {
       hierarchy: buildHierarchy(model, { childAnchor: hierarchy?.childAnchor }),
       graph: buildLinkGraph(model),
       options: {
-        // `'push-forward'` is P1 (FR-SCH-1); no fixture uses it.
-        propagation: scheduling?.propagation === 'none' ? 'none' : 'preserve-lag',
+        propagation: scheduling?.propagation,
         moveChildren: hierarchy?.moveChildren,
         skipNonWorkingDays: scheduling?.skipNonWorkingDays,
       },

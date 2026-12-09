@@ -5,7 +5,14 @@ import { createWorkCalendar } from '../calendar';
 // The schedule module does not depend on the hierarchy (docs/architecture.md §3.1); the tree is
 // built through the public entry point, as a caller would.
 import { buildHierarchy } from '../index';
-import { type Link, type LinkType, normalizeModel, type Task, type TaskId } from '../model';
+import {
+  type Link,
+  type LinkType,
+  normalizeModel,
+  patchTasks,
+  type Task,
+  type TaskId,
+} from '../model';
 import {
   addDays,
   asDateTimeMs,
@@ -14,6 +21,7 @@ import {
   parseDateInput,
   parseGranularity,
   toISODate,
+  toDayKey,
   toISODateTime,
 } from '../time';
 import {
@@ -85,7 +93,7 @@ const commandSpec = fc.record({
 });
 
 const optionsSpec = fc.record({
-  propagation: fc.constantFrom<PropagationPolicy>('preserve-lag', 'none'),
+  propagation: fc.constantFrom<PropagationPolicy>('preserve-lag', 'push-forward', 'none'),
   moveChildren: fc.constantFrom<MoveChildren>('all', 'following', 'none'),
   skipMove: fc.boolean(),
   skipResize: fc.boolean(),
@@ -156,19 +164,28 @@ function buildLinks(specs: readonly LinkSpec[], size: number, shape: Shape): Lin
   return links;
 }
 
+/** The caller's data of the generated specs. */
+function inputOf(
+  tasks: readonly TaskSpec[],
+  links: readonly LinkSpec[],
+  shape: Shape,
+): { readonly tasks: Task[]; readonly links: Link[] } {
+  return {
+    tasks: tasks.map((spec, i) => buildTask(spec, i, shape)),
+    links: buildLinks(links, tasks.length, shape),
+  };
+}
+
 function contextOf(
   tasks: readonly TaskSpec[],
   links: readonly LinkSpec[],
   options: OptionsSpec,
   shape: Shape,
 ): PropagationContext {
-  const model = normalizeModel(
-    {
-      tasks: tasks.map((spec, i) => buildTask(spec, i, shape)),
-      links: buildLinks(links, tasks.length, shape),
-    },
-    { calendar, granularity: shape.granularity },
-  );
+  const model = normalizeModel(inputOf(tasks, links, shape), {
+    calendar,
+    granularity: shape.granularity,
+  });
   return {
     model,
     hierarchy: buildHierarchy(model),
@@ -306,31 +323,31 @@ describe('propagate properties', () => {
     );
   });
 
-  it('FR-SCH-5: dense random links with cycles through parents never loop', () => {
-    const dense = fc.record({
-      tasks: fc.array(taskSpec, { minLength: 2, maxLength: 10 }),
-      links: fc.array(linkSpec, { minLength: 10, maxLength: 60 }),
-      command: commandSpec,
-      options: optionsSpec,
-    });
-    fc.assert(
-      fc.property(dense, ({ tasks, links, command, options }) => {
-        const context = contextOf(
-          tasks,
-          links,
-          { ...options, propagation: 'preserve-lag' },
-          {
-            acyclic: false,
-            granularity: '1d',
-          },
-        );
-        const { changes } = propagate(commandOf(context, command), context);
-        expect(changes.length).toBeLessThanOrEqual(context.model.tasks.length);
-        expect(new Set(changes.map((change) => change.id)).size).toBe(changes.length);
-      }),
-      { numRuns: 300 },
-    );
-  });
+  it.each(['preserve-lag', 'push-forward'] as const)(
+    'FR-SCH-5: dense random links with cycles through parents never loop (%s)',
+    (propagation) => {
+      const dense = fc.record({
+        tasks: fc.array(taskSpec, { minLength: 2, maxLength: 10 }),
+        links: fc.array(linkSpec, { minLength: 10, maxLength: 60 }),
+        command: commandSpec,
+        options: optionsSpec,
+      });
+      fc.assert(
+        fc.property(dense, ({ tasks, links, command, options }) => {
+          const context = contextOf(
+            tasks,
+            links,
+            { ...options, propagation },
+            { acyclic: false, granularity: '1d' },
+          );
+          const { changes } = propagate(commandOf(context, command), context);
+          expect(changes.length).toBeLessThanOrEqual(context.model.tasks.length);
+          expect(new Set(changes.map((change) => change.id)).size).toBe(changes.length);
+        }),
+        { numRuns: 300 },
+      );
+    },
+  );
 
   // Day-precision moves with derived lags in one duration mode are rigid translations (in calendar
   // time, or in working time), so every link out of a moved task keeps its lag exactly; the only
@@ -384,6 +401,224 @@ describe('propagate properties', () => {
       );
     },
   );
+});
+
+/** Few tasks with many links, so that links into both edges of one task are common. */
+const pushing = fc.record({
+  granularity: fc.constantFrom<GranularityName>('1d', '1h', '30min'),
+  tasks: fc.array(taskSpec, { minLength: 2, maxLength: 8 }),
+  links: fc.array(linkSpec, { minLength: 3, maxLength: 16 }),
+  command: commandSpec,
+  options: optionsSpec.map((spec) => ({ ...spec, propagation: 'push-forward' as const })),
+});
+
+/** The same on whole days only, where every bound that `'push-forward'` picks is exact. */
+const pushingDays = pushing.map((spec) => ({ ...spec, granularity: '1d' as const }));
+
+/** Whether a link's gap is below its minimum with the given bounds of its two ends. */
+function broken(
+  context: PropagationContext,
+  link: PropagationContext['graph']['links'][number],
+  source: TaskPatch | { start: number; endExclusive: number },
+  target: TaskPatch | { start: number; endExclusive: number },
+): boolean {
+  const anchors = linkAnchors(link.type);
+  const from = anchorTime(source as TaskPatch, anchors.source);
+  const to = anchorTime(target as TaskPatch, anchors.target);
+  const required = link.lag.derived ? Math.min(link.lag.ms, 0) : link.lag.ms;
+  return measureLag(from, to, link.lag.mode, context.model.options) < required;
+}
+
+/** Whether the pass could move a task on account of its parent. */
+function parentMoved(context: PropagationContext, changed: Map<TaskId, TaskPatch>, id: TaskId) {
+  if (context.options?.moveChildren === 'none') return false;
+  const parent = context.hierarchy.nodeById.get(id)?.parentId;
+  return parent !== undefined && changed.has(parent);
+}
+
+describe('propagate properties: push-forward', () => {
+  const acyclic = { acyclic: true } as const;
+
+  it('FR-SCH-1: leaves no violated link that it could have mended', () => {
+    fc.assert(
+      fc.property(pushing, ({ granularity, tasks, links, command, options }) => {
+        const context = contextOf(tasks, links, options, { ...acyclic, granularity });
+        const edit = commandOf(context, command);
+        const changeSet = propagate(edit, context);
+        const after = boundsAfter(context, changeSet);
+        const conflicts = detectConflicts(applyChangeSet(context.model, changeSet), context);
+        for (const conflict of conflicts) {
+          if (conflict.type !== 'link-violated') continue;
+          const link = context.graph.links.find((record) => record.id === conflict.linkId)!;
+          // Untouched by this edit, or a task that never moves.
+          if (!after.has(link.source) && !after.has(link.target)) continue;
+          if (context.model.taskById.get(link.target)!.task.locked === true) continue;
+          // Left: the edge of the edited task that a resize does not drag.
+          expect(link.target).toBe(edit.id);
+          const edge = linkAnchors(link.type).target;
+          expect(edit.kind).toBe(edge === 'start' ? 'resize-end' : 'resize-start');
+        }
+      }),
+      { numRuns: 1500 },
+    );
+  });
+
+  it('FR-SCH-1: a link never moves a task earlier', () => {
+    fc.assert(
+      fc.property(pushing, ({ granularity, tasks, links, command, options }) => {
+        const context = contextOf(tasks, links, options, { ...acyclic, granularity });
+        const edit = commandOf(context, command);
+        const changeSet = propagate(edit, context);
+        const after = boundsAfter(context, changeSet);
+        for (const change of changeSet.changes.slice(1)) {
+          if (parentMoved(context, after, change.id)) continue;
+          expect(change.cause).toBe('link');
+          expect(change.after.start).toBeGreaterThanOrEqual(change.before.start);
+          expect(change.after.endExclusive).toBeGreaterThanOrEqual(change.before.endExclusive);
+        }
+        // The edited task: never before what the command alone asks for.
+        const alone = propagate(edit, {
+          ...context,
+          options: { ...context.options, propagation: 'none' },
+        }).changes[0];
+        const held = changeSet.changes[0];
+        if (alone !== undefined && held !== undefined) {
+          expect(held.after.start).toBeGreaterThanOrEqual(alone.after.start);
+          expect(held.after.endExclusive).toBeGreaterThanOrEqual(alone.after.endExclusive);
+        }
+      }),
+      { numRuns: 800 },
+    );
+  });
+
+  it('FR-SCH-1: a resize keeps the edge it does not drag, a pushed start leaves days off', () => {
+    fc.assert(
+      fc.property(pushing, ({ granularity, tasks, links, command, options }) => {
+        const context = contextOf(tasks, links, options, { ...acyclic, granularity });
+        const edit = commandOf(context, command);
+        const changeSet = propagate(edit, context);
+        const after = boundsAfter(context, changeSet);
+        const direct = changeSet.changes[0];
+        if (edit.kind === 'resize-start' && direct !== undefined) {
+          expect(direct.after.endExclusive).toBe(direct.before.endExclusive);
+        }
+        if (edit.kind === 'resize-end' && direct !== undefined) {
+          expect(direct.after.start).toBe(direct.before.start);
+        }
+        if (!options.skipMove) return;
+        for (const change of changeSet.changes.slice(1)) {
+          if (parentMoved(context, after, change.id)) continue;
+          if (change.after.start === change.before.start) continue;
+          expect(calendar.isWorkingDay(toDayKey(change.after.start))).toBe(true);
+        }
+      }),
+      { numRuns: 800 },
+    );
+  });
+
+  it('FR-SCH-1: pushes a successor only when a link from a moved task would break', () => {
+    fc.assert(
+      fc.property(pushing, ({ granularity, tasks, links, command, options }) => {
+        const context = contextOf(tasks, links, options, { ...acyclic, granularity });
+        const changeSet = propagate(commandOf(context, command), context);
+        const after = boundsAfter(context, changeSet);
+        for (const change of changeSet.changes.slice(1)) {
+          if (parentMoved(context, after, change.id)) continue;
+          const cause = context.graph
+            .predecessorsOf(change.id)
+            .filter((link) => after.has(link.source))
+            .some((link) => broken(context, link, after.get(link.source)!, change.before));
+          expect(cause).toBe(true);
+        }
+      }),
+      { numRuns: 800 },
+    );
+  });
+
+  it('FR-SCH-1: pushes no further than needed: one day earlier breaks a link or is a day off', () => {
+    fc.assert(
+      fc.property(pushingDays, ({ granularity, tasks, links, command, options }) => {
+        const shape: Shape = { ...acyclic, granularity, precision: 'day' };
+        const context = contextOf(tasks, links, options, shape);
+        const changeSet = propagate(commandOf(context, command), context);
+        const after = boundsAfter(context, changeSet);
+        for (const change of changeSet.changes.slice(1)) {
+          if (parentMoved(context, after, change.id)) continue;
+          const task = context.model.taskById.get(change.id)!;
+          const incoming = context.graph.predecessorsOf(change.id);
+          const { start, endExclusive } = change.after;
+          const tight = (edge: 'start' | 'end'): boolean => {
+            const was = edge === 'start' ? change.before.start : change.before.endExclusive;
+            const now = edge === 'start' ? start : endExclusive;
+            if (now === was) return false;
+            const earlier = asDateTimeMs(now - DAY);
+            const rolls = task.durationMode === 'working' || options.skipMove;
+            if (edge === 'start' && rolls && !calendar.isWorkingDay(toDayKey(earlier))) return true;
+            const probe =
+              edge === 'start'
+                ? { start: earlier, endExclusive }
+                : { start, endExclusive: earlier };
+            return incoming
+              .filter((link) => linkAnchors(link.type).target === edge)
+              .some((link) => {
+                const source =
+                  after.get(link.source) ?? context.model.taskById.get(link.source)!.span!;
+                return broken(context, link, source, probe);
+              });
+          };
+          expect(tight('start') || tight('end')).toBe(true);
+        }
+      }),
+      { numRuns: 800 },
+    );
+  });
+
+  it('FR-SCH-1: is idempotent: the same edit on the result changes nothing', () => {
+    fc.assert(
+      fc.property(pushing, ({ granularity, tasks, links, command, options }) => {
+        const shape: Shape = { ...acyclic, granularity };
+        const context = contextOf(tasks, links, options, shape);
+        const edit = commandOf(context, command);
+        const changeSet = propagate(edit, context);
+        const input = inputOf(tasks, links, shape);
+        const model = normalizeModel(
+          {
+            tasks: patchTasks(input.tasks, changeSet, context.model),
+            links: input.links,
+          },
+          { calendar, granularity },
+        );
+        // The graph of the first model: derived lags stay those of the loaded plan.
+        const again = { ...context, model, hierarchy: buildHierarchy(model) };
+        expect(propagate(edit, again).changes).toEqual([]);
+      }),
+      { numRuns: 800 },
+    );
+  });
+
+  it('FR-SCH-1: a move held back by its links is where a reschedule to it lands too', () => {
+    const moves = pushing.map((spec) => ({
+      ...spec,
+      command: { ...spec.command, kind: 'move' as const },
+    }));
+    fc.assert(
+      fc.property(moves, ({ granularity, tasks, links, command, options }) => {
+        const context = contextOf(tasks, links, options, { ...acyclic, granularity });
+        const changeSet = propagate(commandOf(context, command), context);
+        const direct = changeSet.changes[0];
+        if (direct === undefined) return;
+        const { start, endExclusive } = direct.after;
+        // A reschedule gives a bar at least one step; a move keeps an empty one.
+        if (endExclusive === start) return;
+        const settled = propagate(
+          { kind: 'reschedule', id: direct.id, start, endExclusive },
+          context,
+        );
+        expect(settled.changes).toEqual(changeSet.changes);
+      }),
+      { numRuns: 800 },
+    );
+  });
 });
 
 it('the generated granularities are valid', () => {

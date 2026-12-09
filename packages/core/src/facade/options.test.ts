@@ -340,28 +340,17 @@ describe('checkOptions and mergeOptions', () => {
     expect(checkOptions({ scheduling }, false).values.scheduling).toBe(scheduling);
   });
 
-  it('FR-DATA-4, FR-SCH-1: a value planned for a later release is unsupported, the default is used', async () => {
-    const gantt = createGanttCore({
-      tasks: [
-        { id: 'a', name: 'A', start: '2026-03-02', end: '2026-03-06' },
-        { id: 'b', name: 'B', start: '2026-03-09', end: '2026-03-13' },
-      ],
-      links: [{ source: 'a', target: 'b' }],
-      scheduling: { propagation: 'none' },
-    });
-    expect(gantt.setOptions({ scheduling: { propagation: 'push-forward' as never } })).toEqual([
+  it('FR-DATA-4, FR-SCH-1: push-forward is accepted, an unknown policy gives the default', () => {
+    const gantt = createGanttCore({ tasks: [] });
+    expect(gantt.setOptions({ scheduling: { propagation: 'push-forward' } })).toEqual([]);
+    expect(gantt.setOptions({ scheduling: { propagation: 'pull' as never } })).toEqual([
       expect.objectContaining({
-        code: 'unsupported-option',
-        severity: 'error',
+        code: 'invalid-option',
         path: 'scheduling.propagation',
-        value: 'push-forward',
+        value: 'pull',
         suggested: 'preserve-lag',
       }),
     ]);
-    // `'preserve-lag'`, not the `'none'` given before: `b` follows `a` by a day.
-    await gantt.updateTask('a', { start: '2026-03-03' });
-    const moved = parseDateInput('2026-03-10');
-    expect(gantt.getTask('b')?.start).toEqual(moved.ok ? toDate(moved.value.value) : undefined);
   });
 
   it('FR-DATA-4: an unknown alignInput is reported instead of throwing', () => {

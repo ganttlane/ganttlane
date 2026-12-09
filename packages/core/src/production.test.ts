@@ -324,7 +324,7 @@ async function collectIssues(core: Core): Promise<AnyIssue[]> {
     hierarchy: { expandedKeys: 'some' },
     history: { enabled: 'yes', limit: -2 },
     interaction: { dragThreshold: Number.NaN, handles: 'big' },
-    scheduling: { propagation: 'push-forward', skipNonWorkingDays: { move: 'yes' } },
+    scheduling: { propagation: 'pull', skipNonWorkingDays: { move: 'yes' } },
     now: () => 'never',
     onTaskClick: 'x',
   } as never);
@@ -427,7 +427,6 @@ describe('NFR-SIZE-1, ADR-019: production and development builds', () => {
         'too-short',
         'unknown-view-mode',
         'invalid-option',
-        'unsupported-option',
       ]),
     );
   });

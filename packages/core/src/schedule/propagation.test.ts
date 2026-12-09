@@ -1284,3 +1284,313 @@ describe('propagate: a calendar that runs out of working days', () => {
     expect(run(context, moveBy(context, 'a', -1))).toEqual(['a 2026-03-01..2026-03-03 (direct)']);
   });
 });
+
+describe("propagate: 'push-forward'", () => {
+  // 2026-03-02 is a Monday. A: Mon..Wed; B starts the next Monday; C that Thursday and Friday.
+  const B: Task = { id: 'b', name: 'B', start: '2026-03-09', end: '2026-03-10' };
+  const C: Task = { id: 'c', name: 'C', start: '2026-03-12', end: '2026-03-13' };
+  const chain: readonly Link[] = [
+    { source: 'a', target: 'b' },
+    { source: 'b', target: 'c' },
+  ];
+  const push = (setup: Setup = {}): Setup => ({
+    ...setup,
+    options: { propagation: 'push-forward', ...setup.options },
+  });
+  const move = (id: string, iso: string): PropagationCommand => ({
+    kind: 'move',
+    id,
+    start: at(iso),
+  });
+  /** `resize-end` to the last day `iso`. */
+  const endOn = (id: string, iso: string): PropagationCommand => ({
+    kind: 'resize-end',
+    id,
+    endExclusive: asDateTimeMs(at(iso) + DAY),
+  });
+
+  it('FR-SCH-1: a successor moves only when its link would break, and only as far as needed', () => {
+    const context = contextOf([A, B, C], push({ links: chain }));
+    // A ends on Saturday, B still starts after it.
+    expect(run(context, move('a', '2026-03-05'))).toEqual(['a 2026-03-05..2026-03-07 (direct)']);
+    // A ends on Wednesday the 11th; C would start on Saturday and goes to Monday.
+    expect(run(context, move('a', '2026-03-09'))).toEqual([
+      'a 2026-03-09..2026-03-11 (direct)',
+      'b 2026-03-12..2026-03-13 (link a)',
+      'c 2026-03-16..2026-03-17 (link b)',
+    ]);
+  });
+
+  it('FR-SCH-1: a predecessor that moves earlier pulls nothing back', () => {
+    const context = contextOf([A, B, C], push({ links: chain }));
+    expect(run(context, move('a', '2026-02-23'))).toEqual(['a 2026-02-23..2026-02-25 (direct)']);
+    expect(run(context, endOn('a', '2026-03-02'))).toEqual(['a 2026-03-02..2026-03-02 (direct)']);
+  });
+
+  it.each([
+    ['SS', '2026-03-11', 'b 2026-03-11..2026-03-12 (link a)'],
+    ['FF', '2026-03-11', 'b 2026-03-12..2026-03-13 (link a)'],
+    ['SF', '2026-03-12', 'b 2026-03-10..2026-03-11 (link a)'],
+  ] as const)('FR-SCH-1, FR-LINK-1: pushes the edge an %s link holds', (type, to, expected) => {
+    const context = contextOf([A, B], push({ links: [{ source: 'a', target: 'b', type }] }));
+    expect(run(context, move('a', to))[1]).toBe(expected);
+  });
+
+  it.each([
+    // A moves to Fri..Sun: two days after it ends is the 11th.
+    [2, '2026-03-06', 'b 2026-03-11..2026-03-12 (link a)'],
+    // A moves to the 9th..11th: B may start on A's last day.
+    [-1, '2026-03-09', 'b 2026-03-11..2026-03-12 (link a)'],
+  ] as const)('FR-SCH-1: an explicit lag of %s days is the minimum gap', (lag, to, expected) => {
+    const context = contextOf([A, B], push({ links: [{ source: 'a', target: 'b', lag }] }));
+    expect(run(context, move('a', to))[1]).toBe(expected);
+  });
+
+  it('FR-SCH-1: an overlap from the data stays allowed and grows no larger', () => {
+    // B starts two days before A ends.
+    const context = contextOf(
+      [A, { id: 'b', name: 'B', start: '2026-03-03', end: '2026-03-05' }],
+      push({ links: [{ source: 'a', target: 'b' }] }),
+    );
+    expect(run(context, move('a', '2026-03-03'))).toEqual([
+      'a 2026-03-03..2026-03-05 (direct)',
+      'b 2026-03-04..2026-03-06 (link a)',
+    ]);
+  });
+
+  it('FR-SCH-1: a pushed task goes where all its links hold, a broken one alone moves nothing', () => {
+    // X ends on the 12th: its link with a lag of 0 is already broken in the data.
+    const context = contextOf(
+      [A, B, { id: 'x', name: 'X', start: '2026-03-09', end: '2026-03-12' }],
+      push({
+        links: [
+          { source: 'a', target: 'b' },
+          { source: 'x', target: 'b', lag: 0 },
+        ],
+      }),
+    );
+    expect(run(context, move('a', '2026-03-03'))).toEqual(['a 2026-03-03..2026-03-05 (direct)']);
+    expect(run(context, move('a', '2026-03-09'))).toEqual([
+      'a 2026-03-09..2026-03-11 (direct)',
+      'b 2026-03-13..2026-03-14 (link x)',
+    ]);
+  });
+
+  it('FR-SCH-1: the edited task cannot be put before what its own links allow', () => {
+    const context = contextOf([A, B], push({ links: [{ source: 'a', target: 'b' }] }));
+    expect(run(context, move('b', '2026-02-23'))).toEqual(['b 2026-03-05..2026-03-06 (direct)']);
+    expect(run(context, { kind: 'resize-start', id: 'b', start: at('2026-02-23') })).toEqual([
+      'b 2026-03-05..2026-03-10 (direct)',
+    ]);
+    // A reschedule keeps the length it asked for.
+    const both = {
+      kind: 'reschedule',
+      id: 'b',
+      start: at('2026-02-23'),
+      endExclusive: at('2026-02-28'),
+    } as const;
+    expect(run(context, both)).toEqual(['b 2026-03-05..2026-03-09 (direct)']);
+  });
+
+  it('FR-SCH-1: a resize stops the dragged end at an FF bound', () => {
+    const context = contextOf(
+      [
+        { id: 'a', name: 'A', start: '2026-03-09', end: '2026-03-11' },
+        { id: 'b', name: 'B', start: '2026-03-09', end: '2026-03-13' },
+      ],
+      push({ links: [{ source: 'a', target: 'b', type: 'FF' }] }),
+    );
+    expect(run(context, endOn('b', '2026-03-09'))).toEqual(['b 2026-03-09..2026-03-11 (direct)']);
+  });
+
+  it('FR-SCH-1: a task already at its bound does not move at all', () => {
+    const context = contextOf(
+      [A, { id: 'b', name: 'B', start: '2026-03-05', end: '2026-03-06' }],
+      push({ links: [{ source: 'a', target: 'b' }] }),
+    );
+    expect(run(context, move('b', '2026-02-23'))).toEqual([]);
+  });
+
+  it('FR-SCH-1: a link broken in the data is mended by the first edit of the edge it holds', () => {
+    const context = contextOf(
+      [B, { id: 'x', name: 'X', start: '2026-03-16', end: '2026-03-19' }],
+      push({ links: [{ source: 'x', target: 'b', lag: 0 }] }),
+    );
+    // Dragged one day earlier, B lands after X.
+    expect(run(context, move('b', '2026-03-06'))).toEqual(['b 2026-03-20..2026-03-21 (direct)']);
+    // The end is not held by it, and no start can reach the bound without emptying the bar.
+    expect(run(context, endOn('b', '2026-03-11'))).toEqual(['b 2026-03-09..2026-03-11 (direct)']);
+    expect(run(context, { kind: 'resize-start', id: 'b', start: at('2026-03-06') })).toEqual([]);
+  });
+
+  it('FR-SCH-1: links into both edges stretch the successor', () => {
+    const context = contextOf(
+      [
+        { id: 'a', name: 'A', start: '2026-03-02', end: '2026-03-04' },
+        { id: 'b', name: 'B', start: '2026-03-03', end: '2026-03-05' },
+      ],
+      push({
+        links: [
+          { source: 'a', target: 'b', type: 'SS' },
+          { source: 'a', target: 'b', type: 'FF' },
+        ],
+      }),
+    );
+    // Only the end is broken: the start stays.
+    expect(run(context, endOn('a', '2026-03-08'))[1]).toBe('b 2026-03-03..2026-03-08 (link a)');
+    // Both are broken: each edge moves on its own.
+    expect(run(context, move('a', '2026-03-05'))[1]).toBe('b 2026-03-05..2026-03-07 (link a)');
+    // Only the start is broken: the end stays and the bar gets shorter.
+    expect(run(context, startAt('2026-03-04'))).toEqual([
+      'a 2026-03-04..2026-03-04 (direct)',
+      'b 2026-03-04..2026-03-05 (link a)',
+    ]);
+  });
+
+  it.each([
+    ['calendar', 'b 2026-03-06..2026-03-08 (link a)'],
+    // Working time: the end stops after Friday, with three working days before it.
+    ['working', 'b 2026-03-04..2026-03-06 (link a)'],
+  ] as const)(
+    'FR-SCH-1, FR-TYPE-4: a fixed-duration successor only moves (%s)',
+    (durationMode, expected) => {
+      const context = contextOf(
+        [
+          A,
+          {
+            id: 'b',
+            name: 'B',
+            start: '2026-03-03',
+            end: '2026-03-05',
+            durationMode,
+            fixedDuration: true,
+          },
+        ],
+        push({
+          links: [
+            { source: 'a', target: 'b', type: 'SS' },
+            { source: 'a', target: 'b', type: 'FF' },
+          ],
+        }),
+      );
+      expect(run(context, endOn('a', '2026-03-08'))[1]).toBe(expected);
+    },
+  );
+
+  it('FR-SCH-1, FR-TYPE-1: a milestone is pushed like a start, onto a working day', () => {
+    const context = contextOf(
+      [A, { id: 'm', name: 'M', type: 'milestone', start: '2026-03-09' }],
+      push({ links: [{ source: 'a', target: 'm' }] }),
+    );
+    expect(run(context, endOn('a', '2026-03-13'))[1]).toBe('m 2026-03-16 (link a)');
+  });
+
+  it('FR-SCH-1, FR-SCH-9: a pushed start skips days off unless skipNonWorkingDays.move is false', () => {
+    const links = [{ source: 'a', target: 'b' }];
+    // A ends on Friday the 13th.
+    expect(run(contextOf([A, B], push({ links })), endOn('a', '2026-03-13'))[1]).toBe(
+      'b 2026-03-16..2026-03-17 (link a)',
+    );
+    const kept = push({ links, options: { skipNonWorkingDays: { move: false } } });
+    expect(run(contextOf([A, B], kept), endOn('a', '2026-03-13'))[1]).toBe(
+      'b 2026-03-14..2026-03-15 (link a)',
+    );
+    // An end that moves on its own is not rolled forward.
+    const ff = push({ links: [{ source: 'a', target: 'b', type: 'FF' }] });
+    expect(run(contextOf([A, B], ff), endOn('a', '2026-03-14'))[1]).toBe(
+      'b 2026-03-13..2026-03-14 (link a)',
+    );
+  });
+
+  it('FR-SCH-1, FR-CAL-5: a working-mode successor keeps its working days', () => {
+    const task: Task = { id: 'b', name: 'B', start: '2026-03-05', end: '2026-03-06' };
+    const context = contextOf(
+      [A, { ...task, durationMode: 'working' }],
+      push({ links: [{ source: 'a', target: 'b' }] }),
+    );
+    // A ends on Friday: B takes Monday and Tuesday; ending on Thursday it takes Friday and Monday.
+    expect(run(context, endOn('a', '2026-03-06'))[1]).toBe('b 2026-03-09..2026-03-10 (link a)');
+    expect(run(context, endOn('a', '2026-03-05'))[1]).toBe('b 2026-03-06..2026-03-09 (link a)');
+  });
+
+  it('FR-SCH-1, FR-SNAP-12: a bound inside a day moves a day task to the next day', () => {
+    const context = contextOf(
+      [
+        { id: 'a', name: 'A', start: '2026-03-02T09:00', end: '2026-03-03T06:00' },
+        { id: 'b', name: 'B', start: '2026-03-04', end: '2026-03-05' },
+      ],
+      push({ model: { granularity: '1h' }, links: [{ source: 'a', target: 'b' }] }),
+    );
+    // A now ends on Wednesday at 06:00.
+    expect(run(context, moveBy(context, 'a', 1))[1]).toBe('b 2026-03-05..2026-03-06 (link a)');
+  });
+
+  it('FR-SCH-1, FR-SNAP-7: a held-back day task can start inside a day without keepDayPrecision', () => {
+    const context = contextOf(
+      [
+        { id: 'a', name: 'A', start: '2026-03-02T00:00', end: '2026-03-04T12:00' },
+        { id: 'b', name: 'B', start: '2026-03-06', end: '2026-03-06' },
+      ],
+      push({
+        model: { granularity: '1h' },
+        links: [{ source: 'a', target: 'b' }],
+        options: { keepDayPrecision: false },
+      }),
+    );
+    expect(run(context, move('b', '2026-03-02'))).toEqual([
+      'b 2026-03-04T12:00..2026-03-05T12:00 (direct)',
+    ]);
+  });
+
+  it('FR-SCH-1, FR-SCH-4: a locked successor stays, keeps its conflict and stops the push', () => {
+    const context = contextOf([A, { ...B, locked: true }, C], push({ links: chain }));
+    const changeSet = propagate(move('a', '2026-03-16'), context);
+    expect(rows(context, changeSet)).toEqual(['a 2026-03-16..2026-03-18 (direct)']);
+    expect(changeSet.conflicts.filter((c) => c.type === 'link-violated')).toMatchObject([
+      { id: 'b' },
+    ]);
+  });
+
+  it('FR-SCH-1, FR-SCH-5: links on a cycle push nothing and hold nothing back', () => {
+    const context = contextOf(
+      [A, B],
+      push({
+        links: [
+          { source: 'a', target: 'b' },
+          { source: 'b', target: 'a' },
+        ],
+        withIssues: true,
+      }),
+    );
+    expect(run(context, move('a', '2026-03-16'))).toEqual(['a 2026-03-16..2026-03-18 (direct)']);
+    expect(run(context, move('b', '2026-02-23'))).toEqual(['b 2026-02-23..2026-02-24 (direct)']);
+  });
+
+  const P: Task = { id: 'p', name: 'P', start: '2026-03-09', end: '2026-03-13' };
+  const child: Task = { id: 'k', name: 'K', parentId: 'p', start: '2026-03-09', end: '2026-03-10' };
+
+  it('FR-SCH-1, FR-SCH-8: a child follows its parent earlier, then no further than its links', () => {
+    const setup = push({ links: [{ source: 'a', target: 'k' }] });
+    const context = contextOf([A, P, child], setup);
+    expect(run(context, move('p', '2026-03-02'))).toEqual([
+      'p 2026-03-02..2026-03-06 (direct)',
+      'k 2026-03-05..2026-03-06 (link a)',
+    ]);
+    // Where the links allow it, the child goes where its parent takes it.
+    expect(run(context, move('p', '2026-03-05'))[1]).toBe('k 2026-03-05..2026-03-06 (parent p)');
+    expect(run(contextOf([A, P, child], push()), move('p', '2026-03-02'))[1]).toBe(
+      'k 2026-03-02..2026-03-03 (parent p)',
+    );
+  });
+
+  it('FR-SCH-1, FR-SCH-8: the children of a pushed parent follow it, unless moveChildren is none', () => {
+    const links = [{ source: 'a', target: 'p' }];
+    expect(run(contextOf([A, P, child], push({ links })), endOn('a', '2026-03-11'))).toEqual([
+      'a 2026-03-02..2026-03-11 (direct)',
+      'p 2026-03-12..2026-03-16 (link a)',
+      'k 2026-03-12..2026-03-13 (parent p)',
+    ]);
+    const alone = push({ links, options: { moveChildren: 'none' } });
+    expect(run(contextOf([A, P, child], alone), endOn('a', '2026-03-11'))).toHaveLength(2);
+  });
+});
