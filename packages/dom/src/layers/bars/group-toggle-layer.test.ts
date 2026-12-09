@@ -199,6 +199,18 @@ describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
     expect(chart.bar('wide').querySelector('.gantt__bar-label')).toBeNull();
   });
 
+  it('FR-ROW-8: without a sheet it is a line over a hit area, and takes no outline or dashes from the bar', () => {
+    const chart = setup();
+    const group = chart.toggle('wide')!;
+    // A selected, invalid or conflicting bar sets its stroke on the bar, which the toggle inherits.
+    expect(group.getAttribute('stroke')).toBe('none');
+    expect(group.querySelector('.gantt__toggle-hit')!.getAttribute('fill')).toBe('transparent');
+    const icon = group.querySelector('.gantt__toggle-icon')!;
+    expect(icon.getAttribute('fill')).toBe('none');
+    expect(icon.getAttribute('stroke')).toBe('currentColor');
+    expect(icon.getAttribute('stroke-dasharray')).toBe('none');
+  });
+
   describe('while the start of the bar is scrolled out of view', () => {
     it('FR-ROW-8: the toggle is held 3 px from the edge, the label is cut where it ends', () => {
       const chart = setup();
@@ -232,6 +244,9 @@ describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
       chart.scrollTo(x + 300);
       const label = chart.label('wide');
       expect(label.hasAttribute('data-stuck')).toBe(true);
+      // The shift holds it clear of the toggle; a clip would move along with its `translate`.
+      expect(label.hasAttribute('data-clipped')).toBe(false);
+      expect(label.style.getPropertyValue('--gantt-bar-label-clip')).toBe('');
       // The room starts 30 px into the bar: the toggle's place at the edge pushes it by the rest.
       expect(label.style.getPropertyValue('--gantt-bar-label-shift')).toBe(
         `${String(300 + 3 + 22 - 30)}px`,

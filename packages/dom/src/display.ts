@@ -163,7 +163,8 @@ export interface DisplayOptions<TData = unknown> {
    * `expandedKeys` follow) and is no click on the task: it selects nothing, starts no drag or
    * link and opens no tooltip. With `keyboard.barFocus` the bar of a group says
    * `aria-expanded`, and Right opens and Left shuts the group while the arrows do not edit
-   * (`keyboard.edit`); `+`, `-` and `=` do it always. Off, a group's bar is as any other.
+   * (`keyboard.edit`); `+`, `-` and `=` do it always. A group row without a bar (no dates) has no
+   * chevron, and a milestone has it just before its bar. Off, a group's bar is as any other.
    */
   readonly groupToggle?: boolean | undefined;
   /**

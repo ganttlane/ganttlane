@@ -426,8 +426,11 @@ function showLabel(view: BarView, env: BarEnv, item: BarItem, content: LabelCont
   setCssVar(label, '--gantt-bar-label-shift', hidden > 0 ? px(hidden) : undefined);
   setCssVar(label, '--gantt-bar-label-room', hidden > 0 ? px(span) : undefined);
   // The toggle that is held at the edge of the view lies over the label that scrolls under it: the
-  // label is cut at its far edge (`view-box`: the drawing's own coordinates).
-  const cut = placement.inside && item.toggle?.pinned === true;
+  // label is cut at its far edge (`view-box`: the drawing's own coordinates). A text that
+  // `stickyBarLabels` holds is moved by `translate`, which carries its clip along, and is held clear
+  // of the toggle by that move: it is not cut.
+  const cut =
+    placement.inside && item.toggle?.pinned === true && !(node === undefined && hidden > 0);
   setAttrs(label, { 'data-clipped': cut });
   setCssVar(label, '--gantt-bar-label-clip', cut ? px(item.toggle.x + TOGGLE_WIDTH) : undefined);
   view.shown = said === undefined ? content : undefined;
@@ -528,6 +531,7 @@ function drawToggle(view: BarView, env: BarEnv, item: BarItem): void {
   const group = place(view, 'toggle', () => {
     // Presentation attributes, for a sheet that does not style the toggle: a hit area that is
     // seen by nobody and still takes the pointer, and a chevron that is a line, not a black wedge.
+    // The stroke and dashes of the bar (selected, invalid) are not inherited by what is drawn here.
     const hit = createSvg(env.document, 'rect', {
       class: 'gantt__toggle-hit',
       fill: 'transparent',
@@ -537,13 +541,14 @@ function drawToggle(view: BarView, env: BarEnv, item: BarItem): void {
       fill: 'none',
       stroke: 'currentColor',
       'stroke-width': 2,
+      'stroke-dasharray': 'none',
       'stroke-linecap': 'round',
       'stroke-linejoin': 'round',
     });
     return createSvg(
       env.document,
       'g',
-      { class: 'gantt__toggle', 'aria-hidden': 'true' },
+      { class: 'gantt__toggle', 'aria-hidden': 'true', stroke: 'none' },
       hit,
       icon,
     );

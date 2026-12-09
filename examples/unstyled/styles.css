@@ -355,7 +355,6 @@
 .paper .gantt__toggle {
   color: var(--ink);
   cursor: pointer;
-  stroke: none;
 }
 
 .paper .gantt__toggle-hit {
