@@ -15,9 +15,10 @@ A chevron on the bar of a group opens and shuts it, so a chart with no task list
   gives the old bars back, with no chevron, no `aria-expanded` and no keys. A chart that has groups
   and a stylesheet of its own: the chevron is `g.gantt__toggle` (`rect.gantt__toggle-hit` and
   `path.gantt__toggle-icon`, state in `data-open`), and a label under it is cut by
-  `.gantt__bar-label[data-clipped] { clip-path: inset(0 0 0 var(--gantt-bar-label-clip, 0px)) view-box }`:
-  copy those rules and the `touch-action` selector of the shipped sheet, which now leaves the toggle
-  out.
+  `.gantt__bar-label[data-clipped] { clip-path: inset(0 0 0 var(--gantt-bar-label-clip, 0px)) view-box }`
+  (with the rules for `data-stuck`, also `text.gantt__bar-label[data-clipped]`, which measures the
+  cut from the box of the text): copy those rules and the `touch-action` selector of the shipped
+  sheet, which now leaves the toggle out.
 - **Pointer.** A click on it calls `toggle(id)`, so `onExpandedChange`, `hierarchy.expandedKeys` (a
   controlled one decides, as for any change) and a task list beside the chart follow, and the undo
   history is not touched. It is no click on the task: nothing is selected, there is no `taskClick`,

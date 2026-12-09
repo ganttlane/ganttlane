@@ -107,7 +107,7 @@ from 1.0) takes fixes and never a breaking change.
   give no file.
 - **`dist/ganttlane.global.js`** is the readable build, with the full issue messages and the hints
   for old option names. Use it while you write the page or move from frappe-gantt.
-- **`dist/styles.min.css`** is `styles.css` minified (3.8 kB gzipped).
+- **`dist/styles.min.css`** is `styles.css` minified (3.9 kB gzipped).
 - **`dist/THIRD-PARTY-LICENSES.txt`** holds the licences of the code inside the scripts.
 - The files are not in `exports`: a bundler never picks them up, and `import '@ganttlane/dom'` is
   unchanged. If you have a bundler, use the package: the script is about 290 kB (96 kB gzipped)
@@ -1003,14 +1003,15 @@ Some tokens are also written by the renderer on a single element, through the CS
 `style` text, so a strict `style-src` CSP is fine). An element without its own value
 inherits the one of the theme.
 
-| Property                     | Set on              | From                                                                                                                        |
-| ---------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `--gantt-bar-color`          | `.gantt__bar`       | `task.color`. The progress colour is derived from it, see below.                                                            |
-| `--gantt-bar-progress-color` | `.gantt__bar`       | `task.progressColor`: replaces the derived progress colour.                                                                 |
-| `--gantt-bar-label-shift`    | `.gantt__bar-label` | Px of the bar scrolled out, on a label that is [held at the edge](#sticky-bar-labels).                                      |
-| `--gantt-bar-label-room`     | `.gantt__bar-label` | Width of the bar between its two margins, set with the shift.                                                               |
-| `--gantt-bar-label-clip`     | `.gantt__bar-label` | Where a label that a [toggle held at the edge](#group-toggle) lies under is cut: x in px, in the drawing's own coordinates. |
-| `--gantt-highlight-color`    | highlight node      | The highlight's `color`.                                                                                                    |
+| Property                     | Set on                  | From                                                                                                                        |
+| ---------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `--gantt-bar-color`          | `.gantt__bar`           | `task.color`. The progress colour is derived from it, see below.                                                            |
+| `--gantt-bar-progress-color` | `.gantt__bar`           | `task.progressColor`: replaces the derived progress colour.                                                                 |
+| `--gantt-bar-label-shift`    | `.gantt__bar-label`     | Px of the bar scrolled out, on a label that is [held at the edge](#sticky-bar-labels).                                      |
+| `--gantt-bar-label-room`     | `.gantt__bar-label`     | Width of the bar between its two margins, set with the shift.                                                               |
+| `--gantt-bar-label-clip`     | `.gantt__bar-label`     | Where a label that a [toggle held at the edge](#group-toggle) lies under is cut: x in px, in the drawing's own coordinates. |
+| `--gantt-bar-label-x`        | `text.gantt__bar-label` | The x of the anchor of a text that is cut so, in the same coordinates: a text is cut from its own box.                      |
+| `--gantt-highlight-color`    | highlight node          | The highlight's `color`.                                                                                                    |
 
 The progress colour is `color-mix(in srgb, <bar colour>, <shade> <amount>)`, with the shade and
 the amount taken from `--gantt-bar-progress-shade-color` and `--gantt-bar-progress-shade`. A
@@ -1180,32 +1181,32 @@ of an action in the content it was rendered from.
 
 ### States
 
-| Attribute                        | On                | Meaning                                                                                                              |
-| -------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `data-selected`                  | bar, link         | Selected                                                                                                             |
-| `data-hovered`                   | bar               | The pointer is over it (the sheet also uses `:hover`)                                                                |
-| `data-dragging`, `data-resizing` | bar               | A drag or a resize of it is in progress                                                                              |
-| `data-locked`                    | bar               | The task is locked                                                                                                   |
-| `data-readonly`                  | bar               | The task cannot be edited                                                                                            |
-| `data-movable`                   | bar               | The task may be moved: its body can be dragged                                                                       |
-| `data-widened`                   | bar               | Wider than its time (`zoom.minBarWidth`): no resizing                                                                |
-| `data-pinch`                     | scroller          | A pinch zooms the chart (`zoom.pinch`)                                                                               |
-| `data-invalid`                   | bar, row          | The task is invalid                                                                                                  |
-| `data-conflict`                  | bar, link         | The schedule violates a link                                                                                         |
-| `data-cycle`                     | link              | The link closes a cycle (drawn dashed)                                                                               |
-| `data-stripe`                    | row               | Gets the stripe colour                                                                                               |
-| `data-placeholder`               | row               | The row of a placeholder task                                                                                        |
-| `data-current`                   | header cell       | The cell contains today                                                                                              |
-| `data-major`                     | header cell, line | A major boundary                                                                                                     |
-| `data-minor`                     | line              | A minor line (the snap steps; the sheet draws it dotted)                                                             |
-| `data-sticky`                    | header label      | The label stays in view while its cell scrolls out                                                                   |
-| `data-stuck`                     | bar label         | `stickyBarLabels`: the label is inside a bar whose start is scrolled out of view, and the sheet holds it at the edge |
-| `data-clipped`                   | bar label         | The label is cut where the toggle held at the edge of the view ends (`--gantt-bar-label-clip`)                       |
-| `data-open`                      | group toggle      | The group is open; absent while it is shut                                                                           |
-| `data-measure`                   | label content     | On `.gantt__bar-label-content` for the moment its width is read; never on screen                                     |
-| `data-valid`                     | link preview      | The link being created is allowed                                                                                    |
-| `data-cursor`                    | root (`.gantt`)   | The cursor of the gesture in progress; absent otherwise                                                              |
-| `data-interactive`               | popover           | Has actions: takes pointer events (the rest do not)                                                                  |
+| Attribute                        | On                | Meaning                                                                                                               |
+| -------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `data-selected`                  | bar, link         | Selected                                                                                                              |
+| `data-hovered`                   | bar               | The pointer is over it (the sheet also uses `:hover`)                                                                 |
+| `data-dragging`, `data-resizing` | bar               | A drag or a resize of it is in progress                                                                               |
+| `data-locked`                    | bar               | The task is locked                                                                                                    |
+| `data-readonly`                  | bar               | The task cannot be edited                                                                                             |
+| `data-movable`                   | bar               | The task may be moved: its body can be dragged                                                                        |
+| `data-widened`                   | bar               | Wider than its time (`zoom.minBarWidth`): no resizing                                                                 |
+| `data-pinch`                     | scroller          | A pinch zooms the chart (`zoom.pinch`)                                                                                |
+| `data-invalid`                   | bar, row          | The task is invalid                                                                                                   |
+| `data-conflict`                  | bar, link         | The schedule violates a link                                                                                          |
+| `data-cycle`                     | link              | The link closes a cycle (drawn dashed)                                                                                |
+| `data-stripe`                    | row               | Gets the stripe colour                                                                                                |
+| `data-placeholder`               | row               | The row of a placeholder task                                                                                         |
+| `data-current`                   | header cell       | The cell contains today                                                                                               |
+| `data-major`                     | header cell, line | A major boundary                                                                                                      |
+| `data-minor`                     | line              | A minor line (the snap steps; the sheet draws it dotted)                                                              |
+| `data-sticky`                    | header label      | The label stays in view while its cell scrolls out                                                                    |
+| `data-stuck`                     | bar label         | `stickyBarLabels`: the label is inside a bar whose start is scrolled out of view, and the sheet holds it at the edge  |
+| `data-clipped`                   | bar label         | The label is cut where the toggle held at the edge of the view ends (`--gantt-bar-label-clip`, `--gantt-bar-label-x`) |
+| `data-open`                      | group toggle      | The group is open; absent while it is shut                                                                            |
+| `data-measure`                   | label content     | On `.gantt__bar-label-content` for the moment its width is read; never on screen                                      |
+| `data-valid`                     | link preview      | The link being created is allowed                                                                                     |
+| `data-cursor`                    | root (`.gantt`)   | The cursor of the gesture in progress; absent otherwise                                                               |
+| `data-interactive`               | popover           | Has actions: takes pointer events (the rest do not)                                                                   |
 
 `data-movable` is the `move` permission of the task (`resolvePermissions` over the chart's
 `editing` option and the task's `editable`, `locked`, …) and nothing else: a bar that may only be
@@ -1293,10 +1294,12 @@ On top of that:
   inside a bar, or the outside label colour, for `[data-placement='outside']`) and
   `cursor: pointer`, and may tint the hit area on `:hover` (ours is `fill: currentcolor` at zero
   opacity, 18% on `:hover`, with `pointer-events: all`). While a toggle is held at the edge of the view the renderer marks the label it
-  lies over with `data-clipped` and `--gantt-bar-label-clip` (a text held by `stickyBarLabels` is
-  moved past the toggle instead, and not marked); a sheet that replaces ours copies
+  lies over with `data-clipped` and `--gantt-bar-label-clip` (and a text with
+  `--gantt-bar-label-x`); a sheet that replaces ours copies
   `.gantt__bar-label[data-clipped] { clip-path: inset(0 0 0 var(--gantt-bar-label-clip, 0px)) view-box }`,
-  or the label shows through the chevron.
+  or the label shows through the chevron. A sheet that also holds labels at the edge
+  (`data-stuck`) copies the rule `text.gantt__bar-label[data-clipped]` as well: a clip moves with
+  the `translate` of the text it cuts, so that rule measures it from the box of the text.
 - Presentation attributes the renderer writes on the nodes, which a stylesheet should leave alone:
   `fill="none"` on `.gantt__link-path`, `.gantt__link-hit` and `.gantt__row-hover` (so they are not
   filled black without a sheet), `fill="url(#<prefix>-stripes)"` on `.gantt__nonworking-day` in `stripes` mode,
@@ -1746,7 +1749,7 @@ Minified and gzipped, the JavaScript of this package is about 27 kB on top of
 [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 60 kB for the part `createGantt` uses.
 The [task list](#task-list), a subpath of its own, adds about 5.4 kB when you import it.
 The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 35 kB, which is
-8.4 kB gzipped. A build that minifies your CSS brings it to about 20 kB, under 4 kB gzipped.
+8.5 kB gzipped. A build that minifies your CSS brings it to about 20 kB, under 4 kB gzipped.
 `pnpm size` in the repository checks the budgets, `pnpm size:report --package dom` breaks the
 package down by layer, and `pnpm bench` measures the performance numbers.
 
