@@ -30,8 +30,9 @@ export type GestureKind = 'move' | 'resize-start' | 'resize-end' | 'progress' | 
  * hovered and clicked as the body is, but no gesture starts from it and it is no target of a
  * link. A toggle is hovered and clicked, but the click is no click on the task: it opens or shuts
  * the group (`GanttCore.toggle`) and selects nothing, queues no `taskClick` and is never half of a
- * double click; no gesture starts from a toggle and it is no target of a link either. `hitTest`
- * never answers a label or a toggle, since only a renderer knows where it drew them.
+ * double click; no gesture starts from a toggle and it is no target of a link either: a click on
+ * one that would end an armed link cancels it. `hitTest` never answers a label or a toggle, since
+ * only a renderer knows where it drew them.
  */
 export type TaskPart =
   | 'body'

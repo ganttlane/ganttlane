@@ -775,6 +775,32 @@ describe('pointer input: the toggle of a group (FR-ROW-8)', () => {
     await settle();
     expect(rows(chart)).not.toContain('child');
   });
+
+  it('FR-ROW-8, FR-LINK-4: while a link is armed, a click on a toggle cancels it and creates nothing', async () => {
+    const { chart, toggle, where } = open();
+    const { refused } = watch(chart);
+    const created = vi.fn();
+    chart.core.inner.on('linkCreate', created);
+    // Armed from the group's own handle: a release over its bar would be a link to itself.
+    const handle = chart.linkHandle('phase', 'linkEnd');
+    chart.press(chart.part('phase', '[data-side="end"]'), handle);
+    chart.release(handle);
+    expect(chart.core.getSnapshot().feedback.phase).toBe('linking');
+
+    chart.fire(toggle, 'pointermove', where);
+    expect(chart.core.getSnapshot().feedback.link?.target).toBeUndefined();
+    // The pointer is captured by the press, so the release names no target: the layout under it
+    // is the bar of the group, which the press was not on.
+    chart.press(toggle, where);
+    chart.release(where);
+    await settle();
+
+    expect(chart.core.getSnapshot().feedback.phase).toBe('idle');
+    expect(created).not.toHaveBeenCalled();
+    expect(refused).not.toHaveBeenCalled();
+    // It ended the link and was no click on the toggle.
+    expect(rows(chart)).toContain('child');
+  });
 });
 
 describe('pointer input: a label beside its bar (FR-BAR-1)', () => {

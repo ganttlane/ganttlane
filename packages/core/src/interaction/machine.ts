@@ -614,6 +614,8 @@ class Linking implements State {
   private vx = 0;
   private vy = 0;
   private hover: HitTarget = EMPTY;
+  /** The label or toggle that the click ending the link pressed (a captured release has none). */
+  private pressed: HitTarget | undefined;
   private preview: LinkPreview | undefined;
   /** The refusal of the last target checked, and what it was checked against. */
   private checked: readonly unknown[] = [];
@@ -653,6 +655,11 @@ class Linking implements State {
   down(event: PointerInput, run: Run): State {
     if (this.dragged || this.held !== undefined) return this;
     this.held = pointerOf(event);
+    const { target } = event;
+    this.pressed =
+      target?.kind === 'task' && (target.part === 'label' || target.part === 'toggle')
+        ? target
+        : undefined;
     return this.track(event, run);
   }
 
@@ -667,7 +674,13 @@ class Linking implements State {
 
   up(event: PointerInput, run: Run): State {
     if (event.pointerId !== this.held?.id) return this;
-    if (this.track(event, run) !== this) return new Idle(this.hover);
+    // A renderer holds the pointer once it is pressed and names no target on the release: what the
+    // press was on, a label or a toggle, is what is let go, and no bar is under it.
+    const released =
+      event.target === undefined && this.pressed !== undefined
+        ? { ...event, target: this.pressed }
+        : event;
+    if (this.track(released, run) !== this) return new Idle(this.hover);
     const { preview } = this;
     this.end(run);
     if (preview?.link !== undefined) {

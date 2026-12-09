@@ -1745,6 +1745,12 @@ describe('createInteraction: the toggle of a group (FR-ROW-8)', () => {
       expected: [],
     },
     {
+      name: 'FR-ROW-8, FR-LINK-4: a toggle pressed to end a link cancels it, though the release names no target',
+      setup: { tasks: [A, B] },
+      script: (h) => h.click(h.on('a', 'link-end')).down(h.on('b', 'toggle'), toggle('b')).up(),
+      expected: ['link-preview a→·', 'link-preview a→·', 'link-preview off'],
+    },
+    {
       name: 'FR-ROW-8, FR-LINK-4: a toggle is no target of a link: the release there cancels',
       setup: { tasks: [A, B] },
       script: (h) =>
