@@ -100,8 +100,8 @@ const NO_LINK_PREVIEW: InteractionEffect = /* @__PURE__ */ Object.freeze({
   type: 'link-preview',
   preview: undefined,
 });
-/** The gesture a drag from a part starts; a label starts none. */
-const GESTURES: Readonly<Record<Exclude<TaskPart, 'label'>, GestureKind>> = {
+/** The gesture a drag from a part starts; a label and a toggle start none. */
+const GESTURES: Readonly<Record<Exclude<TaskPart, 'label' | 'toggle'>, GestureKind>> = {
   body: 'move',
   'resize-start': 'resize-start',
   'resize-end': 'resize-end',
@@ -140,9 +140,9 @@ const CURSORS: Readonly<Record<GestureKind, InteractionCursor>> = {
  *
  * **Gestures** by the part pressed (`hitTest`, or the event's explicit `target`): the body moves
  * the bar, the resize zones its edges, the progress handle its progress, a link handle creates a
- * link. A label starts none: a press on it that travels is neither a drag nor a click, and
- * nothing is refused. Each starts only if `context.busy` is not set and `resolvePermissions`
- * allows it, checked when the drag starts and **again on release** against the context of that
+ * link. A label and a toggle start none: a press on one that travels is neither a drag nor a
+ * click, and nothing is refused. Each starts only if `context.busy` is not set and
+ * `resolvePermissions` allows it, checked when the drag starts and **again on release** against the context of that
  * moment; a refusal is a `'refused'` effect, and a refused commit rolls the preview back. A task
  * gone mid-drag ends the drag (preview rolled back) and is refused `'unknown-task'` at the
  * release.
@@ -170,7 +170,7 @@ const CURSORS: Readonly<Record<GestureKind, InteractionCursor>> = {
  * would close a cycle (`wouldCreateCycle`); the preview line shows the refusal, and the release
  * creates the link only when it is valid. The source's own link handles are no target, so
  * clicking an armed handle again cancels quietly; a release over empty space cancels too, and
- * so does one over a label.
+ * so does one over a label or a toggle.
  *
  * @param options - Drag threshold, double-click timing, handle sizes; see `INTERACTION_DEFAULTS`.
  * @returns The machine.
@@ -733,8 +733,11 @@ class Linking implements State {
     // The source's link handles are no target: clicking the armed handle again cancels quietly.
     const { hover } = this;
     const own = hover.kind === 'task' && hover.id === this.source && hover.part.startsWith('link');
-    // A label is no target: clicking one to end a link is a click beside the bars.
-    const target = hover.kind === 'task' && !own && hover.part !== 'label' ? hover.id : undefined;
+    // A label and a toggle are no target: clicking one to end a link is a click beside the bars.
+    const target =
+      hover.kind === 'task' && !own && hover.part !== 'label' && hover.part !== 'toggle'
+        ? hover.id
+        : undefined;
     const type = ctx.model.options.defaultLinkType;
     let refusal: RefusalReason | undefined;
     let link: LinkPreview['link'];
@@ -850,6 +853,12 @@ function click(run: Run, target: HitTarget, event: PointerInput): void {
   const { doubleClickTime, doubleClickDistance } = m.settings;
   const { modifiers } = event;
   run.out.push(Object.freeze({ type: 'click', target, event: event.event, modifiers }));
+  // A toggle is pressed again to undo it: two presses are two clicks, never a double click, and
+  // a click beside it is not the second of a pair.
+  if (target.kind === 'task' && target.part === 'toggle') {
+    m.lastClick = undefined;
+    return;
+  }
   const last = m.lastClick;
   if (
     last !== undefined &&
@@ -879,14 +888,16 @@ function autoScroll(run: Run, vx: number | undefined): void {
 
 /** The gesture a drag from a target would start, `undefined` for none. */
 function gestureOf(target: HitTarget): GestureKind | undefined {
-  return target.kind === 'task' && target.part !== 'label' ? GESTURES[target.part] : undefined;
+  return target.kind === 'task' && target.part !== 'label' && target.part !== 'toggle'
+    ? GESTURES[target.part]
+    : undefined;
 }
 
 /** The cursor over a target: what a press there would do. */
 function cursorOf(target: HitTarget, run: Run, pressed: boolean): InteractionCursor {
   if (target.kind === 'empty') return 'default';
   const gesture = gestureOf(target);
-  // A link and a label are only clicked.
+  // A link, a label and a toggle are only clicked.
   if (target.kind === 'link' || gesture === undefined) return 'pointer';
   if (refusalOf(run.ctx, gesture, target.id) !== undefined) return 'default';
   return pressed && gesture === 'move' ? 'grabbing' : CURSORS[gesture];

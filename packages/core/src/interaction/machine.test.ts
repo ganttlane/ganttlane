@@ -280,6 +280,9 @@ class Harness {
       case 'label':
         // A renderer's label beside the bar: only an explicit target says so (`label` below).
         return { x: bar.x + bar.width + 30, y: mid };
+      case 'toggle':
+        // A renderer's toggle on the bar: only an explicit target says so (`toggle` below).
+        return { x: bar.x + 12, y: mid };
     }
   }
 
@@ -300,6 +303,11 @@ class Harness {
 /** What a renderer sends over the label it drew beside a bar. */
 const label = (id: TaskId): Partial<PointerInput> => ({
   target: { kind: 'task', id, part: 'label' },
+});
+
+/** What a renderer sends over the toggle it drew on the bar of a group. */
+const toggle = (id: TaskId): Partial<PointerInput> => ({
+  target: { kind: 'task', id, part: 'toggle' },
 });
 
 function targetText(target: HitTarget): string {
@@ -1690,6 +1698,79 @@ describe('createInteraction: a label beside the bar (FR-BAR-1)', () => {
       id: 'a',
     });
     h.move(40, 0, label('a'));
+    expect(h.interaction.feedback).toMatchObject({ phase: 'idle', cursor: 'default' });
+  });
+});
+
+describe('createInteraction: the toggle of a group (FR-ROW-8)', () => {
+  run([
+    {
+      name: 'FR-ROW-8: a click on a toggle is reported as a click on that part',
+      setup: { tasks: [A] },
+      script: (h) => h.click(h.on('a', 'toggle'), toggle('a')),
+      expected: ['click task:a:toggle'],
+    },
+    {
+      name: 'FR-ROW-8: two clicks on a toggle are two clicks, never a double click',
+      setup: { tasks: [A] },
+      options: { doubleClickDistance: 500 },
+      script: (h) =>
+        h.click(h.on('a', 'toggle'), toggle('a')).click(h.on('a', 'toggle'), toggle('a')),
+      expected: ['click task:a:toggle', 'click task:a:toggle'],
+    },
+    {
+      name: 'FR-ROW-8: a click on a toggle and one on the bar are not a double click',
+      setup: { tasks: [A] },
+      options: { doubleClickDistance: 500 },
+      script: (h) => h.click(h.on('a', 'toggle'), toggle('a')).click(h.on('a')),
+      expected: ['click task:a:toggle', 'click task:a:body'],
+    },
+    {
+      name: 'FR-ROW-8: a click on the bar and one on the toggle are not a double click',
+      setup: { tasks: [A] },
+      options: { doubleClickDistance: 500 },
+      script: (h) => h.click(h.on('a')).click(h.on('a', 'toggle'), toggle('a')),
+      expected: ['click task:a:body', 'click task:a:toggle'],
+    },
+    {
+      name: 'FR-ROW-8: a drag from a toggle neither moves the bar nor is a click or a refusal',
+      setup: { tasks: [A] },
+      script: (h) => h.drag(h.on('a', 'toggle'), 80, toggle('a')),
+      expected: [],
+    },
+    {
+      name: 'FR-ROW-8: a drag from the toggle of a locked task is not refused either',
+      setup: { tasks: [{ ...A, locked: true }] },
+      script: (h) => h.drag(h.on('a', 'toggle'), 80, toggle('a')),
+      expected: [],
+    },
+    {
+      name: 'FR-ROW-8, FR-LINK-4: a toggle is no target of a link: the release there cancels',
+      setup: { tasks: [A, B] },
+      script: (h) =>
+        h
+          .click(h.on('a', 'link-end'))
+          .moveTo(h.on('b', 'toggle'), toggle('b'))
+          .click(h.on('b', 'toggle'), toggle('b')),
+      expected: ['link-preview a→·', 'link-preview a→·', 'link-preview off'],
+    },
+  ]);
+
+  it('FR-ROW-8, FR-EDIT-8: over a toggle and pressing it the cursor is a pointer, not a grab', () => {
+    const h = new Harness({ tasks: [A] });
+    h.moveTo(h.on('a', 'toggle'), toggle('a'));
+    expect(h.interaction.feedback).toMatchObject({
+      cursor: 'pointer',
+      hover: { kind: 'task', id: 'a', part: 'toggle' },
+    });
+    h.down(h.on('a', 'toggle'), toggle('a'));
+    expect(h.interaction.feedback).toMatchObject({
+      phase: 'pressed',
+      cursor: 'pointer',
+      gesture: undefined,
+      id: 'a',
+    });
+    h.move(40, 0, toggle('a'));
     expect(h.interaction.feedback).toMatchObject({ phase: 'idle', cursor: 'default' });
   });
 });

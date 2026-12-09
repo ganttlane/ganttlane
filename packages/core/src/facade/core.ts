@@ -1346,6 +1346,14 @@ export function createGanttCore<TData = unknown>(
       return;
     }
     if (target.kind === 'task' && !model.taskById.has(target.id)) return;
+    if (target.kind === 'task' && target.part === 'toggle') {
+      // The toggle of a group opens or shuts it, and is no click on the task: nothing is selected
+      // (the link selection stays too), and `taskClick` is not queued. A task that is no group has
+      // nothing to toggle.
+      const node = store.getSnapshot().derived.hierarchy.nodeById.get(target.id);
+      if (type === 'click' && node?.hasChildren === true) core.toggle(target.id);
+      return;
+    }
     select(selection.tasks, undefined);
     // Ctrl or Cmd with `selection.multiple`: the click is about one task, the others stay.
     const toggling =

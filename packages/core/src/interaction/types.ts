@@ -25,13 +25,23 @@ export type GestureKind = 'move' | 'resize-start' | 'resize-end' | 'progress' | 
 
 /**
  * The part of a task's bar under the pointer: the body, an edge's resize handle, the progress
- * handle, a link handle outside the start or the end edge (see `barHandles`), or the label a
- * renderer draws beside the bar. A label is hovered and clicked as the body is, but no gesture
- * starts from it and it is no target of a link; `hitTest` never answers it, since only a renderer
- * knows where it drew a label.
+ * handle, a link handle outside the start or the end edge (see `barHandles`), the label a
+ * renderer draws beside the bar, or the toggle a renderer draws on the bar of a group. A label is
+ * hovered and clicked as the body is, but no gesture starts from it and it is no target of a
+ * link. A toggle is hovered and clicked, but the click is no click on the task: it opens or shuts
+ * the group (`GanttCore.toggle`) and selects nothing, queues no `taskClick` and is never half of a
+ * double click; no gesture starts from a toggle and it is no target of a link either. `hitTest`
+ * never answers a label or a toggle, since only a renderer knows where it drew them.
  */
 export type TaskPart =
-  'body' | 'resize-start' | 'resize-end' | 'progress' | 'link-start' | 'link-end' | 'label';
+  | 'body'
+  | 'resize-start'
+  | 'resize-end'
+  | 'progress'
+  | 'link-start'
+  | 'link-end'
+  | 'label'
+  | 'toggle';
 
 /** A task's bar is under the pointer. */
 export interface TaskTarget {
