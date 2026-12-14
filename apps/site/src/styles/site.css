@@ -53,7 +53,9 @@
 
 .demo__mode:focus-visible,
 .demo__stage
-  button:where(:not(.gantt-toolbar *, .gantt__popover-action, .gantt__back)):focus-visible {
+  button:where(
+    :not(.gantt-toolbar *, [class~='gantt__popover-action'], [class~='gantt__back'])
+  ):focus-visible {
   outline: 2px solid var(--sl-color-accent-high);
   outline-offset: 2px;
 }
@@ -87,7 +89,8 @@
  * What the examples build around a chart: a toolbar of buttons and a line of status. The library's
  * own toolbar (`.gantt-toolbar`) keeps the look the library gives it: every rule of a control here
  * leaves what is inside one alone, without weighing more for it. So do the buttons the chart draws
- * over itself, the actions of a popover and the button back to the tasks.
+ * over itself, the actions of a popover and the button back to the tasks: as attributes, because
+ * a `.gantt__` selector in the head of a page is what the test takes for the chart's stylesheet.
  */
 .demo__stage [role='toolbar']:where(:not(.gantt-toolbar)) {
   display: flex;
@@ -98,7 +101,8 @@
   font-size: var(--sl-text-sm);
 }
 
-.demo__stage button:where(:not(.gantt-toolbar *, .gantt__popover-action, .gantt__back)) {
+.demo__stage
+  button:where(:not(.gantt-toolbar *, [class~='gantt__popover-action'], [class~='gantt__back'])) {
   padding: 0.25rem 0.75rem;
   border: 1px solid var(--sl-color-gray-4);
   border-radius: 0.375rem;
@@ -110,11 +114,16 @@
 }
 
 .demo__stage
-  button:where(:not(.gantt-toolbar *, .gantt__popover-action, .gantt__back)):hover:not(:disabled) {
+  button:where(
+    :not(.gantt-toolbar *, [class~='gantt__popover-action'], [class~='gantt__back'])
+  ):hover:not(:disabled) {
   border-color: var(--sl-color-accent);
 }
 
-.demo__stage button:where(:not(.gantt-toolbar *, .gantt__popover-action, .gantt__back)):disabled {
+.demo__stage
+  button:where(
+    :not(.gantt-toolbar *, [class~='gantt__popover-action'], [class~='gantt__back'])
+  ):disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
