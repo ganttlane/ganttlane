@@ -21,11 +21,13 @@ export function unknownOption(key: string, value: unknown): Issue<'unknown-optio
   const renamed = renamedFrappeName(key);
   const removed = removedFrappeReason(key);
   const hint =
-    renamed !== undefined
-      ? `is an option of frappe-gantt; here it is ${renamed}. fromFrappeGanttOptions of "@ganttlane/core/migrate" converts a whole object`
-      : removed !== undefined
-        ? `is an option of frappe-gantt that ganttlane does not have: ${removed}`
-        : 'is not an option of the core, it is ignored (display, tooltip and the other options of the renderer are for createGantt)';
+    key === 'toolbar'
+      ? 'is not an option: a toolbar is made beside the chart, with createToolbar of "@ganttlane/dom/toolbar"'
+      : renamed !== undefined
+        ? `is an option of frappe-gantt; here it is ${renamed}. fromFrappeGanttOptions of "@ganttlane/core/migrate" converts a whole object`
+        : removed !== undefined
+          ? `is an option of frappe-gantt that ganttlane does not have: ${removed}`
+          : 'is not an option of the core, it is ignored (display, tooltip and the other options of the renderer are for createGantt)';
   return Object.freeze({
     code: 'unknown-option',
     severity: 'warning',

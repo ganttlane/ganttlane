@@ -306,3 +306,66 @@ describe('createGanttCore: zoomToFit', () => {
     expectFitted(gantt, '2027-01-01', '2027-01-11');
   });
 });
+
+describe('createGanttCore: zoom steps', () => {
+  /** The scales `step` goes through until it says it cannot. */
+  function walk(gantt: GanttCore, way: 'zoomIn' | 'zoomOut'): number[] {
+    const can = way === 'zoomIn' ? 'canZoomIn' : 'canZoomOut';
+    const scales = [scaleOf(gantt)];
+    while (gantt[can] && scales.length < 40) {
+      gantt[way]();
+      scales.push(scaleOf(gantt));
+    }
+    return scales;
+  }
+
+  it('FR-UI-5: steps about 1.5 times apart, to ten times and a tenth of the view mode', () => {
+    const gantt = chart();
+    expect(scaleOf(gantt)).toBe(40);
+
+    expect(walk(gantt, 'zoomIn')).toEqual([40, 60, 90, 135, 203, 304, 400]);
+    expect(walk(gantt, 'zoomOut')).toEqual([400, 304, 203, 135, 90, 60, 40, 27, 18, 12, 8, 5, 4]);
+    expect(gantt.zoomOut()).toBeUndefined();
+    expect(scaleOf(gantt)).toBe(4);
+  });
+
+  it('FR-UI-5: a step out and a step in come back to the same scale', () => {
+    for (const viewMode of ['hour', 'day', 'week', 'month', 'year']) {
+      const gantt = chart({ viewMode });
+      const home = scaleOf(gantt);
+      gantt.zoomOut();
+      gantt.zoomIn();
+      expect(scaleOf(gantt), viewMode).toBe(home);
+    }
+  });
+
+  it('FR-UI-5: from a scale between two steps the next step is on the ladder', () => {
+    const gantt = chart();
+    gantt.zoomTo(33);
+    gantt.zoomIn();
+    expect(scaleOf(gantt)).toBe(40);
+    gantt.zoomTo(33);
+    gantt.zoomOut();
+    expect(scaleOf(gantt)).toBe(27);
+  });
+
+  it('FR-UI-5, FR-SCALE-7: zoom.min and zoom.max are the ends', () => {
+    const gantt = chart({ zoom: { min: 30, max: 100 } });
+
+    expect(walk(gantt, 'zoomIn')).toEqual([40, 60, 90, 100]);
+    expect(walk(gantt, 'zoomOut')).toEqual([100, 90, 60, 40, 30]);
+    expect([gantt.canZoomIn, gantt.canZoomOut]).toEqual([true, false]);
+  });
+
+  it('FR-UI-5: a step asks for a scroll around the anchor, and a destroyed chart ignores it', () => {
+    const gantt = chart();
+    const before = dateAt(gantt, 100);
+
+    expect(gantt.zoomIn({ anchor: 100 })).toMatchObject({ reason: 'zoom' });
+    expect(xOf(gantt, before)).toBeCloseTo(100, 6);
+
+    gantt.destroy();
+    expect(gantt.zoomIn()).toBeUndefined();
+    expect(gantt.zoomOut()).toBeUndefined();
+  });
+});

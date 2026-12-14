@@ -30,6 +30,7 @@ const GUIDE_PAGES = [
   'guides/methods/',
   'guides/theming/',
   'guides/task-list/',
+  'guides/toolbar/',
   'guides/react/',
   'guides/react-compound/',
   'guides/custom-renderers/',

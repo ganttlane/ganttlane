@@ -32,6 +32,7 @@ export type {
   BarLabelRenderer,
   GridLinesOption,
   HighlightInput,
+  MarkerInput,
   NonWorkingDaysOption,
   ResolvedDisplay,
   RowStripesOption,

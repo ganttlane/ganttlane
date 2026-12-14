@@ -10,6 +10,7 @@ export default defineConfig([
       'dom-utils': 'src/dom-utils/index.ts',
       facade: 'src/facade.ts',
       'task-list': 'src/task-list/index.ts',
+      toolbar: 'src/toolbar/index.ts',
     },
     format: 'esm',
     platform: 'browser',

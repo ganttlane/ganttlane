@@ -104,6 +104,7 @@ describe('grid structure', () => {
       'gantt__nonworking',
       'gantt__highlights',
       'gantt__gridlines',
+      'gantt__markers',
       'gantt__today',
     ]);
   });

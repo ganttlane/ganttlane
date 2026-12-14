@@ -1,4 +1,10 @@
-import type { GanttCoreOptions, LinkRecord, OptionIssue, OptionIssueCode } from '@ganttlane/core';
+import {
+  type GanttCoreOptions,
+  type LinkRecord,
+  type OptionIssue,
+  type OptionIssueCode,
+  parseDateInput,
+} from '@ganttlane/core';
 
 import {
   DISPLAY_RULES,
@@ -8,6 +14,7 @@ import {
   GROUP_RULES,
   type GroupKey,
   type HighlightInput,
+  type MarkerInput,
   type PlainDisplayKey,
   type Rule,
 } from './display';
@@ -22,19 +29,6 @@ import { DEFAULT_STRINGS, type GanttStringsInput } from './strings';
 
 /** The display options `createGantt` takes under `display`: the plain values of {@link DisplayOptions}. */
 export type GanttDisplayOptions<TData = unknown> = Pick<DisplayOptions<TData>, PlainDisplayKey>;
-
-/**
- * The toolbar. Not available yet: nothing draws it, and turning it
- * on is reported as an `unsupported-option` issue.
- */
-export interface ToolbarOptions {
-  /** A button that scrolls to today. */
-  readonly todayButton?: boolean | undefined;
-  /** A selector of the view mode. */
-  readonly viewModeSelect?: boolean | undefined;
-  /** Zoom buttons. */
-  readonly zoom?: boolean | undefined;
-}
 
 /** What the keyboard does in the chart. Merged field by field, like `display`. */
 export interface KeyboardOptions {
@@ -116,6 +110,11 @@ export interface GanttVisualOptions<TData = unknown> {
    */
   readonly highlights?: readonly HighlightInput[] | undefined;
   /**
+   * Vertical lines at dates, with labels: deadlines, releases. A list replaces the one set
+   * before. They do not widen the timeline.
+   */
+  readonly markers?: readonly MarkerInput[] | undefined;
+  /**
    * The task tooltip. Taken whole: a given group replaces the
    * one set before, so a field it leaves out is back to its default.
    */
@@ -127,8 +126,6 @@ export interface GanttVisualOptions<TData = unknown> {
   readonly linkMenu?: LinkMenuOptions<TData> | undefined;
   /** The tooltip of highlighted and holiday days. Taken whole, like `tooltip`. */
   readonly highlightTooltip?: HighlightTooltipOptions | undefined;
-  /** The toolbar. Not available yet: off by default, and `unsupported-option` when on. */
-  readonly toolbar?: false | ToolbarOptions | undefined;
   /** What the keyboard does in the chart. */
   readonly keyboard?: KeyboardOptions | undefined;
   /**
@@ -181,10 +178,10 @@ const OWN: ReadonlySet<string> = new Set([
   'strings',
   'display',
   'highlights',
+  'markers',
   'tooltip',
   'linkMenu',
   'highlightTooltip',
-  'toolbar',
   'keyboard',
   'renderer',
   'onIssues',
@@ -233,6 +230,7 @@ const BORROWED = [
 const LIFTED: ReadonlySet<string> = new Set([
   ...BORROWED.map(([, , key]) => key),
   'highlightDays',
+  'markers',
   'tooltip',
   'linkMenu',
   'highlightTooltip',
@@ -290,20 +288,43 @@ const HIGHLIGHT_RULES: Readonly<Record<string, Rule>> = {
   color: kind('string'),
 };
 
+/** The fields of a marker besides its `id` and `date`, and what each accepts. */
+const MARKER_RULES: Readonly<Record<string, Rule>> = {
+  edge: [(value) => value === 'start' || value === 'end', 'start'],
+  label: kind('string'),
+  className: kind('string'),
+  color: kind('string'),
+};
+
+/** What a list of highlights or markers is checked against. */
+interface ListRules {
+  readonly rules: Readonly<Record<string, Rule>>;
+  /** A field without which an item is left out, and the test it passes. */
+  readonly required?: readonly [field: string, valid: (value: unknown) => boolean];
+}
+
+const HIGHLIGHTS: ListRules = { rules: HIGHLIGHT_RULES };
+const MARKERS: ListRules = {
+  rules: MARKER_RULES,
+  required: ['date', (value) => parseDateInput(value as never).ok],
+};
+
 /**
- * Goes through a list of highlights: the usable part of it, and what is wrong with the rest. An
- * item that is no object or has no string `id`, and an item whose `id` an earlier one has, is
- * left out; a field of the wrong kind is dropped from its item, which stays. The list itself is
- * returned when nothing was wrong, so that the renderer sees the caller's array.
+ * Goes through a list of highlights or markers: the usable part of it, and what is wrong with the
+ * rest. An item that is no object or has no string `id`, an item whose `id` an earlier one has and
+ * one without its required field is left out; a field of the wrong kind is dropped from its item,
+ * which stays. The list itself is returned when nothing was wrong, so that the renderer sees the
+ * caller's array.
  *
  * @param value - The `highlights` array, as given.
  * @param path - The option's path, the start of every issue's path.
  * @returns The usable list and the issues, each at `<path>[i]` or `<path>[i].<field>`.
  */
-function inspectHighlights(
+function inspectList(
   value: readonly unknown[],
   path: string,
-): { readonly list: readonly HighlightInput[]; readonly issues: readonly OptionIssue[] } {
+  { rules, required }: ListRules,
+): { readonly list: readonly unknown[]; readonly issues: readonly OptionIssue[] } {
   const issues: OptionIssue[] = [];
   const ids = new Set<string>();
   const kept: Fields[] = [];
@@ -311,19 +332,21 @@ function inspectHighlights(
     const where = `${path}[${String(at)}]`;
     if (!isRecord(item) || typeof item.id !== 'string') issues.push(issue(where, item));
     else if (ids.has(item.id)) issues.push(issue(`${where}.id`, item.id));
-    else {
+    else if (required !== undefined && !required[1](item[required[0]])) {
+      issues.push(issue(`${where}.${required[0]}`, item[required[0]]));
+    } else {
       ids.add(item.id);
       const found = issues.length;
-      testGroup(where, item, HIGHLIGHT_RULES, issues);
-      kept.push(issues.length > found ? usable(HIGHLIGHT_RULES, item) : item);
+      testGroup(where, item, rules, issues);
+      kept.push(issues.length > found ? usable(rules, item) : item);
     }
   });
-  return { list: (issues.length > 0 ? kept : value) as readonly HighlightInput[], issues };
+  return { list: issues.length > 0 ? kept : value, issues };
 }
 
-/** The usable part of `highlights` (see {@link inspectHighlights}). */
-const highlightsOf = (value: unknown): readonly HighlightInput[] | undefined =>
-  Array.isArray(value) ? inspectHighlights(value as unknown[], 'highlights').list : undefined;
+/** The usable part of `highlights` or `markers` (see {@link inspectList}). */
+const listOf = (value: unknown, rules: ListRules): readonly unknown[] | undefined =>
+  Array.isArray(value) ? inspectList(value as unknown[], '', rules).list : undefined;
 
 /**
  * The display options of the renderer made from the options (or the patch) of `createGantt`:
@@ -345,6 +368,7 @@ export function displayOf(
   const touched = [
     'display',
     'highlights',
+    'markers',
     'tooltip',
     'linkMenu',
     'highlightTooltip',
@@ -368,7 +392,10 @@ export function displayOf(
     if (!isRecord(value)) patch[key] = undefined;
     else if (field in value) patch[key] = value[field];
   }
-  if ('highlights' in source) patch.highlightDays = highlightsOf(source.highlights);
+  if ('highlights' in source) {
+    patch.highlightDays = listOf(source.highlights, HIGHLIGHTS);
+  }
+  if ('markers' in source) patch.markers = listOf(source.markers, MARKERS);
   if ('tooltip' in source) patch.tooltip = groupOf('tooltip', source.tooltip);
   if ('highlightTooltip' in source) {
     patch.highlightTooltip = groupOf('highlightTooltip', source.highlightTooltip);
@@ -451,10 +478,10 @@ const CHECKED = [
   'layout',
   'display',
   'highlights',
+  'markers',
   'tooltip',
   'linkMenu',
   'highlightTooltip',
-  'toolbar',
   'keyboard',
   'direction',
   'onIssues',
@@ -474,9 +501,9 @@ export const ISSUE_KEYS: readonly string[] = CHECKED.map((key) =>
  * fine. A key `source` does not have is not in the result, so a patch replaces the issues of the
  * keys it gives and leaves the others. The core checks its own options.
  *
- * Also reported as `unsupported-option` (reserved for a later release): an enabled `toolbar`,
- * `direction: 'rtl'` (accepted, and drawn as `'ltr'`) and `tooltip.trigger: 'focus'` (opens
- * nothing yet, like `'none'`).
+ * Also reported as `unsupported-option` (reserved for a later release): `direction: 'rtl'`
+ * (accepted, and drawn as `'ltr'`) and `tooltip.trigger: 'focus'` (opens nothing yet, like
+ * `'none'`).
  *
  * @param source - Options or a patch of them.
  * @returns The issues by key.
@@ -490,14 +517,14 @@ export function checkVisual(source: Fields): ReadonlyMap<string, readonly Option
     if (key === 'theme') test(key, value, THEME, issues);
     else if (key === 'layout') {
       if (isRecord(value)) test('layout.height', value.height, HEIGHT, issues);
-    } else if (key === 'highlights') {
+    } else if (key === 'highlights' || key === 'markers') {
       if (value !== undefined && !Array.isArray(value)) issues.push(issue(key, value));
-      else if (value !== undefined)
-        issues.push(...inspectHighlights(value as unknown[], key).issues);
+      else if (value !== undefined) {
+        const rules = key === 'markers' ? MARKERS : HIGHLIGHTS;
+        issues.push(...inspectList(value as unknown[], key, rules).issues);
+      }
     } else if (key === 'onIssues') {
       test(key, value, func, issues);
-    } else if (key === 'toolbar') {
-      if (value !== undefined && value !== false) issues.push(unsupported(key, value));
     } else if (key === 'direction') {
       if (value === 'rtl') issues.push(unsupported(key, value));
     } else {

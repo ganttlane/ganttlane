@@ -23,6 +23,7 @@ import {
   visibleTime,
 } from '../../shared';
 import type { LayerContext, LayerSlots, RendererLayer, ResolvedDisplay } from '../types';
+import { createMarkerLabels } from './markers';
 
 /** One header cell to draw: a core `HeaderCell` clipped to the content, plus its major flag. */
 interface CellItem {
@@ -78,6 +79,15 @@ interface CellInputs {
   readonly contentWidth: number;
 }
 
+/** What the labels of the markers were placed from. */
+interface LabelInputs {
+  readonly markers: ResolvedDisplay['markers'];
+  readonly header: HeaderContext;
+  readonly contentWidth: number;
+  /** The header row heights, the same array while their values are. */
+  readonly rows: readonly number[];
+}
+
 /** What the sticky and current flags were last set for. */
 interface FlagInputs {
   readonly scrollLeft: number;
@@ -96,6 +106,8 @@ const NO_MAJORS: ReadonlySet<number> = new Set<number>();
  *       span.gantt__header-label[data-sticky?]
  *   div.gantt__header-range?          the hovered or dragged bar's range
  *   div.gantt__today-marker?          today
+ *   div.gantt__marker-flags?          the labels of `display.markers`
+ *     div.gantt__marker-flag[data-marker][data-lane][data-side] > span.gantt__marker-label
  * ```
  *
  * The rows come from the view mode's `headers` through core's `headerRows`, one row per header
@@ -196,6 +208,8 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
   let inputs: CellInputs | undefined;
   let span: DrawnSpan | undefined;
   let flags: FlagInputs | undefined;
+  const labels = createMarkerLabels(document, root);
+  let labelInputs: LabelInputs | undefined;
 
   const removeRange = (): void => {
     range?.remove();
@@ -329,11 +343,24 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
       }
       drawMarker(snapshot, now);
       drawRange(snapshot, display);
+      const wantedLabels: LabelInputs = {
+        markers: display.markers,
+        header: snapshot.header,
+        contentWidth: snapshot.contentWidth,
+        rows: snapshot.layoutOptions.headerRowHeights,
+      };
+      if (labelInputs === undefined || !same(labelInputs, wantedLabels)) {
+        const { markers, header, contentWidth, rows: heights } = wantedLabels;
+        labels.sync(markers, header, contentWidth, heights);
+        labelInputs = wantedLabels;
+      }
     },
     destroy(): void {
       rows.clear();
       removeRange();
       removeMarker();
+      labels.clear();
+      labelInputs = undefined;
       inputs = undefined;
       span = undefined;
       flags = undefined;

@@ -67,10 +67,12 @@ import { progressToDate } from '../progress';
 import {
   createTimeScale,
   MIN_BAR_WIDTH,
+  type ResolvedSnap,
   type TimeRange,
   type TimeScale,
   type ViewMode,
   zoomLevel,
+  type ZoomRules,
 } from '../scale';
 import {
   type ChangeSet,
@@ -213,6 +215,9 @@ type IntentPlan = Omit<ScrollPlan, 'scrollLeft'> & {
   readonly scrollLeft: number | undefined;
   readonly scrollTop?: number | undefined;
 };
+
+/** How far one `zoomIn` or `zoomOut` goes, at least. */
+const ZOOM_STEP = 1.5;
 
 /** Why the timeline was re-derived: the scale, the timeline options or the data changed. */
 type SyncReason = 'view-mode' | 'zoom' | 'options' | 'data';
@@ -999,6 +1004,68 @@ export function createGanttCore<TData = unknown>(
     reportLater([result.error], 'a before-hook threw');
   };
 
+  // ---- zoom ----
+
+  const zoomTo = (pxPerDay: number, zoomOptions: ZoomToOptions = {}): ScrollRequest | undefined => {
+    if (destroyed || !(isFiniteNumber(pxPerDay) && pxPerDay > 0)) return undefined;
+    return batch(() => {
+      const made = scrollRequest;
+      const state = store.getSnapshot();
+      const anchorX = isRecord(zoomOptions) ? zoomOptions.anchor : undefined;
+      if (intent?.kind === 'fit') intent = undefined;
+      zoom = { viewMode: viewModeOf(state), pxPerDay };
+      rebase = {
+        reason: 'zoom',
+        anchorX: isFiniteNumber(anchorX) ? anchorX : undefined,
+        reset: false,
+      };
+      syncTimeline(state);
+      rebase = undefined;
+      return scrollRequest === made ? undefined : scrollRequest;
+    });
+  };
+
+  // ---- zoom steps ----
+
+  /**
+   * The zoom level `zoomIn` (`1`) and `zoomOut` (`-1`) go to, `undefined` at an end. The steps
+   * are the levels nearest the view mode's scale times a power of `ZOOM_STEP`, so a step out and
+   * a step in come back to where they started. Not the neighbouring level: those can be 1 px a day
+   * apart. Without `zoom.min` / `zoom.max` the ends are those of the gestures: a tenth and ten
+   * times the view mode's scale, and a scale already outside is never pulled back.
+   */
+  const zoomRung = (
+    now: number,
+    base: number,
+    snap: ResolvedSnap,
+    rules: ZoomRules | undefined,
+    way: -1 | 1,
+  ): number | undefined => {
+    const home = zoomLevel(base, 0, snap, rules);
+    const min = rules?.min ?? Math.min(home / 10, now);
+    const max = rules?.max ?? Math.max(home * 10, now);
+    const bounds = { ...rules, min, max };
+    const near = Math.log(now / base) / Math.log(ZOOM_STEP);
+    for (let rung = (way > 0 ? Math.floor(near) : Math.ceil(near)) - way; ; rung += way) {
+      const wanted = base * ZOOM_STEP ** rung;
+      const level = zoomLevel(wanted, 0, snap, bounds);
+      if ((level - now) * way > 1e-9) return level;
+      if (way > 0 ? wanted >= max : wanted <= min) return undefined;
+    }
+  };
+  // A toolbar asks on every snapshot, so each direction keeps its last answer.
+  const zoomRungs = { '1': memoize(zoomRung), '-1': memoize(zoomRung) };
+  const zoomStep = (way: -1 | 1): number | undefined => {
+    const state = store.getSnapshot();
+    return zoomRungs[way](
+      timelineNow().scale.pxPerDay,
+      viewModeOf(state).pxPerDay,
+      state.derived.snap.snap,
+      current.zoom,
+      way,
+    );
+  };
+
   // ---- timeline ----
 
   /**
@@ -1701,23 +1768,14 @@ export function createGanttCore<TData = unknown>(
         return scrollRequest === made ? undefined : scrollRequest;
       });
     },
-    zoomTo: (pxPerDay: number, zoomOptions: ZoomToOptions = {}): ScrollRequest | undefined => {
-      if (destroyed || !(isFiniteNumber(pxPerDay) && pxPerDay > 0)) return undefined;
-      return batch(() => {
-        const made = scrollRequest;
-        const state = store.getSnapshot();
-        const anchorX = isRecord(zoomOptions) ? zoomOptions.anchor : undefined;
-        if (intent?.kind === 'fit') intent = undefined;
-        zoom = { viewMode: viewModeOf(state), pxPerDay };
-        rebase = {
-          reason: 'zoom',
-          anchorX: isFiniteNumber(anchorX) ? anchorX : undefined,
-          reset: false,
-        };
-        syncTimeline(state);
-        rebase = undefined;
-        return scrollRequest === made ? undefined : scrollRequest;
-      });
+    zoomTo,
+    zoomIn: (zoomOptions?: ZoomToOptions): ScrollRequest | undefined => {
+      const next = destroyed ? undefined : zoomStep(1);
+      return next === undefined ? undefined : zoomTo(next, zoomOptions);
+    },
+    zoomOut: (zoomOptions?: ZoomToOptions): ScrollRequest | undefined => {
+      const next = destroyed ? undefined : zoomStep(-1);
+      return next === undefined ? undefined : zoomTo(next, zoomOptions);
     },
     zoomToFit: (
       target?: ZoomToFitTarget,
@@ -1814,6 +1872,12 @@ export function createGanttCore<TData = unknown>(
     },
     get canRedo(): boolean {
       return history.canRedo;
+    },
+    get canZoomIn(): boolean {
+      return zoomStep(1) !== undefined;
+    },
+    get canZoomOut(): boolean {
+      return zoomStep(-1) !== undefined;
     },
     on: <K extends GanttEventName>(name: K, handler: GanttEventMap<TData>[K]): Unsubscribe => {
       if (destroyed || typeof handler !== 'function') return () => undefined;

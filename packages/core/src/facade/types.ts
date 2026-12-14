@@ -898,6 +898,15 @@ export interface GanttCore<TData = unknown> {
    */
   readonly zoomTo: (pxPerDay: number, options?: ZoomToOptions) => ScrollRequest | undefined;
   /**
+   * Zooms in one step, to a zoom level (`ZoomOptions`) about 1.5 times the scale shown, keeping
+   * the anchor date in place, as `zoomTo` does. It stays within `zoom.min` and `zoom.max`, or,
+   * without them, within a tenth and ten times the view mode's own scale, the limits of the
+   * gestures. `undefined` when there is no further level ({@link GanttCore.canZoomIn}).
+   */
+  readonly zoomIn: (options?: ZoomToOptions) => ScrollRequest | undefined;
+  /** Zooms out one step, the other way: see {@link GanttCore.zoomIn}. */
+  readonly zoomOut: (options?: ZoomToOptions) => ScrollRequest | undefined;
+  /**
    * Zooms and scrolls so that all tasks, the given tasks or the given range fill the viewport,
    * centred, at the highest zoom level that shows them whole. A span shorter than a day is fitted
    * as a day, and `zoom.min` and `zoom.max` still apply, so a span can stay wider or narrower than
@@ -969,6 +978,10 @@ export interface GanttCore<TData = unknown> {
   readonly canUndo: boolean;
   /** Whether `redo()` has an entry. */
   readonly canRedo: boolean;
+  /** Whether `zoomIn()` has a level to go to. */
+  readonly canZoomIn: boolean;
+  /** Whether `zoomOut()` has a level to go to. */
+  readonly canZoomOut: boolean;
   /**
    * Adds a listener with the same signature as the `on<Name>` option.
    *

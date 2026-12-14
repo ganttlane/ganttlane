@@ -32,6 +32,7 @@ Coming from frappe-gantt, or from a modified fork of it? See the [migration guid
 - [Hooks](#hooks)
 - [Compound components: `GanttRoot`, `GanttChart` and `useGanttBar`](#compound-components-ganttroot-ganttchart-and-useganttbar)
 - [`TaskList`](#tasklist)
+- [`Toolbar`](#toolbar)
 - [Slots: tooltip, link menu and bar label as `ReactNode`](#slots-tooltip-link-menu-and-bar-label-as-reactnode)
 - [The `ref` handle](#the-ref-handle)
 - [StrictMode, server rendering and hidden trees](#strictmode-server-rendering-and-hidden-trees)
@@ -152,8 +153,8 @@ The data model, the scheduling rules and the edit flow are the core's; the short
 
 Every other option of [`createGantt`](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#options) is a prop with the same name, type and
 default: `calendar`, `scheduling`, `dates`, `layout` (with `height`), `timeline`, `scroll`, `locale`,
-`strings`, `theme`, `display`, `highlights`, `tooltip`, `linkMenu`, `highlightTooltip`, `editing`,
-`history`, `interaction`, `viewModes`, `now`, `direction`, `toolbar`, and the `on<Event>` handlers.
+`strings`, `theme`, `display`, `highlights`, `markers`, `tooltip`, `linkMenu`, `highlightTooltip`,
+`editing`, `history`, `interaction`, `viewModes`, `now`, `direction`, and the `on<Event>` handlers.
 
 There is no `dataMode` prop: `tasks` makes the chart controlled and `defaultTasks` leaves it
 uncontrolled. The full lists, types and defaults of the options are in
@@ -426,7 +427,8 @@ The methods of the chart are the ones of the vanilla [`Gantt`](https://github.co
 `destroy`, which React does for you, on two objects: the **`ref` handle** of `<Gantt>`
 (`useRef<GanttHandle>(null)`) and the **instance** `useGantt` returns. They are data
 (`setTasks`, `setLinks`, `updateTask`, `addLink`, `removeLink`), `setOptions` (an escape hatch: a prop
-that changes later wins over it), the view and scrolling (`setViewMode`, `zoomTo`, `zoomToFit`, `scrollToDate`,
+that changes later wins over it), the view and scrolling (`setViewMode`, `zoomTo`, `zoomIn`, `zoomOut`, `canZoomIn`,
+`canZoomOut`, `zoomToFit`, `scrollToDate`,
 `scrollToToday`, `scrollToTask`, `scrollTo`), rows (`expand`, `collapse`, `toggle`, `expandAll`,
 `collapseAll`, `setHoveredRow`, `focusTask`, `focusBar`), selection (`select`, `selectLink`, `clearSelection`),
 queries (`getTask`, `getLink`, `getVisibleRange`, `getRowMetrics`, `getBarRect`, `getRows`,
@@ -728,7 +730,7 @@ it is drawn into:
 
 ```tsx
 import '@ganttlane/react/styles.css';
-import { GanttChart, GanttRoot, TaskList } from '@ganttlane/react';
+import { GanttChart, GanttRoot, TaskList, Toolbar } from '@ganttlane/react';
 
 export function Plan() {
   return (
@@ -858,6 +860,39 @@ the bars and the rows share one focused task. The markup is the one of the vanil
 see [its section](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#task-list)
 in the README of `@ganttlane/dom`, which also has the keyboard.
 
+## `Toolbar`
+
+`<Toolbar />` is a toolbar for a chart: a button that scrolls to today, a switcher of the view mode,
+buttons that zoom out and in one step, and one that fits every task. Below a
+[`GanttRoot`](#compound-components-ganttroot-ganttchart-and-useganttbar) it takes the root's chart;
+elsewhere give it the instance of [`useGantt`](#hooks) as `gantt`. It renders on a server.
+
+```tsx
+import '@ganttlane/react/styles.css';
+import { GanttChart, GanttRoot, Toolbar } from '@ganttlane/react';
+
+export function Plan() {
+  return (
+    <GanttRoot defaultTasks={tasks}>
+      <Toolbar viewModes={['day', 'week', 'month']} />
+      <GanttChart style={{ height: 480 }} />
+    </GanttRoot>
+  );
+}
+```
+
+| Prop                       | What it does                                                                                    |
+| -------------------------- | ----------------------------------------------------------------------------------------------- |
+| `gantt`                    | The chart; default the one of the `GanttRoot` around it                                         |
+| `items`                    | The controls, in this order (default `['today', 'viewMode', 'zoomOut', 'zoomIn', 'zoomToFit']`) |
+| `viewModes`                | The ids of the view modes the switcher offers (default all of the chart's)                      |
+| `theme`                    | Its own theme (default the chart's)                                                             |
+| `id`, `className`, `style` | Of its root                                                                                     |
+
+The text is the chart's `strings`. The zoom steps, the keyboard and the markup are those of the
+vanilla toolbar: see [its section](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#toolbar)
+in the README of `@ganttlane/dom`.
+
 ## StrictMode, server rendering and hidden trees
 
 - **StrictMode.** Mount, unmount, mount leaves one chart, no leaked listener, timer or
@@ -980,7 +1015,7 @@ browser hydrates (`/react-ssr/`). What differs on 18.3:
 
 ## Size
 
-`@ganttlane/react` adds about 9 kB (min + gzip) to what an application already ships of
+`@ganttlane/react` adds about 10 kB (min + gzip) to what an application already ships of
 `@ganttlane/core` and `@ganttlane/dom` (budget 10 kB), React excluded; about 7 kB with `<Gantt>`
 alone.
 
@@ -988,8 +1023,8 @@ alone.
 
 Limits you should know about today:
 
-- **There is no toolbar component and no React Aria integration yet.** What exists is `<Gantt>`,
-  `<GanttRoot>` with `<GanttChart>`, `<TaskList>`, the hooks, the `ref` handle and the three slots.
+- **There is no React Aria integration yet.** What exists is `<Gantt>`, `<GanttRoot>` with
+  `<GanttChart>`, `<TaskList>`, `<Toolbar>`, the hooks, the `ref` handle and the three slots.
   The layers of the chart (header, grid, bars, links) are not components: the vanilla renderer draws
   them as one skeleton.
 - A hidden `<Activity>` takes the chart away and brings a new one back: uncontrolled data, view mode,
@@ -1002,7 +1037,7 @@ Limits you should know about today:
   its first rows.
 - Controlled `tasks` need `onTasksChange` while editing is on (development warns), and a new array
   with equal contents ends a pending draft.
-- The limits of the renderer and the core apply too: left to right only, no toolbar, floating time without time zones,
+- The limits of the renderer and the core apply too: left to right only, floating time without time zones,
   and so on. See [`@ganttlane/dom`](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#limits-and-roadmap) and
   [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#limits-and-roadmap).
 

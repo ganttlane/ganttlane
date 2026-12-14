@@ -14,6 +14,7 @@ export type {
   GridLinesOption,
   GroupKey,
   HighlightInput,
+  MarkerInput,
   NonWorkingDaysOption,
   PlainDisplayKey,
   ResolvedDisplay,
@@ -51,7 +52,6 @@ export type {
   GanttOptionsPatch,
   GanttVisualOptions,
   KeyboardOptions,
-  ToolbarOptions,
 } from './options';
 export type { MountedRenderer, RendererCore, RendererOptions } from './renderer';
 export { mountRenderer } from './renderer';

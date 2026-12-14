@@ -19,7 +19,7 @@ The groups, in the order of the reference:
 - **Editing:** [Editing](#editing), [Interaction](#interaction), [History](#history),
   [Selection](#selection), [Keyboard](#keyboard)
 - **Look:** [Display](#display), [Highlights](#highlights), [Tooltip](#tooltip), [Theme](#theme),
-  [Toolbar](#toolbar), [Locale and strings](#locale-and-strings)
+  [Markers](#markers), [Toolbar](#toolbar), [Locale and strings](#locale-and-strings)
 - **Events:** [Handlers](#handlers)
 - **Other:** [Mount options](#mount-options), [Not available yet](#not-available-yet)
 
@@ -95,7 +95,7 @@ header (unless the week follows it, see [Locale and strings](#locale-and-strings
 | Kind of option | Options                                                                                                                                              | What `setOptions` does                                                                            |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | Groups         | `calendar`, `dates`, `scheduling`, `hierarchy`, `layout`, `timeline`, `scroll`, `zoom`, `selection`, `interaction`, `display`, `strings`, `keyboard` | Merges the fields you give into the group, one level deep. Fields you leave out keep their value. |
-| Taken whole    | `tasks`, `links`, `viewModes`, `editing`, `history`, `highlights`, `tooltip`, `linkMenu`, `highlightTooltip`, `toolbar`                              | Replaces the value. A field the new object leaves out is back to its default.                     |
+| Taken whole    | `tasks`, `links`, `viewModes`, `editing`, `history`, `highlights`, `tooltip`, `linkMenu`, `highlightTooltip`, `markers`                              | Replaces the value. A field the new object leaves out is back to its default.                     |
 | Plain values   | `dataMode`, `viewMode`, `locale`, `weekStartsOn`, `direction`, `now`, `theme`                                                                        | Replaces the value.                                                                               |
 | Handlers       | `on<Event>`, `onBeforeTaskChange`, `onBeforeLinkCreate`                                                                                              | Swaps the handler; `undefined` removes it.                                                        |
 | Creation only  | `renderer`                                                                                                                                           | Ignored.                                                                                          |
@@ -1105,15 +1105,19 @@ It changes at runtime without a redraw. Any other value is an `invalid-option` i
 `'auto'`. The colours, sizes and tokens are in [Theming](../theming/); the stylesheet is
 `@ganttlane/dom/styles.css`. Example: [theming](../../examples/customization/#theming).
 
+## Markers
+
+| Option    | Type                                                | Default | What it does                                     |
+| --------- | --------------------------------------------------- | ------- | ------------------------------------------------ |
+| `markers` | `{ id, date, edge?, label?, className?, color? }[]` | none    | Lines at dates, with labels: deadlines, releases |
+
+A date without a time is where that day begins; `edge: 'end'` puts the line where it is over. The
+list is replaced as a whole. See [Toolbar and markers](../toolbar/#markers).
+
 ## Toolbar
 
-| Option    | Type                                                                           | Default | What it does                                                            |
-| --------- | ------------------------------------------------------------------------------ | ------- | ----------------------------------------------------------------------- |
-| `toolbar` | `false \| { todayButton?: boolean; viewModeSelect?: boolean; zoom?: boolean }` | `false` | A today button, a view mode select and zoom buttons. Not available yet. |
-
-Until it is available, build your own controls on `scrollToToday()`, `setViewMode()` and `zoomTo()`
-(see [Methods](../methods/)). Any value but `false` or `undefined` is an `unsupported-option`
-issue and draws nothing.
+`createGantt` has no toolbar option: a toolbar is made beside the chart, with `createToolbar` of
+`@ganttlane/dom/toolbar` or `<Toolbar>` of `@ganttlane/react`. See [Toolbar and markers](../toolbar/).
 
 ## Locale and strings
 
@@ -1169,8 +1173,8 @@ the **strings** are the words the chart writes itself.
 | `notChanged`                                                               | `(name: string, locale: string) => string`                    | `'Design was not changed'`                                                                   | What is said when a keyboard change left the task as it was.                                                                             |
 | `selection`                                                                | `(count: number, name: string, locale: string) => string`     | `'Design selected'`, `'3 tasks selected'`, `'Selection cleared'`                             | What is said when the selection changes (`keyboard.announce`).                                                                           |
 | `undone`, `redone`                                                         | `(detail: string, locale: string) => string`                  | `'Undone. Design, Mar 2, 2026 – …'`, `'Undone'`                                              | What is said after an undo or a redo from the keyboard (`keyboard.undo`); `detail` is `taskChanged` of the first task, empty for a link. |
-| `today`, `zoomIn`, `zoomOut`, `viewMode`                                   | `string`                                                      | `'Today'`, `'Zoom in'`, `'Zoom out'`, `'View mode'`                                          | The toolbar. Not available yet: nothing draws them.                                                                                      |
-| `hour`, `quarterDay`, `halfDay`, `day`, `week`, `month`, `quarter`, `year` | `string`                                                      | `'Hour'`, `'Quarter day'`, `'Half day'`, `'Day'`, `'Week'`, `'Month'`, `'Quarter'`, `'Year'` | The items of a view mode switcher. Not available yet.                                                                                    |
+| `today`, `zoomIn`, `zoomOut`, `viewMode`, `zoomToFit`, `toolbarLabel`      | `string`                                                      | `'Today'`, `'Zoom in'`, `'Zoom out'`, `'View mode'`, `'Fit'`, `'Gantt toolbar'`              | The [toolbar](../toolbar/).                                                                                                              |
+| `hour`, `quarterDay`, `halfDay`, `day`, `week`, `month`, `quarter`, `year` | `string`                                                      | `'Hour'`, `'Quarter day'`, `'Half day'`, `'Day'`, `'Week'`, `'Month'`, `'Quarter'`, `'Year'` | The names in the toolbar's view mode switcher.                                                                                           |
 
 ```ts
 createGantt(container, {
@@ -1230,12 +1234,10 @@ These are accepted, but they have no effect yet. A value that is reported is an
 `unsupported-option` issue at the path in the table; the last column says what the chart does
 instead.
 
-| Option                                                                                        | Today                                                                                   |
-| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `toolbar` (anything but `false` or `undefined`), with `todayButton`, `viewModeSelect`, `zoom` | An `unsupported-option` issue at `toolbar`. Nothing is drawn.                           |
-| `direction: 'rtl'`                                                                            | An `unsupported-option` issue at `direction`. The chart is drawn left to right.         |
-| `tooltip.trigger: 'focus'`                                                                    | An `unsupported-option` issue at `tooltip.trigger`. No tooltip opens, as with `'none'`. |
-| `strings.today`, `zoomIn`, `zoomOut`, `viewMode` and the view mode names                      | Accepted, no issue. Nothing draws them.                                                 |
+| Option                     | Today                                                                                   |
+| -------------------------- | --------------------------------------------------------------------------------------- |
+| `direction: 'rtl'`         | An `unsupported-option` issue at `direction`. The chart is drawn left to right.         |
+| `tooltip.trigger: 'focus'` | An `unsupported-option` issue at `tooltip.trigger`. No tooltip opens, as with `'none'`. |
 
 ## Related
 

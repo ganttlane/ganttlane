@@ -145,6 +145,8 @@ export default defineConfig({
         scroll: page('./scroll/index.html'),
         taskList: page('./task-list/index.html'),
         reactTaskList: page('./react-task-list/index.html'),
+        toolbar: page('./toolbar/index.html'),
+        reactToolbar: page('./react-toolbar/index.html'),
       },
     },
   },

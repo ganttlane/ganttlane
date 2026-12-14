@@ -20,6 +20,7 @@ const MODULES = [
   '@ganttlane/dom/dom-utils',
   '@ganttlane/dom/facade',
   '@ganttlane/dom/task-list',
+  '@ganttlane/dom/toolbar',
   '@ganttlane/react',
   '@ganttlane/react/core',
 ];

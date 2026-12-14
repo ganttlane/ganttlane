@@ -9,7 +9,7 @@
 
 /**
  * Options and events of frappe-gantt that have a place in ganttlane, by their old name: the new
- * place as text for a hint. Paths under `display`, `toolbar`, `tooltip` and `highlights` are
+ * place as text for a hint. Paths under `display`, `tooltip` and `highlights` are
  * options of `createGantt` (`@ganttlane/dom`), not of `createGanttCore`.
  */
 const RENAMED: Readonly<Record<string, string>> = /* @__PURE__ */ Object.freeze({
@@ -28,8 +28,8 @@ const RENAMED: Readonly<Record<string, string>> = /* @__PURE__ */ Object.freeze(
   lines: 'display.gridLines',
   auto_move_label: 'display.stickyBarLabels',
   show_expected_progress: 'display.expectedProgress',
-  today_button: 'toolbar.todayButton',
-  view_mode_select: 'toolbar.viewModeSelect',
+  today_button: 'the Today button of createToolbar (@ganttlane/dom/toolbar)',
+  view_mode_select: 'the view mode select of createToolbar (@ganttlane/dom/toolbar)',
   ignore: 'calendar.weekends, calendar.holidays and calendar.isWorkingDay',
   is_weekend: 'calendar.weekends',
   holidays: 'highlights',

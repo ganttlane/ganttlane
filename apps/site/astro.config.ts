@@ -105,6 +105,7 @@ const guidesSidebar = {
       'react',
       'react-compound',
       'task-list',
+      'toolbar',
       'custom-renderers',
       'performance',
       'accessibility',

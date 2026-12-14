@@ -68,6 +68,8 @@ The methods are the members of the [`Gantt`](../../api/ganttlane/dom/interfaces/
 |              | [`removeLink(id)`](#removelink)                                       | `Promise<LinkDeleteResult>`           |
 | View         | [`setViewMode(id, options?)`](#setviewmode)                           | `void`                                |
 |              | [`zoomTo(pxPerDay, options?)`](#zoomto)                               | `void`                                |
+|              | [`zoomIn(options?)`, `zoomOut(options?)`](#zoomin-and-zoomout)        | `void`                                |
+|              | [`canZoomIn`, `canZoomOut`](#zoomin-and-zoomout)                      | `boolean`                             |
 |              | [`zoomToFit(target?, options?)`](#zoomtofit)                          | `void`                                |
 | Scrolling    | [`scrollToDate(date, options?)`](#scrolltodate-and-scrolltotoday)     | `void`                                |
 |              | [`scrollToToday(options?)`](#scrolltodate-and-scrolltotoday)          | `void`                                |
@@ -401,14 +403,28 @@ chart shows the [zoom level](../options/#zoom-levels) nearest to the value, with
 A value that is not a finite number above zero does nothing. Another view mode drops the zoom.
 Fires `rangeChange` with `'zoom'` when the range changes.
 
-For zoom buttons, multiply or divide the scale by `2`: with the steps of the presets that always
-reaches another level, while a smaller step can round back to the one in use.
+For zoom buttons, use [`zoomIn` and `zoomOut`](#zoomin-and-zoomout).
 
 ```ts
 const { pxPerDay } = gantt.core.getSnapshot().timeline.scale;
-gantt.zoomTo(pxPerDay * 1.5); // zoom in, keeping the centre date
-gantt.zoomTo(pxPerDay / 2, { anchor: 0 }); // zoom out, keeping the left-edge date
+gantt.zoomTo(pxPerDay * 2); // twice as wide, keeping the centre date
+gantt.zoomTo(pxPerDay / 2, { anchor: 0 }); // half as wide, keeping the left-edge date
 ```
+
+### `zoomIn` and `zoomOut`
+
+```ts
+zoomIn(options?: ZoomToOptions): void
+zoomOut(options?: ZoomToOptions): void
+canZoomIn: boolean
+canZoomOut: boolean
+```
+
+One step of a zoom button: to a [zoom level](../options/#zoom-levels) about 1.5 times the scale
+shown, so that a step out and a step in come back to the same one. `anchor` is that of `zoomTo`. The
+ends are `zoom.min` and `zoom.max`, else a tenth and ten times the view mode's own scale; there
+`canZoomIn` or `canZoomOut` is `false` and the call does nothing. The [toolbar](../toolbar/) is
+built on them.
 
 ### `zoomToFit`
 
@@ -716,7 +732,7 @@ All of these are synchronous queries. They still answer after `destroy()`.
 | `getRows()`          | The visible rows in order, each a [`GanttRow`](../task-list/#columns). The same array until a row changes, so comparing it says whether to draw again. O(rows) after such a change, about 15 ms for 10 000 tasks, and only when it is read |
 | `getRowWindow()`     | `{ firstRow, lastRow }`: the rows the chart draws now. With none, `firstRow > lastRow`                                                                                                                                                     |
 | `getLayoutMetrics()` | `{ headerHeight, rowHeight, barHeight, bodyHeight, contentWidth, viewportWidth, viewportHeight }`, the same object while they are the same                                                                                                 |
-| `getAppearance()`    | `{ theme, height, rowStripes, rowHover }`: what the renderer draws that the core does not know. `on('appearanceChange', fn)` hears a change. Not on `gantt.core`                                                                           |
+| `getAppearance()`    | `{ theme, height, rowStripes, rowHover, multiSelect, strings }`: what the renderer draws that the core does not know. `on('appearanceChange', fn)` hears a change. Not on `gantt.core`                                                     |
 | `getIssues()`        | `{ data, options }`: the current problems of the data and of the options (the renderer's options included). The same lists the `issues` event reports                                                                                      |
 
 Anything else lives in the snapshot, `gantt.core.getSnapshot()`. To export the data, read the

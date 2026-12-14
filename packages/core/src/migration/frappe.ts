@@ -67,8 +67,8 @@ export interface FrappeGanttOptions {
 
 /**
  * The options `fromFrappeGanttOptions` can produce: a subset of the options of `createGantt`
- * (`@ganttlane/dom`; `createGanttCore` ignores the renderer's `display`, `toolbar` and `tooltip`,
- * and `layout.height`). Every value was checked by the adapter, so the type is what it says.
+ * (`@ganttlane/dom`; `createGanttCore` ignores the renderer's `display` and `tooltip`, and
+ * `layout.height`). Every value was checked by the adapter, so the type is what it says.
  */
 export interface MigratedOptions {
   readonly viewMode?: string;
@@ -97,7 +97,6 @@ export interface MigratedOptions {
     readonly stickyBarLabels?: boolean;
     readonly expectedProgress?: boolean;
   };
-  readonly toolbar?: false;
   readonly tooltip?: { readonly trigger?: 'click' | 'hover' };
   readonly editing?:
     false | { readonly move?: false; readonly resize?: false; readonly progress?: false };
@@ -109,12 +108,10 @@ export interface MigratedOptions {
 /**
  * Why an option was not converted:
  * - `'manual'`: it has a place in ganttlane, but its value or contract differs; rewrite it;
- * - `'unsupported'`: it is on, and ganttlane cannot do it yet (it is not in the result, and the
- *   feature stays off);
  * - `'removed'`: ganttlane has no such option;
  * - `'unknown'`: it is not an option of frappe-gantt (a misspelling, say).
  */
-export type FrappeUnmappedReason = 'manual' | 'unsupported' | 'removed' | 'unknown';
+export type FrappeUnmappedReason = 'manual' | 'removed' | 'unknown';
 
 /** An option of frappe-gantt that is not in the result, and what to do about it. */
 export interface FrappeUnmappedOption {
@@ -181,13 +178,12 @@ const DIRECT: Readonly<Record<string, readonly [path: string, accepts: Check]>> 
   });
 
 /**
- * Switches that ganttlane reserves, by the option that turns them off: off is converted (a
- * toolbar object, even with everything off, counts as a toolbar that is on, so the toolbar is
- * `false`), on is `'unsupported'`.
+ * Switches of the toolbar of frappe-gantt, by the control they show. ganttlane has no option for
+ * them: a toolbar is made beside the chart, so on is `'manual'` and off needs nothing.
  */
-const RESERVED: Readonly<Record<string, string>> = /* @__PURE__ */ Object.freeze({
-  today_button: 'toolbar',
-  view_mode_select: 'toolbar',
+const TOOLBAR_CONTROLS: Readonly<Record<string, string>> = /* @__PURE__ */ Object.freeze({
+  today_button: 'Today button',
+  view_mode_select: 'view mode select',
 });
 
 /** Options with a place in ganttlane whose value or contract differs, so they are not converted. */
@@ -444,15 +440,20 @@ export function fromFrappeGanttOptions(old: FrappeGanttOptions): FrappeGanttConv
     if (value === undefined || COMPOSITE.has(key) || (key === 'snap_at' && value === null))
       continue;
     const direct = Object.hasOwn(DIRECT, key) ? DIRECT[key] : undefined;
-    const reserved = Object.hasOwn(RESERVED, key) ? RESERVED[key] : undefined;
+    const control = Object.hasOwn(TOOLBAR_CONTROLS, key) ? TOOLBAR_CONTROLS[key] : undefined;
     const reason = removedFrappeReason(key);
     if (direct !== undefined) {
       if (direct[1](value)) put(options, direct[0], value);
       else skip(key, 'manual', `is not usable as ${direct[0]}`, value);
-    } else if (reserved !== undefined) {
-      if (value === false) put(options, reserved, false);
+    } else if (control !== undefined) {
+      if (value === false) note(key, 'nothing to turn off: a chart has no toolbar of its own');
       else if (value === true) {
-        skip(key, 'unsupported', `${renamedFrappeName(key) ?? key} is not available yet`, value);
+        skip(
+          key,
+          'manual',
+          `make a toolbar beside the chart: createToolbar of "@ganttlane/dom/toolbar" has a ${control}`,
+          value,
+        );
       } else skip(key, 'manual', 'is not a boolean', value);
     } else if (key === 'view_mode') {
       if (typeof value === 'string') options.viewMode = idOf(value);

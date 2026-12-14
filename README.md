@@ -106,18 +106,18 @@ the [documentation site](https://ganttlane.github.io/ganttlane/).
 - **Editing.** Drag to move, resize and set progress; draw links by dragging or click-click; edit
   sessions with Save and Cancel; undo and redo (opt in with `history: true`); async before-hooks
   that confirm or rewrite a change; controlled and uncontrolled data.
-- **Scrolling and zoom.** Zoom by `Ctrl` + wheel, pinch or code (`zoomTo`, `zoomToFit`), on levels
+- **Scrolling and zoom.** Zoom by `Ctrl` + wheel, pinch or code (`zoomTo`, `zoomIn`, `zoomToFit`), on levels
   where a drag moves evenly; an infinite timeline that extends without a visible jump; programmatic scrolling to a
   date, today or a task, and automatic or fixed height with a sticky header.
 - **Presentation.** Light and dark themes through `--gantt-*` custom properties in `@layer gantt`,
   an unstyled contract of stable classes and `data-*` attributes, tooltips and link menus with safe
-  content types, localisable strings, and `ReactNode` slots in React.
+  content types, localisable strings, markers for deadlines and releases, a toolbar of its own entry,
+  and `ReactNode` slots in React.
 - **Engineering.** Typed everywhere (`TData` flows from `task.data` to every handler), the caller's
   data is never mutated, bad data and options are issues (never a throw), every instance cleans up after
   itself, and React server rendering and StrictMode are supported.
 
-What is not there yet (a toolbar, right-to-left) is listed in each package's "Limits
-and roadmap".
+What is not there yet (right-to-left) is listed in each package's "Limits and roadmap".
 
 ## Documentation
 
@@ -134,8 +134,8 @@ and roadmap".
 ### The playground
 
 `pnpm dev` runs the playground, the runnable demo of the library. Its index, `/`, links to every
-page: `/vanilla/`, `/edit/`, `/scroll/`, `/bench/`, `/task-list/`, `/react/`, `/react-edit/`,
-`/react-task-list/` and `/react-ssr/`.
+page: `/vanilla/`, `/edit/`, `/scroll/`, `/bench/`, `/task-list/`, `/toolbar/`, `/react/`,
+`/react-edit/`, `/react-task-list/`, `/react-toolbar/` and `/react-ssr/`.
 
 | Page                | Package            | Shows                                                                                       |
 | ------------------- | ------------------ | ------------------------------------------------------------------------------------------- |
@@ -147,15 +147,17 @@ page: `/vanilla/`, `/edit/`, `/scroll/`, `/bench/`, `/task-list/`, `/react/`, `/
 | `/react-edit/`      | `@ganttlane/react` | `/edit/` for `<Gantt>`, with controlled data                                                |
 | `/task-list/`       | `@ganttlane/dom`   | The task list beside the chart, with either kind of height                                  |
 | `/react-task-list/` | `@ganttlane/react` | `/task-list/` for `<TaskList>`                                                              |
+| `/toolbar/`         | `@ganttlane/dom`   | The toolbar and markers beside and on a chart                                               |
+| `/react-toolbar/`   | `@ganttlane/react` | `/toolbar/` for `<Toolbar>`                                                                 |
 | `/react-ssr/`       | `@ganttlane/react` | Server-rendered markup that the browser hydrates                                            |
 
 ## Browser and runtime support
 
 The last two versions of Chrome, Edge, Firefox and Safari, and iOS Safari 16.4 or newer. Node 20 or
 newer for `@ganttlane/core`. React 18.3 and 19. ESM only. The sizes (minified and gzipped) are about
-61 kB for the core, 27 kB on top of it for the renderer and 9 kB more for the React bindings; the
-task list adds about 5.4 kB where it is used. The stylesheet is shipped as written, 35 kB or 8.5 kB
-gzipped; a build that minifies CSS brings it to about 20 kB, under 4 kB gzipped. `pnpm size` has the
+61 kB for the core, 28 kB on top of it for the renderer and 10 kB more for the React bindings; the
+task list adds about 5.4 kB where it is used. The stylesheet is shipped as written, 40 kB or 9.4 kB
+gzipped; a build that minifies CSS brings it to about 23 kB, under 5 kB gzipped. `pnpm size` has the
 current numbers.
 
 ## Development

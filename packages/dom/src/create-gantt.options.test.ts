@@ -142,7 +142,6 @@ describe('createGantt: what each part is given (FR-API-1)', () => {
       tooltip: { delay: 0 },
       linkMenu: { render: () => null },
       highlightTooltip: { followCursor: true },
-      toolbar: false,
       onTasksChange,
       onIssues: issuesSpy(),
     });
@@ -254,10 +253,10 @@ describe('createGantt: what each part is given (FR-API-1)', () => {
       strings: {},
       display: {},
       highlights: [],
+      markers: [],
       tooltip: {},
       linkMenu: {},
       highlightTooltip: {},
-      toolbar: false as const,
       keyboard: {},
       renderer: { frames },
     } satisfies Record<Exclude<keyof GanttOptions, `on${string}`>, unknown>;
@@ -408,12 +407,11 @@ describe('createGantt: setOptions routes each key (FR-API-2)', () => {
     expect(calls.core).not.toHaveBeenCalled();
   });
 
-  it('FR-API-2: an empty patch, a toolbar and the mount options touch nothing', () => {
+  it('FR-API-2: an empty patch and the mount options touch nothing', () => {
     const { gantt, calls, frames } = chart();
     const requested = frames.requested;
 
     gantt.setOptions({});
-    gantt.setOptions({ toolbar: false });
     gantt.setOptions({ renderer: { idPrefix: 'late' } } as never);
 
     expect(calls.core).not.toHaveBeenCalled();
@@ -812,7 +810,6 @@ describe('createGantt: the renderer’s options are validated (FR-DATA-4)', () =
 
   it('FR-DATA-4: values planned for a later release are unsupported-option issues', () => {
     const { gantt, mounted } = chart({
-      toolbar: { todayButton: true },
       direction: 'rtl',
       tooltip: { trigger: 'focus' },
     });
@@ -820,13 +817,12 @@ describe('createGantt: the renderer’s options are validated (FR-DATA-4)', () =
     const found = gantt.getIssues().options;
     expect(found.map((item) => [item.code, item.path])).toEqual([
       ['unsupported-option', 'tooltip.trigger'],
-      ['unsupported-option', 'toolbar'],
       ['unsupported-option', 'direction'],
     ]);
     // Accepted all the same: 'rtl' is stored (drawn left to right) and 'focus' opens nothing.
     expect(gantt.core.getSnapshot().timeline.scale.direction).toBe('rtl');
     expect(mounted.display.tooltip).toEqual({ trigger: 'focus' });
-    expect(chart({ toolbar: false, direction: 'ltr' }).gantt.getIssues().options).toEqual([]);
+    expect(chart({ direction: 'ltr' }).gantt.getIssues().options).toEqual([]);
   });
 
   it('FR-DATA-4: an invalid direction is reported once, by the core', () => {

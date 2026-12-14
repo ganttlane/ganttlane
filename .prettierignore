@@ -11,5 +11,6 @@ test-results/
 playwright-report/
 blob-report/
 
-# agent worktrees and local Claude files
+# agent worktrees, local Claude files and the cache of a design hook
 .claude/
+.impeccable/

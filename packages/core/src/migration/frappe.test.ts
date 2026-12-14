@@ -258,15 +258,19 @@ describe('FR-DATA-10: fromFrappeGanttOptions', () => {
     ]);
   });
 
-  it('FR-DATA-10: the switches that ganttlane reserves are off, or unsupported when on', () => {
+  it('FR-DATA-10, FR-UI-5: the toolbar switches are a note when off and point to the entry when on', () => {
     const off = fromFrappeGanttOptions({ today_button: false, view_mode_select: false });
-    const on = fromFrappeGanttOptions({ today_button: true });
+    const on = fromFrappeGanttOptions({ today_button: true, view_mode_select: true });
 
-    expect(off.options).toEqual({ toolbar: false });
+    expect(off.options).toEqual({});
+    expect(off.unmapped).toEqual([]);
+    expect(off.notes.map(({ key }) => key)).toEqual(['today_button', 'view_mode_select']);
     expect(on.options).toEqual({});
     expect(on.unmapped.map(({ key, reason }) => [key, reason])).toEqual([
-      ['today_button', 'unsupported'],
+      ['today_button', 'manual'],
+      ['view_mode_select', 'manual'],
     ]);
+    for (const { message } of on.unmapped) expect(message).toContain('@ganttlane/dom/toolbar');
   });
 
   it('FR-DATA-10, FR-BAR-7, FR-BAR-8: auto_move_label and show_expected_progress are the display options, on or off', () => {

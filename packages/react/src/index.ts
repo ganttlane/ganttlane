@@ -19,6 +19,8 @@ export { GanttChart, GanttRoot } from './GanttRoot';
 export type { SlotKind, SlotRender } from './slots';
 export type { TaskListColumn, TaskListProps } from './TaskList';
 export { TaskList } from './TaskList';
+export type { ToolbarProps } from './Toolbar';
+export { Toolbar } from './Toolbar';
 export type {
   ExpandedKeys,
   GanttControlledProps,
@@ -40,6 +42,7 @@ export type {
   TaskListSharedOptions,
   TaskListStrings,
 } from '@ganttlane/dom/task-list';
+export type { ToolbarItem, ToolbarSharedOptions } from '@ganttlane/dom/toolbar';
 
 // What controlled data needs, `patchTasks`, and the types of the data you
 // give and the events you get: the entry without the client directive, see `./core`.
