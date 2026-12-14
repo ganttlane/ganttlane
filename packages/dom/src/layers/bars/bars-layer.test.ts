@@ -935,7 +935,7 @@ describe('bars layer: state flags (FR-BAR-3)', () => {
     expect([...conflicts.keys()]).toEqual(['child']);
     expect(flags(chart, 'child')).toEqual(['conflict']);
     expect(flags(chart, 'inside')).toEqual([]);
-    expect(flags(chart, 'parent')).toEqual([]);
+    expect(flags(chart, 'parent')).toEqual(['group']);
   });
 
   it('every flag is present or absent, never a value', () => {
@@ -981,9 +981,14 @@ describe('bars layer: class and colour', () => {
     const setProperty = vi.spyOn(CSSStyleDeclaration.prototype, 'setProperty');
     const chart = chartOf([styled]);
 
+    // The task's colours, then the radius of the track and of the progress rect (empty here).
     expect(setProperty.mock.calls).toEqual([
       ['--gantt-bar-color', 'tomato'],
       ['--gantt-bar-progress-color', '#036'],
+      ['--gantt-bar-layout-radius', '3px'],
+      ['--gantt-bar-max-radius', '15px'],
+      ['--gantt-bar-layout-radius', '0px'],
+      ['--gantt-bar-max-radius', '0px'],
     ]);
     expect(chart.bar('a')!.style.getPropertyValue('--gantt-bar-color')).toBe('tomato');
   });

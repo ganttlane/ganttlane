@@ -2,7 +2,7 @@ import type { SizeLimitConfig } from 'size-limit';
 
 /**
  * NFR-SIZE-1 budgets, min + gzip, measured on the built `dist` (run `pnpm build` first). The
- * numbers below are those of plan step 7.16; the budgets are the limits in the entries.
+ * numbers below are those of plan step 7.18; the budgets are the limits in the entries.
  *
  * Core budgets (plan step 3.9, ADR-019) were set at the size measured then plus about 10 %, rounded
  * up to a whole kB: the production entry with every export (63.70 kB now; `@internationalized/date`
@@ -19,9 +19,10 @@ import type { SizeLimitConfig } from 'size-limit';
  * `@ganttlane/dom` and `@ganttlane/react` are "on top of what they are built on": the packages
  * below them are marked external via `ignore` (core for dom; core, dom with all its subpaths
  * (`/facade`, `/dom-utils`) and React for react), so the number is what the package adds to an app
- * that already ships those. dom is 27.02 kB of 29.5; its subpath `task-list` is 5.38 kB of 6
+ * that already ships those. dom is 27.07 kB of 29.5; its subpath `task-list` is 5.38 kB of 6
  * (ADR-031, raised for the cell navigation of 7.11); react is 9.10 kB of 10 (an app that imports
- * only `<Gantt>` ships 6.84 of it, see the entry below); the stylesheet is 8.50 kB of 8.7.
+ * only `<Gantt>` ships 6.84 of it, see the entry below); the stylesheet is 9.95 kB of 10.2
+ * (8.50 before the optional theme tokens of plan step 7.18).
  * `pnpm size:report --package dom` breaks the dom number down by layer, shared helper and file
  * (plan step 4.5); `pnpm bench` prints every entry next to its limit with the performance numbers
  * (`docs/perf.md`).
@@ -154,7 +155,7 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/dom/styles.css',
     path: 'packages/dom/dist/styles.css',
     rolldown: false,
-    limit: '8.7 kB',
+    limit: '10.2 kB',
     gzip: true,
   },
   {
@@ -162,7 +163,7 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/dom/dist/styles.min.css',
     path: 'packages/dom/dist/styles.min.css',
     rolldown: false,
-    limit: '4.5 kB',
+    limit: '5 kB',
     gzip: true,
   },
   {
@@ -181,7 +182,7 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/react/styles.css (a copy of the one above)',
     path: 'packages/react/dist/styles.css',
     rolldown: false,
-    limit: '8.7 kB',
+    limit: '10.2 kB',
     gzip: true,
   },
 ];

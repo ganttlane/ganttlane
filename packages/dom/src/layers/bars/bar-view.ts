@@ -60,6 +60,8 @@ export interface BarItem {
    * pushes the label on. `0` without `stickyBarLabels`.
    */
   readonly hidden: number;
+  /** Whether the task has children: its bar is a group's, whether or not it shows a toggle. */
+  readonly group: boolean;
   /** The toggle of a group (`display.groupToggle`); `undefined` for a task that is no group. */
   readonly toggle: GroupToggle | undefined;
 }
@@ -312,22 +314,32 @@ function drawShape(view: BarView, env: BarEnv, item: BarItem): void {
   const track = place(view, 'track', () =>
     createSvg(env.document, 'rect', { class: 'gantt__bar-track' }),
   );
-  setAttrs(track, { x, y, width, height, rx: bar.radius, ry: bar.radius });
+  setRect(track, bar, width, bar.radius);
   // Under the done part: what shows past it is what is late.
   if (expectedWidth > 0) {
     const rect = place(view, 'expected', () =>
       createSvg(env.document, 'rect', { class: 'gantt__bar-expected' }),
     );
-    const r = Math.min(bar.radius, expectedWidth / 2);
-    setAttrs(rect, { x, y, width: expectedWidth, height, rx: r, ry: r });
+    setRect(rect, bar, expectedWidth, Math.min(bar.radius, expectedWidth / 2));
   } else {
     vacate(view, EXPECTED_SLOT);
   }
   const progress = place(view, 'progress', () =>
     createSvg(env.document, 'rect', { class: 'gantt__bar-progress' }),
   );
-  const radius = Math.min(bar.radius, bar.progressWidth / 2);
-  setAttrs(progress, { x, y, width: bar.progressWidth, height, rx: radius, ry: radius });
+  setRect(progress, bar, bar.progressWidth, Math.min(bar.radius, bar.progressWidth / 2));
+}
+
+/**
+ * Places one rect of a bar. The radius of the layout goes to the attributes and to a custom
+ * property, with the largest radius the rect can take: the stylesheet reads both, so that
+ * `--gantt-bar-radius` can replace the radius and is kept in bounds as `layout.barRadius` is.
+ */
+function setRect(rect: SVGElement, bar: BarGeometry, width: number, radius: number): void {
+  const { x, y, height } = bar;
+  setAttrs(rect, { x, y, width, height, rx: radius, ry: radius });
+  setCssVar(rect, '--gantt-bar-layout-radius', px(radius));
+  setCssVar(rect, '--gantt-bar-max-radius', px(Math.max(Math.min(width, height) / 2, 0)));
 }
 
 /** Whether `parent` shows one element, give or take the white space around it. */
@@ -640,6 +652,7 @@ export function updateBarView(view: BarView, item: BarItem, env: BarEnv): void {
     last.item.model === model &&
     last.item.progress === item.progress &&
     last.item.flags === flags &&
+    last.item.group === item.group &&
     last.item.expected === item.expected &&
     last.item.expectedWidth === item.expectedWidth &&
     last.item.hidden === item.hidden &&
@@ -655,6 +668,7 @@ export function updateBarView(view: BarView, item: BarItem, env: BarEnv): void {
     class: withClass('gantt__bar', task.className),
     'data-task-id': String(bar.id),
     'data-type': model.type,
+    'data-group': item.group,
     'data-selected': (flags & BAR_FLAGS.selected) !== 0,
     'data-hovered': (flags & BAR_FLAGS.hovered) !== 0,
     'data-dragging': (flags & BAR_FLAGS.dragging) !== 0,
