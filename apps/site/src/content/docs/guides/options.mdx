@@ -294,12 +294,12 @@ The work calendar decides which days are working days. It drives `'working'` dur
 `skipNonWorkingDays` rules, the working-day counts in the tooltip and the shading of
 `display.nonWorkingDays`. See [the work calendar](../concepts/work-calendar/).
 
-| Option                  | Type                                                           | Default  | What it does                                                                                                                                           |
-| ----------------------- | -------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `calendar.weekends`     | `readonly number[] \| 'locale'`                                | `[0, 6]` | Days of the week that are off, `0` = Sunday … `6` = Saturday. `[]` makes every day a working day. `'locale'` takes the weekend of the `locale` option. |
-| `calendar.holidays`     | `readonly (DateInput \| { date: DateInput; name?: string })[]` | none     | Non-working days. A `name` is the label shown on the day.                                                                                              |
-| `calendar.workingDays`  | `readonly DateInput[]`                                         | none     | Days that work whatever the other rules say: a worked Saturday, a holiday that is worked anyway.                                                       |
-| `calendar.isWorkingDay` | `(day: CalendarDay) => boolean \| undefined`                   | none     | A custom rule: `true` works, `false` is off, `undefined` leaves the decision to `weekends`.                                                            |
+| Option                  | Type                                                           | Default    | What it does                                                                                                                                           |
+| ----------------------- | -------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `calendar.weekends`     | `readonly number[] \| 'locale'`                                | `'locale'` | Days of the week that are off, `0` = Sunday … `6` = Saturday. `[]` makes every day a working day. `'locale'` takes the weekend of the `locale` option. |
+| `calendar.holidays`     | `readonly (DateInput \| { date: DateInput; name?: string })[]` | none       | Non-working days. A `name` is the label shown on the day.                                                                                              |
+| `calendar.workingDays`  | `readonly DateInput[]`                                         | none       | Days that work whatever the other rules say: a worked Saturday, a holiday that is worked anyway.                                                       |
+| `calendar.isWorkingDay` | `(day: CalendarDay) => boolean \| undefined`                   | none       | A custom rule: `true` works, `false` is off, `undefined` leaves the decision to `weekends`.                                                            |
 
 ```ts
 calendar: {
@@ -326,9 +326,9 @@ interface CalendarDay {
 **Notes**
 
 - **Precedence**, strongest first: `workingDays`, `holidays`, `isWorkingDay`, `weekends`.
-- The default weekend is Saturday and Sunday in every locale. `weekends: 'locale'` follows the
-  `locale` option, also when it changes. `createWorkCalendar` on its own has no locale: give it
-  `getLocaleWeek(locale).weekends`.
+- The default weekend of the chart is the one of the `locale` option (Saturday and Sunday in
+  `en`), also when it changes. `createWorkCalendar` on its own has no locale and takes `[0, 6]`:
+  give it `getLocaleWeek(locale).weekends` for another.
 - `isWorkingDay` must be **pure**: the calendar caches its answer for each day. A rule that reads
   changing state gives stale results. It must not call the calendar it belongs to.
 - Only the date of a holiday or working-day entry counts. A time of day is ignored with a
@@ -470,8 +470,8 @@ viewport in place.
 | `year`        | 1 year   | `1`        | `1mo`        | `2y`    | decade, year            |
 
 The presets are exported as
-[`VIEW_MODE_PRESETS`](../../api/ganttlane/core/variables/view_mode_presets/). Weeks start on Monday
-unless [`weekStartsOn`](#locale-and-strings) says otherwise.
+[`VIEW_MODE_PRESETS`](../../api/ganttlane/core/variables/view_mode_presets/). Weeks start on the day of the
+`locale` (Sunday in `en`) unless [`weekStartsOn`](#locale-and-strings) gives one.
 The labels are English; override `label` to translate them.
 
 The hour row of the three hourly presets (`hour`, `quarter-day`, `half-day`) shows the hour of the
@@ -1120,25 +1120,24 @@ issue and draws nothing.
 Two separate things make a chart speak your language: the **locale** formats dates and numbers, and
 the **strings** are the words the chart writes itself.
 
-| Option         | Type                    | Default      | What it does                                                                     |
-| -------------- | ----------------------- | ------------ | -------------------------------------------------------------------------------- |
-| `locale`       | `string` (BCP 47)       | `'en'`       | Formats the header labels and the dates and numbers of the tooltip, with `Intl`. |
-| `weekStartsOn` | `0` … `6` \| `'locale'` | `1` (Monday) | The first day of the week, `0` = Sunday; `'locale'` takes the one of `locale`.   |
-| `strings`      | `GanttStringsInput`     | English      | Any subset of the strings below, merged key by key.                              |
+| Option         | Type                    | Default    | What it does                                                                     |
+| -------------- | ----------------------- | ---------- | -------------------------------------------------------------------------------- |
+| `locale`       | `string` (BCP 47)       | `'en'`     | Formats the header labels and the dates and numbers of the tooltip, with `Intl`. |
+| `weekStartsOn` | `0` … `6` \| `'locale'` | `'locale'` | The first day of the week, `0` = Sunday; `'locale'` takes the one of `locale`.   |
+| `strings`      | `GanttStringsInput`     | English    | Any subset of the strings below, merged key by key.                              |
 
 **Notes**
 
 - The default `locale` is `'en'`, **not** the browser's, so a server and a browser draw the same
   text. A tag that is not well formed (`''`, `'x_y'`) is an `invalid-option` issue and `'en'` is used.
   A well-formed tag the runtime does not have (`'xx'`) is not an error and is drawn in English.
-- Changing `locale` re-labels the header and an open tooltip. The first day of the week and the
-  weekend follow it only where you ask: `weekStartsOn: 'locale'` and
-  [`calendar.weekends: 'locale'`](#calendar). By default weeks start on Monday and Saturday and
-  Sunday are off in every locale.
+- Changing `locale` re-labels the header and an open tooltip, and moves the first day of the week
+  and the weekend with it. To keep Monday weeks and a Saturday and Sunday weekend in every locale,
+  give `weekStartsOn: 1` and [`calendar.weekends: [0, 6]`](#calendar).
 - `weekStartsOn` moves the week columns, header cells, grid lines, the range aligned to them and
   snapping in whole weeks; no task date changes. A value that is not `0` … `6` or `'locale'` is an
-  `invalid-option` issue and Monday is used.
-- What `'locale'` means: the region of the tag decides, given or likely (`en` reads as `en-US`, a
+  `invalid-option` issue and the day of the locale is used.
+- What `'locale'`, the default, means: the region of the tag decides, given or likely (`en` reads as `en-US`, a
   tag with no region as `en`). `en-US` starts on Sunday, `uk` on Monday, `he-IL` on Sunday with
   Friday and Saturday off, `ar-EG` on Saturday with Friday and Saturday off.
   [`getLocaleWeek`](../../api/ganttlane/core/functions/getlocaleweek/) returns both as a

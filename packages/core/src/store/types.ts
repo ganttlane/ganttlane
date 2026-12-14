@@ -95,6 +95,12 @@ export interface StoreOptions {
   readonly dataMode?: DataMode | undefined;
   /** The work calendar. */
   readonly calendar?: WorkCalendarOptions | undefined;
+  /**
+   * The weekend where `calendar.weekends` is not given, `0` = Sunday … `6` = Saturday; default
+   * `[0, 6]`. The chart passes the weekend of its `locale` here: beside the `calendar` group, so a
+   * reset of the group keeps it.
+   */
+  readonly defaultWeekends?: readonly number[] | undefined;
   /** Date semantics. */
   readonly dates?: StoreDatesOptions | undefined;
   /** Scheduling. */

@@ -338,7 +338,7 @@ const gantt = createGantt(container, { tasks, links, ...options });
   frappe-gantt had); `column_width` is pixels per column there, in every view mode, and `pxPerDay`
   here, set for each preset.
 - **Defaults are not converted**, only what you gave: the tooltip still opens on hover, the timeline
-  does not grow and weekends are days off. See
+  does not grow, weekends are days off, and they and the first day of the week follow `locale`. See
   [Behaviour that will surprise you](#behaviour-that-will-surprise-you).
 
 Run it once, paste the result into your code and delete the old keys; it is a migration aid, not
@@ -346,13 +346,13 @@ something to keep in the application.
 
 ### View and scale
 
-| Upstream       | Default     | Now                                 | Notes                                                                                                                                                                                                             |
-| -------------- | ----------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `view_mode`    | `'Day'`     | `viewMode`                          | An id, lower case: `'hour'`, `'quarter-day'`, `'half-day'`, `'day'`, `'week'`, `'month'`, `'year'`. `'Day'` is an unknown id: the chart falls back to `'day'` with an `unknown-view-mode` issue. Default `'day'`. |
-| `view_modes`   | seven modes | `viewModes`                         | Overrides keyed by id, merged over the presets, or a complete list. See [View modes](#view-modes).                                                                                                                |
-| `column_width` | none        | `viewModes: { <id>: { pxPerDay } }` | The scale is pixels per **day**, per view mode, with real month and year lengths. See [View modes](#view-modes).                                                                                                  |
-| `snap_at`      | none        | `scheduling.snap`                   | `'1d'`, `'7d'`, `'unit'`, `false` or `{ step, mode, move, resize, progress }`. A step finer than `scheduling.granularity` is raised to a multiple of it. Drags snap to the nearest step.                          |
-| `language`     | `'en'`      | `locale`                            | A BCP 47 tag. It formats the header and the dates of the tooltip with `Intl`. Texts of the chart itself are the `strings` option. Default `'en'`, not the browser's.                                              |
+| Upstream       | Default     | Now                                 | Notes                                                                                                                                                                                                                           |
+| -------------- | ----------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `view_mode`    | `'Day'`     | `viewMode`                          | An id, lower case: `'hour'`, `'quarter-day'`, `'half-day'`, `'day'`, `'week'`, `'month'`, `'year'`. `'Day'` is an unknown id: the chart falls back to `'day'` with an `unknown-view-mode` issue. Default `'day'`.               |
+| `view_modes`   | seven modes | `viewModes`                         | Overrides keyed by id, merged over the presets, or a complete list. See [View modes](#view-modes).                                                                                                                              |
+| `column_width` | none        | `viewModes: { <id>: { pxPerDay } }` | The scale is pixels per **day**, per view mode, with real month and year lengths. See [View modes](#view-modes).                                                                                                                |
+| `snap_at`      | none        | `scheduling.snap`                   | `'1d'`, `'7d'`, `'unit'`, `false` or `{ step, mode, move, resize, progress }`. A step finer than `scheduling.granularity` is raised to a multiple of it. Drags snap to the nearest step.                                        |
+| `language`     | `'en'`      | `locale`                            | A BCP 47 tag. It formats the header and the dates of the tooltip with `Intl`. Texts of the chart itself are the `strings` option. Default `'en'`, not the browser's. It also decides the first day of the week and the weekend. |
 
 ### Layout
 
@@ -393,7 +393,7 @@ createGantt(container, {
   tasks,
   // Days off that the schedule respects.
   calendar: {
-    weekends: [0, 6], // 0 = Sunday; this is the default
+    weekends: [0, 6], // 0 = Sunday; this is the default in `en`
     holidays: [{ date: '2026-03-04', name: 'Office closed' }],
   },
   display: { nonWorkingDays: 'stripes' },
@@ -403,7 +403,7 @@ createGantt(container, {
 ```
 
 **Weekends are days off by default.** Upstream only highlighted weekends and scheduled over them.
-Here `calendar.weekends` is `[0, 6]`: they are shaded, they do not count as working days, and a drag
+Here `calendar.weekends` is the weekend of the `locale` (`[0, 6]` in `en`): those days are shaded, they do not count as working days, and a drag
 skips them (`scheduling.skipNonWorkingDays.move` and `.progress` are `true`). To get the upstream
 behaviour, make no day a day off and keep the highlight:
 
@@ -773,7 +773,9 @@ prefixed per chart (`renderer.idPrefix`) and are not part of the contract: do no
 2. **Nothing is mutated.** If your code reads `task._start`, `task._end` or `task.actual_duration`
    after a drag, read `gantt.getTask(id)` instead. If it expected your array to hold the new dates,
    listen to `onTasksChange` or use `dataMode: 'controlled'` ([Who owns the data](#who-owns-the-data)).
-3. **Weekends are days off by default**, and drags skip them: see [Calendar](#calendar).
+3. **Weekends are days off by default**, and drags skip them: see [Calendar](#calendar). They, and
+   the first day of the week, come from `locale`: with `'en'` weeks start on Sunday. Set
+   `weekStartsOn: 1` for weeks from Monday.
 4. **`scroll.initial` is `'today'`, and it runs once.** The default value is upstream's, but upstream
    applied `scroll_to` on every render (a view change, `refresh`, `update_options`); here the chart
    scrolls when it is created, and `setViewMode` keeps the date at the centre in place. A plan in the
@@ -1032,7 +1034,8 @@ The fork keyed two maps by CSS colour: `ignored_days` (days off that affect the 
 | the colour keys                                     | `--gantt-nonworking-color` for days off, `highlights[].color` for a highlight                                                    |
 | `holidays: { colour: … }`                           | `highlights[]`: `{ id, dates?, range?, match?, label?, className?, color? }`, visual only                                        |
 
-**If the fork had no `'weekend'` entry, set `calendar.weekends: []`.** The default is `[0, 6]`, and in
+**If the fork had no `'weekend'` entry, set `calendar.weekends: []`.** The default is the weekend of
+the `locale` (`[0, 6]` in `en`), and in
 the fork nothing was ignored unless you listed it. A rule written for `Date` objects ports like
 this (`day` is a `CalendarDay`: `{ dayKey, date, weekday, year, month, day }`, `weekday` is 0 for
 Sunday, `month` starts at 1):
@@ -1436,8 +1439,7 @@ complete lists are in "Limits and roadmap" in the READMEs of
   `zoomToFit()` from code), and so are bars as focusable buttons, keyboard editing and the undo and
   redo hotkeys (`keyboard.barFocus`, `keyboard.edit`, `keyboard.undo`).
 - **`on_date_click` and `hover_on_date`.** There is no date-click event.
-- **Right-to-left charts:** planned for 1.0. (The week can follow the locale, on request:
-  `weekStartsOn: 'locale'` and `calendar.weekends: 'locale'`; by default it starts on Monday.)
+- **Right-to-left charts:** planned for 1.0.
 - **A selector as the container** (it throws a `TypeError`), and a closed shadow root.
 - **Time zones and offsets.** Time is floating wall-clock time (zoned dates are planned for later). Working hours and
   shifts, per-task calendars, baselines, a critical path and rollup of parent dates are planned for

@@ -129,6 +129,16 @@ function chart(options: Partial<GanttOptions> = {}): Chart {
 
 const paths = (issues: readonly Issue[]): (string | undefined)[] => issues.map((i) => i.path);
 
+describe('createGantt: the week of the locale', () => {
+  it('FR-CAL-8: a chart that says nothing starts its weeks on Sunday in `en`', () => {
+    const { frames, container } = chart({ viewMode: 'week' });
+    frames.step();
+    const cells = [...container.querySelectorAll('.gantt__header-row[data-row="1"] > *')];
+    // 2026-03-01 is a Sunday.
+    expect(cells.map((cell) => cell.textContent)).toContain('1–7');
+  });
+});
+
 describe('createGantt: what each part is given (FR-API-1)', () => {
   it('FR-API-1: the core gets the core options without the renderer’s, and `layout` without `height`', () => {
     const onTasksChange = vi.fn();

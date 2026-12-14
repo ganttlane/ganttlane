@@ -59,6 +59,7 @@ the last day of the cell. It does its date arithmetic with the `adapter` it is g
 | Option                          | Value                            | What it does                                                                |
 | ------------------------------- | -------------------------------- | --------------------------------------------------------------------------- |
 | `viewMode`                      | `'sprint'`                       | The view mode in use, a new one (React: a controlled prop)                  |
+| `weekStartsOn`                  | `1`                              | Sprints and week columns start on a Monday, whatever the `locale`           |
 | `viewModes.day`                 | `pxPerDay`, `headers`, `padding` | Overrides of a preset: wider columns, a weekday in the header, more padding |
 | `viewModes.week`                | `majorLine: false`, `snap: '1w'` | Overrides of a preset: no month lines, a drag moves by whole weeks          |
 | `viewModes.sprint`              | a complete view mode             | A new mode: `unit: 'week'`, `step: 2`, three more fields below it           |

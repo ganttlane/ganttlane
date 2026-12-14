@@ -143,7 +143,7 @@ export type OptionKey = Exclude<keyof GanttCoreOptions, `on${string}`>;
  * | `layout` | — | rows and / or bars | — | context (hit test) | — |
  * | `timeline`, `direction` | — | bars when the scale changed | range, scale, policy | — | — |
  * | `now` | — | — | range, scale, policy | — | `now` (the minute) |
- * | `locale` | as for `calendar`, with `calendar.weekends: 'locale'` | bars | header labels; range, scale, policy with `weekStartsOn: 'locale'` | context | — |
+ * | `locale` | as for `calendar`, without `calendar.weekends` days | bars | header labels; range, scale, policy without a `weekStartsOn` day | context | — |
  * | `weekStartsOn` | — | bars when the scale changed | header cells, range, scale, policy | context (week snap) | — |
  * | `scroll` | — | — | requests | context (`autoScroll`) | — |
  * | `editing` | — | — | — | context | `editing` |
@@ -170,7 +170,7 @@ export const OPTION_INVALIDATION: Readonly<Record<OptionKey, readonly OptionTarg
     timeline: ['timeline'],
     now: ['timeline', 'now'],
     direction: ['timeline'],
-    // The week start and the weekend can follow the locale (`'locale'`).
+    // The week start and the weekend follow the locale unless days are given.
     locale: ['store', 'timeline', 'header'],
     weekStartsOn: ['timeline', 'header'],
     scroll: ['scroll'],

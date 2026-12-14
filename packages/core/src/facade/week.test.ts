@@ -45,6 +45,11 @@ function weekStarts(gantt: GanttCore): number[] {
   ];
 }
 
+/** Whether the chart's calendar works on the day. */
+function works(gantt: GanttCore, day: string): boolean {
+  return gantt.getSnapshot().state.settings.calendar.calendar.isWorkingDay(dayKey(day));
+}
+
 /** The day after the last day of the task whose end comes from its working duration. */
 function timedEnd(gantt: GanttCore): string {
   const span = gantt.getSnapshot().state.derived.model.taskById.get('timed')?.span;
@@ -53,39 +58,40 @@ function timedEnd(gantt: GanttCore): string {
 }
 
 describe('the first day of the week', () => {
-  it('FR-CAL-8: stays Monday whatever the locale, unless asked', () => {
-    for (const locale of ['en-US', 'uk', 'ar-EG', 'he-IL']) {
-      const gantt = chart({ locale });
-      expect(weekStarts(gantt)).toEqual([1]);
-      expect(dayOfWeek(gantt.getSnapshot().timeline.range.start)).toBe(1);
-      expect(timedEnd(gantt)).toBe('2026-03-11');
-    }
+  it.each([
+    [undefined, 0],
+    ['en-GB', 1],
+    ['uk', 1],
+    ['ar-EG', 6],
+    ['he-IL', 0],
+  ])('FR-CAL-8: by default the weeks of locale %s start on its day', (locale, day) => {
+    const gantt = chart({ locale });
+    expect(weekStarts(gantt)).toEqual([day]);
+    expect(dayOfWeek(gantt.getSnapshot().timeline.range.start)).toBe(day);
   });
 
   it.each([
     ['en-US', 0],
     ['uk', 1],
     ['ar-EG', 6],
-    ['he-IL', 0],
-  ])("FR-I18N-4: weekStartsOn: 'locale' starts the weeks of %s on its day", (locale, day) => {
+  ])("FR-I18N-4: weekStartsOn: 'locale' says the default in %s", (locale, day) => {
     const gantt = chart({ locale, weekStartsOn: 'locale' });
     expect(weekStarts(gantt)).toEqual([day]);
-    expect(dayOfWeek(gantt.getSnapshot().timeline.range.start)).toBe(day);
     expect(gantt.getIssues().options).toEqual([]);
   });
 
   it('FR-SCALE-8: a given weekday, with Sunday as 0', () => {
-    expect(weekStarts(chart({ weekStartsOn: 0 }))).toEqual([0]);
+    expect(weekStarts(chart({ weekStartsOn: 0, locale: 'uk' }))).toEqual([0]);
     expect(weekStarts(chart({ weekStartsOn: 6, locale: 'uk' }))).toEqual([6]);
   });
 
-  it('FR-SCALE-8: an unusable value is an issue and Monday', () => {
+  it('FR-SCALE-8: an unusable value is an issue and the day of the locale', () => {
     for (const weekStartsOn of [7, -1, 1.5, 'monday', null]) {
-      const gantt = chart({ weekStartsOn: weekStartsOn as never });
+      const gantt = chart({ locale: 'ar-EG', weekStartsOn: weekStartsOn as never });
       expect(gantt.getIssues().options).toMatchObject([
         { code: 'invalid-option', path: 'weekStartsOn' },
       ]);
-      expect(weekStarts(gantt)).toEqual([1]);
+      expect(weekStarts(gantt)).toEqual([6]);
     }
   });
 
@@ -93,21 +99,22 @@ describe('the first day of the week', () => {
     const onTasksChange = vi.fn();
     const gantt = chart({ history: true, onTasksChange });
     const before = gantt.getSnapshot();
-    gantt.setOptions({ weekStartsOn: 0 });
+    gantt.setOptions({ weekStartsOn: 1 });
     const after = gantt.getSnapshot();
     expect(after.header).not.toBe(before.header);
-    expect(weekStarts(gantt)).toEqual([0]);
-    expect(dayOfWeek(after.timeline.range.start)).toBe(0);
+    expect(weekStarts(gantt)).toEqual([1]);
+    expect(dayOfWeek(after.timeline.range.start)).toBe(1);
     expect(after.state.derived.model).toBe(before.state.derived.model);
     expect(onTasksChange).not.toHaveBeenCalled();
     expect(gantt.canUndo).toBe(false);
 
+    // Back to the default, the day of the locale.
     gantt.setOptions({ weekStartsOn: undefined });
-    expect(weekStarts(gantt)).toEqual([1]);
+    expect(weekStarts(gantt)).toEqual([0]);
   });
 
-  it("FR-SCALE-8: follows a new locale only with 'locale'", () => {
-    const gantt = chart({ locale: 'uk', weekStartsOn: 'locale' });
+  it('FR-SCALE-8: follows a new locale unless a day is given', () => {
+    const gantt = chart({ locale: 'uk' });
     gantt.setOptions({ locale: 'ar-EG' });
     expect(weekStarts(gantt)).toEqual([6]);
     gantt.setOptions({ locale: 'he-IL' });
@@ -117,16 +124,15 @@ describe('the first day of the week', () => {
     expect(weekStarts(gantt)).toEqual([1]);
   });
 
-  it('FR-I18N-4: without the week options a new locale relabels the header alone', async () => {
+  it('FR-I18N-4: a locale of the same week and weekend relabels the header alone', async () => {
     const onTasksChange = vi.fn();
-    const gantt = chart({ locale: 'en-US', history: true });
+    const gantt = chart({ locale: 'uk', history: true });
     await gantt.updateTask('dated', { start: '2026-03-10' });
-    onTasksChange.mockClear();
     gantt.setOptions({ onTasksChange });
     const before = gantt.getSnapshot();
-    gantt.setOptions({ locale: 'ar-EG' });
+    gantt.setOptions({ locale: 'de' });
     const after = gantt.getSnapshot();
-    expect(after.header.locale).toBe('ar-EG');
+    expect(after.header.locale).toBe('de');
     expect(after.header.adapter).toBe(before.header.adapter);
     expect(after.state).toBe(before.state);
     expect(after.timeline).toBe(before.timeline);
@@ -134,8 +140,24 @@ describe('the first day of the week', () => {
     expect(onTasksChange).not.toHaveBeenCalled();
   });
 
+  it('FR-I18N-4: a locale of another week start moves the timeline, not the data', async () => {
+    const onTasksChange = vi.fn();
+    const gantt = chart({ history: true });
+    await gantt.updateTask('dated', { start: '2026-03-10' });
+    gantt.setOptions({ onTasksChange });
+    const before = gantt.getSnapshot();
+    // From `en` to German: Monday instead of Sunday, the same Saturday and Sunday off.
+    gantt.setOptions({ locale: 'de' });
+    const after = gantt.getSnapshot();
+    expect(weekStarts(gantt)).toEqual([1]);
+    expect(after.timeline).not.toBe(before.timeline);
+    expect(after.state.derived.model).toBe(before.state.derived.model);
+    expect(gantt.canUndo).toBe(true);
+    expect(onTasksChange).not.toHaveBeenCalled();
+  });
+
   it('FR-SCALE-8: a locale of the same week keeps the calendar math', () => {
-    const gantt = chart({ locale: 'en-US', weekStartsOn: 'locale' });
+    const gantt = chart({ locale: 'en-US' });
     const { adapter } = gantt.getSnapshot().header;
     gantt.setOptions({ locale: 'he-IL' });
     expect(gantt.getSnapshot().header.adapter).toBe(adapter);
@@ -175,32 +197,35 @@ describe('the first day of the week', () => {
 });
 
 describe('the weekend of the locale', () => {
+  // 2026-03-06 is a Friday, 03-07 a Saturday, 03-08 a Sunday, 03-09 a Monday.
   it.each([
-    ['en-US', '2026-03-11'],
-    ['uk', '2026-03-11'],
-    // Friday and Saturday off: Wed 4, Thu 5, Sun 8, Mon 9, Tue 10 are worked.
-    ['ar-EG', '2026-03-11'],
-    ['he-IL', '2026-03-11'],
-  ])("FR-CAL-8: calendar.weekends: 'locale' in %s", (locale, end) => {
-    const gantt = chart({ locale, calendar: { weekends: 'locale' } });
-    expect(timedEnd(gantt)).toBe(end);
+    ['uk', true, false],
+    ['ar-EG', false, true],
+    ['he-IL', false, true],
+  ])('FR-CAL-8: by default the calendar of %s rests on its days', (locale, friday, sunday) => {
+    const gantt = chart({ locale });
+    expect([works(gantt, '2026-03-06'), works(gantt, '2026-03-07')]).toEqual([friday, false]);
+    expect(works(gantt, '2026-03-08')).toBe(sunday);
     expect(gantt.getIssues().options).toEqual([]);
   });
 
-  it('FR-CAL-8: the calendar uses the days of the locale', () => {
-    const gantt = chart({ locale: 'ar-EG', calendar: { weekends: 'locale' } });
-    const { calendar } = gantt.getSnapshot().state.settings.calendar;
-    // 2026-03-06 is a Friday, 03-07 a Saturday, 03-08 a Sunday.
-    expect(calendar.isWorkingDay(dayKey('2026-03-06'))).toBe(false);
-    expect(calendar.isWorkingDay(dayKey('2026-03-07'))).toBe(false);
-    expect(calendar.isWorkingDay(dayKey('2026-03-08'))).toBe(true);
+  it('FR-CAL-8: is Saturday and Sunday in the default locale', () => {
+    const gantt = chart();
+    expect([
+      works(gantt, '2026-03-06'),
+      works(gantt, '2026-03-07'),
+      works(gantt, '2026-03-08'),
+    ]).toEqual([true, false, false]);
+    expect(timedEnd(gantt)).toBe('2026-03-11');
   });
 
-  it('FR-CAL-8: stays Saturday and Sunday without it', () => {
-    const gantt = chart({ locale: 'ar-EG' });
-    const { calendar } = gantt.getSnapshot().state.settings.calendar;
-    expect(calendar.isWorkingDay(dayKey('2026-03-06'))).toBe(true);
-    expect(calendar.isWorkingDay(dayKey('2026-03-08'))).toBe(false);
+  it.each([
+    ["'locale'", { weekends: 'locale' as const }],
+    ['undefined', { weekends: undefined }],
+    ['left out', {}],
+  ])('FR-CAL-8: weekends %s are the ones of the locale', (_, calendar) => {
+    const gantt = chart({ locale: 'ar-EG', calendar });
+    expect([works(gantt, '2026-03-06'), works(gantt, '2026-03-08')]).toEqual([false, true]);
   });
 
   it('FR-CAL-7: a new locale recomputes working durations and rewrites no task', () => {
@@ -209,13 +234,7 @@ describe('the weekend of the locale', () => {
       { id: 'dated', name: 'Dated', start: '2026-03-02', end: '2026-03-03' },
     ]);
     const onTasksChange = vi.fn();
-    const gantt = chart({
-      tasks,
-      locale: 'en-US',
-      calendar: { weekends: 'locale' },
-      history: true,
-      onTasksChange,
-    });
+    const gantt = chart({ tasks, history: true, onTasksChange });
     const before = gantt.getSnapshot().state;
     // Thursday 5 and Friday 6.
     expect(timedEnd(gantt)).toBe('2026-03-07');
@@ -228,11 +247,10 @@ describe('the weekend of the locale', () => {
     expect(timedEnd(gantt)).toBe('2026-03-09');
     expect(gantt.getSnapshot().state.tasks).toBe(before.tasks);
     expect(onTasksChange).not.toHaveBeenCalled();
-    expect(gantt.canUndo).toBe(false);
   });
 
   it('FR-CAL-7: undo survives a locale of the same weekend, not a new one', async () => {
-    const gantt = chart({ locale: 'en-US', calendar: { weekends: 'locale' }, history: true });
+    const gantt = chart({ history: true });
     await gantt.updateTask('dated', { start: '2026-03-10' });
     gantt.setOptions({ locale: 'uk' });
     expect(gantt.canUndo).toBe(true);
@@ -243,32 +261,32 @@ describe('the weekend of the locale', () => {
     expect(span && toISODate(span.start)).toBe('2026-03-10');
   });
 
-  it('FR-CAL-8: a later patch of the calendar keeps the weekend of the locale', () => {
-    const gantt = chart({ locale: 'ar-EG', calendar: { weekends: 'locale' } });
-    gantt.setOptions({ calendar: { holidays: ['2026-03-09'] } });
-    const { calendar } = gantt.getSnapshot().state.settings.calendar;
-    expect(calendar.isWorkingDay(dayKey('2026-03-06'))).toBe(false);
-    expect(calendar.isWorkingDay(dayKey('2026-03-09'))).toBe(false);
-    expect(gantt.getIssues().options).toEqual([]);
-
-    // A new locale patches the weekend alone: the holidays stay.
-    gantt.setOptions({ locale: 'uk' });
-    const next = gantt.getSnapshot().state.settings.calendar.calendar;
-    expect(next.isWorkingDay(dayKey('2026-03-06'))).toBe(true);
-    expect(next.isWorkingDay(dayKey('2026-03-09'))).toBe(false);
+  it('FR-CAL-8: given days stay whatever the locale', async () => {
+    const gantt = chart({ calendar: { weekends: [1] }, history: true });
+    await gantt.updateTask('dated', { start: '2026-03-10' });
+    const before = gantt.getSnapshot().state;
+    gantt.setOptions({ locale: 'ar-EG' });
+    expect(gantt.getSnapshot().state.settings.calendar).toBe(before.settings.calendar);
+    expect(works(gantt, '2026-03-09')).toBe(false);
+    expect(gantt.canUndo).toBe(true);
   });
 
-  it('FR-CAL-8: given days replace the locale ones, and the calendar can be reset', () => {
-    const gantt = chart({ locale: 'ar-EG', calendar: { weekends: 'locale' } });
-    const works = (day: string): boolean =>
-      gantt.getSnapshot().state.settings.calendar.calendar.isWorkingDay(dayKey(day));
-    gantt.setOptions({ calendar: { weekends: [1] } });
-    expect([works('2026-03-06'), works('2026-03-09')]).toEqual([true, false]);
-    gantt.setOptions({ locale: 'he-IL' });
-    expect(works('2026-03-09')).toBe(false);
+  it('FR-CAL-8: a patch of the calendar and a new locale keep what the other gave', () => {
+    const gantt = chart({ locale: 'ar-EG' });
+    gantt.setOptions({ calendar: { holidays: ['2026-03-09'] } });
+    expect([works(gantt, '2026-03-06'), works(gantt, '2026-03-09')]).toEqual([false, false]);
+
+    gantt.setOptions({ locale: 'uk' });
+    expect([works(gantt, '2026-03-06'), works(gantt, '2026-03-09')]).toEqual([true, false]);
+  });
+
+  it('FR-CAL-8: a reset of the calendar goes back to the weekend of the locale', () => {
+    const gantt = chart({ locale: 'ar-EG' });
+    gantt.setOptions({ calendar: { weekends: [1], holidays: ['2026-03-10'] } });
+    expect([works(gantt, '2026-03-06'), works(gantt, '2026-03-09')]).toEqual([true, false]);
     gantt.setOptions({ calendar: { weekends: 'locale' } });
-    expect([works('2026-03-06'), works('2026-03-09')]).toEqual([false, true]);
+    expect([works(gantt, '2026-03-06'), works(gantt, '2026-03-10')]).toEqual([false, false]);
     gantt.setOptions({ calendar: undefined });
-    expect([works('2026-03-06'), works('2026-03-08')]).toEqual([true, false]);
+    expect([works(gantt, '2026-03-06'), works(gantt, '2026-03-10')]).toEqual([false, true]);
   });
 });

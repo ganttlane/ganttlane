@@ -610,7 +610,8 @@ describe('createGanttCore: events and handlers', () => {
   });
 
   it('FR-I18N-1: the locale labels the header cells; setOptions({ locale }) relabels them, scale and adapter kept', () => {
-    const gantt = chart();
+    // A day given: `en` and `uk` start their weeks on different ones.
+    const gantt = chart({ weekStartsOn: 1 });
     const months = (): string[] => {
       const { viewMode, header, timeline } = gantt.getSnapshot();
       const [row] = headerRows(viewMode, timeline.range, header);

@@ -19,9 +19,9 @@ export default function Example() {
   const [label, setLabel] = useState('Gantt chart'); // English until the observer hears of another
   const wording = wordings.find(({ id }) => id === wordingId) ?? wordings[0];
   const week = weeks.find(([id]) => id === weekId) ?? weeks[0];
-  // Two options follow the locale when asked: the first day of the week and the weekend.
-  // `undefined` is their default, Monday and Saturday plus Sunday.
-  const fromLocale = week[0] === 'locale' ? 'locale' : undefined;
+  // Two options follow the locale by default: the first day of the week and the weekend.
+  // Numbers fix them, `undefined` leaves them to the locale.
+  const fixed = week[0] === 'monday';
 
   // The accessible name of the chart is one of the strings (`chartLabel`): read it from the DOM, as
   // a screen reader does. It changes in the frame after the prop does.
@@ -96,8 +96,8 @@ export default function Example() {
         viewMode={viewMode}
         // Dates and numbers: the header, and the dates and numbers of the tooltip.
         locale={locale}
-        weekStartsOn={fromLocale}
-        calendar={{ weekends: fromLocale }}
+        weekStartsOn={fixed ? 1 : undefined}
+        calendar={{ weekends: fixed ? [0, 6] : undefined }}
         // What the chart says. A prop is merged key by key and one that goes away is reset, so
         // switching to a smaller set puts English back for the keys it leaves out.
         strings={wording.strings}

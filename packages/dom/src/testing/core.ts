@@ -29,6 +29,7 @@ const TASKS: readonly Task[] = [
 export function createTestCore(options: Partial<GanttCoreOptions> = {}): GanttCore {
   return createGanttCore({
     tasks: TASKS,
+    weekStartsOn: 1,
     calendar: { weekends: [0, 6] },
     now: () => '2026-03-04',
     ...options,

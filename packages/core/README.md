@@ -217,8 +217,8 @@ an issue.
 1. `workingDays`: exceptions that are working whatever else is true (a worked Saturday);
 2. `holidays`: non-working days, optionally named (`{ date, name }`);
 3. `isWorkingDay(day)`: your function; it must be pure. `true`, `false`, or `undefined` to go on;
-4. `weekends`: weekdays that are off, `0` = Sunday … `6` = Saturday. Default `[0, 6]`, in every
-   locale. On the chart, `'locale'` takes the weekend of the `locale` option.
+4. `weekends`: weekdays that are off, `0` = Sunday … `6` = Saturday. On the chart the default is
+   the weekend of the `locale` option (`[0, 6]` in `en`).
 
 A working day is a whole 24 hours; working hours and shifts are not modelled. With
 `durationMode: 'working'` (per task or in `scheduling`) a duration counts working time only: five
@@ -227,28 +227,32 @@ working days from a Friday end on the next Thursday, and a time of day is kept a
 `true`, `resize` to `false`); a bar that still lands on a non-working day is reported as a conflict.
 
 The calendar is also a standalone function, [`createWorkCalendar`](#building-blocks). It has no
-locale, so give it the days: `createWorkCalendar({ weekends: getLocaleWeek('he-IL').weekends })`.
+locale, so its weekend is `[0, 6]` unless you give it the days:
+`createWorkCalendar({ weekends: getLocaleWeek('he-IL').weekends })`.
 
 ### Weeks and the locale
 
-By default weeks start on Monday and the weekend is Saturday and Sunday, whatever the `locale`.
-Ask for the locale's own with two options; they follow it when it changes:
+By default the first day of the week and the weekend are the ones of the `locale` option, which is
+`'en'` unless you set it: weeks start on Sunday, and Saturday and Sunday are off. Both follow
+`locale` when it changes. Give days to keep them, whatever the locale is:
 
 ```ts
 createGanttCore({
   tasks,
-  locale: 'ar-EG',
-  weekStartsOn: 'locale', // Saturday; or a day: 0 = Sunday … 6 = Saturday
-  calendar: { weekends: 'locale' }, // Friday and Saturday
+  weekStartsOn: 1, // Monday; 0 = Sunday … 6 = Saturday
+  calendar: { weekends: [0, 6] }, // Saturday and Sunday
 });
 ```
 
-| `locale` | `weekStartsOn: 'locale'` | `calendar.weekends: 'locale'` |
-| -------- | ------------------------ | ----------------------------- |
-| `en-US`  | Sunday                   | Saturday, Sunday              |
-| `uk`     | Monday                   | Saturday, Sunday              |
-| `he-IL`  | Sunday                   | Friday, Saturday              |
-| `ar-EG`  | Saturday                 | Friday, Saturday              |
+| `locale`       | First day of the week | Weekend          |
+| -------------- | --------------------- | ---------------- |
+| `en` (`en-US`) | Sunday                | Saturday, Sunday |
+| `en-GB`, `uk`  | Monday                | Saturday, Sunday |
+| `he-IL`        | Sunday                | Friday, Saturday |
+| `ar-EG`        | Saturday              | Friday, Saturday |
+
+`'locale'`, the default of both options, can also be written out. `createFloatingAdapter` and
+`createWorkCalendar` have no locale: Monday, and Saturday and Sunday.
 
 The region decides, given or likely (`en` reads as `en-US`; a tag with no region, such as `xx`,
 reads as `en`), and `getLocaleWeek(locale)` returns both as a `LocaleWeek`; the type of the
@@ -489,7 +493,7 @@ default is used.
 | `viewMode`     | `'hour'` \| `'quarter-day'` \| `'half-day'` \| `'day'` \| `'week'` \| `'month'` \| `'year'` or your own id | `'day'`          | The scale preset in use. An unknown id falls back to `'day'` (to the first mode when a custom `viewModes` list has no `'day'`) with an `unknown-view-mode` warning |
 | `viewModes`    | `ViewMode[]` or `{ [id]: Partial<ViewMode> }`                                                              | presets          | A complete list (replaces the presets), or overrides merged over them; a new id adds a mode                                                                        |
 | `locale`       | BCP 47 tag                                                                                                 | `'en'`           | Formats header labels. Not the runtime's locale, so a server and a browser agree                                                                                   |
-| `weekStartsOn` | `0` … `6` \| `'locale'`                                                                                    | `1` (Monday)     | The first day of the week; see [Weeks and the locale](#weeks-and-the-locale)                                                                                       |
+| `weekStartsOn` | `0` … `6` \| `'locale'`                                                                                    | `'locale'`       | The first day of the week; see [Weeks and the locale](#weeks-and-the-locale)                                                                                       |
 | `direction`    | `'ltr'` \| `'rtl'`                                                                                         | `'ltr'`          | Stored only: mirroring is planned                                                                                                                                  |
 | `now`          | `() => DateInput`                                                                                          | the system clock | The source of "today" (tests, a server clock)                                                                                                                      |
 
@@ -579,7 +583,7 @@ and linked, and `nudge` changes its edges. With `strict` the scale stops before 
 | Option                          | Type / values                                                       | Default                                         | Meaning                                                                                                                                       |
 | ------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `dates.endInclusive`            | `boolean`                                                           | `true`                                          | A date-only `end` is the last day, inclusive                                                                                                  |
-| `calendar.weekends`             | `number[]`                                                          | `[0, 6]`                                        | Weekdays that are off, `0` = Sunday                                                                                                           |
+| `calendar.weekends`             | `number[]` \| `'locale'`                                            | `'locale'`                                      | Weekdays that are off, `0` = Sunday                                                                                                           |
 | `calendar.holidays`             | `(DateInput \| { date, name? })[]`                                  | none                                            | Non-working days, optionally named                                                                                                            |
 | `calendar.workingDays`          | `DateInput[]`                                                       | none                                            | Days that work whatever the other rules say                                                                                                   |
 | `calendar.isWorkingDay`         | `(day: CalendarDay) => boolean \| undefined`                        | none                                            | A pure custom rule; `undefined` defers to `weekends`                                                                                          |

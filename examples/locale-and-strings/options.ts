@@ -22,10 +22,10 @@ export const locales = [
 ] as const;
 
 /**
- * The week of the chart. By default it starts on Monday and Saturday and Sunday are off, whatever
- * the locale; `'locale'` asks for the locale's own.
+ * The week of the chart. By default the first day of the week and the weekend are the ones of the
+ * `locale`; the other choice gives them as numbers, so they stay whatever the locale is.
  */
 export const weeks = [
-  ['monday', 'Monday, Sat–Sun off'],
   ['locale', 'From the locale'],
+  ['monday', 'Monday, Sat–Sun off'],
 ] as const;

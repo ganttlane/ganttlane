@@ -349,21 +349,21 @@ export type GanttEventHandlers<TData = unknown> = {
 export type GanttHandlers<TData = unknown> = GanttEventHandlers<TData> & CoreHookHandlers;
 
 /**
- * The first day of the week: `0` = Sunday … `6` = Saturday, or `'locale'` for the one of the
- * `locale` option ({@link getLocaleWeek}).
+ * The first day of the week: `0` = Sunday … `6` = Saturday, or `'locale'` (the default) for the
+ * one of the `locale` option ({@link getLocaleWeek}).
  */
 export type WeekStartOption = Weekday | 'locale';
 
 /**
- * The `calendar` option of the chart: {@link WorkCalendarOptions} whose `weekends` can also
- * follow the `locale` option. `createWorkCalendar` on its own has no locale: give it the days of
- * {@link getLocaleWeek}.
+ * The `calendar` option of the chart: {@link WorkCalendarOptions} whose `weekends` follow the
+ * `locale` option unless days are given. `createWorkCalendar` on its own has no locale: its
+ * weekend is `[0, 6]` unless you give it another, such as the days of {@link getLocaleWeek}.
  */
 export interface GanttCalendarOptions extends Omit<WorkCalendarOptions, 'weekends'> {
   /**
-   * Days of the week that are not working days, `0` = Sunday … `6` = Saturday, or `'locale'` for
-   * the weekend of the `locale` option. Default `[0, 6]` (Saturday and Sunday), whatever the
-   * locale; `[]` makes every day of the week a working day.
+   * Days of the week that are not working days, `0` = Sunday … `6` = Saturday, or `'locale'`
+   * (the default) for the weekend of the `locale` option: Saturday and Sunday in `en`, Friday and
+   * Saturday in `he-IL`. `[]` makes every day of the week a working day.
    */
   readonly weekends?: readonly number[] | 'locale' | undefined;
 }
@@ -400,14 +400,14 @@ export type GanttCoreOptions<TData = unknown> = GanttHandlers<TData> & {
    * options draw the same text on a server and in a browser. Core formats the header labels with
    * it, and `snapshot.header.locale` hands it to renderers for what they write themselves
    * (tooltip dates and numbers). An invalid tag is an option issue and falls back to `'en'`;
-   * `setOptions({ locale })` re-labels the header. The first day of the week and the weekend
-   * follow it only where asked: `weekStartsOn: 'locale'`, `calendar.weekends: 'locale'`.
+   * `setOptions({ locale })` re-labels the header, and moves the first day of the week and the
+   * weekend with it, unless `weekStartsOn` and `calendar.weekends` give days.
    */
   readonly locale?: string | undefined;
   /**
-   * The first day of the week, default `1` (Monday) in every locale. It moves the week columns,
-   * header cells and grid lines, the range aligned to them and snapping in whole weeks. No task
-   * date changes.
+   * The first day of the week, default `'locale'`: Sunday in `en`, Monday in `uk`, Saturday in
+   * `ar-EG`. It moves the week columns, header cells and grid lines, the range aligned to them and
+   * snapping in whole weeks. No task date changes.
    */
   readonly weekStartsOn?: WeekStartOption | undefined;
   /**
