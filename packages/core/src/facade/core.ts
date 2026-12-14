@@ -91,15 +91,19 @@ import {
 import {
   asDateTimeMs,
   createFloatingAdapter,
+  type DateAdapter,
   type DateInput,
   type DatePrecision,
   type DateTimeMs,
   DAY,
   DEFAULT_GRANULARITY,
+  DEFAULT_WEEK_STARTS_ON,
+  getLocaleWeek,
   type Granularity,
   parseDateInput,
   type ParsedDate,
   toDate,
+  type Weekday,
 } from '../time';
 import {
   type ColumnGrid,
@@ -188,6 +192,8 @@ interface Synced {
   readonly settings: ResolvedTimelineOptions;
   readonly direction: 'ltr' | 'rtl';
   readonly now: (() => DateInput) | undefined;
+  /** A new one is a new week start: week columns move. */
+  readonly adapter: DateAdapter;
 }
 
 /**
@@ -291,7 +297,8 @@ const BEHAVIORS: ReadonlySet<unknown> = /* @__PURE__ */ new Set(['smooth', 'inst
  * | `layout` | row metrics (`rowHeight`, `headerRowHeight`) or bars (`barHeight`, `barRadius`); no model |
  * | `timeline`, `direction` | range, scale and the infinite timeline's policy |
  * | `now` | as above, and the snapshot's `now` (the minute) |
- * | `locale` | header labels only |
+ * | `locale` | header labels; with `'locale'` week options, the week start (as below) and the weekend (as `calendar`) |
+ * | `weekStartsOn` | header cells and grid lines, range, scale and the infinite timeline's policy, week snapping; no model |
  * | `scroll` | scroll options / interaction context only |
  * | `editing` | the snapshot's `editing` part and the interaction context only |
  * | `selection` | nothing: it is read when a click comes |
@@ -369,11 +376,34 @@ export function createGanttCore<TData = unknown>(
   const split = splitValues(created.values);
   let current: Current<TData> = mergeOptions<Current<TData>>(Object.freeze({}), split.options);
 
-  const adapter = createFloatingAdapter();
+  const localeWeekOf = memoize(getLocaleWeek);
+  const adapterOf = memoize((weekStartsOn: Weekday): DateAdapter =>
+    createFloatingAdapter({ weekStartsOn }),
+  );
+  /** The calendar math of the options now in use: one adapter per first day of the week. */
+  const adapterNow = (): DateAdapter => {
+    const { weekStartsOn = DEFAULT_WEEK_STARTS_ON, locale = 'en' } = current;
+    return adapterOf(weekStartsOn === 'locale' ? localeWeekOf(locale).weekStartsOn : weekStartsOn);
+  };
+  /**
+   * The store's part of a patch with the locale's days in place of
+   * `calendar.weekends: 'locale'`: the store knows no locale, so a new one patches the calendar.
+   */
+  const storePatchOf = (changes: Readonly<Record<string, unknown>>): StoreOptions => {
+    const patch = storeOptionsOf(changes);
+    if (
+      current.calendar?.weekends !== 'locale' ||
+      !('calendar' in changes || 'locale' in changes)
+    ) {
+      return patch;
+    }
+    const { weekends } = localeWeekOf(current.locale ?? 'en');
+    return { ...patch, calendar: { ...patch.calendar, weekends } };
+  };
   const store = createStore<TData>({
     tasks: (created.values.tasks ?? []) as readonly Task<TData>[],
     links: created.values.links as readonly Link[] | undefined,
-    options: storeOptionsOf(split.options),
+    options: storePatchOf(split.options),
     viewMode: current.viewMode,
     expandedKeys: current.hierarchy?.expandedKeys,
   });
@@ -481,7 +511,7 @@ export function createGanttCore<TData = unknown>(
   );
   const levelOf = memoize(zoomLevel);
   const windowOf = memoize(visibleWindowOf);
-  const headerOf = memoize((scale: TimeScale, locale: string) =>
+  const headerOf = memoize((scale: TimeScale, locale: string, adapter: DateAdapter) =>
     Object.freeze({ scale, adapter, locale }),
   );
   const timelineSettingsOf = memoize(
@@ -491,9 +521,15 @@ export function createGanttCore<TData = unknown>(
   const scrollSettingsOf = memoize((input: GanttCoreOptions['scroll']): ResolvedScrollResult =>
     resolveScrollOptions(input),
   );
-  const columnsOf = memoize((viewMode: ViewMode): ColumnGrid => columnGrid(viewMode, adapter));
+  const columnsOf = memoize((viewMode: ViewMode, adapter: DateAdapter): ColumnGrid =>
+    columnGrid(viewMode, adapter),
+  );
   const policyOf = memoize(
-    (infinite: InfinitePolicy | undefined, columns: ColumnGrid): ExtensionPolicy | undefined =>
+    (
+      infinite: InfinitePolicy | undefined,
+      columns: ColumnGrid,
+      adapter: DateAdapter,
+    ): ExtensionPolicy | undefined =>
       infinite === undefined ? undefined : Object.freeze({ ...infinite, columns, adapter }),
   );
   const dataIssuesOf = memoize(
@@ -543,6 +579,7 @@ export function createGanttCore<TData = unknown>(
       editing: InteractionContext['editing'],
       scrolling: InteractionContext['autoScroll'],
       busy: boolean,
+      adapter: DateAdapter,
     ): InteractionContext =>
       Object.freeze({
         model,
@@ -603,7 +640,11 @@ export function createGanttCore<TData = unknown>(
   const scrollSettings = (): ResolvedScrollResult['options'] =>
     scrollSettingsOf(current.scroll).options;
   const policy = (state: StoreState<TData>): ExtensionPolicy | undefined =>
-    policyOf(timelineSettings(state).infinite, columnsOf(viewModeOf(state)));
+    policyOf(
+      timelineSettings(state).infinite,
+      columnsOf(viewModeOf(state), adapterNow()),
+      adapterNow(),
+    );
   const recordSource = (state: StoreState<TData>): RecordSource<TData> => ({
     model: state.derived.model,
     hierarchy: state.derived.hierarchy,
@@ -651,6 +692,7 @@ export function createGanttCore<TData = unknown>(
       editingOf(current.editing),
       scrollSettings().autoScroll,
       isBusy(state),
+      adapterNow(),
     );
   };
 
@@ -902,7 +944,7 @@ export function createGanttCore<TData = unknown>(
       zoom: zoom?.pxPerDay,
       scrollTop,
       viewportHeight,
-      header: headerOf(scale, current.locale ?? 'en'),
+      header: headerOf(scale, current.locale ?? 'en', adapterNow()),
       layoutOptions: layoutSettings(state).options,
       layout: layoutOf(state),
       window: windowOf(scrollLeft, scrollTop, viewportWidth, viewportHeight, rows, scale),
@@ -966,7 +1008,7 @@ export function createGanttCore<TData = unknown>(
    */
   const readNow = (): DateTimeMs => {
     const t = readClock();
-    nowMinute = adapter.startOf(t, 'minute');
+    nowMinute = adapterNow().startOf(t, 'minute');
     return t;
   };
   const readClock = (): DateTimeMs => {
@@ -1017,6 +1059,7 @@ export function createGanttCore<TData = unknown>(
     const direction = current.direction ?? 'ltr';
     const now = current.now;
     const modelOptions = state.settings.model;
+    const adapter = adapterNow();
     const last = synced;
     if (
       last?.model === model &&
@@ -1024,14 +1067,15 @@ export function createGanttCore<TData = unknown>(
       last.pxPerDay === pxPerDay &&
       last.settings === settings &&
       last.direction === direction &&
-      last.now === now
+      last.now === now &&
+      last.adapter === adapter
     ) {
       return false;
     }
-    synced = { model, modelOptions, viewMode, pxPerDay, settings, direction, now };
+    synced = { model, modelOptions, viewMode, pxPerDay, settings, direction, now, adapter };
     const planned = rebase;
     rebase = undefined;
-    const columns = columnsOf(viewMode);
+    const columns = columnsOf(viewMode, adapter);
     const resolved = resolveRange({
       spans: spansOf(model),
       now: readNow(),
@@ -1058,6 +1102,7 @@ export function createGanttCore<TData = unknown>(
       direction,
       now,
       modelOptions,
+      adapter,
     });
     const { infinite } = settings;
     let range = resolved;
@@ -1443,6 +1488,7 @@ export function createGanttCore<TData = unknown>(
     const targets = targetsOf(keys);
     const { options: changes, handlers } = splitValues(values);
     const before = current;
+    const adapterBefore = adapterNow();
     current = mergeOptions(current, changes);
     if (targets.has('interaction') && current.interaction !== before.interaction) {
       cancelGesture();
@@ -1454,7 +1500,7 @@ export function createGanttCore<TData = unknown>(
       const command: { -readonly [K in keyof SetDataCommand<TData>]: SetDataCommand<TData>[K] } = {
         type: 'setData',
       };
-      const storePatch = storeOptionsOf(changes);
+      const storePatch = storePatchOf(changes);
       if (Object.keys(storePatch).length > 0) command.options = storePatch;
       if ('tasks' in values) command.tasks = values.tasks as readonly Task<TData>[];
       if ('links' in values) command.links = values.links as readonly Link[] | undefined;
@@ -1475,7 +1521,14 @@ export function createGanttCore<TData = unknown>(
     // The machine reads `editing` and `scroll.autoScroll` from its context on every event: tell
     // a gesture in progress now, so a forbidden edit or a stopped autoscroll takes effect at once
     // rather than with the next pointer event.
-    if (current.editing !== before.editing || current.scroll !== before.scroll) retime();
+    // A new week start moves week snapping the same way.
+    if (
+      current.editing !== before.editing ||
+      current.scroll !== before.scroll ||
+      adapterNow() !== adapterBefore
+    ) {
+      retime();
+    }
   };
 
   // ---- updateTask ----
@@ -2106,7 +2159,7 @@ function syncReason(
   last: Synced,
   scaled: boolean,
   planned: PendingRebase | undefined,
-  next: Pick<Synced, 'viewMode' | 'settings' | 'direction' | 'now' | 'modelOptions'>,
+  next: Pick<Synced, 'viewMode' | 'settings' | 'direction' | 'now' | 'modelOptions' | 'adapter'>,
 ): SyncReason {
   if (scaled && planned !== undefined) return planned.reason;
   if (last.viewMode !== next.viewMode) return 'view-mode';
@@ -2115,6 +2168,7 @@ function syncReason(
     last.settings !== next.settings ||
     last.direction !== next.direction ||
     last.now !== next.now ||
+    last.adapter !== next.adapter ||
     last.modelOptions !== next.modelOptions;
   return options ? 'options' : 'data';
 }

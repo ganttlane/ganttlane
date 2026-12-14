@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { asDateTimeMs, createFloatingAdapter, type DateAdapter, type DateTimeMs } from '../time';
 import {
+  formatIsoWeek,
   type HeaderCellRange,
   type HeaderFormatter,
   type HeaderRowSpec,
@@ -756,5 +757,51 @@ describe('scale/view-modes', () => {
       const { modes } = resolveViewModes({ day: { padding: ['1d', { days: 2 }] } });
       for (const object of objectsIn(modes)) expect(Object.isFrozen(object)).toBe(true);
     });
+  });
+});
+
+describe('formatIsoWeek', () => {
+  const adapter = createFloatingAdapter();
+  const label = (start: string, end: string, locale = 'en'): string =>
+    formatIsoWeek({ start: at(start), end: at(end) }, locale, adapter);
+
+  it.each([
+    // Monday weeks: the cell is the ISO week.
+    ['2026-12-21', '2026-12-28', '52'],
+    ['2026-12-28', '2027-01-04', '53'],
+    ['2027-01-04', '2027-01-11', '1'],
+    ['2024-12-30', '2025-01-06', '1'],
+    // Sunday weeks: the ISO week of the Monday inside.
+    ['2026-12-27', '2027-01-03', '53'],
+    ['2027-01-03', '2027-01-10', '1'],
+    // Saturday weeks: the ISO week holding five of the days.
+    ['2026-12-26', '2027-01-02', '53'],
+    ['2027-01-02', '2027-01-09', '1'],
+  ])('FR-SCALE-8: the week cell %s … %s is week %s', (start, end, week) => {
+    expect(label(start, end)).toBe(week);
+  });
+
+  it('FR-SCALE-8: a day or an hour shows the week it lies in', () => {
+    expect(label('2027-01-03', '2027-01-04')).toBe('53');
+    expect(label('2027-01-04', '2027-01-05')).toBe('1');
+    expect(label('2027-01-03T23:00', '2027-01-04T00:00')).toBe('53');
+    expect(label('2027-01-04T00:00', '2027-01-04T01:00')).toBe('1');
+  });
+
+  it('FR-SCALE-8: a longer cell shows its first and last week', () => {
+    expect(label('2026-12-28', '2027-01-11')).toBe('53–1');
+    expect(label('2026-03-01', '2026-04-01')).toBe('10–13');
+  });
+
+  it('FR-SCALE-8: the digits are the locale’s', () => {
+    expect(label('2026-03-02', '2026-03-09', 'ar-EG')).toBe((10).toLocaleString('ar-EG'));
+  });
+
+  it('FR-SCALE-8: it is a header format that view modes accept', () => {
+    const { modes, issues } = resolveViewModes({
+      week: { headers: [{ unit: 'week', format: formatIsoWeek }] },
+    });
+    expect(issues).toEqual([]);
+    expect(modes.find((mode) => mode.id === 'week')?.headers[0]?.format).toBe(formatIsoWeek);
   });
 });

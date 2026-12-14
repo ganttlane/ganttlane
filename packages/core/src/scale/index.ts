@@ -48,6 +48,6 @@ export type {
   ViewModesInput,
   ViewModeUnit,
 } from './view-modes';
-export { resolveViewModes, VIEW_MODE_PRESETS } from './view-modes';
+export { formatIsoWeek, resolveViewModes, VIEW_MODE_PRESETS } from './view-modes';
 export type { ZoomRules } from './zoom-levels';
 export { MIN_BAR_WIDTH, zoomLevel } from './zoom-levels';

@@ -243,6 +243,7 @@ describe('createGantt: what each part is given (FR-API-1)', () => {
       now: () => '2026-03-04',
       direction: 'ltr' as const,
       locale: 'en',
+      weekStartsOn: 'locale' as const,
       scroll: {},
       editing: true,
       selection: {},

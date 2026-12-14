@@ -143,7 +143,8 @@ export type OptionKey = Exclude<keyof GanttCoreOptions, `on${string}`>;
  * | `layout` | — | rows and / or bars | — | context (hit test) | — |
  * | `timeline`, `direction` | — | bars when the scale changed | range, scale, policy | — | — |
  * | `now` | — | — | range, scale, policy | — | `now` (the minute) |
- * | `locale` | — | — | header labels | — | — |
+ * | `locale` | as for `calendar`, with `calendar.weekends: 'locale'` | bars | header labels; range, scale, policy with `weekStartsOn: 'locale'` | context | — |
+ * | `weekStartsOn` | — | bars when the scale changed | header cells, range, scale, policy | context (week snap) | — |
  * | `scroll` | — | — | requests | context (`autoScroll`) | — |
  * | `editing` | — | — | — | context | `editing` |
  * | `selection` | — | — | — | — (read when a click comes) | — |
@@ -169,7 +170,9 @@ export const OPTION_INVALIDATION: Readonly<Record<OptionKey, readonly OptionTarg
     timeline: ['timeline'],
     now: ['timeline', 'now'],
     direction: ['timeline'],
-    locale: ['header'],
+    // The week start and the weekend can follow the locale (`'locale'`).
+    locale: ['store', 'timeline', 'header'],
+    weekStartsOn: ['timeline', 'header'],
     scroll: ['scroll'],
     editing: ['editing'],
     selection: [],
@@ -317,6 +320,10 @@ function checkOption(key: string, value: unknown, issues: OptionIssue[]): unknow
       return value === undefined || isLocale(value)
         ? value
         : fail(DEV ? 'is not a BCP 47 locale' : '');
+    case 'weekStartsOn':
+      return value === undefined || value === 'locale' || isWeekday(value)
+        ? value
+        : fail(DEV ? "is not 0 (Sunday) … 6 (Saturday) or 'locale'" : '');
     case 'direction':
       return value === undefined || value === 'ltr' || value === 'rtl'
         ? value
@@ -343,6 +350,10 @@ function checkOption(key: string, value: unknown, issues: OptionIssue[]): unknow
       }
       return isRecord(value) ? checkFields(key, value, issues) : checkGroup(key, value, issues);
   }
+}
+
+function isWeekday(value: unknown): boolean {
+  return Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 6;
 }
 
 function checkGroup(key: string, value: unknown, issues: OptionIssue[]): unknown {

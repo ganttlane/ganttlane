@@ -12,6 +12,7 @@ export { createGanttCore } from './core';
 export type { OptionIssue, OptionIssueCode } from './options';
 export type {
   DateRange,
+  GanttCalendarOptions,
   GanttCore,
   GanttCoreOptions,
   GanttCoreOptionsPatch,
@@ -49,6 +50,7 @@ export type {
   UpdateTaskOptions,
   UpdateTaskResult,
   ViewportSize,
+  WeekStartOption,
   ZoomOptions,
   ZoomToFitOptions,
   ZoomToFitTarget,

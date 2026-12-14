@@ -10,6 +10,7 @@ import {
   createFloatingAdapter,
   type DateAdapter,
   type DateTimeMs,
+  DAY,
   type DurationInput,
   parseDuration,
   type TimeUnit,
@@ -183,6 +184,42 @@ function formatHour(range: HeaderCellRange, locale: string, adapter: DateAdapter
   const label = adapter.format(range.start, HOUR_24, locale);
   const digits = label.replace(NOT_DIGITS, '');
   return digits === '' ? label : digits;
+}
+
+/**
+ * Header label of the ISO 8601 week number, for a row of a custom view mode: `"12"` in the
+ * locale's digits. Add your own word around it: ``(...args) => `W${formatIsoWeek(...args)}` ``.
+ *
+ * ISO weeks run Monday to Sunday, whatever day the chart's week starts on. A week cell that
+ * starts on another day shows the ISO week that holds most of its days, so a Sunday–Saturday cell
+ * reads as the week of its Monday. A cell that spans several ISO weeks (`step: 2`, a month)
+ * shows the first and the last of those it holds most of: `"12–13"`.
+ *
+ * @example
+ * ```ts
+ * resolveViewModes({
+ *   week: {
+ *     headers: [
+ *       { unit: 'month', format: { month: 'long', year: 'numeric' } },
+ *       { unit: 'week', format: formatIsoWeek },
+ *     ],
+ *   },
+ * });
+ * ```
+ */
+export function formatIsoWeek(
+  { start, end }: HeaderCellRange,
+  locale: string,
+  adapter: DateAdapter,
+): string {
+  // Half a short cell (a day, an hour) or 3 days: the margin that leaves out an ISO week of
+  // which the cell holds only a few days at either edge.
+  const margin = Math.min(3 * DAY, Math.floor((end - start) / 2));
+  const text = (t: number): string =>
+    adapter.isoWeek(asDateTimeMs(t)).week.toLocaleString([locale, 'en']);
+  const first = text(start + margin);
+  const final = text(Math.max(start + margin, end - 1 - margin));
+  return first === final ? first : `${first}–${final}`;
 }
 
 /** Decade cell label: `"2020–2029"`. */
