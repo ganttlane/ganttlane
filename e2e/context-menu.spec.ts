@@ -221,6 +221,38 @@ test('FR-TIP-7: a menu that is a node of the application’s own takes a real cl
   expect(errors).toEqual([]);
 });
 
+test('FR-THEME-7: in a theme of filled buttons the menu rows can be quiet, and a disabled one keeps its colours', async ({
+  page,
+}) => {
+  const errors = await open(page, RENDERERS[0], { menu: '1' });
+  // A theme whose buttons are filled, with menu items set apart from them.
+  await page.addStyleTag({
+    content: `.gantt {
+      --gantt-control-background-color: rgb(194, 254, 11);
+      --gantt-control-text-color: rgb(1, 2, 3);
+      --gantt-control-hover-background-color: rgb(143, 104, 245);
+      --gantt-menu-item-background-color: transparent;
+      --gantt-menu-item-text-color: rgb(10, 20, 30);
+      --gantt-menu-item-hover-text-color: rgb(40, 50, 60);
+    }`,
+  });
+  await rightClick(page, track(page, 't1'));
+  const paint = (name: string): Promise<string[]> =>
+    item(page, name).evaluate((button) => {
+      const style = getComputedStyle(button);
+      return [style.color, style.backgroundColor];
+    });
+  const quiet = ['rgb(10, 20, 30)', 'rgba(0, 0, 0, 0)'];
+  expect(await paint('Open details')).toEqual(quiet);
+  expect(await paint('Move later')).toEqual(quiet);
+
+  await item(page, 'Move later').hover({ force: true });
+  expect(await paint('Move later')).toEqual(quiet);
+  await item(page, 'Open details').hover();
+  expect(await paint('Open details')).toEqual(['rgb(40, 50, 60)', 'rgb(143, 104, 245)']);
+  expect(errors).toEqual([]);
+});
+
 test.describe('context menu by real touch', () => {
   test.skip(
     ({ browserName }) => browserName !== 'chromium',

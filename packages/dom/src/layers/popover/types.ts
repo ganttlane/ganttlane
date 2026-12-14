@@ -228,7 +228,11 @@ export interface ContextMenuContext<TData = unknown> {
    * disable or leave out the items that change the task.
    */
   readonly permissions: TaskPermissions;
-  /** The selected tasks. Opening the menu does not change them. */
+  /**
+   * The selected tasks as the menu has them. Opening it selects its task, so that one is among
+   * them, and a selection that held it already is kept. Where a controlled `selectedKeys` does not
+   * take the new selection, a menu made again lists what is selected in fact.
+   */
   readonly selection: readonly TaskId[];
   /** The chart's locale (BCP 47, the core's `locale` option), for `Intl`. */
   readonly locale: string;

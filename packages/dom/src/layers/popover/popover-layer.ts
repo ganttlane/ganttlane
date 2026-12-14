@@ -959,12 +959,6 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
     },
     { ...own, capture: true },
   );
-  /**
-   * A scroll. The chart's own (the scroller, or the pin of an automatic height, which the
-   * renderer scrolls along with it) moves the bars under a task tooltip, which follows them; any
-   * other scroll, the page's included, moves the chart or the boxes the popover was placed from,
-   * so the popover that is open closes. Waiting hovers are not touched: they measure when they open.
-   */
   /** Whether a scroll of `node` moves the chart: it is a part of it, or holds it. */
   const movesChart = (node: Node): boolean => {
     if (chartRoot.contains(node)) return true;
@@ -973,6 +967,12 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
     while (up && up !== node) up = up.parentNode ?? (up as Partial<ShadowRoot>).host ?? null;
     return up === node;
   };
+  /**
+   * A scroll. The chart's own (the scroller, or the pin of an automatic height, which the
+   * renderer scrolls along with it) moves the bars under a task tooltip, which follows them; any
+   * other scroll, the page's included, moves the chart or the boxes the popover was placed from,
+   * so the popover that is open closes. Waiting hovers are not touched: they measure when they open.
+   */
   const onScroll = (event: Event): void => {
     scrollerLeft = undefined;
     // The page scrolling has a document for a target, which has no class list.

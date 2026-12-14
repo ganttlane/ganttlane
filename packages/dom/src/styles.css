@@ -945,7 +945,7 @@
     cursor: pointer;
   }
 
-  .gantt__popover-action:is(:hover, :focus-visible) {
+  .gantt__popover-action:where(:not([aria-disabled='true'])):is(:hover, :focus-visible) {
     color: var(
       --gantt-control-hover-text-color,
       var(--gantt-control-text-color, var(--gantt-link-selected-color))
@@ -1454,16 +1454,9 @@
    * draws for `disabled`, `destructive` and `group`. The tokens take their values from the
    * popover's and the chart's, so a theme of those is a theme of the menu.
    */
-  .gantt,
-  .gantt-scope {
-    --gantt-menu-min-width: 168px;
-    --gantt-menu-padding: 4px;
-    --gantt-menu-disabled-opacity: 0.45;
-  }
-
   .gantt__popover[data-kind='context'] {
-    min-width: var(--gantt-menu-min-width);
-    padding: var(--gantt-menu-padding);
+    min-width: var(--gantt-menu-min-width, 168px);
+    padding: var(--gantt-menu-padding, 4px);
   }
 
   /* Not `>`: content drawn by a binding sits one element further down, in its host. */
@@ -1484,15 +1477,22 @@
   }
 
   :where(.gantt__popover[data-kind='context']) * + .gantt__popover-actions {
-    margin-block-start: var(--gantt-menu-padding);
-    padding-block-start: var(--gantt-menu-padding);
+    margin-block-start: var(--gantt-menu-padding, 4px);
+    padding-block-start: var(--gantt-menu-padding, 4px);
     border-block-start: var(--gantt-border-width) solid
       var(--gantt-menu-separator-color, var(--gantt-popover-border-color));
   }
 
   :where(.gantt__popover[data-kind='context']) .gantt__popover-action {
     padding: var(--gantt-menu-item-padding, var(--gantt-control-padding, 5px 10px));
-    color: var(--gantt-control-text-color, var(--gantt-popover-foreground-color));
+    color: var(
+      --gantt-menu-item-text-color,
+      var(--gantt-control-text-color, var(--gantt-popover-foreground-color))
+    );
+    background: var(
+      --gantt-menu-item-background-color,
+      var(--gantt-control-background-color, transparent)
+    );
     border: 0;
     border-radius: var(
       --gantt-menu-item-radius,
@@ -1500,10 +1500,17 @@
     );
   }
 
-  :where(.gantt__popover[data-kind='context']) .gantt__popover-action:is(:hover, :focus-visible) {
+  :where(.gantt__popover[data-kind='context'])
+    .gantt__popover-action:where(:not([aria-disabled='true'])):is(:hover, :focus-visible) {
     color: var(
-      --gantt-control-hover-text-color,
-      var(--gantt-control-text-color, var(--gantt-popover-foreground-color))
+      --gantt-menu-item-hover-text-color,
+      var(
+        --gantt-control-hover-text-color,
+        var(
+          --gantt-menu-item-text-color,
+          var(--gantt-control-text-color, var(--gantt-popover-foreground-color))
+        )
+      )
     );
     background: var(
       --gantt-menu-item-hover-background-color,
@@ -1519,18 +1526,13 @@
   }
 
   .gantt__popover-action[aria-disabled='true'] {
-    color: var(--gantt-popover-foreground-color);
-    opacity: var(--gantt-menu-disabled-opacity);
+    opacity: var(--gantt-control-disabled-opacity, 0.45);
     cursor: default;
-  }
-
-  .gantt__popover-action[aria-disabled='true']:hover {
-    background: transparent;
   }
 
   .gantt__popover-separator {
     align-self: stretch;
-    margin-block: var(--gantt-menu-padding);
+    margin-block: var(--gantt-menu-padding, 4px);
     border-block-start: var(--gantt-border-width) solid
       var(--gantt-menu-separator-color, var(--gantt-popover-border-color));
   }
@@ -1553,11 +1555,6 @@
    * `--gantt-back-button-x` (the edge of the view on the side of the tasks) and `-y` (the middle
    * of the rows in view).
    */
-  .gantt,
-  .gantt-scope {
-    --gantt-back-button-inset: 10px;
-  }
-
   .gantt__back {
     position: absolute;
     top: var(--gantt-back-button-y, 50%);
@@ -1588,7 +1585,7 @@
     border-radius: var(--gantt-back-button-radius, var(--gantt-control-radius, 999px));
     box-shadow: var(--gantt-back-button-shadow, 0 2px 8px var(--gantt-popover-shadow-color));
     cursor: pointer;
-    transform: translate(var(--gantt-back-button-inset), -50%);
+    transform: translate(var(--gantt-back-button-inset, 10px), -50%);
   }
 
   .gantt__back[hidden] {
@@ -1597,10 +1594,17 @@
 
   .gantt__back[data-side='end'] {
     flex-direction: row-reverse;
-    transform: translate(calc(-100% - var(--gantt-back-button-inset)), -50%);
+    transform: translate(calc(-100% - var(--gantt-back-button-inset, 10px)), -50%);
   }
 
   .gantt__back:hover {
+    color: var(
+      --gantt-control-hover-text-color,
+      var(
+        --gantt-back-button-text-color,
+        var(--gantt-control-text-color, var(--gantt-popover-foreground-color))
+      )
+    );
     background: var(--gantt-control-hover-background-color, var(--gantt-header-background-color));
   }
 

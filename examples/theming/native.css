@@ -27,6 +27,7 @@
   --nv-link: #86868c;
   --nv-today: #d70a1f;
   --nv-press: #ececef;
+  --nv-menu-alarm: #b00818;
 
   --gantt-font-family: system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
   --gantt-font-size: 13px;
@@ -101,6 +102,10 @@
   --gantt-control-border-color: transparent;
   --gantt-control-text-color: var(--nv-ink);
   --gantt-control-hover-background-color: color-mix(in srgb, var(--nv-accent) 18%, var(--nv-bg));
+  /* In a menu the items are quiet rows: the fill is for buttons that stand alone. */
+  --gantt-menu-padding: 5px;
+  --gantt-menu-item-background-color: transparent;
+  --gantt-menu-destructive-text-color: var(--nv-menu-alarm);
 
   --gantt-task-list-background-color: var(--nv-side);
   --gantt-task-list-header-font-weight: 500;
@@ -132,6 +137,7 @@
   --nv-link: #8a8a92;
   --nv-today: #ff6259;
   --nv-press: #34343a;
+  --nv-menu-alarm: #ff8a82;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -155,5 +161,6 @@
     --nv-link: #8a8a92;
     --nv-today: #ff6259;
     --nv-press: #34343a;
+    --nv-menu-alarm: #ff8a82;
   }
 }

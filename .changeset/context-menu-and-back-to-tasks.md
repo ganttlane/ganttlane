@@ -15,6 +15,9 @@ A context menu of a bar, and a button back to the tasks.
   button now floats over the chart and scrolls back to the nearest of them.
   `display: { backToTasks: false }` draws none. Its text is `strings.backToTasks`, so a chart with
   translated strings wants the new key.
+- **Styling.** The items and the button follow the `--gantt-control-*` tokens of the other
+  buttons; `--gantt-menu-*` and `--gantt-back-button-*` set them apart. A `disabled` action of any
+  popover takes no hover look, and is faded by `--gantt-control-disabled-opacity`.
 - **`onScroll`** reports `range: { start, end }`, the dates in view.
 - A hovered highlighted day no longer replaces a popover that stays open (a menu, a click tooltip).
 - A link menu drawn as a `Node` or `{ html }` takes clicks, and a menu that closes on its own (its

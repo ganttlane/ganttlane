@@ -62,6 +62,8 @@ selection, locale, api }`. `permissions` says what the chart would let the user 
   change, and keeps the focused item. It closes on Escape, a press outside, a scroll of the chart, a
   selection that leaves the task out, and when the task is gone.
 - **Groups.** Actions with different `group` values are divided by a separator.
+- **Style it** with the `--gantt-menu-*` custom properties. Unset, the items follow the
+  `--gantt-control-*` tokens of the chart's other buttons.
 - **React.** The menu is your own markup, drawn through a portal. Give each item
   `role="menuitem"`, so that the arrow keys find it, and call `api.hide()` after a choice. The
   example reuses the chart's classes (`gantt__popover-actions`, `gantt__popover-action`,
