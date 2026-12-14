@@ -158,10 +158,13 @@ so `.roadmap .gantt` is the selector for that component too. If your own styles 
 layers, declare the order once, `@layer gantt, app;`, so that yours come later.
 
 <Aside type="caution" title="Set tokens on .gantt, not on the container">
-  The stylesheet declares every `--gantt-*` property on `.gantt` itself, so a token set on the
+  The stylesheet declares the tokens listed below on `.gantt` itself, so one of them set on the
   container, as in `.roadmap { --gantt-bar-color: red }`, is never inherited by the chart: the
   chart's own declaration is closer and wins. Put the token in a rule for `.gantt` (every chart) or
-  for a descendant of your class (`.roadmap .gantt`, one chart).
+  for a descendant of your class (`.roadmap .gantt`, one chart). The
+  [optional tokens](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#optional-tokens),
+  which change the shape, type and line of each part, are declared nowhere and also work from the
+  container.
 </Aside>
 
 <Aside type="caution" title="An override on .gantt applies to every theme">
@@ -316,9 +319,11 @@ system prefers dark.
 
 #### What is not a token
 
-- **Geometry.** The row height, bar height, bar radius, header row heights and every coordinate come
-  from the chart's options (see [Density and sizes](#density-and-sizes)). CSS only decides how they
-  look. The size of the round link handles is `interaction.handles.link`, not a token.
+- **Geometry.** The row height, bar height, header row heights and every coordinate come from the
+  chart's options (see [Density and sizes](#density-and-sizes)). CSS only decides how they look. The
+  radius of a bar is an option too, `layout.barRadius`, which the optional token
+  `--gantt-bar-radius` replaces. The size of the round link handles is `interaction.handles.link`,
+  not a token.
 - **Stacking.** The sticky header has `z-index: 2` and the layer of tooltips and menus `z-index: 3`,
   both fixed. If something on your page overlaps the chart, or the chart overlaps it, give the
   wrapper of the chart `isolation: isolate`, which keeps those two values inside it.
