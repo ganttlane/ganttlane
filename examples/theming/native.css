@@ -1,7 +1,7 @@
 /*
  * Native: the chart as part of a desktop application. The header is the page itself, bars are
  * tinted blocks with an outline as calendar events are, the list is a sidebar, and colour is kept
- * for the accent and for today.
+ * for what is done, for the accent and for today.
  *
  * To use it, copy this file, put `class="theme-native"` on an element around the chart and the
  * task list, and pass the sizes: layout { rowHeight: 34, barHeight: 22, headerRowHeight: [30, 26] }.

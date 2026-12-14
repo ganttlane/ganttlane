@@ -11,6 +11,8 @@ Every visible part of the default look can be changed with a token. The default 
   `@ganttlane/dom`, section "Optional tokens". The stylesheet declares none of them: each is read with
   its default where it is used, so it can be set on the chart or on any element above it, and no
   existing token changes its name or its value.
+- **A centred header label stays in view.** With `--gantt-header-cell-justify: center` the name of a
+  long month holds on to both edges of the chart, not only to the leading one.
 - **`data-group` on the bar of a task with children**, so a stylesheet can give groups their own
   look (`--gantt-group-bar-color` does it without one).
 - **The radius of a bar can be set in CSS** with `--gantt-bar-radius`. It replaces the
