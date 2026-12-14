@@ -114,11 +114,10 @@ describe('FR-DATA-10: @ganttlane/core/migrate', () => {
       ...(options as Partial<GanttCoreOptions>),
     });
 
-    // `display`, `toolbar`, `tooltip` and `layout.height` are the renderer's: the development
+    // `display`, `tooltip` and `layout.height` are the renderer's: the development
     // build of the core says it does not know them, and nothing else.
     expect(gantt.getIssues().options.map(({ code, path }) => [code, path])).toEqual([
       ['unknown-option', 'display'],
-      ['unknown-option', 'toolbar'],
       ['unknown-option', 'tooltip'],
     ]);
     expect(gantt.getSnapshot().layout.rows.rowHeight).toBe(40);

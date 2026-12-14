@@ -30,19 +30,6 @@ import { DEFAULT_STRINGS, type GanttStringsInput } from './strings';
 /** The display options `createGantt` takes under `display`: the plain values of {@link DisplayOptions}. */
 export type GanttDisplayOptions<TData = unknown> = Pick<DisplayOptions<TData>, PlainDisplayKey>;
 
-/**
- * The toolbar. Not available yet: nothing draws it, and turning it
- * on is reported as an `unsupported-option` issue.
- */
-export interface ToolbarOptions {
-  /** A button that scrolls to today. */
-  readonly todayButton?: boolean | undefined;
-  /** A selector of the view mode. */
-  readonly viewModeSelect?: boolean | undefined;
-  /** Zoom buttons. */
-  readonly zoom?: boolean | undefined;
-}
-
 /** What the keyboard does in the chart. Merged field by field, like `display`. */
 export interface KeyboardOptions {
   /**
@@ -139,8 +126,6 @@ export interface GanttVisualOptions<TData = unknown> {
   readonly linkMenu?: LinkMenuOptions<TData> | undefined;
   /** The tooltip of highlighted and holiday days. Taken whole, like `tooltip`. */
   readonly highlightTooltip?: HighlightTooltipOptions | undefined;
-  /** The toolbar. Not available yet: off by default, and `unsupported-option` when on. */
-  readonly toolbar?: false | ToolbarOptions | undefined;
   /** What the keyboard does in the chart. */
   readonly keyboard?: KeyboardOptions | undefined;
   /**
@@ -197,7 +182,6 @@ const OWN: ReadonlySet<string> = new Set([
   'tooltip',
   'linkMenu',
   'highlightTooltip',
-  'toolbar',
   'keyboard',
   'renderer',
   'onIssues',
@@ -497,7 +481,6 @@ const CHECKED = [
   'tooltip',
   'linkMenu',
   'highlightTooltip',
-  'toolbar',
   'keyboard',
   'direction',
   'onIssues',
@@ -517,9 +500,9 @@ export const ISSUE_KEYS: readonly string[] = CHECKED.map((key) =>
  * fine. A key `source` does not have is not in the result, so a patch replaces the issues of the
  * keys it gives and leaves the others. The core checks its own options.
  *
- * Also reported as `unsupported-option` (reserved for a later release): an enabled `toolbar`,
- * `direction: 'rtl'` (accepted, and drawn as `'ltr'`) and `tooltip.trigger: 'focus'` (opens
- * nothing yet, like `'none'`).
+ * Also reported as `unsupported-option` (reserved for a later release): `direction: 'rtl'`
+ * (accepted, and drawn as `'ltr'`) and `tooltip.trigger: 'focus'` (opens nothing yet, like
+ * `'none'`).
  *
  * @param source - Options or a patch of them.
  * @returns The issues by key.
@@ -541,8 +524,6 @@ export function checkVisual(source: Fields): ReadonlyMap<string, readonly Option
       }
     } else if (key === 'onIssues') {
       test(key, value, func, issues);
-    } else if (key === 'toolbar') {
-      if (value !== undefined && value !== false) issues.push(unsupported(key, value));
     } else if (key === 'direction') {
       if (value === 'rtl') issues.push(unsupported(key, value));
     } else {

@@ -316,7 +316,6 @@ export type {
   TimeRange,
   TimeScale,
   TimeUnit,
-  ToolbarOptions,
   TooltipAction,
   TooltipApi,
   TooltipContent,

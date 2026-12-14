@@ -3,6 +3,7 @@ import { createDisposables, listen } from '../dom-utils';
 import { createHtml, setAttrs } from '../shared';
 import {
   pressToolbarItem,
+  toolbarGroups,
   type ToolbarHost,
   type ToolbarItem,
   toolbarItems,
@@ -110,7 +111,14 @@ export function createToolbar<TData = unknown>(
       listedFor = '';
       controls.clear();
       for (const item of items) controls.set(item, control(item));
-      root.replaceChildren(...controls.values());
+      root.replaceChildren(
+        ...toolbarGroups(items).map((group) => {
+          const boxed = group.flatMap((item) => controls.get(item) ?? []);
+          return boxed.length === 1
+            ? (boxed[0] as Element)
+            : createHtml(document, 'div', { class: 'gantt-toolbar__group' }, ...boxed);
+        }),
+      );
     }
     if (active === undefined || !controls.has(active)) active = items[0];
     setAttrs(root, { 'aria-label': strings.toolbarLabel, 'data-theme': current.theme ?? theme });

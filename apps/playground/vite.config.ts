@@ -146,6 +146,7 @@ export default defineConfig({
         taskList: page('./task-list/index.html'),
         reactTaskList: page('./react-task-list/index.html'),
         toolbar: page('./toolbar/index.html'),
+        reactToolbar: page('./react-toolbar/index.html'),
       },
     },
   },

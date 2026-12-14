@@ -7,6 +7,12 @@
  */
 
 export type { ToolbarHost, ToolbarItem, ToolbarSharedOptions, ToolbarViewMode } from './model';
-export { pressToolbarItem, toolbarItems, toolbarMove, toolbarViewModes } from './model';
+export {
+  pressToolbarItem,
+  toolbarGroups,
+  toolbarItems,
+  toolbarMove,
+  toolbarViewModes,
+} from './model';
 export type { Toolbar, ToolbarOptions } from './toolbar';
 export { createToolbar } from './toolbar';

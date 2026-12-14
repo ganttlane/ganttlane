@@ -124,7 +124,6 @@ export interface Gantt<TData = unknown> {
    * | `theme` | the renderer: `setTheme`, the `data-theme` attribute only |
    * | `strings` | the renderer: `setStrings` |
    * | `display`, `highlights`, `tooltip`, `linkMenu`, `highlightTooltip` | the renderer: `setDisplay` |
-   * | `toolbar` | checked only (not available yet) |
    * | `renderer` | ignored: it is for creation |
    *
    * An option object is merged field by field, one level deep, with the one set before: the
@@ -384,7 +383,7 @@ export interface GanttChart<TData = unknown> {
  * `strings.removeLink`, `onIssues`, …) and the option's default is used instead (a highlight
  * with a field of the wrong kind keeps the rest; one that is no object, has no id or repeats an
  * earlier id is left out). A value planned for a later release is an `unsupported-option`:
- * `toolbar` when enabled, `direction: 'rtl'` (drawn left to right) and `tooltip.trigger: 'focus'`
+ * `direction: 'rtl'` (drawn left to right) and `tooltip.trigger: 'focus'`
  * (opens nothing yet). Both kinds are one list: `getIssues().options`,
  * the result of `setOptions` and the `issues` event (`source: 'options'`), which fires when that
  * list changes, also at creation. The renderer's issues follow the core's in the list. The

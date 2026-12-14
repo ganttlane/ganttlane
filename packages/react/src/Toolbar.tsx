@@ -1,5 +1,6 @@
 import {
   pressToolbarItem,
+  toolbarGroups,
   type ToolbarItem,
   toolbarItems,
   toolbarMove,
@@ -93,6 +94,54 @@ export function Toolbar<TData = unknown>(props: ToolbarProps<TData>): ReactEleme
     list[to]?.focus();
   };
 
+  const control = (item: ToolbarItem): ReactElement => {
+    const common = {
+      'data-item': item,
+      tabIndex: item === active ? 0 : -1,
+      onFocus: () => {
+        setFocused(item);
+      },
+    };
+    if (item === 'viewMode') {
+      return (
+        <select
+          {...common}
+          key={item}
+          className="gantt-toolbar__select"
+          aria-label={strings.viewMode}
+          value={viewMode.id}
+          onChange={(event) => {
+            gantt.setViewMode(event.target.value);
+          }}
+        >
+          {toolbarViewModes(modes, viewMode, props.viewModes, strings).map((mode) => (
+            <option key={mode.id} value={mode.id}>
+              {mode.label}
+            </option>
+          ))}
+        </select>
+      );
+    }
+    const zoom = item === 'zoomIn' || item === 'zoomOut';
+    const can = item === 'zoomIn' ? canZoomIn : canZoomOut;
+    return (
+      <button
+        {...common}
+        key={item}
+        type="button"
+        className="gantt-toolbar__button"
+        aria-label={zoom ? strings[item] : undefined}
+        title={zoom ? strings[item] : undefined}
+        aria-disabled={zoom && !can ? true : undefined}
+        onClick={() => {
+          pressToolbarItem(gantt, item);
+        }}
+      >
+        {zoom ? (item === 'zoomIn' ? '+' : '−') : strings[item]}
+      </button>
+    );
+  };
+
   return (
     // The keys bubble up from the controls, which take the focus: the toolbar itself does not.
 
@@ -105,53 +154,15 @@ export function Toolbar<TData = unknown>(props: ToolbarProps<TData>): ReactEleme
       style={props.style}
       onKeyDown={move}
     >
-      {items.map((item) => {
-        const common = {
-          'data-item': item,
-          tabIndex: item === active ? 0 : -1,
-          onFocus: () => {
-            setFocused(item);
-          },
-        };
-        if (item === 'viewMode') {
-          return (
-            <select
-              {...common}
-              key={item}
-              className="gantt-toolbar__select"
-              aria-label={strings.viewMode}
-              value={viewMode.id}
-              onChange={(event) => {
-                gantt.setViewMode(event.target.value);
-              }}
-            >
-              {toolbarViewModes(modes, viewMode, props.viewModes, strings).map((mode) => (
-                <option key={mode.id} value={mode.id}>
-                  {mode.label}
-                </option>
-              ))}
-            </select>
-          );
-        }
-        const zoom = item === 'zoomIn' || item === 'zoomOut';
-        const can = item === 'zoomIn' ? canZoomIn : canZoomOut;
-        return (
-          <button
-            {...common}
-            key={item}
-            type="button"
-            className="gantt-toolbar__button"
-            aria-label={zoom ? strings[item] : undefined}
-            title={zoom ? strings[item] : undefined}
-            aria-disabled={zoom && !can ? true : undefined}
-            onClick={() => {
-              pressToolbarItem(gantt, item);
-            }}
-          >
-            {zoom ? (item === 'zoomIn' ? '+' : '−') : strings[item]}
-          </button>
-        );
-      })}
+      {toolbarGroups(items).map((group) =>
+        group.length === 1 ? (
+          group.map(control)
+        ) : (
+          <div key="zoom" className="gantt-toolbar__group">
+            {group.map(control)}
+          </div>
+        ),
+      )}
     </div>
   );
 }

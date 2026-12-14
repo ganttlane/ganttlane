@@ -1195,8 +1195,8 @@
     border-inline-start: 0;
     border-radius: 0 var(--gantt-marker-label-radius, 3px) var(--gantt-marker-label-radius, 3px) 0;
     background: var(--gantt-background-color);
-    color: var(--gantt-marker-label-color, var(--gantt-foreground-color));
-    font-size: var(--gantt-marker-label-size, 11px);
+    color: var(--gantt-marker-label-text-color, var(--gantt-foreground-color));
+    font-size: var(--gantt-marker-label-font-size, 11px);
     font-weight: 600;
     line-height: calc(var(--gantt-marker-label-height, 15px) - 2px);
     text-overflow: ellipsis;
@@ -1235,24 +1235,34 @@
     flex-wrap: wrap;
     gap: var(--gantt-toolbar-gap, 6px);
     align-items: center;
-    color: var(--gantt-toolbar-foreground-color, var(--gantt-foreground-color));
+    color: var(--gantt-toolbar-text-color, var(--gantt-foreground-color));
     font-family: var(--gantt-font-family);
     font-size: var(--gantt-font-size);
   }
 
+  .gantt-toolbar__group {
+    display: flex;
+    gap: inherit;
+  }
+
+  /* The `--gantt-control-*` tokens are shared with the other buttons of a chart. */
   .gantt-toolbar__button,
   .gantt-toolbar__select {
     box-sizing: border-box;
     height: var(--gantt-toolbar-height, 32px);
     min-width: var(--gantt-toolbar-height, 32px);
     margin: 0;
-    padding: 0 10px;
+    padding: var(--gantt-control-padding, 0 10px);
     border: var(--gantt-border-width) solid
-      var(--gantt-toolbar-border-color, var(--gantt-border-color));
-    border-radius: var(--gantt-toolbar-radius, var(--gantt-popover-radius));
-    background: var(--gantt-toolbar-background-color, var(--gantt-background-color));
-    color: inherit;
+      var(--gantt-control-border-color, var(--gantt-border-color));
+    border-radius: var(--gantt-control-radius, var(--gantt-popover-radius));
+    background: var(--gantt-control-background-color, var(--gantt-background-color));
+    color: var(
+      --gantt-control-text-color,
+      var(--gantt-toolbar-text-color, var(--gantt-foreground-color))
+    );
     font: inherit;
+    font-weight: var(--gantt-control-font-weight, normal);
     cursor: pointer;
   }
 
@@ -1263,7 +1273,7 @@
 
   .gantt-toolbar__button:hover:not([aria-disabled='true']),
   .gantt-toolbar__select:hover {
-    background: var(--gantt-toolbar-hover-color, var(--gantt-header-background-color));
+    background: var(--gantt-control-hover-background-color, var(--gantt-header-background-color));
   }
 
   .gantt-toolbar__button[aria-disabled='true'] {

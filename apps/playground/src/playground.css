@@ -139,3 +139,24 @@ ol.chart-status {
   height: var(--plan-height);
   overflow-y: auto;
 }
+
+/* The toolbar pages (`/toolbar/`, `/react-toolbar/`): a toolbar above a task list and a chart. */
+.plan-page__bar {
+  margin-block-end: 8px;
+}
+
+.plan-page__plan {
+  display: flex;
+  height: 330px;
+}
+
+.plan-page__side {
+  display: flex;
+  flex: none;
+}
+
+.plan-page__chart {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}

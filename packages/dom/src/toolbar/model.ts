@@ -56,6 +56,22 @@ export function toolbarItems(items: readonly ToolbarItem[] | undefined): readonl
   return items === undefined ? ITEMS : [...new Set(items)].filter((item) => ITEMS.includes(item));
 }
 
+const isZoom = (item: ToolbarItem | undefined): boolean => item === 'zoomIn' || item === 'zoomOut';
+
+/**
+ * The controls in the boxes they are drawn in: the two zoom buttons, when they follow each other,
+ * share one, so that a toolbar that wraps never parts them.
+ */
+export function toolbarGroups(items: readonly ToolbarItem[]): readonly (readonly ToolbarItem[])[] {
+  const groups: ToolbarItem[][] = [];
+  for (const item of items) {
+    const last = groups.at(-1);
+    if (last?.length === 1 && isZoom(item) && isZoom(last[0])) last.push(item);
+    else groups.push([item]);
+  }
+  return groups;
+}
+
 /** The string that names a view mode of a preset's id. */
 const NAMES: Readonly<Record<string, keyof GanttAppearance['strings']>> = {
   hour: 'hour',

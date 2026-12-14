@@ -1170,17 +1170,21 @@ div.gantt[data-theme][data-height]
         button.gantt__popover-action[data-action][role=menuitem]
 
 div.gantt-toolbar.gantt-scope[data-theme][role=toolbar]    (createToolbar, a subpath of its own)
-  button.gantt-toolbar__button[data-item=today|zoomOut|zoomIn|zoomToFit]
+  button.gantt-toolbar__button[data-item=today|zoomToFit]
   select.gantt-toolbar__select[data-item=viewMode]
+  div.gantt-toolbar__group                                  (the zoom buttons, side by side)
+    button.gantt-toolbar__button[data-item=zoomOut|zoomIn]
 ```
 
 The markers and the toolbar read their own properties with a fallback, so they can be set on the
 chart, on the toolbar or above them: `--gantt-marker-color` (also written per element for a
-marker's `color`), `--gantt-marker-width`, `--gantt-marker-label-color`,
-`--gantt-marker-label-size`, `--gantt-marker-label-height`, `--gantt-marker-label-radius`,
-`--gantt-toolbar-background-color`, `--gantt-toolbar-foreground-color`,
-`--gantt-toolbar-border-color`, `--gantt-toolbar-hover-color`, `--gantt-toolbar-height`,
-`--gantt-toolbar-radius` and `--gantt-toolbar-gap`. The renderer writes `--gantt-marker-base` and
+marker's `color`), `--gantt-marker-width`, `--gantt-marker-label-text-color`,
+`--gantt-marker-label-font-size`, `--gantt-marker-label-height`, `--gantt-marker-label-radius`,
+`--gantt-toolbar-text-color`, `--gantt-toolbar-height` and `--gantt-toolbar-gap`, and the tokens of
+a control, which the toolbar's buttons and select read: `--gantt-control-background-color`,
+`--gantt-control-hover-background-color`, `--gantt-control-text-color`,
+`--gantt-control-border-color`, `--gantt-control-radius`, `--gantt-control-padding` and
+`--gantt-control-font-weight`. The renderer writes `--gantt-marker-base` and
 `--gantt-marker-room` on the flags.
 
 Attributes marked optional appear only while they are true (`data-selected`, `data-current`, …).
