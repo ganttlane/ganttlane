@@ -1747,7 +1747,7 @@ input is tested in Chromium only, and iOS momentum scrolling is not tested autom
 ## Size
 
 Minified and gzipped, the JavaScript of this package is about 27 kB on top of
-[`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 60 kB for the part `createGantt` uses.
+[`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 61 kB for the part `createGantt` uses.
 The [task list](#task-list), a subpath of its own, adds about 5.4 kB when you import it.
 The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 35 kB, which is
 8.5 kB gzipped. A build that minifies your CSS brings it to about 20 kB, under 4 kB gzipped.

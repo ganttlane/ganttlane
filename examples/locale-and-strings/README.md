@@ -3,7 +3,7 @@ title: Locale and strings
 description: Switch the locale of the chart (header, dates and numbers), take the first day of the week and the weekend from it, and override every text it writes with the strings option.
 category: Customization
 order: 560
-height: 500
+height: 540
 ---
 
 # Locale and strings
