@@ -108,10 +108,11 @@ the [documentation site](https://ganttlane.github.io/ganttlane/).
   that confirm or rewrite a change; controlled and uncontrolled data.
 - **Scrolling and zoom.** Zoom by `Ctrl` + wheel, pinch or code (`zoomTo`, `zoomIn`, `zoomToFit`), on levels
   where a drag moves evenly; an infinite timeline that extends without a visible jump; programmatic scrolling to a
-  date, today or a task, and automatic or fixed height with a sticky header.
+  date, today or a task, a button back to the tasks when none is in view, and automatic or fixed
+  height with a sticky header.
 - **Presentation.** Light and dark themes through `--gantt-*` custom properties in `@layer gantt`
-  (three [example themes](examples/theming/README.md) to copy),
-  an unstyled contract of stable classes and `data-*` attributes, tooltips and link menus with safe
+  (three [example themes](examples/theming/README.md) to copy), an unstyled contract of stable
+  classes and `data-*` attributes, tooltips, link menus and a context menu of bars with safe
   content types, localisable strings, markers for deadlines and releases, a toolbar of its own entry,
   and `ReactNode` slots in React.
 - **Engineering.** Typed everywhere (`TData` flows from `task.data` to every handler), the caller's

@@ -124,7 +124,7 @@ Changes options without recreating the chart. `patch` takes any option of `creat
   deep**: a field that is itself an object or a list (`scheduling.skipNonWorkingDays`,
   `scheduling.snap`, `timeline.range`, `timeline.infinite`, `scroll.autoScroll`,
   `interaction.handles`, `calendar.holidays`) is replaced whole, so the keys it leaves out are back
-  to their defaults. `tooltip`, `linkMenu`, `highlightTooltip`, `editing`, `history` and `viewModes`
+  to their defaults. `tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip`, `editing`, `history` and `viewModes`
   as objects, and every list (`tasks`, `links`, `highlights`, ...) are replaced whole too: a field
   you leave out is back to its default. `setOptions({ tasks: undefined })` is an `invalid-option`
   issue, not a reset (`tasks` has no default); pass `[]` to empty the chart.

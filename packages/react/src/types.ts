@@ -85,8 +85,8 @@ export interface GanttControlledProps<TData = unknown> {
 }
 
 /**
- * What the chart draws as React: the three places where the renderer has content of its own
- * (the task tooltip, the menu a click on a link opens, a bar's label) take a function that
+ * What the chart draws as React: the four places where the renderer has content of its own
+ * (the task tooltip, the menu a click on a link opens, the context menu of a bar, a bar's label) take a function that
  * returns a `ReactNode`, drawn through a portal into the node the renderer shows. The content
  * is part of your tree, so it sees your context providers and your state.
  *
@@ -224,7 +224,7 @@ export interface GanttInstance<TData = unknown>
    */
   readonly setContainer: (element: HTMLElement | null) => void;
   /**
-   * The portals of the slots (`renderTooltip`, `renderLinkMenu`, `renderBarLabel`, see
+   * The portals of the slots (`renderTooltip`, `renderLinkMenu`, `renderContextMenu`, `renderBarLabel`, see
    * {@link GanttSlotProps}): render it in the component that calls `useGantt`, anywhere below the
    * providers the slot content should see; `<Gantt>` does it for you. It is the same element for
    * the life of the component and draws again by itself, and it draws nothing while no slot is

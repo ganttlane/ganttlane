@@ -222,7 +222,7 @@ function reportLater(errors: readonly unknown[]): void {
  * `source: 'listener'` and the event's name, and without a listener of `error` outside the commit.
  * Where the core drives the chart (a click) it does that by itself.
  *
- * **Slots.** `renderTooltip`, `renderLinkMenu` and `renderBarLabel` are not options: the chart is given
+ * **Slots.** `renderTooltip`, `renderLinkMenu`, `renderContextMenu` and `renderBarLabel` are not options: the chart is given
  * one stable function of its own for each, in the place of the vanilla `tooltip.render`,
  * `linkMenu.render` and `display.renderBarLabel` (`withSlots`), which asks `createSlots` for a
  * host node that React fills through a portal. The application's functions go to the slots
@@ -262,7 +262,7 @@ export function createController<TData>(
 
   // ---- slots ----
 
-  // The three functions the renderer is given for a slot (stable: giving them again is no change).
+  // The four functions the renderer is given for a slot (stable: giving them again is no change).
   // Each asks the slots for a host that React fills, whatever the application's function is now.
   // A slot function's error goes where a handler's does (`onError`, the `error` listeners, else
   // the host's rejection channel), named after the prop that threw. `report` is declared below;

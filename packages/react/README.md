@@ -4,8 +4,8 @@ React bindings for [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/bl
 `useGanttState` hooks. It is a wrapper over the vanilla renderer of [`@ganttlane/dom`](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md):
 the chart in the page is the one `createGantt` draws, with the same DOM, classes, stylesheet,
 pointer input and scrolling, and this package adds the React side: props for options, controlled and
-uncontrolled state, handlers that are never stale, `ReactNode` slots for the tooltip, the link menu
-and the bar label, a `ref` handle, StrictMode and server rendering.
+uncontrolled state, handlers that are never stale, `ReactNode` slots for the tooltip, the link menu,
+the context menu and the bar label, a `ref` handle, StrictMode and server rendering.
 
 > **Documentation:** the [documentation site](https://ganttlane.github.io/ganttlane/) has the guides
 > (including a [React guide](https://ganttlane.github.io/ganttlane/guides/react/)), live examples
@@ -127,7 +127,7 @@ The data model, the scheduling rules and the edit flow are the core's; the short
 - **Five groups can be controlled** by your state, with the React Aria naming: `tasks`, `links`,
   `viewMode`, `expandedKeys`, `selectedKeys`, each with a `default…` twin and a change handler.
 - **Handlers are never stale**, so they may close over state and be new on every render.
-- **Tooltip, link menu and bar label are `ReactNode`s**, drawn through portals in your tree.
+- **Tooltip, link menu, context menu and bar label are `ReactNode`s**, drawn through portals in your tree.
 - **`GanttRoot` and `GanttChart`** share one chart with the components around it, and
   **`useGanttBar`** follows one task and its bar.
 - **A `ref` handle** gives the methods of the chart; **`useGantt`** is the component without the `div`
@@ -146,6 +146,7 @@ The data model, the scheduling rules and the edit flow are the core's; the short
 | `onLinksChange`                                | `(links) => void`               | The links after one was drawn or removed (your `links` with the change applied)                   |
 | `renderTooltip`                                | `(context) => ReactNode`        | The tooltip of a task, as React: see [Slots](#slots-tooltip-link-menu-and-bar-label-as-reactnode) |
 | `renderLinkMenu`                               | `(context) => ReactNode`        | The menu a click on an arrow opens                                                                |
+| `renderContextMenu`                            | `(context) => ReactNode`        | The context menu of a task's bar                                                                  |
 | `renderBarLabel`                               | `(context) => ReactNode`        | The label of a bar                                                                                |
 | `hierarchy`                                    | `{ childAnchor, moveChildren }` | The `hierarchy` group without `expandedKeys`, which is a prop of its own                          |
 | `className`, `style`, `id`, `aria-*`, `data-*` | as React types them             | Go to the container `div`                                                                         |
@@ -153,7 +154,7 @@ The data model, the scheduling rules and the edit flow are the core's; the short
 
 Every other option of [`createGantt`](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#options) is a prop with the same name, type and
 default: `calendar`, `scheduling`, `dates`, `layout` (with `height`), `timeline`, `scroll`, `locale`,
-`strings`, `theme`, `display`, `highlights`, `markers`, `tooltip`, `linkMenu`, `highlightTooltip`,
+`strings`, `theme`, `display`, `highlights`, `markers`, `tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip`,
 `editing`, `history`, `interaction`, `viewModes`, `now`, `direction`, and the `on<Event>` handlers.
 
 There is no `dataMode` prop: `tasks` makes the chart controlled and `defaultTasks` leaves it
@@ -184,7 +185,7 @@ changes costs what the same `setOptions` costs on the vanilla chart.
   `undefined`, which would also reset what is the chart's own, such as the expanded parents an
   uncontrolled chart holds in `hierarchy`). The merge is one level deep: a field that is an object
   or a list itself (`scheduling.skipNonWorkingDays`, `timeline.range`, `scroll.autoScroll`,
-  `interaction.handles`, …) is sent whole when it changes. `tooltip`, `linkMenu`,
+  `interaction.handles`, …) is sent whole when it changes. `tooltip`, `linkMenu`, `contextMenu`,
   `highlightTooltip`, `editing`, `history`, `viewModes` and every list are taken whole.
 - **A prop that goes away goes back to its default.** Remove `locale` and the chart is `'en'`
   again.
@@ -520,8 +521,8 @@ snapshot, so it works in a server render and hydrates.
 
 ## Slots: tooltip, link menu and bar label as `ReactNode`
 
-Three places of the chart have content of their own: the tooltip of a task, the menu a click on a
-link opens, and a bar's label. Each takes a function that returns a `ReactNode`, which React draws
+Four places of the chart have content of their own: the tooltip of a task, the menu a click on a
+link opens, the context menu of a bar, and a bar's label. Each takes a function that returns a `ReactNode`, which React draws
 through a portal into the node the vanilla renderer shows there:
 
 ```tsx
@@ -551,11 +552,12 @@ export function Plan() {
 }
 ```
 
-| Prop             | Called with                            | Same as in `createGantt` |
-| ---------------- | -------------------------------------- | ------------------------ |
-| `renderTooltip`  | `TaskTooltipContext` (`api.hide()`)    | `tooltip.render`         |
-| `renderLinkMenu` | `LinkMenuContext` (`remove()`)         | `linkMenu.render`        |
-| `renderBarLabel` | `BarLabelContext` (id, name, progress) | `display.renderBarLabel` |
+| Prop                | Called with                            | Same as in `createGantt` |
+| ------------------- | -------------------------------------- | ------------------------ |
+| `renderTooltip`     | `TaskTooltipContext` (`api.hide()`)    | `tooltip.render`         |
+| `renderLinkMenu`    | `LinkMenuContext` (`remove()`)         | `linkMenu.render`        |
+| `renderContextMenu` | `ContextMenuContext` (`api.hide()`)    | `contextMenu.render`     |
+| `renderBarLabel`    | `BarLabelContext` (id, name, progress) | `display.renderBarLabel` |
 
 - **Your tree, your context.** The portals are rendered next to the container, so what is in them
   sees the providers above `<Gantt>` (theme, i18n, a store), reads your state and can use hooks:
@@ -1024,7 +1026,7 @@ alone.
 Limits you should know about today:
 
 - **There is no React Aria integration yet.** What exists is `<Gantt>`, `<GanttRoot>` with
-  `<GanttChart>`, `<TaskList>`, `<Toolbar>`, the hooks, the `ref` handle and the three slots.
+  `<GanttChart>`, `<TaskList>`, `<Toolbar>`, the hooks, the `ref` handle and the four slots.
   The layers of the chart (header, grid, bars, links) are not components: the vanilla renderer draws
   them as one skeleton.
 - A hidden `<Activity>` takes the chart away and brings a new one back: uncontrolled data, view mode,

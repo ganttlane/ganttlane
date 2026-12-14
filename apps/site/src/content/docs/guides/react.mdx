@@ -87,7 +87,7 @@ changes later changes the chart, and React ends the chart when the component goe
 
 Every option of `createGantt` is a prop with the same name, type and default: `calendar`,
 `scheduling`, `dates`, `layout`, `timeline`, `scroll`, `locale`, `strings`, `theme`, `display`,
-`highlights`, `tooltip`, `linkMenu`, `highlightTooltip`, `editing`, `history`, `interaction`,
+`highlights`, `tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip`, `editing`, `history`, `interaction`,
 `viewModes`, `now`, `direction` and `markers`. So is every `on<Event>` handler, and the two
 before-hooks, `onBeforeTaskChange` and `onBeforeLinkCreate`. The full lists, with types and
 defaults, are in the [Options guide](../options/) and the [Events guide](../events/). What differs in
@@ -103,6 +103,7 @@ React:
 | `onLinksChange`                                | `(links) => void`               | The links after one was drawn or removed                                 |
 | `renderTooltip`                                | `(context) => ReactNode`        | The tooltip of a task, as React: see [Slots](#slots)                     |
 | `renderLinkMenu`                               | `(context) => ReactNode`        | The menu a click on an arrow opens                                       |
+| `renderContextMenu`                            | `(context) => ReactNode`        | The context menu of a task's bar                                         |
 | `renderBarLabel`                               | `(context) => ReactNode`        | The label of a bar                                                       |
 | `hierarchy`                                    | `{ childAnchor, moveChildren }` | The `hierarchy` group without `expandedKeys`, which is a prop of its own |
 | `className`, `style`, `id`, `aria-*`, `data-*` | as React types them             | Go to the container `div`                                                |
@@ -143,7 +144,7 @@ same `setOptions` costs on the vanilla chart.
   `scheduling`, `hierarchy`, `layout`, `timeline`, `scroll`, `zoom`, `interaction`, `display`, `strings`).
   `scheduling={{ snap: '1h' }}` after `{ snap: '1h', propagation: 'none' }` sends
   `{ scheduling: { propagation: undefined } }`: `setOptions` alone would keep the old field, props do
-  not. `tooltip`, `linkMenu`, `highlightTooltip`, `editing`, `history`, `viewModes` and every list are
+  not. `tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip`, `editing`, `history`, `viewModes` and every list are
   taken whole.
 - **A prop that goes away goes back to its default.** Remove `locale` and the chart is `'en'` again.
 - **`tasks` and `links` are compared by identity.** The same array again is nothing. A new array is
@@ -529,8 +530,8 @@ See the [hooks example](../../examples/react/#react-hooks) for both hooks togeth
 
 ## Slots
 
-Three places of the chart have content of their own: the tooltip of a task, the menu a click on a
-link opens, and a bar's label. Each takes a function that returns a `ReactNode`, which React draws
+Four places of the chart have content of their own: the tooltip of a task, the menu a click on a
+link opens, the context menu of a bar, and a bar's label. Each takes a function that returns a `ReactNode`, which React draws
 through a portal into the node the vanilla renderer shows there.
 
 ```tsx
@@ -560,11 +561,12 @@ export function Plan() {
 }
 ```
 
-| Prop             | Called with                                                                    | Same as in `createGantt` |
-| ---------------- | ------------------------------------------------------------------------------ | ------------------------ |
-| `renderTooltip`  | [`TaskTooltipContext`](../../api/ganttlane/dom/interfaces/tasktooltipcontext/) | `tooltip.render`         |
-| `renderLinkMenu` | [`LinkMenuContext`](../../api/ganttlane/dom/interfaces/linkmenucontext/)       | `linkMenu.render`        |
-| `renderBarLabel` | [`BarLabelContext`](../../api/ganttlane/dom/interfaces/barlabelcontext/)       | `display.renderBarLabel` |
+| Prop                | Called with                                                                    | Same as in `createGantt` |
+| ------------------- | ------------------------------------------------------------------------------ | ------------------------ |
+| `renderTooltip`     | [`TaskTooltipContext`](../../api/ganttlane/dom/interfaces/tasktooltipcontext/) | `tooltip.render`         |
+| `renderLinkMenu`    | [`LinkMenuContext`](../../api/ganttlane/dom/interfaces/linkmenucontext/)       | `linkMenu.render`        |
+| `renderContextMenu` | [`ContextMenuContext`](../../api/ganttlane/dom/interfaces/contextmenucontext/) | `contextMenu.render`     |
+| `renderBarLabel`    | [`BarLabelContext`](../../api/ganttlane/dom/interfaces/barlabelcontext/)       | `display.renderBarLabel` |
 
 The contexts:
 
@@ -572,10 +574,11 @@ The contexts:
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `TaskTooltipContext` | `task` (a `TaskRecord`), `preview` (while dragging: `start`, `end`, `endExclusive`, `progress`, `workingDays`), `isDragging`, `gesture`, `parent`, `predecessors`, `successors`, `locale`, `expectedProgress` (with `display.expectedProgress`), `api` (`getTask`, `getLink`, `hide()`) |
 | `LinkMenuContext`    | `link`, `source`, `target` (`TaskRecord`s), `canRemove`, `remove()`, `locale`, `api`                                                                                                                                                                                                    |
+| `ContextMenuContext` | `task`, `parent`, `predecessors`, `successors`, `permissions`, `selection`, `locale`, `api`                                                                                                                                                                                             |
 | `BarLabelContext`    | `id`, `name`, `task` (the `Task` as you gave it), `progress`                                                                                                                                                                                                                            |
 
-The vanilla functions (`tooltip.render`, `linkMenu.render`, `display.renderBarLabel`, returning a
-DOM node) still work. When both a slot prop and its vanilla option are given, the slot is used and
+The vanilla functions (`tooltip.render`, `linkMenu.render`, `contextMenu.render`,
+`display.renderBarLabel`, returning a DOM node) still work. When both a slot prop and its vanilla option are given, the slot is used and
 development warns once.
 
 <Tabs syncKey="package">
@@ -609,6 +612,10 @@ createGantt(container, {
 </TabItem>
 
 </Tabs>
+
+In the context menu give each item of your own `role="menuitem"`, so that the arrow keys find it,
+and call `api.hide()` after a choice. [The example](../../examples/customization/#context-menu)
+has such a menu.
 
 ### What the slots guarantee
 

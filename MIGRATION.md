@@ -967,6 +967,8 @@ dates, granularity, issues, no mutation, CSS contract): this part is the fork's 
 | `popup`, `dependency_popup`, hover labels                       | `tooltip`, `linkMenu`, `highlightTooltip`                                                            |
 | Creating and deleting a dependency from the UI                  | `editing.links`, `addLink`, `removeLink`, `onLinkCreate`, `onLinkDelete`                             |
 | `scroll_to_*`, the auto-scroll near the edges                   | `scroll.*`, `scroll.autoScroll`                                                                      |
+| The "adjust" button (back to the bars)                          | `display.backToTasks`, on by default: it shows while no task is in view                              |
+| A left-hand task list                                           | `createTaskList` of `@ganttlane/dom/task-list`, `<TaskList>` of `@ganttlane/react`                   |
 | Reading `_start`, `_actual_duration`, `bar.dependencies[]…`     | `TaskRecord`, `LinkRecord.lag`, `getBarRect`                                                         |
 
 Two things the fork never offered are in the library: a **work calendar** you can use without a
@@ -1430,12 +1432,6 @@ complete lists are in "Limits and roadmap" in the READMEs of
 - **A converter for tasks, event handlers and the extended fork.** `fromFrappeGanttOptions` converts
   the options of frappe-gantt, not its tasks (the converters above help) or its event handlers,
   whose arguments differ. No adapter for the extended fork's options is planned yet.
-- **The fork's "adjust" button** (back to the bars): `getVisibleRange()` and `scrollToTask(id)` are the
-  pieces to build one. A left-hand task list is there now: `createTaskList` of
-  `@ganttlane/dom/task-list`, `<TaskList>` of `@ganttlane/react`.
-- **A context menu:** planned for 1.0. Zoom gestures are there (`zoom.wheel`, `zoom.pinch`, and
-  `zoomToFit()` from code), and so are bars as focusable buttons, keyboard editing and the undo and
-  redo hotkeys (`keyboard.barFocus`, `keyboard.edit`, `keyboard.undo`).
 - **`on_date_click` and `hover_on_date`.** There is no date-click event.
 - **Right-to-left charts:** planned for 1.0.
 - **A selector as the container** (it throws a `TypeError`), and a closed shadow root.

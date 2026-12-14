@@ -24,7 +24,7 @@ export type GanttRootProps<TData = unknown> = GanttReactOptions<TData> & {
  *
  * It takes the options `<Gantt>` takes and behaves as it does (see `useGantt`): only what changed
  * reaches the chart, handlers are never stale, and StrictMode and a server render are fine. The
- * portals of the slots (`renderTooltip`, `renderLinkMenu`, `renderBarLabel`) are drawn inside the
+ * portals of the slots (`renderTooltip`, `renderLinkMenu`, `renderContextMenu`, `renderBarLabel`) are drawn inside the
  * root, so their content sees the root's context and can call `useGanttBar`.
  *
  * A `<Gantt>` below a root is a chart of its own and is not seen by the hooks.

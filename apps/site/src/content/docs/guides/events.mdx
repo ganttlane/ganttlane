@@ -596,8 +596,11 @@ reported once, with the final range and its cause. If the container has no width
 onScroll: (scroll: ScrollInfo) => void
 ```
 
-`scroll` is `{ x: number, y: number, date: Date }`: the horizontal offset in content pixels, the
-vertical offset in body pixels, and the date at the left edge of the viewport.
+`scroll` is `{ x: number, y: number, date: Date, range: { start: Date, end: Date } }`: the
+horizontal offset in content pixels, the vertical offset in body pixels, the date at the left edge
+of the viewport, and the dates in view, from the left edge to the right one (what
+[`getVisibleRange()`](../methods/) returns). A change of width or of zoom that moves neither
+offset is not a scroll: ask `getVisibleRange()` then.
 
 **Fires** when the offset changes, whether the user scrolled or a call such as `scrollToTask`,
 `setViewMode` or a zoom moved it, and once when the chart first gets a width. While the user

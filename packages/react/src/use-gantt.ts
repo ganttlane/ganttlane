@@ -48,7 +48,7 @@ const next = (count: number): number => count + 1;
  * - **One core, whichever core.** `instance.core` is the same object too, with its own `subscribe`
  *   and `on`; it stands for the core the chart has now, which is a new one after a hidden
  *   `<Activity>` shows the chart again.
- * - **Slots.** `renderTooltip`, `renderLinkMenu` and `renderBarLabel` give the chart's tooltip,
+ * - **Slots.** `renderTooltip`, `renderLinkMenu`, `renderContextMenu` and `renderBarLabel` give the chart's tooltip,
  *   link menu and bar labels as `ReactNode`s, see {@link GanttSlotProps}. React draws
  *   them through portals that `instance.slots` holds, so render `instance.slots` next to the
  *   container, below the providers the content should see (`<Gantt>` does).
