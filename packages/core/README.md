@@ -218,7 +218,8 @@ an issue.
 2. `holidays`: non-working days, optionally named (`{ date, name }`);
 3. `isWorkingDay(day)`: your function; it must be pure. `true`, `false`, or `undefined` to go on;
 4. `weekends`: weekdays that are off, `0` = Sunday … `6` = Saturday. On the chart the default is
-   the weekend of the `locale` option (`[0, 6]` in `en`).
+   the weekend of the `locale` option (`[0, 6]` in `en`). A value that is not a list is an
+   `invalid-weekend` issue, and `[0, 6]` is used.
 
 A working day is a whole 24 hours; working hours and shifts are not modelled. With
 `durationMode: 'working'` (per task or in `scheduling`) a duration counts working time only: five
@@ -492,7 +493,7 @@ default is used.
 | -------------- | ---------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `viewMode`     | `'hour'` \| `'quarter-day'` \| `'half-day'` \| `'day'` \| `'week'` \| `'month'` \| `'year'` or your own id | `'day'`          | The scale preset in use. An unknown id falls back to `'day'` (to the first mode when a custom `viewModes` list has no `'day'`) with an `unknown-view-mode` warning |
 | `viewModes`    | `ViewMode[]` or `{ [id]: Partial<ViewMode> }`                                                              | presets          | A complete list (replaces the presets), or overrides merged over them; a new id adds a mode                                                                        |
-| `locale`       | BCP 47 tag                                                                                                 | `'en'`           | Formats header labels. Not the runtime's locale, so a server and a browser agree                                                                                   |
+| `locale`       | BCP 47 tag                                                                                                 | `'en'`           | Formats header labels, and decides the week ([below](#weeks-and-the-locale)). Not the runtime's locale                                                             |
 | `weekStartsOn` | `0` … `6` \| `'locale'`                                                                                    | `'locale'`       | The first day of the week; see [Weeks and the locale](#weeks-and-the-locale)                                                                                       |
 | `direction`    | `'ltr'` \| `'rtl'`                                                                                         | `'ltr'`          | Stored only: mirroring is planned                                                                                                                                  |
 | `now`          | `() => DateInput`                                                                                          | the system clock | The source of "today" (tests, a server clock)                                                                                                                      |

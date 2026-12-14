@@ -286,6 +286,11 @@ describe('the weekend of the locale', () => {
     expect([works(gantt, '2026-03-06'), works(gantt, '2026-03-09')]).toEqual([true, false]);
     gantt.setOptions({ calendar: { weekends: 'locale' } });
     expect([works(gantt, '2026-03-06'), works(gantt, '2026-03-10')]).toEqual([false, false]);
+    // `undefined` for given days is the locale's too, and the holiday stays.
+    gantt.setOptions({ calendar: { weekends: [1] } });
+    gantt.setOptions({ calendar: { weekends: undefined } });
+    expect([works(gantt, '2026-03-06'), works(gantt, '2026-03-09')]).toEqual([false, true]);
+    expect(works(gantt, '2026-03-10')).toBe(false);
     gantt.setOptions({ calendar: undefined });
     expect([works(gantt, '2026-03-06'), works(gantt, '2026-03-10')]).toEqual([false, true]);
   });
