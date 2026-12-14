@@ -117,6 +117,23 @@ describe('the first day of the week', () => {
     expect(weekStarts(gantt)).toEqual([1]);
   });
 
+  it('FR-I18N-4: without the week options a new locale relabels the header alone', async () => {
+    const onTasksChange = vi.fn();
+    const gantt = chart({ locale: 'en-US', history: true });
+    await gantt.updateTask('dated', { start: '2026-03-10' });
+    onTasksChange.mockClear();
+    gantt.setOptions({ onTasksChange });
+    const before = gantt.getSnapshot();
+    gantt.setOptions({ locale: 'ar-EG' });
+    const after = gantt.getSnapshot();
+    expect(after.header.locale).toBe('ar-EG');
+    expect(after.header.adapter).toBe(before.header.adapter);
+    expect(after.state).toBe(before.state);
+    expect(after.timeline).toBe(before.timeline);
+    expect(gantt.canUndo).toBe(true);
+    expect(onTasksChange).not.toHaveBeenCalled();
+  });
+
   it('FR-SCALE-8: a locale of the same week keeps the calendar math', () => {
     const gantt = chart({ locale: 'en-US', weekStartsOn: 'locale' });
     const { adapter } = gantt.getSnapshot().header;

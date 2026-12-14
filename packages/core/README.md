@@ -251,7 +251,8 @@ createGanttCore({
 | `ar-EG`  | Saturday                 | Friday, Saturday              |
 
 The region decides, given or likely (`en` reads as `en-US`; a tag with no region, such as `xx`,
-reads as `en`), and `getLocaleWeek(locale)` returns both. The data is the one of
+reads as `en`), and `getLocaleWeek(locale)` returns both as a `LocaleWeek`; the type of the
+`weekStartsOn` option is `WeekStartOption`. The data is the one of
 `@internationalized/date`: the first day comes from the runtime's `Intl.Locale` week info where it
 has it and from the library's table elsewhere, the weekend from the table. The table is behind in
 places: `ar-AE` can start on Monday and still rest on Friday and Saturday. Where that matters, or a

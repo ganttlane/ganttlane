@@ -1141,8 +1141,9 @@ the **strings** are the words the chart writes itself.
 - What `'locale'` means: the region of the tag decides, given or likely (`en` reads as `en-US`, a
   tag with no region as `en`). `en-US` starts on Sunday, `uk` on Monday, `he-IL` on Sunday with
   Friday and Saturday off, `ar-EG` on Saturday with Friday and Saturday off.
-  [`getLocaleWeek`](../../api/ganttlane/core/functions/getlocaleweek/) returns both, from the data
-  of `@internationalized/date`, whose first day comes from the runtime where the runtime knows it.
+  [`getLocaleWeek`](../../api/ganttlane/core/functions/getlocaleweek/) returns both as a
+  `LocaleWeek` (the type of `weekStartsOn` is `WeekStartOption`), from the data of
+  `@internationalized/date`, whose first day comes from the runtime where the runtime knows it.
   Its weekend table is behind in places (`ar-AE` can start on Monday and still rest on Friday and
   Saturday); where that matters, or a server and a browser must draw the same, give the days
   yourself.
