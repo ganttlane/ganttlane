@@ -88,6 +88,25 @@ test.describe('theme tokens', () => {
     expect(problems.list).toEqual([]);
   });
 
+  test('FR-THEME-7: with centred header cells the label of a long month stays in view', async ({
+    page,
+  }) => {
+    // A chart narrower than half a month: the centre of the month's cell is past its right edge.
+    await page.setViewportSize({ width: 420, height: 720 });
+    await open(page);
+    await page.locator('#gantt .gantt').evaluate((root) => {
+      root.style.setProperty('--gantt-header-cell-justify', 'center');
+    });
+    const view = (await page.locator('#gantt .gantt__scroller').boundingBox())!;
+    const labels = page.locator('#gantt .gantt__header-label[data-sticky]');
+    await expect(labels).toHaveCount(2);
+    for (const label of await labels.all()) {
+      const box = (await label.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(view.x);
+      expect(box.x + box.width).toBeLessThanOrEqual(view.x + view.width);
+    }
+  });
+
   test('FR-THEME-7: a thick border is whole over the done part of a bar', async ({ page }) => {
     const problems = watchPage(page);
     await open(page);

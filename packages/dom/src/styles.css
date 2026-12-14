@@ -378,10 +378,13 @@
     text-overflow: ellipsis;
   }
 
-  /* A label that stays in view while its cell is partly scrolled out. */
+  /*
+   * A label that stays in view while its cell is partly scrolled out. Both edges hold it: with
+   * `--gantt-header-cell-justify` the middle or the end of a long cell is past the right edge.
+   */
   .gantt__header-label[data-sticky] {
     position: sticky;
-    inset-inline-start: var(--gantt-header-cell-padding, 6px);
+    inset-inline: var(--gantt-header-cell-padding, 6px);
   }
 
   /* The hovered bar's range: a tint over the cells, never a hit target. */
