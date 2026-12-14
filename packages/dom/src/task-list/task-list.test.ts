@@ -191,6 +191,18 @@ describe('createTaskList: beside bars that take the focus', () => {
     expect(document.activeElement).toBe(row('g1'));
   });
 
+  it('FR-A11Y-1: the parts of a bar keep the focus when the chart draws again', () => {
+    const { gantt, chart, flush } = withBars({ keyboard: { barFocus: true, edit: true } });
+    barOf(chart, 'g').focus();
+    flush();
+    press(barOf(chart, 'g'), 'F2');
+    const part = document.activeElement;
+    expect(part?.closest('.gantt__parts')).not.toBeNull();
+    gantt.setOptions({ theme: 'dark' });
+    flush();
+    expect(document.activeElement).toBe(part);
+  });
+
   it('FR-SEL-3: a bar that goes away is the chart\u2019s to hand on, not the list\u2019s', () => {
     const { gantt, chart, flush } = withBars();
     barOf(chart, 'g1').focus();
