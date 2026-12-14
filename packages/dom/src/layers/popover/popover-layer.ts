@@ -355,6 +355,11 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
     const prior = remake ? shown : undefined;
     const hosted = disposableOf(request.content);
     const held = belongs(shown, activeElement());
+    // Which item of a menu had the focus: the same place keeps it when the menu is made again.
+    const item =
+      prior && held
+        ? [...prior.el.querySelectorAll(MENU_ITEMS)].findIndex((node) => node === activeElement())
+        : -1;
     const restore = shown && (remake || held) ? shown.restore : activeElement();
     let el = prior?.el;
     if (!el) {
@@ -407,10 +412,11 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
     mark();
     place();
     if ((held || (request.menu && !remake)) && !belongs(shown, activeElement())) {
-      (el.querySelector<HTMLElement>(MENU_ITEMS) ?? el.querySelector('button'))?.focus({
+      const items = el.querySelectorAll<HTMLElement>(MENU_ITEMS);
+      (items[item] ?? items[0] ?? el.querySelector('button'))?.focus({
         preventScroll: true,
         // A menu a pointer or a finger asked for marks no item until a key moves the focus.
-        ...(request.pointed === true && { focusVisible: false }),
+        ...(request.pointed === true && !prior && { focusVisible: false }),
       });
     }
   };

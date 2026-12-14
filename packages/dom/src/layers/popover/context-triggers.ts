@@ -37,6 +37,7 @@ export interface ContextTriggerOptions {
 /** A finger that rests on a bar. */
 interface Press {
   readonly pointerId: number;
+  readonly id: TaskId;
   readonly x: number;
   readonly y: number;
   readonly timer: ReturnType<typeof setTimeout>;
@@ -79,6 +80,23 @@ export function mountContextTriggers(options: ContextTriggerOptions): void {
     press = undefined;
   };
 
+  /**
+   * The finger has rested long enough, by the timer or by the system's own `contextmenu`.
+   *
+   * @returns Whether the menu opened.
+   */
+  const longPress = (): boolean => {
+    if (press === undefined) return false;
+    const { pointerId, id, x, y } = press;
+    forget();
+    // `'pressed'`: not a drag, not a link being drawn.
+    if (snapshot()?.feedback.phase !== 'pressed') return false;
+    if (!open(id, { from: 'touch', x, y })) return false;
+    spent = pointerId;
+    ctx.send({ type: 'cancel', pointerId });
+    return true;
+  };
+
   /** The task under an element of the chart that a menu may be opened on. */
   const taskAt = (element: Element | null): TaskId | undefined => {
     if (!element || snapshot() === undefined || inLabelControl(element)) return undefined;
@@ -103,6 +121,11 @@ export function mountContextTriggers(options: ContextTriggerOptions): void {
     'contextmenu',
     (event) => {
       if (!enabled()) return;
+      // A finger is still resting: the system saw its long press before the timer did (Android).
+      if (press !== undefined) {
+        if (longPress()) event.preventDefault();
+        return;
+      }
       const id = taskAt(elementOf(event));
       if (id === undefined) return;
       // Android sends it for the long press that has just opened the menu.
@@ -113,7 +136,6 @@ export function mountContextTriggers(options: ContextTriggerOptions): void {
       // A right button pressed while a bar is dragged ends the drag, and asks for nothing.
       const phase = snapshot()?.feedback.phase;
       if (phase !== 'idle' && phase !== 'pressed') return;
-      forget();
       if (open(id, { from: 'pointer', x: event.clientX, y: event.clientY })) {
         event.preventDefault();
       }
@@ -155,15 +177,7 @@ export function mountContextTriggers(options: ContextTriggerOptions): void {
       const id = taskAt(event.target as Element);
       if (id === undefined) return;
       const { pointerId, clientX: x, clientY: y } = event;
-      const timer = setTimeout(() => {
-        press = undefined;
-        // `'pressed'`: not a drag, not a link being drawn.
-        if (snapshot()?.feedback.phase !== 'pressed') return;
-        if (!open(id, { from: 'touch', x, y })) return;
-        spent = pointerId;
-        ctx.send({ type: 'cancel', pointerId });
-      }, LONG_PRESS_MS);
-      press = { pointerId, x, y, timer };
+      press = { pointerId, id, x, y, timer: setTimeout(longPress, LONG_PRESS_MS) };
     },
     own,
   );
