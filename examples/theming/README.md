@@ -80,9 +80,8 @@ and collapse a group in the list.
   the monospaced faces of the system. Load the two in your application (self-hosted, or from the
   packages `@fontsource/unbounded` and `@fontsource/space-mono`) to have the look of the theme.
 - **What to check if you change the colours.** Text needs a contrast of 4.5:1, a shape that carries
-  meaning 3:1. The done part of a bar and the rest of it reach 3:1 only in Signal; in Planner,
-  Native and the library's own look they are closer, and the percent is read in the list and in the
-  tooltip.
+  meaning 3:1. In the three themes the done part of a bar and the rest of it reach 3:1; in the
+  library's own look they are closer, and the percent is read in the list and in the tooltip.
 - **This site and the theme switch.** The documentation site keeps every chart in its own theme: it
   writes `data-theme` on the chart's root when the chart appears and when you change the theme of
   the site. The example hands that value back to the chart as its `theme` option, so that the task

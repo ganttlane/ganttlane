@@ -1,7 +1,7 @@
 /*
  * Native: the chart as part of a desktop application. The header is the page itself, bars are
  * tinted blocks with an outline as calendar events are, the list is a sidebar, and colour is kept
- * for the accent and for today.
+ * for what is done, for the accent and for today.
  *
  * To use it, copy this file, put `class="theme-native"` on an element around the chart and the
  * task list, and pass the sizes: layout { rowHeight: 34, barHeight: 22, headerRowHeight: [30, 26] }.
@@ -16,14 +16,14 @@
   --nv-rule: #efeff1;
   --nv-major: #dcdce0;
   --nv-off: #f7f7f9;
-  --nv-event: #e4e4e9;
+  --nv-event: #efeff3;
   --nv-keyline: #85858c;
   --nv-mark: #3a3a40;
   --nv-accent: #0a66d0;
-  --nv-fill: #1a7cf2;
-  --nv-on-event: #14141a;
-  --nv-summary: #45454c;
-  --nv-on-summary: #fff;
+  --nv-fill: #1b8a40;
+  --nv-on-event: #000;
+  --nv-summary: #d6d6de;
+  --nv-on-summary: #000;
   --nv-link: #86868c;
   --nv-today: #d70a1f;
   --nv-press: #ececef;
@@ -71,7 +71,7 @@
   --gantt-bar-border-color: var(--nv-keyline);
   --gantt-bar-border-width: 1px;
   --gantt-bar-progress-shade-color: var(--nv-fill);
-  --gantt-bar-progress-shade: 52%;
+  --gantt-bar-progress-shade: 100%;
   --gantt-bar-label-color: var(--nv-on-event);
   --gantt-bar-label-outside-color: var(--nv-ink);
   --gantt-group-bar-color: var(--nv-summary);
@@ -126,13 +126,13 @@
   --nv-rule: #2a2a2e;
   --nv-major: #3a3a3f;
   --nv-off: #242427;
-  --nv-event: #38383e;
+  --nv-event: #2c2c31;
   --nv-keyline: #85858e;
   --nv-mark: #d2d2d8;
   --nv-accent: #5aa2ff;
-  --nv-fill: #1f6fd6;
-  --nv-on-event: #f1f6ff;
-  --nv-summary: #6a6a73;
+  --nv-fill: #1d8741;
+  --nv-on-event: #fff;
+  --nv-summary: #121214;
   --nv-on-summary: #fff;
   --nv-link: #8a8a92;
   --nv-today: #ff6259;
@@ -150,13 +150,13 @@
     --nv-rule: #2a2a2e;
     --nv-major: #3a3a3f;
     --nv-off: #242427;
-    --nv-event: #38383e;
+    --nv-event: #2c2c31;
     --nv-keyline: #85858e;
     --nv-mark: #d2d2d8;
     --nv-accent: #5aa2ff;
-    --nv-fill: #1f6fd6;
-    --nv-on-event: #f1f6ff;
-    --nv-summary: #6a6a73;
+    --nv-fill: #1d8741;
+    --nv-on-event: #fff;
+    --nv-summary: #121214;
     --nv-on-summary: #fff;
     --nv-link: #8a8a92;
     --nv-today: #ff6259;
