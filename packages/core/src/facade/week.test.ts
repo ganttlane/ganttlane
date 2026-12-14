@@ -233,6 +233,12 @@ describe('the weekend of the locale', () => {
     expect(calendar.isWorkingDay(dayKey('2026-03-06'))).toBe(false);
     expect(calendar.isWorkingDay(dayKey('2026-03-09'))).toBe(false);
     expect(gantt.getIssues().options).toEqual([]);
+
+    // A new locale patches the weekend alone: the holidays stay.
+    gantt.setOptions({ locale: 'uk' });
+    const next = gantt.getSnapshot().state.settings.calendar.calendar;
+    expect(next.isWorkingDay(dayKey('2026-03-06'))).toBe(true);
+    expect(next.isWorkingDay(dayKey('2026-03-09'))).toBe(false);
   });
 
   it('FR-CAL-8: given days replace the locale ones, and the calendar can be reset', () => {
