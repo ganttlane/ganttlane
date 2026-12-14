@@ -7,7 +7,8 @@
  * task list, and pass the sizes: layout { rowHeight: 36, barHeight: 24, headerRowHeight: [40, 28] }.
  * Every declaration is a `--gantt-*` token, or a `--sg-*` colour of this theme that they use.
  *
- * The faces it asks for first (Unbounded, Space Mono) are not part of it: without them it takes the
+ * The faces it asks for first, Unbounded (900) and Space Mono (400 and 700), are not in this file:
+ * the example imports them from `@fontsource` (see `vanilla.ts`). Without them the theme takes the
  * heavy and the monospaced faces of the system.
  */
 .theme-signal :is(.gantt, .gantt-scope) {

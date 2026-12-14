@@ -126,4 +126,28 @@ for (const mode of ['vanilla', 'react'] as const) {
     expect(seen.size).toBe(THEMES.length * 2);
     expect(errors).toEqual([]);
   });
+
+  test(`FR-THEME-8: Signal draws with the faces its example imports (${mode})`, async ({
+    page,
+  }) => {
+    const section = await openExample(page, 'theming');
+    if (mode === 'react') {
+      await section.getByRole('button', { name: 'React', exact: true }).click();
+    }
+    const pane = section.locator(`.demo__pane[data-pane="${mode}"]`);
+    await expect(pane.locator('.gantt__bar').first()).toBeVisible();
+    await pane.getByLabel('Style').selectOption('signal');
+
+    // A face is loaded only once something on the page is drawn with it.
+    const loaded = (): Promise<string[]> =>
+      page.evaluate(async () => {
+        await document.fonts.ready;
+        const names = [...document.fonts]
+          .filter((face) => face.status === 'loaded')
+          .map((face) => `${face.family.replace(/["']/g, '')} ${face.weight}`)
+          .filter((name) => /^(Unbounded|Space Mono) /.test(name));
+        return [...new Set(names)].sort();
+      });
+    await expect.poll(loaded).toEqual(['Space Mono 400', 'Space Mono 700', 'Unbounded 900']);
+  });
 }

@@ -3,6 +3,10 @@ import './styles.css';
 // One file per theme: an application takes the one it wants.
 import './planner.css';
 import './native.css';
+// The two faces Signal asks for, from Fontsource (OFL-1.1): take them together with `signal.css`.
+import '@fontsource/unbounded/900.css';
+import '@fontsource/space-mono/400.css';
+import '@fontsource/space-mono/700.css';
 import './signal.css';
 
 import { TaskList, useGantt } from '@ganttlane/react';
