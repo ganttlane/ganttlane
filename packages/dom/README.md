@@ -1745,9 +1745,10 @@ const gantt = createGantt(container, {
 - **Keys.** The focus goes to the first item. Up and Down walk the items and wrap around, Home and
   End go to the first and last, Enter and Space choose, Escape closes and gives the focus back to
   the bar, Tab leaves.
-- **When it closes.** On a choice, Escape, a press outside, a scroll, a zoom, a resize of the page
-  and when the task is gone. It is made again in place, keeping the focused item, when the task,
-  its links or the selection it shows change.
+- **When it closes.** On a choice, Escape, a press outside, a scroll, a change of the selection, and
+  when the task is gone or hidden in a collapsed group. It is made again in place, keeping the
+  focused item, when the task, its parent or its links, what may be edited, the locale or the
+  strings change.
 
 ### Keyboard focus on the bars
 

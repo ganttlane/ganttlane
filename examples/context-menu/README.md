@@ -58,9 +58,9 @@ selection, locale, api }`. `permissions` says what the chart would let the user 
   [`helpers.ts`](helpers.ts) does. The menu opens on a read-only chart too.
 - **Several tasks.** When the task the menu opened on is part of a multiple selection, the selection
   stays, and `context.selection` holds it: act on all of them if your items mean that.
-- **It is rebuilt while open** when the data of the task or the selection it shows changes, and
-  keeps the focused item. It closes on Escape, a press outside, a scroll, a zoom, and when the task
-  is gone.
+- **It is rebuilt while open** when the task, its links or what may be edited change, and keeps the
+  focused item. It closes on Escape, a press outside, a scroll, a change of the selection, and when
+  the task is gone.
 - **Groups.** Actions with different `group` values are divided by a separator.
 - **React.** The menu is your own markup, drawn through a portal. Give each item
   `role="menuitem"`, so that the arrow keys find it, and call `api.hide()` after a choice. The
