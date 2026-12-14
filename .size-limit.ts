@@ -31,7 +31,7 @@ import type { SizeLimitConfig } from 'size-limit';
  * a ceiling of its own in the plan and stops at it. Plan step 7.15 brings them down to the sizes
  * measured then plus a small margin. The three core limits went up once more for the zoom model of
  * plan step 7.1 (ADR-039), by the owner's decision, and for the week of the locale in plan step
- * 7.10a (64.21, 60.68 and 69.54 kB then: the library's week and weekend tables, ADR-048).
+ * 7.10a (64.27, 60.74 and 69.60 kB then: the library's week and weekend tables, ADR-048).
  */
 const REACT_EXTERNALS = ['react', 'react-dom'];
 
