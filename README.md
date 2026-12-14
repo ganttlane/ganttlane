@@ -106,7 +106,7 @@ the [documentation site](https://ganttlane.github.io/ganttlane/).
 - **Editing.** Drag to move, resize and set progress; draw links by dragging or click-click; edit
   sessions with Save and Cancel; undo and redo (opt in with `history: true`); async before-hooks
   that confirm or rewrite a change; controlled and uncontrolled data.
-- **Scrolling and zoom.** Zoom by `Ctrl` + wheel, pinch or code (`zoomTo`, `zoomToFit`), on levels
+- **Scrolling and zoom.** Zoom by `Ctrl` + wheel, pinch or code (`zoomTo`, `zoomIn`, `zoomToFit`), on levels
   where a drag moves evenly; an infinite timeline that extends without a visible jump; programmatic scrolling to a
   date, today or a task, and automatic or fixed height with a sticky header.
 - **Presentation.** Light and dark themes through `--gantt-*` custom properties in `@layer gantt`,
@@ -134,8 +134,8 @@ What is not there yet (right-to-left) is listed in each package's "Limits and ro
 ### The playground
 
 `pnpm dev` runs the playground, the runnable demo of the library. Its index, `/`, links to every
-page: `/vanilla/`, `/edit/`, `/scroll/`, `/bench/`, `/task-list/`, `/react/`, `/react-edit/`,
-`/react-task-list/` and `/react-ssr/`.
+page: `/vanilla/`, `/edit/`, `/scroll/`, `/bench/`, `/task-list/`, `/toolbar/`, `/react/`,
+`/react-edit/`, `/react-task-list/`, `/react-toolbar/` and `/react-ssr/`.
 
 | Page                | Package            | Shows                                                                                       |
 | ------------------- | ------------------ | ------------------------------------------------------------------------------------------- |
@@ -147,6 +147,8 @@ page: `/vanilla/`, `/edit/`, `/scroll/`, `/bench/`, `/task-list/`, `/react/`, `/
 | `/react-edit/`      | `@ganttlane/react` | `/edit/` for `<Gantt>`, with controlled data                                                |
 | `/task-list/`       | `@ganttlane/dom`   | The task list beside the chart, with either kind of height                                  |
 | `/react-task-list/` | `@ganttlane/react` | `/task-list/` for `<TaskList>`                                                              |
+| `/toolbar/`         | `@ganttlane/dom`   | The toolbar and markers beside and on a chart                                               |
+| `/react-toolbar/`   | `@ganttlane/react` | `/toolbar/` for `<Toolbar>`                                                                 |
 | `/react-ssr/`       | `@ganttlane/react` | Server-rendered markup that the browser hydrates                                            |
 
 ## Browser and runtime support

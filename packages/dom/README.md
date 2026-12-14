@@ -103,7 +103,7 @@ from 1.0) takes fixes and never a breaking change.
 ```
 
 - **`dist/ganttlane.global.prod.js`** is minified (short issue messages) and sets one global,
-  `Ganttlane`, with everything this package exports plus `createTaskList` and
+  `Ganttlane`, with everything this package exports plus `createTaskList`, `createToolbar` and
   `fromFrappeGanttOptions`. It needs nothing else: the core, `@internationalized/date` and
   `valibot` are inside. `https://cdn.jsdelivr.net/npm/@ganttlane/dom` and unpkg serve it when you
   give no file.

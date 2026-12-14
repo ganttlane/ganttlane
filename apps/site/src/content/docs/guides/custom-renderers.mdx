@@ -48,7 +48,7 @@ takes its own options out before it calls the core, as `createGantt` does.
 
 Most members are the methods of the vanilla chart, with the same behaviour: data (`setTasks`,
 `updateTask`, `addLink`, ...), `setOptions`, the view and scrolling (`setViewMode`, `zoomTo`,
-`zoomToFit`, `scrollTo*`), rows, selection, the edit session, history, queries (`getTask`, `getBarRect`, ...) and
+`zoomIn`, `zoomOut`, `zoomToFit`, `scrollTo*`), rows, selection, the edit session, history, queries (`getTask`, `getBarRect`, ...) and
 `on`. See the [Methods guide](../methods/). After `destroy()` the commands do nothing and the queries
 keep answering from the last state. The members that are for renderers are `setViewport`, `scroll`,
 `send`, `refreshNow`, `getSnapshot` and `subscribe`, and the rest of this page is about them.
@@ -185,7 +185,7 @@ The core cannot touch a scroller, so every scroll it wants is a **request**:
 | `top`      | The vertical offset to scroll to, in body px; `undefined` keeps the axis                           |
 | `behavior` | `'smooth'`, `'instant'` or `'auto'`                                                                |
 
-Requests are returned by `setViewMode`, `zoomTo`, `zoomToFit`, `scrollToDate`, `scrollToToday`, `scrollToTask` and
+Requests are returned by `setViewMode`, `zoomTo`, `zoomIn`, `zoomOut`, `zoomToFit`, `scrollToDate`, `scrollToToday`, `scrollToTask` and
 `setViewport`, and the latest is kept in the snapshot as `scrollRequest`, so a renderer also sees the
 requests of calls it did not make (the application's `scrollToTask`, a data change). The contract:
 

@@ -229,7 +229,7 @@ Which calls cause which events:
 | `undo`, `redo`                                             | `tasksChange` (reason `'undo'` or `'redo'`) and its per-task events, or `linkCreate` / `linkDelete`; `historyChange`, `dirtyChange`                             |
 | `setTasks`, `setLinks`                                     | No change events. `rangeChange` (`'data'`), `issues` (data), `selectionChange` (ids that left the data), `historyChange` (uncontrolled data clears the history) |
 | `setOptions`                                               | `rangeChange`, `viewModeChange`, `issues` (options), `selectionChange`, `historyChange`. Not `expandedChange`                                                   |
-| `setViewMode`, `zoomTo`, `zoomToFit`                       | `viewModeChange` (`setViewMode`), `rangeChange` (`'view-mode'`, `'zoom'`) when the range changes, `scroll`                                                      |
+| `setViewMode`, `zoomTo`, `zoomIn`, `zoomOut`, `zoomToFit`  | `viewModeChange` (`setViewMode`), `rangeChange` (`'view-mode'`, `'zoom'`) when the range changes, `scroll`                                                      |
 | `scrollToDate`, `scrollToToday`, `scrollToTask`            | `scroll`; `rangeChange` (`'scroll-to'`) with an infinite timeline; `expandedChange` when `scrollToTask` expands ancestors                                       |
 | `expand`, `collapse`, `toggle`, `expandAll`, `collapseAll` | `expandedChange`                                                                                                                                                |
 | `select`, `selectLink`, `clearSelection`                   | `selectionChange`                                                                                                                                               |
@@ -579,7 +579,7 @@ did not change), and afterwards whenever `start` or `end` change. `reason` says 
 | `'data'`                         | New tasks or links, or a change that moves a task out of the range. A fixed range follows the data; an infinite timeline keeps its range              |
 | `'options'`                      | New `timeline` options, `now`, `direction`, `zoom` or snap options that move the scale, or options the tasks are read with (`calendar`, `dates`, ...) |
 | `'view-mode'`                    | Another view mode                                                                                                                                     |
-| `'zoom'`                         | `zoomTo`, `zoomToFit` and the zoom gestures                                                                                                           |
+| `'zoom'`                         | `zoomTo`, `zoomIn`, `zoomOut`, `zoomToFit` and the zoom gestures                                                                                      |
 | `'resize'`                       | The infinite timeline settled for a new viewport width                                                                                                |
 | `'extend-start'`, `'extend-end'` | The infinite timeline grew at an edge because the user scrolled near it                                                                               |
 | `'trim-start'`, `'trim-end'`     | The infinite timeline shrank at an edge                                                                                                               |

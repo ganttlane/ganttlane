@@ -427,7 +427,8 @@ The methods of the chart are the ones of the vanilla [`Gantt`](https://github.co
 `destroy`, which React does for you, on two objects: the **`ref` handle** of `<Gantt>`
 (`useRef<GanttHandle>(null)`) and the **instance** `useGantt` returns. They are data
 (`setTasks`, `setLinks`, `updateTask`, `addLink`, `removeLink`), `setOptions` (an escape hatch: a prop
-that changes later wins over it), the view and scrolling (`setViewMode`, `zoomTo`, `zoomToFit`, `scrollToDate`,
+that changes later wins over it), the view and scrolling (`setViewMode`, `zoomTo`, `zoomIn`, `zoomOut`, `canZoomIn`,
+`canZoomOut`, `zoomToFit`, `scrollToDate`,
 `scrollToToday`, `scrollToTask`, `scrollTo`), rows (`expand`, `collapse`, `toggle`, `expandAll`,
 `collapseAll`, `setHoveredRow`, `focusTask`, `focusBar`), selection (`select`, `selectLink`, `clearSelection`),
 queries (`getTask`, `getLink`, `getVisibleRange`, `getRowMetrics`, `getBarRect`, `getRows`,

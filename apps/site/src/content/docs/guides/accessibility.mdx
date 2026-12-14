@@ -101,6 +101,15 @@ buttons of your own ([Methods](../methods/)).
 
 There is no edit mode to enter, and so nothing to cancel with `Escape`.
 
+### The toolbar
+
+The [toolbar](../toolbar/) is a `role="toolbar"` named by `strings.toolbarLabel`, and it is one tab
+stop: Left and Right move between its controls and wrap around, Home and End go to the first and the
+last. The view mode switcher is a native `select`, which keeps Up, Down, Home and End for its own
+value. The zoom buttons are named by `strings.zoomIn` and `strings.zoomOut`; at an end of the range
+a button is `aria-disabled` and keeps the focus. A [marker](../toolbar/#markers) is drawn for the eye: its
+label is text in the header, but nothing ties it to a task.
+
 ### Undo and redo keys
 
 With [`keyboard.undo`](../options/#keyboard) and [`history`](../options/) on, Ctrl or Cmd + Z undoes the

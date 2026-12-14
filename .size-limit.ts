@@ -175,7 +175,7 @@ const config: SizeLimitConfig = [
     gzip: true,
   },
   {
-    // The file for a `<script src>` (`tsdown.global.config.ts`): core, dom, `task-list`, `migrate`, the
+    // The file for a `<script src>` (`tsdown.global.config.ts`): core, dom, `task-list`, `toolbar`, `migrate`, the
     // date library and valibot in one IIFE, measured as shipped. It is not part of any
     // budget above: nobody who has a bundler loads it.
     name: '@ganttlane/dom/dist/ganttlane.global.prod.js (everything, for a <script> tag)',
