@@ -656,6 +656,19 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
 
   // ---- the context menu of a bar ----
 
+  /**
+   * The `api` of a menu: an application that draws its own buttons closes it with `hide()`, and
+   * the focus goes back to the bar as after an action, unless it has already moved elsewhere.
+   */
+  const menuApi: TooltipApi = {
+    getTask: (id) => ctx.getTask(id),
+    getLink: (id) => ctx.getLink(id),
+    hide: () => {
+      if (shown?.kind === 'context' && belongs(shown, activeElement())) dismiss();
+      else close();
+    },
+  };
+
   const sameIds = (a: readonly TaskId[], b: readonly TaskId[]): boolean =>
     a.length === b.length && a.every((id, i) => id === b[i]);
 
@@ -704,7 +717,7 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
       permissions: resolvePermissions(model.taskById.get(id), snap.editing),
       selection,
       locale: snap.header.locale,
-      api,
+      api: menuApi,
     };
     const content = guard(() => render(context) as TooltipContent | null);
     present(

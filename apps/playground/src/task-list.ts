@@ -10,6 +10,7 @@ import { createGantt } from '@ganttlane/dom';
 import { createTaskList } from '@ganttlane/dom/task-list';
 
 import {
+  choose,
   PLAN_HEIGHT,
   planChoices,
   planColumns,
@@ -37,6 +38,23 @@ const gantt = createGantt(chart, {
   tasks: planTasks(settings.count),
   theme: settings.theme,
   layout: planLayout(settings.height),
+  ...(settings.menu && {
+    contextMenu: {
+      render: ({ task }) => ({
+        title: task.name,
+        actions: [
+          { label: 'Open details', onSelect: () => choose(`open ${String(task.id)}`) },
+          { label: 'Move later', group: 'plan', disabled: true, onSelect: () => choose('move') },
+          {
+            label: 'Delete task',
+            group: 'danger',
+            destructive: true,
+            onSelect: () => choose(`delete ${String(task.id)}`),
+          },
+        ],
+      }),
+    },
+  }),
 });
 if (settings.list) {
   createTaskList(side, gantt, { columns: planColumns, cellNavigation: settings.cells });

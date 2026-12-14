@@ -193,6 +193,45 @@ describe('renderContextMenu (FR-REACT-4, FR-TIP-7)', () => {
     expect(tracker.alive()).toEqual([]);
   });
 
+  it('FR-TIP-7: `api.hide()` of own buttons closes the menu and gives the focus back', async () => {
+    const handle: Handle = createRef();
+    const view = await renderInto(
+      chart(
+        {
+          keyboard: { barFocus: true },
+          renderContextMenu: ({ api }) => (
+            <button type="button" role="menuitem" onClick={() => api.hide()}>
+              Done
+            </button>
+          ),
+        },
+        handle,
+      ),
+    );
+    await draw();
+    const bar = document.querySelector<SVGElement>('.gantt__bar[data-task-id="b"]')!;
+    await act(async () => {
+      handle.current!.focusBar('b');
+      await Promise.resolve();
+    });
+    await act(async () => {
+      bar.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ContextMenu', bubbles: true, cancelable: true }),
+      );
+      await Promise.resolve();
+    });
+    expect(document.activeElement).toBe(items()[0]);
+
+    await act(async () => {
+      items()[0]!.click();
+      await Promise.resolve();
+    });
+
+    expect(menu()).toBeNull();
+    expect(document.activeElement).toBe(bar);
+    await view.unmount();
+  });
+
   it('FR-TIP-7: the `contextMenu` option of the chart is a prop too', async () => {
     const chosen = vi.fn();
     const view = await renderInto(

@@ -12,7 +12,9 @@
  * - `edit=1`: the arrow keys edit the focused bar (`keyboard.edit`, with `barFocus=1`);
  * - `undo=1`: history is on and the undo keys work (`history`, `keyboard.undo`);
  * - `announce=1`: the selection is said in a live region (`keyboard.announce`);
- * - `cells=1`: the keys walk the cells of the list (`cellNavigation`).
+ * - `cells=1`: the keys walk the cells of the list (`cellNavigation`);
+ * - `menu=1`: bars have a context menu (`contextMenu`, `renderContextMenu` in React); what is
+ *   chosen in it is in `window.__chosen`.
  */
 import type { GanttRow, Task } from '@ganttlane/dom';
 
@@ -28,6 +30,7 @@ export interface PlanSettings {
   readonly announce: boolean;
   readonly undo: boolean;
   readonly cells: boolean;
+  readonly menu: boolean;
 }
 
 /** The height of the chart when it scrolls itself, and of the box when that scrolls both. */
@@ -52,6 +55,7 @@ export function planSettings(search: string): PlanSettings {
     announce: params.get('announce') === '1',
     undo: params.get('undo') === '1',
     cells: params.get('cells') === '1',
+    menu: params.get('menu') === '1',
   };
 }
 
@@ -94,6 +98,12 @@ export const planColumns = [
   { id: 'name', header: 'Task' },
   { id: 'dates', header: 'Start', width: 70, align: 'end', value: datesOf },
 ] as const;
+
+/** Notes what was chosen in the context menu, for the specs. */
+export function choose(choice: string): void {
+  const page = window as unknown as { __chosen?: string[] };
+  (page.__chosen ??= []).push(choice);
+}
 
 /** The options of the chart, for a height. */
 export const planOptions = {

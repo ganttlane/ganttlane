@@ -6,11 +6,12 @@
 import '@ganttlane/dom/styles.css';
 import './playground.css';
 
-import { type Task, TaskList, useGantt } from '@ganttlane/react';
+import { type ContextMenuContext, type Task, TaskList, useGantt } from '@ganttlane/react';
 import { type CSSProperties, type ReactElement, StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import {
+  choose,
   PLAN_HEIGHT,
   planChoices,
   planColumns,
@@ -24,6 +25,47 @@ const settings = planSettings(location.search);
 const tasks: Task[] = planTasks(settings.count);
 const { viewMode, ...options } = planOptions;
 
+/** The menu of a bar as React content, with buttons of its own. */
+function Menu({ task, api }: ContextMenuContext): ReactElement {
+  const pick = (what: string): void => {
+    api.hide();
+    choose(`${what} ${String(task.id)}`);
+  };
+  return (
+    <div className="plan-menu">
+      <strong className="gantt__popover-title">{task.name}</strong>
+      <div className="gantt__popover-actions">
+        <button
+          type="button"
+          role="menuitem"
+          className="gantt__popover-action"
+          onClick={() => pick('open')}
+        >
+          Open details
+        </button>
+        <button
+          type="button"
+          role="menuitem"
+          className="gantt__popover-action"
+          aria-disabled="true"
+        >
+          Move later
+        </button>
+        <div className="gantt__popover-separator" role="separator" />
+        <button
+          type="button"
+          role="menuitem"
+          className="gantt__popover-action"
+          data-destructive=""
+          onClick={() => pick('delete')}
+        >
+          Delete task
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function Plan(): ReactElement {
   const gantt = useGantt({
     ...options,
@@ -32,6 +74,9 @@ function Plan(): ReactElement {
     defaultTasks: tasks,
     theme: settings.theme,
     layout: planLayout(settings.height),
+    ...(settings.menu && {
+      renderContextMenu: (context: ContextMenuContext) => <Menu {...context} />,
+    }),
   });
   const { setContainer, slots } = gantt;
   useEffect(() => {

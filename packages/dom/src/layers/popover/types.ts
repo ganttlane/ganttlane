@@ -232,7 +232,10 @@ export interface ContextMenuContext<TData = unknown> {
   readonly selection: readonly TaskId[];
   /** The chart's locale (BCP 47, the core's `locale` option), for `Intl`. */
   readonly locale: string;
-  /** Read helpers and `hide()`, which closes the menu. */
+  /**
+   * Read helpers and `hide()`, which closes the menu and, when the focus is in it, gives it back
+   * to the bar. Content with its own buttons calls it after a choice.
+   */
   readonly api: TooltipApi<TData>;
 }
 
