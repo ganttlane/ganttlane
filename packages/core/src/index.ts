@@ -135,6 +135,7 @@ export type {
   GanttSnapshot,
   HistoryOption,
   LayoutMetrics,
+  ConnectResult,
   NudgeRefusedResult,
   NudgeResult,
   OptionIssue,

@@ -540,6 +540,9 @@ export interface NudgeRefusedResult {
  */
 export type NudgeResult = CommitResult | NudgeRefusedResult;
 
+/** Outcome of `connect`: the creation's result, or why the link may not be created. */
+export type ConnectResult = LinkCreateResult | NudgeRefusedResult;
+
 /** How a scroll request moves: the `scroll.behavior` option or the call's `behavior`. */
 export type ScrollBehaviorOption = 'smooth' | 'instant' | 'auto';
 
@@ -870,14 +873,32 @@ export interface GanttCore<TData = unknown> {
     options?: UpdateTaskOptions,
   ) => Promise<UpdateTaskResult>;
   /**
-   * Moves a task, or one of its edges, by one snap step: what an arrow key does. The edge goes to
+   * Moves a task, one of its edges or its progress by one snap step: what an arrow key does. It goes to
    * the next boundary of the step of its gesture (`scheduling.snap`, else the view mode's, else the
    * data step) in `direction` and nothing else differs from dragging it there: snapping, skipped
    * non-working days, the minimum length, propagation, the before-hooks and the permissions
    * (`editing`, `editable`, `locked`, `fixedDuration`). The change has the reason `gesture`, so
    * `onTasksChange` tells it from `updateTask`'s `'api'`. A refusal emits `editRefused`.
    */
-  readonly nudge: (id: TaskId, gesture: NudgeGesture, direction: -1 | 1) => Promise<NudgeResult>;
+  readonly nudge: (
+    id: TaskId,
+    gesture: NudgeGesture,
+    direction: -1 | 1,
+    options?: { readonly toLimit?: boolean | undefined },
+  ) => Promise<NudgeResult>;
+  /**
+   * Why `connect` would refuse this link now, `undefined` when it would not: the rules of a link
+   * drawn with the pointer (both tasks may be linked, not a link from a task to itself, not one
+   * that exists, no cycle). It does not ask the `beforeLinkCreate` hooks.
+   */
+  readonly canConnect: (link: Link) => RefusalReason | undefined;
+  /**
+   * Creates a link the way the user does: what drawing it with the pointer does, so the permissions
+   * apply (`editing.links`, `linkable`, `editable`), a refusal emits `editRefused` with the gesture
+   * `'link-create'`, and then the `beforeLinkCreate` hooks run. `addLink` is the call of code,
+   * which no permission stops.
+   */
+  readonly connect: (link: Link) => Promise<ConnectResult>;
   /**
    * Creates a link through the `beforeLinkCreate` hooks. A value that is no valid link (not an
    * object, an unknown type, …) is `'rejected'` as `'invalid'`, with the issues.

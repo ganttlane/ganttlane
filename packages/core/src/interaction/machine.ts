@@ -832,7 +832,7 @@ export function refusalOf(
  * Why a link from `source` to `target` may not be created. A duplicate is
  * a link with the same source, target and type, whatever its id.
  */
-function linkRefusal(
+export function linkRefusal(
   ctx: InteractionContext,
   source: TaskId,
   target: TaskId,
