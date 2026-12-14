@@ -1,6 +1,5 @@
 import {
   type GanttCore,
-  type NudgeGesture,
   resolvePermissions,
   type ScrollToTaskOptions,
   type TaskId,

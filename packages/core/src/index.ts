@@ -118,6 +118,7 @@ export {
   createHooks,
 } from './events';
 export type {
+  ConnectResult,
   DateRange,
   GanttCalendarOptions,
   GanttCore,
@@ -135,7 +136,6 @@ export type {
   GanttSnapshot,
   HistoryOption,
   LayoutMetrics,
-  ConnectResult,
   NudgeRefusedResult,
   NudgeResult,
   OptionIssue,

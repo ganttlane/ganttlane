@@ -145,6 +145,7 @@ import {
 } from './options';
 import { buildRows, createRecordCache, dateRange, type RecordSource, taskDates } from './records';
 import type {
+  ConnectResult,
   DateRange,
   GanttCalendarOptions,
   GanttCore,
@@ -158,7 +159,6 @@ import type {
   GanttSnapshot,
   HistoryOption,
   LayoutMetrics,
-  ConnectResult,
   NudgeResult,
   RendererEffect,
   RowWindow,

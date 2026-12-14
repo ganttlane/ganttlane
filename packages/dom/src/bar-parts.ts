@@ -3,8 +3,8 @@ import {
   type ConnectResult,
   type GanttCore,
   type HandleRect,
-  type LinkRecord,
   linkAnchors,
+  type LinkRecord,
   type LinkType,
   resolvePermissions,
   routeLink,
@@ -162,6 +162,8 @@ export function mountBarParts(options: BarPartsOptions): BarParts {
   /** The link whose removal was asked for: it is said once it is gone. */
   let removing: string | undefined;
   let armed = false;
+  /** Whether the parts have had the focus: before that it is still on the bar. */
+  let entered = false;
   /** Whether nodes are being moved or removed: a `focusout` of theirs means nothing. */
   let drawing = false;
   let line: SVGElement | undefined;
@@ -235,7 +237,10 @@ export function mountBarParts(options: BarPartsOptions): BarParts {
     const bar = snapshot.layout.getBarRect(task);
     const record = core.getTask(task);
     if (bar === undefined || record?.start === undefined || record.end === undefined) return [];
-    const can = resolvePermissions(snapshot.state.derived.model.taskById.get(task), snapshot.editing);
+    const can = resolvePermissions(
+      snapshot.state.derived.model.taskById.get(task),
+      snapshot.editing,
+    );
     // A bar drawn wider than it is (the minimum width) has no pointer handles; a key works on it.
     const boxes = barHandles({ ...bar, widened: false }, snapshot.handles);
     const words = strings();
@@ -268,7 +273,13 @@ export function mountBarParts(options: BarPartsOptions): BarParts {
     const out: Part[] = [];
     if (can.resize && boxes.resizeStart && boxes.resizeEnd) {
       out.push(
-        slider('start', boxes.resizeStart, words.startHandle, [from, start, end], date(record.start)),
+        slider(
+          'start',
+          boxes.resizeStart,
+          words.startHandle,
+          [from, start, end],
+          date(record.start),
+        ),
         slider('end', boxes.resizeEnd, words.endHandle, [start, end, until], date(record.end)),
       );
     }
@@ -428,7 +439,12 @@ export function mountBarParts(options: BarPartsOptions): BarParts {
     const source = id === undefined ? undefined : snapshot.layout.getBarRect(id);
     const target =
       picking?.target === undefined ? undefined : snapshot.layout.getBarRect(picking.target);
-    if (picking?.target === undefined || source === undefined || target === undefined) {
+    if (
+      id === undefined ||
+      picking?.target === undefined ||
+      source === undefined ||
+      target === undefined
+    ) {
       line?.remove();
       ring?.remove();
       label?.remove();
@@ -438,18 +454,15 @@ export function mountBarParts(options: BarPartsOptions): BarParts {
     const boxes = barHandles(source, snapshot.handles);
     const handle = picking.side === 'start' ? boxes.linkStart : boxes.linkEnd;
     const type = typeOf(picking.side, picking.to);
-    const reason = core.canConnect({ source: id as TaskId, target: picking.target, type });
+    const reason = core.canConnect({ source: id, target: picking.target, type });
     const x = linkAnchors(type).target === 'start' ? target.x : target.x + target.width;
-    if (line === undefined) {
-      line = createSvg(document, 'path', { class: 'gantt__link-preview' });
-      ring = createSvg(document, 'rect', { class: 'gantt__link-target' });
-      overlay.append(line, ring);
-    }
+    line ??= overlay.appendChild(createSvg(document, 'path', { class: 'gantt__link-preview' }));
+    ring ??= overlay.appendChild(createSvg(document, 'rect', { class: 'gantt__link-target' }));
     setAttrs(line, {
       d: `M${String(handle.x + handle.width / 2)} ${String(handle.y + handle.height / 2)}L${String(x)} ${String(target.y + target.height / 2)}`,
       'data-valid': reason === undefined,
     });
-    setAttrs(ring as SVGElement, {
+    setAttrs(ring, {
       x: target.x - 3,
       y: target.y - 3,
       width: target.width + 6,
@@ -469,7 +482,7 @@ export function mountBarParts(options: BarPartsOptions): BarParts {
     label.textContent = text;
     const origin = layer.getBoundingClientRect();
     const at = placePopover({
-      anchor: (ring as SVGElement).getBoundingClientRect(),
+      anchor: ring.getBoundingClientRect(),
       size: label.getBoundingClientRect(),
       bounds: intersectRects(origin, viewportRect(document)) ?? origin,
       side: 'bottom',
@@ -510,7 +523,7 @@ export function mountBarParts(options: BarPartsOptions): BarParts {
     }
     // Something else took the focus without a word (a menu that closed on its own).
     const elsewhere = !inside && active !== null && active !== document.body && !inPopover(active);
-    if (elsewhere && document.hasFocus()) {
+    if (entered && elsewhere && document.hasFocus()) {
       close();
       return;
     }
@@ -704,7 +717,7 @@ export function mountBarParts(options: BarPartsOptions): BarParts {
     armed = true;
     const own = { signal };
     const partOf = (node: EventTarget | null): Element | null =>
-      group !== undefined && group.contains(node as Node | null) ? (node as Element) : null;
+      group?.contains(node as Node | null) === true ? (node as Element) : null;
     listen(
       body,
       'keydown',
@@ -738,10 +751,7 @@ export function mountBarParts(options: BarPartsOptions): BarParts {
         if (next !== null && (group.contains(next) || inPopover(next))) return;
         const task = id;
         close();
-        if (
-          !next?.closest('.gantt__bar,[data-row]') &&
-          core.getSnapshot().focusedTask === task
-        ) {
+        if (!next?.closest('.gantt__bar,[data-row]') && core.getSnapshot().focusedTask === task) {
           core.focusTask(undefined);
         }
       },
@@ -771,6 +781,7 @@ export function mountBarParts(options: BarPartsOptions): BarParts {
       if (!options.enabled() || !has(task)) return false;
       if (!armed) arm();
       id = task;
+      entered = false;
       group = createSvg(document, 'g', {
         class: 'gantt__parts',
         role: 'group',
@@ -780,6 +791,7 @@ export function mountBarParts(options: BarPartsOptions): BarParts {
       sync();
       const first = (group as SVGElement | undefined)?.firstElementChild as SVGElement | undefined;
       first?.focus({ preventScroll: true });
+      entered = true;
       return first !== undefined;
     },
     sync,

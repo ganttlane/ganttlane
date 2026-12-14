@@ -164,8 +164,9 @@ export interface LinkMenuContext<TData = unknown> {
  */
 export interface TooltipOptions<TData = unknown> {
   /**
-   * What opens the tooltip. Default `'hover'`. `'focus'` is planned for when bars are
-   * focusable: until then it opens nothing, like `'none'`.
+   * What opens the tooltip. Default `'hover'`. With `keyboard.barFocus`, `'hover'` also opens it
+   * for the bar that has the keyboard focus, at once, and Escape closes it; `'focus'` opens it for
+   * the focus only. Without `keyboard.barFocus`, `'focus'` opens nothing.
    */
   readonly trigger?: TooltipTrigger | undefined;
   /** The tooltip follows the cursor and sits above it, instead of sitting on the bar. Default `false`. */
