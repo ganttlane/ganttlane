@@ -12,6 +12,7 @@ import {
   type GanttCore,
   type GanttCoreOptions,
   type GanttEventName,
+  type ScrollInfo,
   type TaskRecord,
 } from './index';
 
@@ -267,6 +268,18 @@ describe('createGanttCore: data', () => {
     expect(bar).toMatchObject({ rowIndex: 0, width: 5 * DAY_PX, height: 30 });
     expect(bar.x).toBe(timeline.scale.dateToX(parseDay('2026-03-02')));
     expect(gantt.getBarRect('stub')).toBeUndefined();
+  });
+
+  it('FR-SCROLL-5: onScroll reports the dates in view, from the left edge to the right one', () => {
+    const scrolled: ScrollInfo[] = [];
+    const gantt = chart({ onScroll: (info) => scrolled.push(info) });
+    gantt.setViewport({ width: 400, height: 600 });
+    gantt.scroll({ left: 120, top: 0 });
+    const info = scrolled.at(-1)!;
+    expect(info.range).toEqual(gantt.getVisibleRange());
+    expect(info.range.start).toEqual(info.date);
+    const { scale } = gantt.getSnapshot().timeline;
+    expect(info.range.end).toEqual(toDate(scale.xToDate(520)));
   });
 
   it('FR-ROW-2: expand / collapse / expandAll / collapseAll emit expandedChange', () => {

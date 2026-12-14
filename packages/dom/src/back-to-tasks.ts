@@ -165,7 +165,7 @@ export function mountBackToTasks(options: BackToTasksOptions): BackToTasks {
     return button;
   };
 
-  const sync = (): void => {
+  function sync(): void {
     if (!enabled()) {
       hide();
       return;
@@ -177,8 +177,19 @@ export function mountBackToTasks(options: BackToTasksOptions): BackToTasks {
       hide();
       return;
     }
-    if (travelling !== undefined && Date.now() - travelling < TRAVEL_MS) return;
-    travelling = undefined;
+    if (travelling !== undefined) {
+      const rest = travelling + TRAVEL_MS - Date.now();
+      if (rest > 0) {
+        // A scroll that was interrupted may draw nothing more: look again when it should be over.
+        timer ??= setTimeout(() => {
+          timer = undefined;
+          travelling = undefined;
+          sync();
+        }, rest);
+        return;
+      }
+      travelling = undefined;
+    }
     side = found.side;
     const shown = button ?? create();
     if (!shown.hidden) place(snapshot, side);
@@ -193,7 +204,7 @@ export function mountBackToTasks(options: BackToTasksOptions): BackToTasks {
         shown.hidden = false;
       }, BACK_DELAY_MS);
     }
-  };
+  }
 
   return {
     sync,
