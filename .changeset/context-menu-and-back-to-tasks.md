@@ -14,7 +14,8 @@ A context menu of a bar, and a button back to the tasks.
 - **Back to tasks, on by default.** While no task of the rows in view is in the visible range, a
   button now floats over the chart and scrolls back to the nearest of them.
   `display: { backToTasks: false }` draws none. Its text is `strings.backToTasks`, so a chart with
-  translated strings wants the new key.
+  translated strings wants the new key. A stylesheet of your own wants a rule for
+  `.gantt__back`: without one the button sits under the chart.
 - **Styling.** The items and the button follow the `--gantt-control-*` tokens of the other
   buttons; `--gantt-menu-*` and `--gantt-back-button-*` set them apart. A `disabled` action of any
   popover takes no hover look, and is faded by `--gantt-control-disabled-opacity`.

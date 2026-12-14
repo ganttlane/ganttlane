@@ -508,6 +508,36 @@
   cursor: pointer;
 }
 
+/* ---- The button back to tasks (`display.backToTasks`, on by default) ---- */
+
+/* REQUIRED: the renderer places it with two custom properties, in px from the chart's corner. */
+.paper .gantt__back {
+  position: absolute;
+  top: var(--gantt-back-button-y, 50%);
+  left: var(--gantt-back-button-x, 0);
+  z-index: 2;
+  display: inline-flex;
+  gap: 6px;
+  padding: 4px 10px;
+  font: inherit;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+  transform: translate(10px, -50%);
+}
+
+.paper .gantt__back[data-side='end'] {
+  flex-direction: row-reverse;
+  transform: translate(calc(-100% - 10px), -50%);
+}
+
+.paper .gantt__back[hidden] {
+  display: none;
+}
+
 /* ---- Popovers: the tooltip and the link menu ---- */
 
 /* REQUIRED: the renderer moves a popover with two custom properties, in px from the layer's corner. */

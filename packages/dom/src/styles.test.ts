@@ -752,6 +752,16 @@ describe('styles.css: popovers (plan step 4.8)', () => {
     ).toBe('column');
   });
 
+  it('FR-THEME-7: a destructive button gives way to the hover look, a row of the menu stays red', () => {
+    // As the sheet writes it, with its line breaks collapsed.
+    const button =
+      ".gantt__popover-action[data-destructive]:where( :not(:hover, :focus-visible), [aria-disabled='true'] )";
+    const row =
+      ":where(.gantt__popover[data-kind='context']) .gantt__popover-action[data-destructive]";
+    expect(valueOf(button, 'color')).toContain('--gantt-control-destructive-text-color');
+    expect(valueOf(row, 'color')).toContain('--gantt-menu-destructive-text-color');
+  });
+
   it('FR-TIP-1: action buttons show keyboard focus with the focus ring tokens', () => {
     expect(valueOf('.gantt__popover-action:focus-visible', 'outline')).toBe(FOCUS_RING);
   });

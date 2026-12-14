@@ -608,7 +608,10 @@ div.gantt[data-theme][data-height]
       div.gantt__popover-subtitle
       div.gantt__popover-details
       div.gantt__popover-actions
-        button.gantt__popover-action[data-action][role=menuitem]
+        button.gantt__popover-action[data-action][role=menuitem][data-destructive][aria-disabled]
+        div.gantt__popover-separator[role=separator]    (a menu, between two groups)
+  button.gantt__back[data-side]                         (only with display.backToTasks)
+    span.gantt__back-arrow[aria-hidden]
 ```
 
 Attributes marked optional appear only while they are true. The values of the others:
@@ -619,7 +622,7 @@ Attributes marked optional appear only while they are true. The values of the ot
 | `data-height`                  | `auto` while the height follows the rows (the header is then in `div.gantt__pin`); absent otherwise  |
 | `data-unit`                    | A time scale unit: `day`, `week`, ...                                                                |
 | `data-handle`                  | `resize-start`, `resize-end` or `progress`                                                           |
-| `data-side`                    | `start` or `end` (the link handles)                                                                  |
+| `data-side`                    | `start` or `end`: a link handle, or the side of the tasks on the button back to them                 |
 | `data-orientation`             | `vertical` or `horizontal` (grid lines)                                                              |
 | `data-mode`                    | `fill` or `stripes` (non-working days)                                                               |
 | `data-placement`               | `inside` or `outside` on a label and on a group toggle; `top` or `bottom` on a popover, after a flip |
@@ -703,6 +706,10 @@ On top of that, a replacement sheet must honour these rules:
   `pointer-events: stroke`; the other link paths should not take pointer events.
 - `.gantt__layer` (tooltips and menus) covers the chart, above the scroller, and takes no pointer
   events itself.
+- `.gantt__back`, the button back to tasks, is `position: absolute`: place it with
+  `left: var(--gantt-back-button-x)` and `top: var(--gantt-back-button-y)` (px from the chart's top
+  left), pull it inside the view by its `data-side`, and hide it while it is `[hidden]` if you give
+  it a `display`. Without a rule it sits under the chart. `display.backToTasks: false` draws none.
 - A `.gantt__popover` is `position: absolute` at the top left of the layer. The renderer places it
   with `--gantt-popover-x` and `--gantt-popover-y` (px): move it with
   `transform: translate(var(--gantt-popover-x, 0), var(--gantt-popover-y, 0))`, and give
