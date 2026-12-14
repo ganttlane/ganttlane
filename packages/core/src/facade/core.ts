@@ -103,7 +103,6 @@ import {
   type Granularity,
   parseDateInput,
   type ParsedDate,
-  toDate,
   type Weekday,
 } from '../time';
 import {
@@ -768,8 +767,10 @@ export function createGanttCore<TData = unknown>(
         const range = dateRange(p.start as DateTimeMs, p.end as DateTimeMs);
         return [Object.freeze({ ...range, reason: p.reason })];
       }
-      case 'scroll':
-        return [Object.freeze({ x: p.x, y: p.y, date: toDate(p.date as DateTimeMs) })];
+      case 'scroll': {
+        const range = dateRange(p.date as DateTimeMs, p.end as DateTimeMs);
+        return [Object.freeze({ x: p.x, y: p.y, date: range.start, range })];
+      }
       case 'tasksChange':
       case 'editRollback':
       case 'dirtyChange':
@@ -1291,10 +1292,15 @@ export function createGanttCore<TData = unknown>(
 
   const syncScroll = (): void => {
     if (!mounted) return;
-    const { scrollLeft, scale } = timelineNow();
+    const { scrollLeft, scale, viewportWidth } = timelineNow();
     if (shownScroll?.x === scrollLeft && shownScroll.y === scrollTop) return;
     shownScroll = { x: scrollLeft, y: scrollTop };
-    queue('scroll', { x: scrollLeft, y: scrollTop, date: scale.xToDate(scrollLeft) });
+    queue('scroll', {
+      x: scrollLeft,
+      y: scrollTop,
+      date: scale.xToDate(scrollLeft),
+      end: scale.xToDate(scrollLeft + viewportWidth),
+    });
   };
 
   /**

@@ -108,10 +108,11 @@ the [documentation site](https://ganttlane.github.io/ganttlane/).
   that confirm or rewrite a change; controlled and uncontrolled data.
 - **Scrolling and zoom.** Zoom by `Ctrl` + wheel, pinch or code (`zoomTo`, `zoomIn`, `zoomToFit`), on levels
   where a drag moves evenly; an infinite timeline that extends without a visible jump; programmatic scrolling to a
-  date, today or a task, and automatic or fixed height with a sticky header.
+  date, today or a task, a button back to the tasks when none is in view, and automatic or fixed
+  height with a sticky header.
 - **Presentation.** Light and dark themes through `--gantt-*` custom properties in `@layer gantt`
-  (three [example themes](examples/theming/README.md) to copy),
-  an unstyled contract of stable classes and `data-*` attributes, tooltips and link menus with safe
+  (three [example themes](examples/theming/README.md) to copy), an unstyled contract of stable
+  classes and `data-*` attributes, tooltips, link menus and a context menu of bars with safe
   content types, localisable strings, markers for deadlines and releases, a toolbar of its own entry,
   and `ReactNode` slots in React.
 - **Engineering.** Typed everywhere (`TData` flows from `task.data` to every handler), the caller's
@@ -156,9 +157,9 @@ page: `/vanilla/`, `/edit/`, `/scroll/`, `/bench/`, `/task-list/`, `/toolbar/`, 
 
 The last two versions of Chrome, Edge, Firefox and Safari, and iOS Safari 16.4 or newer. Node 20 or
 newer for `@ganttlane/core`. React 18.3 and 19. ESM only. The sizes (minified and gzipped) are about
-61 kB for the core, 28 kB on top of it for the renderer and 10 kB more for the React bindings; the
-task list adds about 5.4 kB where it is used. The stylesheet is shipped as written, 49 kB or 11 kB
-gzipped; a build that minifies CSS brings it to about 30 kB, under 6 kB gzipped. `pnpm size` has the
+61 kB for the core, 31 kB on top of it for the renderer and 10 kB more for the React bindings; the
+task list adds about 5.4 kB where it is used. The stylesheet is shipped as written, 55 kB or 12 kB
+gzipped; a build that minifies CSS brings it to about 34 kB, under 6 kB gzipped. `pnpm size` has the
 current numbers.
 
 ## Development

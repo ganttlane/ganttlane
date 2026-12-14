@@ -1,6 +1,7 @@
 import type { GanttCore, GanttSnapshot, TaskId } from '@ganttlane/core';
 
 import { mountAnnouncer } from './announce';
+import { mountBackToTasks } from './back-to-tasks';
 import { mountBarFocus } from './bar-focus';
 import { assertContainer } from './container';
 import { type DisplayOptions, type ResolvedDisplay, resolveDisplay } from './display';
@@ -54,6 +55,7 @@ export type RendererCore = Pick<
   | 'refreshNow'
   | 'on'
   | 'getTask'
+  | 'select'
   | 'getLink'
   | 'focusTask'
   | 'scrollToTask'
@@ -333,6 +335,9 @@ export function mountRenderer<TCore extends RendererCore>(
         },
         send: (event) => (destroyed ? [] : core.send(event)),
         on: subscribe,
+        select: (ids) => {
+          if (!destroyed) core.select(ids);
+        },
         getTask: (id) => core.getTask(id),
         getLink: (id) => core.getLink(id),
       };
@@ -372,6 +377,15 @@ export function mountRenderer<TCore extends RendererCore>(
       announcer,
     });
     focusBar = barFocus.focus;
+    const backToTasks = mountBackToTasks({
+      core,
+      root: skeleton.root,
+      scroller: skeleton.scroller,
+      signal: abort.signal,
+      enabled: () => display.backToTasks,
+      label: () => strings.backToTasks,
+    });
+    disposables.add(backToTasks.dispose);
     const armZoom = mountZoomInput({
       core,
       root: skeleton.root,
@@ -433,6 +447,7 @@ export function mountRenderer<TCore extends RendererCore>(
         }
       });
       announcer.sync();
+      backToTasks.sync();
       armHistoryKeys();
       armZoom();
       throwCollected(errors, 'Several layers failed to update');

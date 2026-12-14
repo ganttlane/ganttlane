@@ -31,6 +31,7 @@
   --sg-card: #0b0c0f;
   --sg-card-ink: #f2f3ee;
   --sg-card-quiet: #b9bcb2;
+  --sg-card-alarm: #ff6b81;
   --sg-focus: #2b2bff;
 
   --gantt-font-family:
@@ -126,6 +127,20 @@
   --gantt-control-hover-background-color: var(--sg-squad);
   --gantt-control-hover-text-color: var(--sg-on-acid);
   --gantt-control-font-weight: 700;
+  /* In a menu the items are quiet rows on the card: acid is for buttons that stand alone. */
+  --gantt-menu-item-background-color: transparent;
+  --gantt-menu-item-text-color: var(--sg-card-ink);
+  --gantt-menu-item-hover-background-color: color-mix(
+    in srgb,
+    var(--sg-card-ink) 16%,
+    var(--sg-card)
+  );
+  --gantt-menu-item-hover-text-color: var(--sg-card-ink);
+  --gantt-menu-separator-color: color-mix(in srgb, var(--sg-card-ink) 30%, var(--sg-card));
+  --gantt-menu-destructive-text-color: var(--sg-card-alarm);
+  /* The buttons are acid in both themes, so their red does not change with them. */
+  --gantt-control-destructive-text-color: #8c001b;
+  --gantt-marker-label-radius: 0px;
 
   --gantt-task-list-background-color: var(--sg-panel);
   --gantt-task-list-border-width: 4px;
@@ -160,6 +175,7 @@
   --sg-card: #d9dbe0;
   --sg-card-ink: #0b0c0f;
   --sg-card-quiet: #3c3f46;
+  --sg-card-alarm: #8c001b;
   --sg-focus: #00d9ff;
 }
 
@@ -185,6 +201,7 @@
     --sg-card: #d9dbe0;
     --sg-card-ink: #0b0c0f;
     --sg-card-quiet: #3c3f46;
+    --sg-card-alarm: #8c001b;
     --sg-focus: #00d9ff;
   }
 }

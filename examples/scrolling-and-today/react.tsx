@@ -99,10 +99,9 @@ export default function Example() {
         {...rest}
         scroll={{ initial, align, behavior }}
         display={{ today }}
-        // The chart scrolled, by the user or by a call: where it is, as numbers and as a date.
-        onScroll={({ x, y }) => {
-          const gantt = chart.current;
-          if (gantt) setStatus(describe(gantt.getVisibleRange(), x, y));
+        // The chart scrolled, by the user or by a call: where it is, in px and as dates.
+        onScroll={({ x, y, range }) => {
+          setStatus(describe(range, x, y));
         }}
       />
       <p>{status}</p>

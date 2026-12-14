@@ -95,7 +95,7 @@ header (unless the week follows it, see [Locale and strings](#locale-and-strings
 | Kind of option | Options                                                                                                                                              | What `setOptions` does                                                                            |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | Groups         | `calendar`, `dates`, `scheduling`, `hierarchy`, `layout`, `timeline`, `scroll`, `zoom`, `selection`, `interaction`, `display`, `strings`, `keyboard` | Merges the fields you give into the group, one level deep. Fields you leave out keep their value. |
-| Taken whole    | `tasks`, `links`, `viewModes`, `editing`, `history`, `highlights`, `tooltip`, `linkMenu`, `highlightTooltip`, `markers`                              | Replaces the value. A field the new object leaves out is back to its default.                     |
+| Taken whole    | `tasks`, `links`, `viewModes`, `editing`, `history`, `highlights`, `tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip`, `markers`               | Replaces the value. A field the new object leaves out is back to its default.                     |
 | Plain values   | `dataMode`, `viewMode`, `locale`, `weekStartsOn`, `direction`, `now`, `theme`                                                                        | Replaces the value.                                                                               |
 | Handlers       | `on<Event>`, `onBeforeTaskChange`, `onBeforeLinkCreate`                                                                                              | Swaps the handler; `undefined` removes it.                                                        |
 | Creation only  | `renderer`                                                                                                                                           | Ignored.                                                                                          |
@@ -219,15 +219,15 @@ Every option is a prop with the same name, type and default, and so is every `on
 `<Gantt>` works out what changed after each commit and gives `setOptions` only that. Five groups of
 options can be controlled by your state; the guide [React](../react/) has the details.
 
-| Vanilla                                                       | React props                                                                                                                                   |
-| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tasks`, `dataMode`                                           | `tasks` (controlled) or `defaultTasks` (uncontrolled), with `onTasksChange`. There is no `dataMode` prop: `tasks` makes the chart controlled. |
-| `links`                                                       | `links` or `defaultLinks`, with `onLinksChange`                                                                                               |
-| `viewMode`                                                    | `viewMode` or `defaultViewMode`, with `onViewModeChange`                                                                                      |
-| `hierarchy.expandedKeys`                                      | `expandedKeys` or `defaultExpandedKeys`, with `onExpandedChange`. The `hierarchy` prop has no `expandedKeys`.                                 |
-| selection (methods)                                           | `selectedKeys` or `defaultSelectedKeys`, with `onSelectionChange`                                                                             |
-| `tooltip.render`, `linkMenu.render`, `display.renderBarLabel` | `renderTooltip`, `renderLinkMenu`, `renderBarLabel`: functions that return a `ReactNode`                                                      |
-| the container element                                         | `className`, `style`, `id`, `aria-*` and `data-*` go to the container `div`                                                                   |
+| Vanilla                                                                             | React props                                                                                                                                   |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tasks`, `dataMode`                                                                 | `tasks` (controlled) or `defaultTasks` (uncontrolled), with `onTasksChange`. There is no `dataMode` prop: `tasks` makes the chart controlled. |
+| `links`                                                                             | `links` or `defaultLinks`, with `onLinksChange`                                                                                               |
+| `viewMode`                                                                          | `viewMode` or `defaultViewMode`, with `onViewModeChange`                                                                                      |
+| `hierarchy.expandedKeys`                                                            | `expandedKeys` or `defaultExpandedKeys`, with `onExpandedChange`. The `hierarchy` prop has no `expandedKeys`.                                 |
+| selection (methods)                                                                 | `selectedKeys` or `defaultSelectedKeys`, with `onSelectionChange`                                                                             |
+| `tooltip.render`, `linkMenu.render`, `contextMenu.render`, `display.renderBarLabel` | `renderTooltip`, `renderLinkMenu`, `renderContextMenu`, `renderBarLabel`: functions that return a `ReactNode`                                 |
+| the container element                                                               | `className`, `style`, `id`, `aria-*` and `data-*` go to the container `div`                                                                   |
 
 Option props are compared by content (arrays, plain objects and dates), so an inline
 `calendar={{ weekends: [0, 6] }}` costs nothing on a render where it did not change. Functions are
@@ -780,8 +780,12 @@ Where the chart opens and how programmatic scrolls and drags move it.
 - `edge` and `maxSpeed` are finite numbers, `0` or more; a missing one takes its default. Each bad
   field is an `invalid-scroll-option` issue (`scroll.autoScroll.edge`) and takes its default.
 
+Once no task is in view, a button back to them shows ([`display.backToTasks`](#display)); it moves
+by `behavior` too.
+
 Examples: [scrolling and today](../../examples/time-scale/#scrolling-and-today),
-[infinite timeline](../../examples/time-scale/#infinite-timeline).
+[infinite timeline](../../examples/time-scale/#infinite-timeline),
+[back to tasks](../../examples/time-scale/#back-to-tasks).
 
 ## Layout
 
@@ -933,7 +937,7 @@ did. See [Accessibility](../accessibility/#focus-on-the-bars) for the keys, the
 
 What the renderer draws: grid lines, the today line, shaded days, stripes, bar labels. The `display`
 group is merged field by field with what was set before, and `undefined` puts a field back to its
-default. The popovers (`tooltip`, `linkMenu`, `highlightTooltip`) and the list `highlights` are
+default. The popovers (`tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip`) and the list `highlights` are
 **not** inside `display`: they are top-level options.
 
 | Option                         | Type                                                                 | Default       | What it does                                                                                                     |
@@ -951,6 +955,7 @@ default. The popovers (`tooltip`, `linkMenu`, `highlightTooltip`) and the list `
 | `display.stickyBarLabels`      | `boolean`                                                            | `false`       | A label inside its bar stays in view while the bar scrolls out at the start of the chart.                        |
 | `display.groupToggle`          | `boolean`                                                            | `true`        | A chevron on the bar of a group opens and shuts it, with a click or a key on the focused bar.                    |
 | `display.expectedProgress`     | `boolean`                                                            | `false`       | A band under the done part of each task bar shows where the task should be by now.                               |
+| `display.backToTasks`          | `boolean`                                                            | `true`        | A button over the chart while no task is in view; it scrolls to the nearest of them.                             |
 
 **Notes**
 
@@ -1087,6 +1092,24 @@ The context has `link`, `source`, `target`, `canRemove`, `remove()`, `locale` an
 menu needs a link that can be removed: `editing.links` on, the link editable and an `onRemove`. In
 React use `renderLinkMenu`. Example: [link menu](../../examples/customization/#link-menu).
 
+### Context menu
+
+The menu of a task's bar. The chart has no items of its own, so without `contextMenu.render` a right
+click opens the browser's menu.
+
+| Option               | Type                                  | Default | What it does                                                           |
+| -------------------- | ------------------------------------- | ------- | ---------------------------------------------------------------------- |
+| `contextMenu.render` | `(context) => TooltipContent \| null` | none    | The menu's content. `null` or empty content leaves the browser's menu. |
+
+It opens on a right click, on a long press by touch and, on a focused bar
+([`keyboard.barFocus`](#keyboard)), on the ContextMenu key and Shift + F10. Opening it selects the
+task, unless the selection already holds it. The context has `task`, `parent`, `predecessors`,
+`successors`, `permissions` (`move`, `resize`, `progress`, `link`), `selection`, `locale` and `api`.
+The usual content is `{ title, actions }`, each action
+`{ label, onSelect, disabled?, destructive?, group? }`: neighbours of different `group` are divided
+by a separator. In React use `renderContextMenu`. Example:
+[context menu](../../examples/customization/#context-menu).
+
 ### Highlight tooltip
 
 The label of a highlighted day or a holiday.
@@ -1167,6 +1190,7 @@ the **strings** are the words the chart writes itself.
 | `workingDays`                                                              | `(days: number, locale: string) => string`                    | `'2.5 working days'`                                                                         | The length line of the tooltip; `days` has one decimal at most.                                                                          |
 | `dateRange`                                                                | `(from: string, to: string, locale: string) => string`        | `'Mar 2, 2026 – Mar 6, 2026'`                                                                | The dates line of a task that spans more than one moment.                                                                                |
 | `linkTitle`                                                                | `(source: string, target: string, locale: string) => string`  | `'Design → Build'`                                                                           | The title of the link menu.                                                                                                              |
+| `backToTasks`                                                              | `string`                                                      | `'Back to tasks'`                                                                            | The button over a chart with no task in view.                                                                                            |
 | `removeLink`                                                               | `string`                                                      | `'Remove dependency'`                                                                        | The action of the link menu.                                                                                                             |
 | `taskChanged`                                                              | `(summary: string, others: number, locale: string) => string` | `'Design, Mar 3, 2026 – …; 1 other task changed'`                                            | What is said after a keyboard change (`keyboard.edit`).                                                                                  |
 | `notChanged`                                                               | `(name: string, locale: string) => string`                    | `'Design was not changed'`                                                                   | What is said when a keyboard change left the task as it was.                                                                             |

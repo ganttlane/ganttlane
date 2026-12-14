@@ -12,6 +12,7 @@ import {
   type GanttCore,
   type GanttCoreOptions,
   type GanttEventName,
+  type ScrollInfo,
   type TaskRecord,
 } from './index';
 
@@ -269,6 +270,18 @@ describe('createGanttCore: data', () => {
     expect(gantt.getBarRect('stub')).toBeUndefined();
   });
 
+  it('FR-SCROLL-5: onScroll reports the dates in view, from the left edge to the right one', () => {
+    const scrolled: ScrollInfo[] = [];
+    const gantt = chart({ onScroll: (info) => scrolled.push(info) });
+    gantt.setViewport({ width: 400, height: 600 });
+    gantt.scroll({ left: 120, top: 0 });
+    const info = scrolled.at(-1)!;
+    expect(info.range).toEqual(gantt.getVisibleRange());
+    expect(info.range.start).toEqual(info.date);
+    const { scale } = gantt.getSnapshot().timeline;
+    expect(info.range.end).toEqual(toDate(scale.xToDate(520)));
+  });
+
   it('FR-ROW-2: expand / collapse / expandAll / collapseAll emit expandedChange', () => {
     const gantt = chart();
     const events = log(gantt, ['expandedChange']);
@@ -455,7 +468,15 @@ describe('createGanttCore: events and handlers', () => {
       ['linkCreate', { source: 'build', target: 'phase', type: 'SS' }, 'build:SS:phase'],
       ['linkDelete', expect.objectContaining({ id: 'design-build', source: 'design' })],
       ['linkClick', expect.objectContaining({ id: 'build:SS:phase' }), { type: 'up' }],
-      ['scroll', { x: 120, y: 30, date: toDate(timeline.scale.xToDate(120)) }],
+      [
+        'scroll',
+        {
+          x: 120,
+          y: 30,
+          date: toDate(timeline.scale.xToDate(120)),
+          range: gantt.getVisibleRange(),
+        },
+      ],
     ]);
     expect(gantt.getSnapshot().selection).toEqual({ tasks: [], link: 'build:SS:phase' });
   });

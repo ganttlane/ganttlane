@@ -167,6 +167,8 @@ export interface ScrollPayload {
   readonly y: number;
   /** The date at the left edge of the viewport. */
   readonly date: DateTimeMs;
+  /** The date at its right edge. */
+  readonly end: DateTimeMs;
 }
 
 /** The edit session became dirty or clean (`dirtyChange`). */

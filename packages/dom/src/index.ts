@@ -22,6 +22,8 @@ export type {
 } from './display';
 export { DISPLAY_DEFAULTS, resolveDisplay } from './display';
 export type {
+  ContextMenuContext,
+  ContextMenuOptions,
   DisposableNode,
   HighlightTooltipOptions,
   LinkMenuContext,
@@ -319,6 +321,7 @@ export type {
   TaskModel,
   TaskPart,
   TaskPatch,
+  TaskPermissions,
   TaskPointerPayload,
   TaskProgressChangePayload,
   TaskRecord,

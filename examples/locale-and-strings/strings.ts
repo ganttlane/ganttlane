@@ -31,6 +31,9 @@ export const uk: GanttStringsInput = {
   linkTitle: (source, target) => `${source} → ${target}`,
   removeLink: 'Видалити залежність',
 
+  // The button over a chart with no task in view.
+  backToTasks: 'До задач',
+
   // The toolbar and the view mode names are reserved: nothing draws them yet (the toolbar is
   // planned), but a translation can already have them.
   today: 'Сьогодні',

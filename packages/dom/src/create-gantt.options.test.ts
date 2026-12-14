@@ -266,6 +266,7 @@ describe('createGantt: what each part is given (FR-API-1)', () => {
       markers: [],
       tooltip: {},
       linkMenu: {},
+      contextMenu: {},
       highlightTooltip: {},
       keyboard: {},
       renderer: { frames },

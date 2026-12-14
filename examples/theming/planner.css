@@ -28,6 +28,7 @@
   --pl-pick: #cfe3fa;
   --pl-lit: #eaf2fc;
   --pl-focus: #1a66d9;
+  --pl-menu-alarm: #a5121a;
 
   --gantt-font-family: Tahoma, 'DejaVu Sans Condensed', Verdana, Geneva, sans-serif;
   --gantt-font-size: 11px;
@@ -95,6 +96,12 @@
   --gantt-control-background-color: var(--pl-chrome);
   --gantt-control-text-color: var(--pl-ink);
   --gantt-control-hover-background-color: var(--pl-pick);
+  /* In a menu the items are quiet rows: the fill is for buttons that stand alone. */
+  --gantt-menu-padding: 2px;
+  --gantt-menu-item-padding: 3px 8px;
+  --gantt-menu-item-background-color: transparent;
+  --gantt-menu-destructive-text-color: var(--pl-menu-alarm);
+  --gantt-marker-label-radius: 0px;
 
   --gantt-task-list-line-height: 1.25;
   --gantt-task-list-row-border-width: 1px;
@@ -131,6 +138,7 @@
   --pl-pick: #1f3a5c;
   --pl-lit: #24303f;
   --pl-focus: #6aa5ff;
+  --pl-menu-alarm: #ff8f8f;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -155,5 +163,6 @@
     --pl-pick: #1f3a5c;
     --pl-lit: #24303f;
     --pl-focus: #6aa5ff;
+    --pl-menu-alarm: #ff8f8f;
   }
 }

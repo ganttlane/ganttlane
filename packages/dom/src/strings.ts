@@ -62,6 +62,11 @@ export interface GanttStrings {
   /** What is said after a redo from the keyboard: see `undone`. */
   readonly redone: (detail: string, locale: string) => string;
 
+  // ---- the button back to tasks (`display.backToTasks`) ----
+
+  /** The text of the button that scrolls to the nearest tasks; an arrow beside it is drawn. */
+  readonly backToTasks: string;
+
   // ---- the toolbar (`@ganttlane/dom/toolbar`) ----
 
   /** The toolbar's accessible name. */
@@ -135,6 +140,7 @@ export const DEFAULT_STRINGS: GanttStrings = Object.freeze<GanttStrings>({
   undone: (detail) => (detail === '' ? 'Undone' : `Undone. ${detail}`),
   redone: (detail) => (detail === '' ? 'Redone' : `Redone. ${detail}`),
   toolbarLabel: 'Gantt toolbar',
+  backToTasks: 'Back to tasks',
   today: 'Today',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',

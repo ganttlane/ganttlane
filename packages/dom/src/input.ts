@@ -1,4 +1,4 @@
-import type { GanttCore, GanttSnapshot, HitTarget, TaskId } from '@ganttlane/core';
+import type { GanttCore, GanttSnapshot, HitTarget } from '@ganttlane/core';
 
 import {
   createAutoScroller,
@@ -14,7 +14,7 @@ import {
   pointerOutsideBody,
 } from './dom-utils';
 import { OUTSIDE_LABEL } from './dom-utils/pointer';
-import { CONTROLS, setAttr } from './shared';
+import { inLabelControl, setAttr, TAP_SLOP, taskIdIn } from './shared';
 
 /**
  * What the input needs from a core: events in, the snapshot out and its changes (the cursor and
@@ -50,38 +50,6 @@ export interface InputOptions {
 
 /** Nothing interactive is under the pointer. */
 const EMPTY: HitTarget = { kind: 'empty' };
-
-/**
- * Reads task ids back from the DOM, where they are text.
- *
- * @param core - The chart's core.
- * @returns From a text, the id: `undefined` when the text is no id, or is two.
- */
-export const taskIdIn =
-  (core: Pick<GanttCore, 'getSnapshot'>) =>
-  (raw: string): TaskId | undefined => {
-    const { taskById } = core.getSnapshot().state.derived.model;
-    const number = Number(raw);
-    const text = taskById.has(raw);
-    const numeric = String(number) === raw && taskById.has(number);
-    return text === numeric ? undefined : text ? raw : number;
-  };
-
-/**
- * What an application draws in a bar's label to be pressed: the controls of a form and a link, and
- * what says by its role or its tab stop that it is one (a `span` with a click handler is none).
- */
-const LABEL_CONTROLS = `${CONTROLS},summary,[tabindex],[role=button],[role=link],[role=checkbox],[role=switch],[role=menuitem],[role=tab],[role=option]`;
-
-/** A control an application drew in a bar's label (a link, a button, an input). */
-const inLabelControl = (target: EventTarget | null): boolean =>
-  !!(target as Partial<Element> | null)?.closest?.(LABEL_CONTROLS)?.closest('.gantt__bar-label');
-
-/**
- * A touch that moves farther than this (px) before it is released is a swipe, not a tap, on a bar
- * that cannot be moved; the default of the machine's own touch drag threshold.
- */
-const TAP_SLOP = 8;
 
 /**
  * Wires the pointer and the keyboard of a chart to the core's interaction machine

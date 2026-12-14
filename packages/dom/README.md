@@ -42,8 +42,9 @@ Coming from frappe-gantt, or from a modified fork of it? See the [migration guid
 - [Unstyled contract](#unstyled-contract)
 - [Behaviour](#behaviour)
   - [Expected progress](#expected-progress), [sticky bar labels](#sticky-bar-labels), [group toggle](#group-toggle)
+  - [Context menu](#context-menu), [keyboard focus on the bars](#keyboard-focus-on-the-bars)
   - [Pointer input](#pointer-input)
-  - [Scrolling](#scrolling), [initial scroll and `scrollTo*`](#initial-scroll-and-scrollto), [height](#height)
+  - [Scrolling](#scrolling), [back to tasks](#back-to-tasks), [initial scroll and `scrollTo*`](#initial-scroll-and-scrollto), [height](#height)
   - [Performance](#performance)
 - [Bindings and building blocks](#bindings-and-building-blocks)
 - [Accessibility](#accessibility)
@@ -109,10 +110,10 @@ from 1.0) takes fixes and never a breaking change.
   give no file.
 - **`dist/ganttlane.global.js`** is the readable build, with the full issue messages and the hints
   for old option names. Use it while you write the page or move from frappe-gantt.
-- **`dist/styles.min.css`** is `styles.css` minified (5.3 kB gzipped).
+- **`dist/styles.min.css`** is `styles.css` minified (5.8 kB gzipped).
 - **`dist/THIRD-PARTY-LICENSES.txt`** holds the licences of the code inside the scripts.
 - The files are not in `exports`: a bundler never picks them up, and `import '@ganttlane/dom'` is
-  unchanged. If you have a bundler, use the package: the script is about 300 kB (99 kB gzipped)
+  unchanged. If you have a bundler, use the package: the script is about 300 kB (102 kB gzipped)
   because it holds the whole library with its calendar, where frappe-gantt's file is 25.6 kB.
 - To load the package as a module instead, import it in a `<script type="module">` from
   `https://cdn.jsdelivr.net/npm/@ganttlane/dom@VERSION/+esm` (or `https://esm.sh/@ganttlane/dom@VERSION`).
@@ -255,19 +256,19 @@ the details are in [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/bl
 `createGantt(container, options)` takes one flat object: the core's options and the renderer's.
 `gantt.setOptions(patch)` changes any of them later without recreating the chart.
 
-| Option                                                                              | Goes to      | What it is                                                                                          |
-| ----------------------------------------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------- |
-| `tasks`, `links`, `dataMode`, `dates`, `calendar`, `scheduling`, `hierarchy`        | the core     | The data and the rules that schedule it                                                             |
-| `viewMode`, `viewModes`, `locale`, `now`, `timeline`, `zoom`, `scroll`, `direction` | the core     | The view: scale, range, scrolling                                                                   |
-| `layout` (but `height`), `editing`, `selection`, `history`, `interaction`           | the core     | Sizes, editing from the UI, undo, gestures                                                          |
-| `on<Event>`, `onBeforeTaskChange`, `onBeforeLinkCreate`                             | the core     | One handler per event (see [Events](#events)); `gantt.on` adds more                                 |
-| `onIssues`                                                                          | the chart    | Problems with the data and the options, the renderer's included (see [Issues](#issues)); a function |
-| `theme`                                                                             | the renderer | `'auto'` (default), `'light'` or `'dark'` (see [Themes](#themes))                                   |
-| `strings`                                                                           | the renderer | The words of the chart (see [Locale and strings](#locale-and-strings))                              |
-| `layout.height`                                                                     | the renderer | `'auto'`, a number of px, or the container's (see [Height](#height))                                |
-| `display`, `highlights`, `markers`, `tooltip`, `linkMenu`, `highlightTooltip`       | the renderer | Grid lines, today line, non-working days, bar labels, markers, … and popovers (see below)           |
-| `direction: 'rtl'`                                                                  | nobody yet   | Planned: accepted and reported as `unsupported-option`                                              |
-| `renderer: { idPrefix, layers, frames }`                                            | the renderer | How the renderer is mounted (stable ids, replacement layers, a frame source); at creation only      |
+| Option                                                                                       | Goes to      | What it is                                                                                          |
+| -------------------------------------------------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------- |
+| `tasks`, `links`, `dataMode`, `dates`, `calendar`, `scheduling`, `hierarchy`                 | the core     | The data and the rules that schedule it                                                             |
+| `viewMode`, `viewModes`, `locale`, `now`, `timeline`, `zoom`, `scroll`, `direction`          | the core     | The view: scale, range, scrolling                                                                   |
+| `layout` (but `height`), `editing`, `selection`, `history`, `interaction`                    | the core     | Sizes, editing from the UI, undo, gestures                                                          |
+| `on<Event>`, `onBeforeTaskChange`, `onBeforeLinkCreate`                                      | the core     | One handler per event (see [Events](#events)); `gantt.on` adds more                                 |
+| `onIssues`                                                                                   | the chart    | Problems with the data and the options, the renderer's included (see [Issues](#issues)); a function |
+| `theme`                                                                                      | the renderer | `'auto'` (default), `'light'` or `'dark'` (see [Themes](#themes))                                   |
+| `strings`                                                                                    | the renderer | The words of the chart (see [Locale and strings](#locale-and-strings))                              |
+| `layout.height`                                                                              | the renderer | `'auto'`, a number of px, or the container's (see [Height](#height))                                |
+| `display`, `highlights`, `markers`, `tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip` | the renderer | Grid lines, today line, non-working days, bar labels, markers, … and popovers (see below)           |
+| `direction: 'rtl'`                                                                           | nobody yet   | Planned: accepted and reported as `unsupported-option`                                              |
+| `renderer: { idPrefix, layers, frames }`                                                     | the renderer | How the renderer is mounted (stable ids, replacement layers, a frame source); at creation only      |
 
 The **core's options** (the first four rows) are listed with their types and defaults in
 [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#options): `tasks`, `links`, `dataMode`, `dates.endInclusive`,
@@ -321,10 +322,12 @@ type argument it is inferred from `tasks`.
 | `display.stickyBarLabels`      | `boolean`                                                                | `false`                                                                                                                       | Labels inside bars stay in view while scrolling sideways: [Sticky bar labels](#sticky-bar-labels)                      |
 | `display.groupToggle`          | `boolean`                                                                | `true`                                                                                                                        | A chevron on the bar of a group that opens and shuts it: [Group toggle](#group-toggle)                                 |
 | `display.expectedProgress`     | `boolean`                                                                | `false`                                                                                                                       | A band showing where each task should be by now: [Expected progress](#expected-progress)                               |
+| `display.backToTasks`          | `boolean`                                                                | `true`                                                                                                                        | A button over the chart while no task is in view ([Back to tasks](#back-to-tasks))                                     |
 | `highlights`                   | `{ id, dates?, range?, match?, label?, className?, color? }[]`           | none                                                                                                                          | Highlighted days, visual only: they change no schedule (details below)                                                 |
 | `markers`                      | `{ id, date, edge?, label?, className?, color? }[]`                      | none                                                                                                                          | Lines at dates with labels: [Markers](#markers)                                                                        |
 | `tooltip`                      | `{ trigger, followCursor, showWhileDragging, render, delay, placement }` | `'hover'`, `false`, `true`, built in, `150`, `'top'` (a field left out takes its default; `setOptions` takes the group whole) | The task tooltip: [Tooltips](#tooltips-the-link-menu-and-day-labels)                                                   |
 | `linkMenu`                     | `{ render, onRemove }`                                                   | a remove action; `onRemove` is `removeLink`                                                                                   | The menu a click on an arrow opens                                                                                     |
+| `contextMenu`                  | `{ render }`                                                             | none                                                                                                                          | The menu of a bar ([Context menu](#context-menu))                                                                      |
 | `highlightTooltip`             | `{ followCursor }`                                                       | `{ followCursor: false }`                                                                                                     | The label of a highlighted day or a holiday                                                                            |
 | `renderer.idPrefix`            | `string`                                                                 | `gantt-1`, `gantt-2`, …                                                                                                       | Prefix of every element id and the id of the root; give your own for ids that repeat across renders (server rendering) |
 | `renderer.layers`              | `{ [name]: factory }`                                                    | built in                                                                                                                      | Replaces built-in layers by name (advanced: custom renderers and tests)                                                |
@@ -342,7 +345,7 @@ and they may be combined; `label` (text, or a function of the day) shows when th
 holiday of the work calendar shows its name the same way.
 
 `display` is merged field by field with what was set before, and `undefined` puts a field back to
-its default; the popover groups `tooltip`, `linkMenu` and `highlightTooltip` and the list
+its default; the popover groups `tooltip`, `linkMenu`, `contextMenu` and `highlightTooltip` and the list
 `highlights` are taken whole (see `setOptions` under [Methods](#methods)).
 
 ## Events
@@ -352,31 +355,31 @@ returns a function that removes it; both take the same arguments. Payloads that 
 `TaskRecord` (with `Date`s); a `ChangeSet` carries the core's floating numbers so it can be handed
 back to the core and to `patchTasks`.
 
-| Event                | Arguments                                         | When                                                                                                                                                                                                                                                     |
-| -------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tasksChange`        | `(changeSet)`                                     | A change committed: one per action, with every task it touched. Also undo and redo                                                                                                                                                                       |
-| `taskDatesChange`    | `(record, { start, end, endExclusive })`          | A convenience after `tasksChange`, per task whose dates changed                                                                                                                                                                                          |
-| `taskProgressChange` | `(record, progress)`                              | The same for progress                                                                                                                                                                                                                                    |
-| `linkCreate`         | `(link, id)`                                      | A link was created (the id may be `…#2` if the default one was taken)                                                                                                                                                                                    |
-| `linkDelete`         | `(linkRecord)`                                    | A link was deleted                                                                                                                                                                                                                                       |
-| `linkClick`          | `(linkRecord, event)`                             | An arrow was clicked; it is now the selected link and its menu opens                                                                                                                                                                                     |
-| `taskClick`          | `(record, event)`                                 | A bar was clicked (never after a drag)                                                                                                                                                                                                                   |
-| `taskDoubleClick`    | `(record, event)`                                 | A bar was double-clicked                                                                                                                                                                                                                                 |
-| `taskHoverChange`    | `(record \| null, event)`                         | The task under the pointer changed                                                                                                                                                                                                                       |
-| `selectionChange`    | `(selectedKeys, selectedLink)`                    | The selected tasks (by `select()`) or link (by a click) changed                                                                                                                                                                                          |
-| `viewModeChange`     | `(viewMode)`                                      | The view mode changed                                                                                                                                                                                                                                    |
-| `rangeChange`        | `({ start, end, reason })`                        | The timeline range changed: for lazy loading by date. Also once at start (`'initial'`)                                                                                                                                                                   |
-| `rowsChange`         | `(rows)`                                          | What `getRows()` returns changed: a group opened or shut, a name, committed dates. Not during a drag preview                                                                                                                                             |
-| `rowHoverChange`     | `(record \| null)`                                | The lit row changed: the pointer's row in the chart, or `setHoveredRow`                                                                                                                                                                                  |
-| `focusChange`        | `(record \| null)`                                | The task whose row or bar has the keyboard focus changed (`focusTask`)                                                                                                                                                                                   |
-| `expandedChange`     | `(expandedKeys, expandedIds)`                     | `expand`, `collapse`, `expandAll` or `collapseAll` changed the expanded parents                                                                                                                                                                          |
-| `scroll`             | `({ x, y, date })`                                | The scroll position changed (and once at start); `date` is at the left edge of the viewport. Also for a scroll the core requests itself (the initial scroll, an instant `scrollTo*`): that one is reported at once, before the renderer has performed it |
-| `editRollback`       | `(sessionChanges)`                                | A session was cancelled: the inverse for controlled data to apply                                                                                                                                                                                        |
-| `dirtyChange`        | `({ isDirty })`                                   | `edit.isDirty` flipped                                                                                                                                                                                                                                   |
-| `historyChange`      | `({ canUndo, canRedo })`                          | What undo and redo can do changed                                                                                                                                                                                                                        |
-| `editRefused`        | `({ gesture, id, target?, reason, at })`          | A drag or a link was refused: `'busy'`, `'permission'`, `'unknown-task'`, `'self'`, `'cycle'`, `'duplicate'`                                                                                                                                             |
-| `issues`             | `({ source, issues })`                            | The issues of the data or the options changed (see [Issues](#issues))                                                                                                                                                                                    |
-| `error`              | `({ error, source: 'listener' \| 'hook', name })` | A listener or a before-hook threw                                                                                                                                                                                                                        |
+| Event                | Arguments                                         | When                                                                                                                                                                                                                                                                                                         |
+| -------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `tasksChange`        | `(changeSet)`                                     | A change committed: one per action, with every task it touched. Also undo and redo                                                                                                                                                                                                                           |
+| `taskDatesChange`    | `(record, { start, end, endExclusive })`          | A convenience after `tasksChange`, per task whose dates changed                                                                                                                                                                                                                                              |
+| `taskProgressChange` | `(record, progress)`                              | The same for progress                                                                                                                                                                                                                                                                                        |
+| `linkCreate`         | `(link, id)`                                      | A link was created (the id may be `…#2` if the default one was taken)                                                                                                                                                                                                                                        |
+| `linkDelete`         | `(linkRecord)`                                    | A link was deleted                                                                                                                                                                                                                                                                                           |
+| `linkClick`          | `(linkRecord, event)`                             | An arrow was clicked; it is now the selected link and its menu opens                                                                                                                                                                                                                                         |
+| `taskClick`          | `(record, event)`                                 | A bar was clicked (never after a drag)                                                                                                                                                                                                                                                                       |
+| `taskDoubleClick`    | `(record, event)`                                 | A bar was double-clicked                                                                                                                                                                                                                                                                                     |
+| `taskHoverChange`    | `(record \| null, event)`                         | The task under the pointer changed                                                                                                                                                                                                                                                                           |
+| `selectionChange`    | `(selectedKeys, selectedLink)`                    | The selected tasks (by `select()`) or link (by a click) changed                                                                                                                                                                                                                                              |
+| `viewModeChange`     | `(viewMode)`                                      | The view mode changed                                                                                                                                                                                                                                                                                        |
+| `rangeChange`        | `({ start, end, reason })`                        | The timeline range changed: for lazy loading by date. Also once at start (`'initial'`)                                                                                                                                                                                                                       |
+| `rowsChange`         | `(rows)`                                          | What `getRows()` returns changed: a group opened or shut, a name, committed dates. Not during a drag preview                                                                                                                                                                                                 |
+| `rowHoverChange`     | `(record \| null)`                                | The lit row changed: the pointer's row in the chart, or `setHoveredRow`                                                                                                                                                                                                                                      |
+| `focusChange`        | `(record \| null)`                                | The task whose row or bar has the keyboard focus changed (`focusTask`)                                                                                                                                                                                                                                       |
+| `expandedChange`     | `(expandedKeys, expandedIds)`                     | `expand`, `collapse`, `expandAll` or `collapseAll` changed the expanded parents                                                                                                                                                                                                                              |
+| `scroll`             | `({ x, y, date, range })`                         | The scroll position changed (and once at start); `date` is at the left edge of the viewport and `range` is the dates in view (`{ start, end }`). Also for a scroll the core requests itself (the initial scroll, an instant `scrollTo*`): that one is reported at once, before the renderer has performed it |
+| `editRollback`       | `(sessionChanges)`                                | A session was cancelled: the inverse for controlled data to apply                                                                                                                                                                                                                                            |
+| `dirtyChange`        | `({ isDirty })`                                   | `edit.isDirty` flipped                                                                                                                                                                                                                                                                                       |
+| `historyChange`      | `({ canUndo, canRedo })`                          | What undo and redo can do changed                                                                                                                                                                                                                                                                            |
+| `editRefused`        | `({ gesture, id, target?, reason, at })`          | A drag or a link was refused: `'busy'`, `'permission'`, `'unknown-task'`, `'self'`, `'cycle'`, `'duplicate'`                                                                                                                                                                                                 |
+| `issues`             | `({ source, issues })`                            | The issues of the data or the options changed (see [Issues](#issues))                                                                                                                                                                                                                                        |
+| `error`              | `({ error, source: 'listener' \| 'hook', name })` | A listener or a before-hook threw                                                                                                                                                                                                                                                                            |
 
 The option names are `onTasksChange`, `onTaskDatesChange`, `onTaskProgressChange`, `onLinkCreate`,
 `onLinkDelete`, `onLinkClick`, `onTaskClick`, `onTaskDoubleClick`, `onTaskHoverChange`,
@@ -530,7 +533,7 @@ behind.
   field of the group is replaced, and a field that is itself an object or a list
   (`scheduling.skipNonWorkingDays`, `scheduling.snap`, `timeline.range`, `timeline.infinite`,
   `scroll.autoScroll`, `interaction.handles`, `calendar.holidays`, …) is replaced **whole**, so the
-  keys it leaves out are back at their defaults. The popover groups `tooltip`, `linkMenu` and
+  keys it leaves out are back at their defaults. The popover groups `tooltip`, `linkMenu`, `contextMenu` and
   `highlightTooltip`, `editing` and `history` as objects, `viewModes` and every list (`tasks`,
   `links`, `highlights`, …) are taken whole too: what they leave out is back to its default.
   `setOptions({ tasks: undefined })` is not a reset but an `invalid-option` issue, since `tasks`
@@ -571,8 +574,8 @@ The core's issues have full explanations under the `development` export conditio
 ## Tooltips, the link menu and day labels
 
 Popovers are one `div.gantt__popover` at a time inside `div.gantt__layer`, a sibling of the
-scroller, so they are never clipped by it or scrolled away. They are the `tooltip`, `linkMenu`
-and `highlightTooltip` options (and `highlights`, whose labels they show), each taken whole by
+scroller, so they are never clipped by it or scrolled away. They are the `tooltip`, `linkMenu`,
+`contextMenu` and `highlightTooltip` options (and `highlights`, whose labels they show), each taken whole by
 `setOptions`:
 
 ```ts
@@ -947,6 +950,7 @@ const uk: GanttStringsInput = {
   },
   dateRange: (from, to) => `${from} — ${to}`,
   removeLink: 'Видалити залежність',
+  backToTasks: 'До задач',
 };
 
 createGantt(container, { tasks, locale: 'uk', strings: uk });
@@ -961,6 +965,7 @@ createGantt(container, { tasks, locale: 'uk', strings: uk });
 | `dateRange(from, to, locale)`                                              | `Mar 2, 2026 – Mar 6, 2026`                     | The dates line of a task of more than one moment                       |
 | `linkTitle(source, target, locale)`                                        | `Design → Build`                                | The title of the link menu                                             |
 | `removeLink`                                                               | `Remove dependency`                             | The action of the link menu                                            |
+| `backToTasks`                                                              | `Back to tasks`                                 | The button over a chart with no task in view                           |
 | `taskChanged(summary, others, locale)`                                     | `Design, Mar 3, 2026 – …; 1 other task changed` | What is said after a keyboard change (`keyboard.edit`)                 |
 | `notChanged(name, locale)`                                                 | `Design was not changed`                        | What is said when a keyboard change left the task as it was            |
 | `selection(count, name, locale)`                                           | `Design selected`, `3 tasks selected`           | What is said when the selection changes (`keyboard.announce`)          |
@@ -1287,20 +1292,50 @@ as it would without the token.
 | `--gantt-popover-secondary-text-color` | `var(--gantt-header-text-color)`              | Subtitle and details                 |
 | `--gantt-popover-actions-gap`          | `6px`                                         | Space around and between the buttons |
 
+#### Context menu tokens
+
+The items also read `--gantt-control-*`, below, which comes before the value named here.
+
+| Token                                      | Default                                                                                                                                            | Used for                                          |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `--gantt-menu-item-padding`                | `var(--gantt-control-padding, 5px 10px)`                                                                                                           | Padding of a menu item                            |
+| `--gantt-menu-item-radius`                 | `var(--gantt-control-radius, calc(var(--gantt-popover-radius) / 2))`                                                                               | Corner radius of an item                          |
+| `--gantt-menu-item-hover-background-color` | `var(--gantt-control-hover-background-color, var(--gantt-header-background-color))`                                                                | Item under the pointer or with the keyboard focus |
+| `--gantt-menu-separator-color`             | `var(--gantt-popover-border-color)`                                                                                                                | Lines between groups of items                     |
+| `--gantt-menu-destructive-text-color`      | `var(--gantt-control-destructive-text-color, color-mix(in srgb, var(--gantt-bar-conflict-color) 78%, var(--gantt-popover-foreground-color)))`      | Text of a `destructive` action                    |
+| `--gantt-menu-min-width`                   | `168px`                                                                                                                                            | Narrowest the menu is                             |
+| `--gantt-menu-padding`                     | `4px`                                                                                                                                              | Space around the items                            |
+| `--gantt-menu-item-background-color`       | `var(--gantt-control-background-color, transparent)`                                                                                               | Fill of an item                                   |
+| `--gantt-menu-item-text-color`             | `var(--gantt-control-text-color, var(--gantt-popover-foreground-color))`                                                                           | Text of an item                                   |
+| `--gantt-menu-item-hover-text-color`       | `var(--gantt-control-hover-text-color, var(--gantt-menu-item-text-color, var(--gantt-control-text-color, var(--gantt-popover-foreground-color))))` | Text of a hovered or focused item                 |
+
+#### Back to tasks tokens
+
+| Token                                  | Default                                                                        | Used for                               |
+| -------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------- |
+| `--gantt-back-button-background-color` | `var(--gantt-control-background-color, var(--gantt-popover-background-color))` | Button background                      |
+| `--gantt-back-button-text-color`       | `var(--gantt-control-text-color, var(--gantt-popover-foreground-color))`       | Button text                            |
+| `--gantt-back-button-border-color`     | `var(--gantt-control-border-color, var(--gantt-popover-border-color))`         | Button border                          |
+| `--gantt-back-button-radius`           | `var(--gantt-control-radius, 999px)`                                           | Button corners                         |
+| `--gantt-back-button-padding`          | `var(--gantt-control-padding, 5px 12px)`                                       | Button padding                         |
+| `--gantt-back-button-shadow`           | `0 2px 8px var(--gantt-popover-shadow-color)`                                  | Button `box-shadow`                    |
+| `--gantt-back-button-inset`            | `10px`                                                                         | Its distance from the edge of the view |
+
 #### Buttons
 
-| Token                                    | Default                                                                                                                                                                               | Used for                              |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `--gantt-control-text-color`             | `var(--gantt-link-selected-color)`; in the toolbar `var(--gantt-toolbar-text-color, var(--gantt-foreground-color))`                                                                   | Text of a button                      |
-| `--gantt-control-background-color`       | `transparent`; in the toolbar `var(--gantt-background-color)`                                                                                                                         | Its fill                              |
-| `--gantt-control-border-color`           | `var(--gantt-popover-border-color)`; in the toolbar `var(--gantt-border-color)`                                                                                                       | Its border                            |
-| `--gantt-control-border-width`           | `var(--gantt-border-width)`                                                                                                                                                           | Its width                             |
-| `--gantt-control-radius`                 | `calc(var(--gantt-popover-radius) / 2)`; in the toolbar `var(--gantt-popover-radius)`                                                                                                 | Its corners                           |
-| `--gantt-control-padding`                | `2px 8px`; in the toolbar `0 10px`                                                                                                                                                    | Its padding                           |
-| `--gantt-control-font-weight`            | inherited                                                                                                                                                                             | Its weight                            |
-| `--gantt-control-hover-text-color`       | `var(--gantt-control-text-color, var(--gantt-link-selected-color))`; in the toolbar `var(--gantt-control-text-color, var(--gantt-toolbar-text-color, var(--gantt-foreground-color)))` | Text of a hovered or focused button   |
-| `--gantt-control-hover-background-color` | `var(--gantt-header-background-color)`                                                                                                                                                | Its fill                              |
-| `--gantt-control-disabled-opacity`       | `0.45`                                                                                                                                                                                | How faded a zoom button at its end is |
+| Token                                    | Default                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Used for                                                                                     |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `--gantt-control-text-color`             | `var(--gantt-link-selected-color)`; in the toolbar `var(--gantt-toolbar-text-color, var(--gantt-foreground-color))`; in the context menu and on the back to tasks button `var(--gantt-popover-foreground-color)`                                                                                                                                                                                                                                                  | Text of a button                                                                             |
+| `--gantt-control-background-color`       | `transparent`; in the toolbar `var(--gantt-background-color)`; on the back to tasks button `var(--gantt-popover-background-color)`; in the context menu `transparent`                                                                                                                                                                                                                                                                                             | Its fill                                                                                     |
+| `--gantt-control-border-color`           | `var(--gantt-popover-border-color)`; in the toolbar `var(--gantt-border-color)`                                                                                                                                                                                                                                                                                                                                                                                   | Its border                                                                                   |
+| `--gantt-control-border-width`           | `var(--gantt-border-width)`                                                                                                                                                                                                                                                                                                                                                                                                                                       | Its width                                                                                    |
+| `--gantt-control-radius`                 | `calc(var(--gantt-popover-radius) / 2)`; in the toolbar `var(--gantt-popover-radius)`; the back to tasks button `999px`                                                                                                                                                                                                                                                                                                                                           | Its corners                                                                                  |
+| `--gantt-control-padding`                | `2px 8px`; in the toolbar `0 10px`; a menu item `5px 10px`; the back to tasks button `5px 12px`                                                                                                                                                                                                                                                                                                                                                                   | Its padding                                                                                  |
+| `--gantt-control-font-weight`            | inherited                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Its weight                                                                                   |
+| `--gantt-control-hover-text-color`       | `var(--gantt-control-text-color, var(--gantt-link-selected-color))`; in the toolbar `var(--gantt-control-text-color, var(--gantt-toolbar-text-color, var(--gantt-foreground-color)))`; in the context menu `var(--gantt-menu-item-text-color, var(--gantt-control-text-color, var(--gantt-popover-foreground-color)))`; on the back to tasks button `var(--gantt-back-button-text-color, var(--gantt-control-text-color, var(--gantt-popover-foreground-color)))` | Text of a hovered or focused button                                                          |
+| `--gantt-control-hover-background-color` | `var(--gantt-header-background-color)`                                                                                                                                                                                                                                                                                                                                                                                                                            | Its fill                                                                                     |
+| `--gantt-control-destructive-text-color` | `color-mix(in srgb, var(--gantt-bar-conflict-color) 78%, var(--gantt-popover-foreground-color))`                                                                                                                                                                                                                                                                                                                                                                  | Text of a `destructive` action of a popover or a menu; a hovered button takes the hover text |
+| `--gantt-control-disabled-opacity`       | `0.45`                                                                                                                                                                                                                                                                                                                                                                                                                                                            | How faded a `disabled` action of a popover or a menu is, and a zoom button at its end        |
 
 #### Markers
 
@@ -1430,7 +1465,10 @@ div.gantt[data-theme][data-height]
       div.gantt__popover-subtitle
       div.gantt__popover-details
       div.gantt__popover-actions
-        button.gantt__popover-action[data-action][role=menuitem]
+        button.gantt__popover-action[data-action][role=menuitem][data-destructive][aria-disabled]
+        div.gantt__popover-separator[role=separator]    (a menu, between two groups)
+  button.gantt__back[data-side]                   (only with display.backToTasks)
+    span.gantt__back-arrow[aria-hidden]
 
 div.gantt-toolbar.gantt-scope[data-theme][role=toolbar]    (createToolbar, a subpath of its own)
   button.gantt-toolbar__button[data-item=today|zoomToFit]
@@ -1452,10 +1490,12 @@ Attributes marked optional appear only while they are true (`data-selected`, `da
 `data-reason` the calendar's reason a day does not work (`weekend`, `holiday`, `custom` or
 `exception`); `data-link-id` is the link's id, on the group and on its hit path, so that a pointer target finds it with
 `closest`; `data-task-id` is the task id on a bar and on the row of its task.
-On a popover, `data-kind` is what it is about (`task`, `link` or `day`), `data-placement` the side of
+On a popover, `data-kind` is what it is about (`task`, `link`, `day` or `context`), `data-placement` the side of
 its anchor it sits on (`top` or `bottom`, after a flip), `data-interactive` marks a
 popover with action buttons (the only one that takes pointer events) and `data-action` is the index
-of an action in the content it was rendered from.
+of an action in the content it was rendered from. `data-destructive` marks a destructive action,
+`data-context-menu` on the root says that a context menu is configured, and `data-side` of
+`button.gantt__back` is the side the tasks are on (`start` or `end`).
 
 ### States
 
@@ -1547,6 +1587,9 @@ On top of that:
   `pointer-events: stroke`; the other link paths should not take pointer events.
 - `.gantt__layer` (tooltips and popovers) covers the chart, above the scroller, and does not take
   pointer events itself.
+- The button of `display.backToTasks` (`button.gantt__back`) is placed the same way, with
+  `--gantt-back-button-x` (the edge of the view on the side of the tasks) and
+  `--gantt-back-button-y` (the middle of the rows in view), px from the root's top left.
 - A `.gantt__popover` is `position: absolute` at the top left of the layer, and the renderer
   places it with `--gantt-popover-x` and `--gantt-popover-y` (px, from the layer's top left): a
   stylesheet that replaces ours moves it with
@@ -1663,6 +1706,56 @@ and not all of them. It points right while the group is shut and down while it i
   the row moves down to the end of the rows and stays in view.
 - **Off.** `display.groupToggle: false` draws no toggle and no `aria-expanded`, and the keys do
   nothing: the bars of groups are as any other bar.
+
+### Context menu
+
+The chart has no menu items of its own: give it `contextMenu.render` and a bar has a menu. Without
+the option, or when `render` returns `null` or empty content, the browser's own menu opens.
+
+```ts
+const gantt = createGantt(container, {
+  tasks,
+  keyboard: { barFocus: true }, // so that the keyboard reaches the menu
+  contextMenu: {
+    render: ({ task, permissions }) => ({
+      title: task.name,
+      actions: [
+        { label: 'Open details', onSelect: () => openDetails(task.id) },
+        {
+          label: 'Mark as done',
+          disabled: !permissions.progress,
+          onSelect: () => void gantt.updateTask(task.id, { progress: 100 }),
+        },
+        { label: 'Delete', group: 'danger', destructive: true, onSelect: () => remove(task.id) },
+      ],
+    }),
+  },
+});
+```
+
+- **What opens it.** A right click on a bar (its label and the toggle of a group too), a long press
+  of half a second by touch, and the ContextMenu key or Shift + F10 on a focused bar
+  (`keyboard.barFocus`). A long press takes the press over: the bar is not dragged, and the release
+  is no click. A finger that moves first scrolls or drags as before.
+- **It selects the task,** as a file manager does, before the menu shows: a selection that already
+  holds the task stays as it is, another one is replaced by it, with `onSelectionChange`. This does
+  not depend on `selection.onClick`. A menu that does not open (no content) changes nothing.
+- **The context** is `{ task, parent, predecessors, successors, permissions, selection, locale, api }`.
+  `permissions` is what the chart would let the user do with the task (`move`, `resize`,
+  `progress`, `link`), all off on a read-only chart or a `locked` task: the menu opens there too.
+- **Items.** `{ label, onSelect, disabled?, destructive?, group? }`. Neighbours of different
+  `group` are divided by a separator, a `disabled` item is `aria-disabled` and does nothing, a
+  `destructive` one has `data-destructive`. Other forms of content (a node, `{ html }`) work as in
+  a tooltip; give what is chosen there `role="menuitem"` and close the menu with `api.hide()`.
+- **Keys.** The focus goes to the first item. Up and Down walk the items and wrap around, Home and
+  End go to the first and last, Enter and Space choose, Escape closes and gives the focus back to
+  the bar, Tab leaves.
+- **When it closes.** On a choice, Escape, a press outside, a scroll that moves the chart (not of a
+  list of yours beside it), a selection that leaves its task out, and when the task is gone or
+  hidden in a collapsed group; the focus it had goes back to the bar, or to the chart when the bar
+  is gone. It is made again in place, keeping the focused item, when the task, its parent or its
+  links, the selection, what may be edited, the locale or the strings change. A controlled
+  `selectedKeys` that does not take the new selection leaves it open.
 
 ### Keyboard focus on the bars
 
@@ -1833,6 +1926,16 @@ thing that writes its position.
 - Browsers that scroll on the compositor thread (touch fling, smooth wheel) may stop that
   animation when the compensation writes the position: it happens once per extension, which is
   once per `extendBy` of scrolling.
+
+#### Back to tasks
+
+`display.backToTasks`, on by default: while no bar of the rows in view is within the visible range,
+a button (`button.gantt__back`) floats over the chart, on the side the nearest of them is on
+(`data-side`: `start` or `end`), and scrolls to it, with `scroll.behavior` and at once under
+`prefers-reduced-motion`. It waits a fifth of a second before it shows, so that a scroll passing
+an empty stretch does not flash it, and stays away while its own scroll is on the way. It is a
+button in the tab order, named by `strings.backToTasks`; when it leaves with the focus, the focus
+goes to the chart. `display: { backToTasks: false }` draws none.
 
 #### Initial scroll and `scrollTo*`
 
@@ -2025,11 +2128,11 @@ input is tested in Chromium only, and iOS momentum scrolling is not tested autom
 
 ## Size
 
-Minified and gzipped, the JavaScript of this package is about 28 kB on top of
+Minified and gzipped, the JavaScript of this package is about 31 kB on top of
 [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 61 kB for the part `createGantt` uses.
 The [task list](#task-list), a subpath of its own, adds about 5.4 kB when you import it. The [toolbar](#toolbar) is a subpath of its own too.
-The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 49 kB, which is
-11 kB gzipped. A build that minifies your CSS brings it to about 30 kB, under 6 kB gzipped.
+The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 55 kB, which is
+12 kB gzipped. A build that minifies your CSS brings it to about 34 kB, under 6 kB gzipped.
 `pnpm size` in the repository checks the budgets, `pnpm size:report --package dom` breaks the
 package down by layer, and `pnpm bench` measures the performance numbers.
 
@@ -2045,7 +2148,7 @@ Limits you should know about today (what is planned for 1.0 is listed at the end
   `@ganttlane/react` renders its container on a server and draws the chart after hydration.
 - **Left to right only.** `.gantt` sets `direction: ltr` whatever the page says; `direction: 'rtl'`
   is reported as unsupported.
-- **There is no** Shift + click range or context menu.
+- **There is no** Shift + click range.
 - **Zoom keeps the view mode's units:** far out the header cells get narrow and their labels are
   left out; `setViewMode` changes the units.
 - With `layout.height: 'auto'` no ancestor between the chart and what scrolls it may clip
@@ -2056,7 +2159,7 @@ Limits you should know about today (what is planned for 1.0 is listed at the end
   divides a day, a task spans at most 10 years (see
   [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#limits-and-roadmap)).
 
-Planned for 1.0: right-to-left charts and a context menu.
+Planned for 1.0: right-to-left charts.
 
 The generated [API reference](https://ganttlane.github.io/ganttlane/api/) is not on that list: it
 exists, on the [documentation site](https://ganttlane.github.io/ganttlane/), next to the guides and

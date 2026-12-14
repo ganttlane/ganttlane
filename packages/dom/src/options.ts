@@ -19,6 +19,7 @@ import {
   type Rule,
 } from './display';
 import type {
+  ContextMenuOptions,
   HighlightTooltipOptions,
   LinkMenuOptions,
   TooltipOptions,
@@ -124,6 +125,11 @@ export interface GanttVisualOptions<TData = unknown> {
    * defaults to the chart's own `removeLink`.
    */
   readonly linkMenu?: LinkMenuOptions<TData> | undefined;
+  /**
+   * The menu of a task's bar (right click, long press, the ContextMenu key). Taken whole, like
+   * `tooltip`. Without `render` the browser's own menu opens.
+   */
+  readonly contextMenu?: ContextMenuOptions<TData> | undefined;
   /** The tooltip of highlighted and holiday days. Taken whole, like `tooltip`. */
   readonly highlightTooltip?: HighlightTooltipOptions | undefined;
   /** What the keyboard does in the chart. */
@@ -181,6 +187,7 @@ const OWN: ReadonlySet<string> = new Set([
   'markers',
   'tooltip',
   'linkMenu',
+  'contextMenu',
   'highlightTooltip',
   'keyboard',
   'renderer',
@@ -233,6 +240,7 @@ const LIFTED: ReadonlySet<string> = new Set([
   'markers',
   'tooltip',
   'linkMenu',
+  'contextMenu',
   'highlightTooltip',
 ]);
 
@@ -371,6 +379,7 @@ export function displayOf(
     'markers',
     'tooltip',
     'linkMenu',
+    'contextMenu',
     'highlightTooltip',
     'keyboard',
     'selection',
@@ -397,6 +406,7 @@ export function displayOf(
   }
   if ('markers' in source) patch.markers = listOf(source.markers, MARKERS);
   if ('tooltip' in source) patch.tooltip = groupOf('tooltip', source.tooltip);
+  if ('contextMenu' in source) patch.contextMenu = groupOf('contextMenu', source.contextMenu);
   if ('highlightTooltip' in source) {
     patch.highlightTooltip = groupOf('highlightTooltip', source.highlightTooltip);
   }
@@ -481,6 +491,7 @@ const CHECKED = [
   'markers',
   'tooltip',
   'linkMenu',
+  'contextMenu',
   'highlightTooltip',
   'keyboard',
   'direction',

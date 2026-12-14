@@ -128,6 +128,7 @@ export function createFakeCore(initial: GanttSnapshot = fakeSnapshot()): FakeCor
     },
     handlers: () => [...events.values()].reduce((sum, set) => sum + set.size, 0),
     getTask: vi.fn<RendererCore['getTask']>(() => undefined),
+    select: vi.fn<RendererCore['select']>(),
     getLink: vi.fn<RendererCore['getLink']>(() => undefined),
     focusTask: vi.fn<RendererCore['focusTask']>(() => undefined),
     scrollToTask: vi.fn<RendererCore['scrollToTask']>(() => undefined),
@@ -220,6 +221,9 @@ export function observeCore(inner: GanttCore): ObservedCore {
     }),
     on: (name, handler) => inner.on(name, handler),
     getTask: (id) => inner.getTask(id),
+    select: (ids) => {
+      inner.select(ids);
+    },
     focusTask: (id) => {
       inner.focusTask(id);
     },

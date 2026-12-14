@@ -104,6 +104,7 @@ export function createLayerHarness<N extends LayerName>(
         set.delete(fn);
       };
     },
+    select: () => undefined,
     getTask: () => undefined,
     getLink: () => undefined,
   };

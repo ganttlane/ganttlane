@@ -105,6 +105,8 @@ export interface LayerContext<TRoot extends Element = Element> {
    * destroy nothing subscribes. The returned function ends it earlier; calling it twice is safe.
    */
   readonly on: GanttCore['on'];
+  /** Selects tasks in place of what was selected (`GanttCore.select`); nothing after destroy. */
+  readonly select: GanttCore['select'];
   /** The public record of a task (`Date` values, `TaskRecord`), as `GanttCore.getTask`. */
   readonly getTask: GanttCore['getTask'];
   /** The public record of a link, as `GanttCore.getLink`. */

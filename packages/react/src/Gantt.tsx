@@ -68,7 +68,7 @@ function GanttImpl(props: GanttProps, ref: ForwardedRef<GanttHandle>): ReactElem
  * `tasks`, `links`, `viewMode`, `expandedKeys` and `selectedKeys` are controlled by their prop
  * and uncontrolled by their `default…` prop, see {@link GanttControlledProps}.
  *
- * **Slots.** `renderTooltip`, `renderLinkMenu` and `renderBarLabel` return a
+ * **Slots.** `renderTooltip`, `renderLinkMenu`, `renderContextMenu` and `renderBarLabel` return a
  * `ReactNode` that is drawn inside the tooltip, the link menu and the bar labels of the chart
  * through portals: see {@link GanttSlotProps}. The portals are siblings of the container, so the
  * content sees the providers above `<Gantt>`.

@@ -27,6 +27,7 @@ each one shows).
 | [Toolbar](toolbar/README.md)                         | both    | `createToolbar` and `<Toolbar>`: Today, the view mode, zoom steps and fit                                                                     |
 | [Custom view modes](custom-view-mode/README.md)      | both    | `viewModes`: a fortnight sprint view and a quarter view of your own, and overrides of the day and week presets                                |
 | [Scrolling and today](scrolling-and-today/README.md) | both    | `scroll.initial`, `align` and `behavior`; `scrollToToday`, `scrollToDate`, `scrollToTask`; the today marker; `onScroll` and the visible range |
+| [Back to tasks](back-to-tasks/README.md)             | both    | The button over a chart that shows no task, and `display.backToTasks`                                                                         |
 | [Infinite timeline](infinite-timeline/README.md)     | both    | `timeline.infinite` with `threshold`, `extendBy`, `maxSpan` and `bounds`; the range growing, reported by `onRangeChange`                      |
 | [Highlighted days](highlights/README.md)             | both    | `highlights` as dates, ranges and rules, with labels and colours; `display.highlights`, `display.nonWorkingDays`, `highlightTooltip`          |
 | [Markers](markers/README.md)                         | both    | `markers`: lines at dates with labels, for deadlines and releases; `edge`, `color`                                                            |
@@ -70,19 +71,20 @@ each one shows).
 
 ### Customization
 
-| Example                                                       | Package | Shows                                                                                                              |
-| ------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------ |
-| [Theming](theming/README.md)                                  | both    | Three example themes made of `--gantt-*` tokens, Planner, Native and Signal, each in light and dark                |
-| [Unstyled](unstyled/README.md)                                | both    | No default stylesheet: a chart styled from scratch with the documented classes, `data-*` attributes and properties |
-| [Task colours and classes](task-colors-and-classes/README.md) | both    | `task.className`, `task.rowClassName`, `task.color`, `task.progressColor` and `display.rowStripes`                 |
-| [Bar labels](bar-labels/README.md)                            | both    | `display.barLabel` (inside, outside, auto, none) and `display.renderBarLabel`: text, a node, a disposable node     |
-| [Custom tooltip](custom-tooltip/README.md)                    | both    | `tooltip.render` (text sections, a DOM node) and `renderTooltip` (React)                                           |
-| [Link gaps in a tooltip](link-gap-tooltip/README.md)          | both    | One row per predecessor with how far the task sits from it, measured between the bars and true during a drag       |
-| [Link menu](link-menu/README.md)                              | both    | `linkMenu.render` with your own actions (type, lag, remove), `linkMenu.onRemove`, `renderLinkMenu` (React)         |
-| [Locale and strings](locale-and-strings/README.md)            | both    | `locale` (header, dates, numbers) and `strings` (tooltip, link menu, `aria-label`), with a full Ukrainian set      |
-| [Grid and today](grid-and-today/README.md)                    | both    | `display.gridLines`, the today line, days off, major lines per view mode, hover and selection tokens               |
-| [Task list](task-list/README.md)                              | both    | The built-in list beside the chart: `createTaskList`, `<TaskList>`, columns, a splitter, everything kept in sync   |
-| [Task list beside the chart](task-list-sidebar/README.md)     | both    | A sticky list of names and dates whose rows line up with the bars: toggles, scroll, selection, hover, keys         |
+| Example                                                       | Package | Shows                                                                                                                   |
+| ------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------- |
+| [Theming](theming/README.md)                                  | both    | Three example themes made of `--gantt-*` tokens, Planner, Native and Signal, each in light and dark                     |
+| [Unstyled](unstyled/README.md)                                | both    | No default stylesheet: a chart styled from scratch with the documented classes, `data-*` attributes and properties      |
+| [Task colours and classes](task-colors-and-classes/README.md) | both    | `task.className`, `task.rowClassName`, `task.color`, `task.progressColor` and `display.rowStripes`                      |
+| [Bar labels](bar-labels/README.md)                            | both    | `display.barLabel` (inside, outside, auto, none) and `display.renderBarLabel`: text, a node, a disposable node          |
+| [Custom tooltip](custom-tooltip/README.md)                    | both    | `tooltip.render` (text sections, a DOM node) and `renderTooltip` (React)                                                |
+| [Link gaps in a tooltip](link-gap-tooltip/README.md)          | both    | One row per predecessor with how far the task sits from it, measured between the bars and true during a drag            |
+| [Context menu](context-menu/README.md)                        | both    | `contextMenu.render` and `renderContextMenu`: groups, disabled and destructive items; right click, long press, keyboard |
+| [Link menu](link-menu/README.md)                              | both    | `linkMenu.render` with your own actions (type, lag, remove), `linkMenu.onRemove`, `renderLinkMenu` (React)              |
+| [Locale and strings](locale-and-strings/README.md)            | both    | `locale` (header, dates, numbers) and `strings` (tooltip, link menu, `aria-label`), with a full Ukrainian set           |
+| [Grid and today](grid-and-today/README.md)                    | both    | `display.gridLines`, the today line, days off, major lines per view mode, hover and selection tokens                    |
+| [Task list](task-list/README.md)                              | both    | The built-in list beside the chart: `createTaskList`, `<TaskList>`, columns, a splitter, everything kept in sync        |
+| [Task list beside the chart](task-list-sidebar/README.md)     | both    | A sticky list of names and dates whose rows line up with the bars: toggles, scroll, selection, hover, keys              |
 
 ### React
 

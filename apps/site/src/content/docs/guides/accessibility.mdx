@@ -101,6 +101,18 @@ buttons of your own ([Methods](../methods/)).
 
 There is no edit mode to enter, and so nothing to cancel with `Escape`.
 
+### The context menu
+
+With [`contextMenu.render`](../options/#context-menu) and `keyboard.barFocus`, the ContextMenu key
+and Shift + F10 open the menu of the focused bar. It is a `role="menu"` named by the task, its items
+are `role="menuitem"`, the focus goes to the first, Up, Down, Home and End walk them, a disabled one
+is `aria-disabled` and still reached, Escape gives the focus back to the bar and Tab leaves. A right
+click and a long press open it for a pointer.
+
+The button back to the tasks ([`display.backToTasks`](../options/#display)), shown while no task is
+in view, is a button in the tab order named by `strings.backToTasks`. When it goes away with the
+focus, the focus goes to the chart's scrollable region.
+
 ### The toolbar
 
 The [toolbar](../toolbar/) is a `role="toolbar"` named by `strings.toolbarLabel`, and it is one tab
@@ -153,7 +165,8 @@ These are not available in this version:
   `cellNavigation`. The bars are buttons beside it.
 - **Links and the handles of a bar are not focusable.** The arrow keys on the bar resize it instead
   of the handles. There is no keyboard way to change the progress, to draw a link, or to open the
-  tooltip (`tooltip.trigger: 'focus'` is reported as unsupported).
+  tooltip (`tooltip.trigger: 'focus'` is reported as unsupported). The arrow keys walk the items of
+  the [context menu](#the-context-menu); the other popovers are walked with Tab.
 - **The contrast of the default themes** is pinned by a test of the token pairs (WCAG AA 4.5:1 for
   text, 3:1 for bars, links, the focus ring and the invalid and conflict states). A theme of your own
   has to be checked by you; the tokens are in [Theming](../theming/).

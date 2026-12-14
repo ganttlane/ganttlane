@@ -6,10 +6,11 @@
 import '@ganttlane/dom/styles.css';
 import './playground.css';
 
-import { createGantt } from '@ganttlane/dom';
+import { type ContextMenuContext, createGantt } from '@ganttlane/dom';
 import { createTaskList } from '@ganttlane/dom/task-list';
 
 import {
+  choose,
   PLAN_HEIGHT,
   planChoices,
   planColumns,
@@ -31,12 +32,45 @@ chart.className = 'plan__chart';
 plan.append(side, chart);
 document.querySelector('#app')?.append(plan);
 
+/** `menuNode=1`: a context menu that is a DOM node of the page's own, for the specs. */
+function ownMenu({ task, api }: ContextMenuContext): Node {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.setAttribute('role', 'menuitem');
+  button.textContent = 'Own action';
+  button.addEventListener('click', () => {
+    api.hide();
+    choose(`own ${String(task.id)}`);
+  });
+  return button;
+}
+
 const gantt = createGantt(chart, {
   ...planOptions,
   ...planChoices(settings),
   tasks: planTasks(settings.count),
   theme: settings.theme,
   layout: planLayout(settings.height),
+  ...(settings.menu && {
+    contextMenu: {
+      render: ({ task }) => ({
+        title: task.name,
+        actions: [
+          { label: 'Open details', onSelect: () => choose(`open ${String(task.id)}`) },
+          { label: 'Move later', group: 'plan', disabled: true, onSelect: () => choose('move') },
+          {
+            label: 'Delete task',
+            group: 'danger',
+            destructive: true,
+            onSelect: () => choose(`delete ${String(task.id)}`),
+          },
+        ],
+      }),
+    },
+  }),
+  ...(new URLSearchParams(location.search).has('menuNode') && {
+    contextMenu: { render: ownMenu },
+  }),
 });
 if (settings.list) {
   createTaskList(side, gantt, { columns: planColumns, cellNavigation: settings.cells });
