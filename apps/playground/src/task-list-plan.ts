@@ -13,10 +13,11 @@
  * - `undo=1`: history is on and the undo keys work (`history`, `keyboard.undo`);
  * - `announce=1`: the selection is said in a live region (`keyboard.announce`);
  * - `cells=1`: the keys walk the cells of the list (`cellNavigation`);
+ * - `links=1`: a few tasks are linked, and a link can be removed from its menu;
  * - `menu=1`: bars have a context menu (`contextMenu`, `renderContextMenu` in React); what is
  *   chosen in it is in `window.__chosen`.
  */
-import type { GanttRow, Task } from '@ganttlane/dom';
+import type { GanttRow, Link, Task } from '@ganttlane/dom';
 
 /** What the query string asks for. */
 export interface PlanSettings {
@@ -31,6 +32,7 @@ export interface PlanSettings {
   readonly undo: boolean;
   readonly cells: boolean;
   readonly menu: boolean;
+  readonly links: boolean;
 }
 
 /** The height of the chart when it scrolls itself, and of the box when that scrolls both. */
@@ -56,6 +58,7 @@ export function planSettings(search: string): PlanSettings {
     undo: params.get('undo') === '1',
     cells: params.get('cells') === '1',
     menu: params.get('menu') === '1',
+    links: params.get('links') === '1',
   };
 }
 
@@ -92,6 +95,13 @@ export function datesOf({ record: { start } }: GanttRow): string {
   const two = (value: number): string => String(value).padStart(2, '0');
   return `${two(start.getMonth() + 1)}-${two(start.getDate())}`;
 }
+
+/** The links of `links=1`, between the first tasks of the plan. */
+export const planLinks: readonly Link[] = [
+  { id: 'one', source: 't1', target: 't2' },
+  { id: 'two', source: 't2', target: 't3' },
+  { id: 'side', source: 't2', target: 't5', type: 'SS' },
+];
 
 /** The columns of the list. */
 export const planColumns = [

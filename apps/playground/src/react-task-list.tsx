@@ -16,6 +16,7 @@ import {
   planChoices,
   planColumns,
   planLayout,
+  planLinks,
   planOptions,
   planSettings,
   planTasks,
@@ -67,13 +68,17 @@ function Menu({ task, api }: ContextMenuContext): ReactElement {
 }
 
 function Plan(): ReactElement {
-  const gantt = useGantt({
+  const gantt: ReturnType<typeof useGantt> = useGantt({
     ...options,
     ...planChoices(settings),
     defaultViewMode: viewMode,
     defaultTasks: tasks,
     theme: settings.theme,
     layout: planLayout(settings.height),
+    ...(settings.links && {
+      defaultLinks: planLinks,
+      linkMenu: { onRemove: (link) => void gantt.removeLink(link.id) },
+    }),
     ...(settings.menu && {
       renderContextMenu: (context: ContextMenuContext) => <Menu {...context} />,
     }),

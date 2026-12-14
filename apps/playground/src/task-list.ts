@@ -15,6 +15,7 @@ import {
   planChoices,
   planColumns,
   planLayout,
+  planLinks,
   planOptions,
   planSettings,
   planTasks,
@@ -49,6 +50,10 @@ const gantt = createGantt(chart, {
   ...planOptions,
   ...planChoices(settings),
   tasks: planTasks(settings.count),
+  ...(settings.links && {
+    links: planLinks,
+    linkMenu: { onRemove: (link) => void gantt.removeLink(link.id) },
+  }),
   theme: settings.theme,
   layout: planLayout(settings.height),
   ...(settings.menu && {
