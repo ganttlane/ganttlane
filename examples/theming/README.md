@@ -1,21 +1,28 @@
 ---
 title: Theming
-description: Switch between the light, dark and automatic themes, and re-style one chart with --gantt-* custom properties, in three presets for a brand palette, a compact density and high contrast.
+description: Three example themes made only of --gantt-* tokens, a dense working schedule, a desktop application and a game interface, each in light and dark, with the task list beside the chart.
 category: Customization
 order: 500
-height: 440
+height: 560
 ---
 
 # Theming
 
-The look of the chart is a set of CSS custom properties, the `--gantt-*` **tokens**, and a theme is
-nothing but a set of values for them. This example has the two things you will want to change:
+The look of the chart and of the task list is a set of CSS custom properties, the `--gantt-*`
+**tokens**, and a theme is nothing but a set of values for them. This example has three themes that
+differ in shape, type and line as well as colour. Take one of them as the start of your own.
 
-- **the theme**, `theme: 'auto' | 'light' | 'dark'`. It is the `data-theme` attribute of the chart's
-  root element and switches without a redraw. `'auto'` follows `prefers-color-scheme`;
-- **a palette and a density** of your own, for one chart: three presets (Brand, Compact, High
-  contrast) written as CSS in [`styles.css`](styles.css), chosen by a `data-preset` attribute on the
-  chart's container.
+| Theme                  | What it is                                                                        |
+| ---------------------- | --------------------------------------------------------------------------------- |
+| [Planner](planner.css) | A dense working schedule: ruled cells, tight rows, colour that carries status     |
+| [Native](native.css)   | A desktop application: the header is the page, bars are calendar events           |
+| [Signal](signal.css)   | A game's interface: acid on black, flat blocks, wide capitals and monospaced text |
+
+A theme has three parts:
+
+- **a stylesheet**, one file, copied whole;
+- **a class**, `theme-<name>`, on an element around the chart and the task list;
+- **the sizes** of rows, bars and the header, which are the `layout` option rather than tokens.
 
 ```sh
 pnpm add @ganttlane/dom                     # vanilla
@@ -24,72 +31,62 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): six tasks and five links, so that bars, progress, links, rows, days off, the
-  today line and a highlighted day all have something to colour.
-- [`options.ts`](options.ts): `theme`, a fixed `now`, `display.rowStripes`, a highlight, and the
-  `layout` sizes of the presets (the density half that is not a token).
-- [`styles.css`](styles.css): the presets, as rules on `[data-preset='…'] .gantt`.
-- [`vanilla.ts`](vanilla.ts) and [`react.tsx`](react.tsx): the two selects, the attribute on the
-  container and `setOptions({ theme })` (React: the `theme` prop).
+- [`data.ts`](data.ts): two groups, their tasks, two milestones and six links, so that bars,
+  progress, links, rows, the list, days off and the today line all have something to colour.
+- [`options.ts`](options.ts): `theme`, a fixed `now`, the columns of the list, and the `layout`
+  sizes of the themes.
+- [`planner.css`](planner.css), [`native.css`](native.css), [`signal.css`](signal.css): the themes.
+- [`styles.css`](styles.css): puts the list and the chart side by side. It has no colour.
+- [`vanilla.ts`](vanilla.ts) and [`react.tsx`](react.tsx): the two selects, the class around the
+  chart and `setOptions` (React: the props).
 
 ## Options
 
-| Option                                                          | Value                                                             | What it does                                                                    |
-| --------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `theme`                                                         | `'auto'`, then your choice                                        | `data-theme` of the chart's root: `'light'`, `'dark'`, or `'auto'` (the system) |
-| `layout.rowHeight`, `barHeight`, `barRadius`, `headerRowHeight` | `40`, `24`, `3`, `[45, 30]`; Compact: `26`, `16`, `2`, `[26, 26]` | Geometry is an option, not a token; `setOptions` merges it field by field       |
-| `display.rowStripes`                                            | `'row'`                                                           | Zebra rows: `--gantt-row-stripe-color`                                          |
-| `highlights`                                                    | one day                                                           | A highlighted day: `--gantt-highlight-color` and `--gantt-highlight-opacity`    |
-| `now`                                                           | `() => '2026-03-18'`                                              | A fixed today, so the today line is on the plan. Leave it out in an application |
-| `viewMode`                                                      | `'week'`                                                          | The scale of the timeline (React: `defaultViewMode`)                            |
-| `scroll.initial`                                                | `'first-task'`                                                    | Opens on the plan                                                               |
+| Option                                             | Value                                                            | What it does                                                                    |
+| -------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `theme`                                            | `'auto'`, then your choice                                       | `data-theme` of the chart's root: `'light'`, `'dark'`, or `'auto'` (the system) |
+| `layout.rowHeight`, `barHeight`, `headerRowHeight` | per theme: from `26`, `16`, `[22, 20]` to `40`, `24`, `[45, 30]` | Geometry is an option, not a token; `setOptions` merges it field by field       |
+| `layout.height`                                    | `450`                                                            | The height of the chart                                                         |
+| `selection`                                        | `{ onClick: true, clearOnEmptyClick: true }`                     | A click selects a bar, so that the selected look can be seen                    |
+| `now`                                              | `() => '2026-03-18'`                                             | A fixed today, so the today line is on the plan. Leave it out in an application |
+| `viewMode`                                         | `'day'`                                                          | The scale of the timeline (React: `defaultViewMode`)                            |
+| `scroll.initial`                                   | `'first-task'`                                                   | Opens on the plan                                                               |
 
-The tokens each preset sets (`styles.css`):
-
-| Preset        | Tokens                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Brand         | `--gantt-bar-color`, `--gantt-bar-selected-color`, `--gantt-link-color`, `--gantt-link-selected-color`, `--gantt-header-background-color`, `--gantt-header-text-color`, `--gantt-header-current-color`, `--gantt-header-range-color`, `--gantt-grid-major-line-color`, `--gantt-today-color`, `--gantt-highlight-color`, `--gantt-focus-ring-color`, `--gantt-popover-border-color`, `--gantt-popover-radius`                                               |
-| Compact       | `--gantt-font-size`, `--gantt-link-width`, `--gantt-link-selected-width`, `--gantt-today-width`, `--gantt-bar-selected-width`, `--gantt-popover-radius`, `--gantt-popover-max-width`                                                                                                                                                                                                                                                                        |
-| High contrast | the colours of the background, text, borders, header, grid lines, rows, days off, highlight, today line, bars, bar labels, links, focus ring and popovers (`--gantt-background-color`, `--gantt-foreground-color`, `--gantt-nonworking-color`, `--gantt-popover-*`, …), and the widths `--gantt-border-width`, `--gantt-grid-major-line-width`, `--gantt-today-width`, `--gantt-bar-selected-width`, `--gantt-link-width` and `--gantt-link-selected-width` |
-
-The whole table, with the light and dark value of every token, is in the
+The whole table of tokens, with the value of each in light and dark, is in the
 [`@ganttlane/dom` README](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#tokens).
 
 ## What to try
 
-Switch the theme: the chart changes at once, and so does the preset you chose, because each preset
-says what it looks like in light and in dark. Pick Brand and hover a bar: the tooltip has the
-preset's border and corners, and the highlighted day (Code freeze) is amber. Pick Compact and look
-at the rows: type and lines are thinner (tokens) and the rows are shorter (the `layout` option,
-applied by `setOptions`). Pick High contrast, then the dark theme. Click an arrow to select it, and
-hover a bar to see the range it covers in the header: both are tokens.
+Choose a style, then switch the theme between light and dark: each theme says what it looks like in
+both. Hover a bar to see the tooltip and the range it covers in the header, click it to select it,
+and collapse a group in the list.
 
 ## Notes
 
-- **Set tokens on `.gantt`, not on the container.** The stylesheet declares every token on
-  `div.gantt`, the element the chart adds inside your container, so a custom property set on the
-  container (or on `<body>`) is never inherited by it. Give the container a class or an attribute
-  and select the descendant, `[data-preset='brand'] .gantt { --gantt-bar-color: … }`, as the
-  presets do. The library's CSS is in `@layer gantt` and yours is not, so yours wins without
-  `!important` and in whatever order the two files are loaded.
-- **A theme has two halves.** Because your unlayered rule beats the library's `dark` values, a
-  preset that changes colours has to give the dark ones too (`.gantt[data-theme='dark']`, and
-  `.gantt[data-theme='auto']` under `@media (prefers-color-scheme: dark)`). The presets keep their
-  palette in a few variables of their own (`--brand-*`, `--hc-*`) and derive the tokens from them
-  once, so a theme only gives those variables new values. A preset that changes only sizes
-  (Compact) needs no dark block.
-- **Density is part tokens, part options.** Type size and line widths are tokens
-  (`--gantt-font-size`, `--gantt-link-width`, …). Row, bar and header heights are the `layout`
-  option, because the renderer needs the numbers to place every bar. `setOptions({ layout })`
-  merges field by field, and a field set to `undefined` goes back to its default.
+- **Where the rules go.** The stylesheet declares its main tokens on `div.gantt`, the element the
+  chart adds inside your container, and on `.gantt-scope`, the task list and the other parts outside
+  the chart. A value set on your own container is not inherited past those declarations, so a theme
+  selects the elements themselves: `.theme-planner :is(.gantt, .gantt-scope)`. The library's CSS is
+  in `@layer gantt` and yours is not, so yours wins without `!important` and in whatever order the
+  files are loaded.
+- **A theme has two halves.** Because your unlayered rule beats the library's `dark` values, a theme
+  gives the dark ones too: under `[data-theme='dark']`, and under `[data-theme='auto']` inside
+  `@media (prefers-color-scheme: dark)`. Each of these themes keeps its palette in a few variables of
+  its own (`--pl-*`, `--nv-*`, `--sg-*`) and derives the tokens from them once, so dark only gives
+  those variables new values.
+- **Fonts are yours.** A theme names faces and ships none. Planner and Native ask for faces of the
+  system. Signal asks first for [Unbounded](https://fonts.google.com/specimen/Unbounded) and
+  [Space Mono](https://fonts.google.com/specimen/Space+Mono) and, without them, takes the heavy and
+  the monospaced faces of the system. Load the two in your application (self-hosted, or from the
+  packages `@fontsource/unbounded` and `@fontsource/space-mono`) to have the look of the theme.
+- **What to check if you change the colours.** Text needs a contrast of 4.5:1, a shape that carries
+  meaning 3:1. The done part of a bar and the rest of it reach 3:1 only in Signal; in Planner,
+  Native and the library's own look they are closer, and the percent is read in the list and in the
+  tooltip.
 - **This site and the theme switch.** The documentation site keeps every chart in its own theme: it
   writes `data-theme` on the chart's root when the chart appears and when you change the theme of
-  the site (the select in the header). That is the attribute the `theme` option sets, so the last
-  writer wins. The Theme select here calls `setOptions({ theme })`, so it works; when the site's
-  theme changes the attribute is rewritten, and the example reads the attribute back
-  (a `MutationObserver`) so that its select shows what the chart has. In your own page nothing else
-  writes `data-theme`, and you can set the option and forget it. `'auto'` follows the system, not
-  the site.
+  the site. The example hands that value back to the chart as its `theme` option, so that the task
+  list follows it, and the Theme select shows it. In your own page nothing else writes `data-theme`.
 - **Per-element colours** are a separate thing: `task.color` and `task.progressColor` set
   `--gantt-bar-color` and `--gantt-bar-progress-color` on a single bar; see
   [Task colours and classes](../task-colors-and-classes/README.md).

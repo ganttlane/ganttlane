@@ -998,6 +998,10 @@ token](#optional-tokens) is declared nowhere and can be set on any ancestor.
 If your own styles live in cascade layers, declare the order once, `@layer gantt, app;`, so that
 yours come later.
 
+The [theming example](https://github.com/ganttlane/ganttlane/tree/main/examples/theming) has three
+themes to copy, made of tokens alone, each in light and dark: a dense working schedule, a desktop
+application and a game's interface.
+
 ### Per-element colours
 
 Some tokens are also written by the renderer on a single element, through the CSSOM (never as

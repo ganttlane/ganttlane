@@ -32,8 +32,8 @@ const gantt = createGantt(container, { tasks, theme: 'auto' });
 ```
 
 `theme` is `'auto'` by default. The stylesheet is in `@layer gantt`, so a style of your own that is
-not in a layer wins whatever its specificity. The [theming example](../../examples/customization/#theming) shows
-the pieces live, and the [release plan](../../examples/plans/#release-plan) colours its bars by status
+not in a layer wins whatever its specificity. The [theming example](../../examples/customization/#theming) has
+[three themes](#three-example-themes) made of tokens alone, and the [release plan](../../examples/plans/#release-plan) colours its bars by status
 with one custom property per class.
 
 ## Themes
@@ -128,9 +128,9 @@ Tokens for sizes and widths are the same in both themes. The [token reference](#
 the light and dark value of each token.
 
 There is no registry of named themes. A theme of your own (a brand theme, a high-contrast theme) is
-a class on the container, or on any ancestor, and a rule for the `.gantt` inside it that sets the
-tokens (`.brand .gantt { ... }`), as the next section shows. The tokens themselves go on `.gantt`,
-not on the class.
+a class on the container, or on any ancestor, and a rule for the elements inside it that sets the
+tokens: `.gantt`, and `.gantt-scope` for the [task list](../task-list/) and the other parts outside
+the chart. The next section shows it. The tokens themselves go on those elements, not on the class.
 
 ## Re-theming with tokens
 
@@ -219,9 +219,52 @@ the browsers the library itself supports, so the three-block form above is the p
 }
 ```
 
+### Three example themes
+
+The [theming example](../../examples/customization/#theming) has three themes that differ in shape,
+type and line as well as colour, each in light and dark. None of them is part of a package: copy the
+one you want and change it.
+
+| Theme                                                                                    | What it is                                                                        |
+| ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [Planner](https://github.com/ganttlane/ganttlane/blob/main/examples/theming/planner.css) | A dense working schedule: ruled cells, tight rows, colour that carries status     |
+| [Native](https://github.com/ganttlane/ganttlane/blob/main/examples/theming/native.css)   | A desktop application: the header is the page, bars are calendar events           |
+| [Signal](https://github.com/ganttlane/ganttlane/blob/main/examples/theming/signal.css)   | A game's interface: acid on black, flat blocks, wide capitals and monospaced text |
+
+A theme is one stylesheet, a class on an element around the chart and the task list, and the sizes
+of its rows and bars, which are [options](#density-and-sizes) and not tokens:
+
+```css
+/* The elements themselves: the chart, and the task list beside it. */
+.theme-mine :is(.gantt, .gantt-scope) {
+  --my-ink: #1b1b1b;
+  --my-paper: #fff;
+
+  --gantt-foreground-color: var(--my-ink);
+  --gantt-background-color: var(--my-paper);
+  --gantt-bar-radius: 0;
+}
+
+/* Dark gives the theme's own variables new values, and `auto` says the same again. */
+.theme-mine :is(.gantt, .gantt-scope)[data-theme='dark'] {
+  --my-ink: #e4e4e4;
+  --my-paper: #1e1e1e;
+}
+
+@media (prefers-color-scheme: dark) {
+  .theme-mine :is(.gantt, .gantt-scope)[data-theme='auto'] {
+    --my-ink: #e4e4e4;
+    --my-paper: #1e1e1e;
+  }
+}
+```
+
+A theme names its fonts and ships none. Signal asks for Unbounded and Space Mono and, without them,
+takes the faces of the system.
+
 ### Tokens
 
-Every custom property below is declared on `.gantt`. A dash in the Dark column means the dark theme
+Every custom property below is declared on `.gantt` and `.gantt-scope`. A dash in the Dark column means the dark theme
 keeps the light value. The dark values are the `dark` theme's; `'auto'` uses the same ones while the
 system prefers dark.
 
@@ -415,8 +458,10 @@ What does not follow it is what you add:
   theme above, or use a `var()` reference in `task.color`.
 - **The page around the chart** is yours. A chart on a dark page with `theme: 'light'` is a light
   card; match `theme` to the page, as in [Following the host page](#following-the-host-page).
-- **Contrast.** The two default themes have not been audited against WCAG AA. If your users need a
-  higher contrast, override the colour tokens, and check the result.
+- **Contrast.** The two default themes keep WCAG AA for text (4.5:1) and 3:1 for bars, links, the
+  focus ring and the conflict and invalid outlines. The done part of a bar against the rest of it is
+  closer than 3:1: the percent is also read in the tooltip and in a task list column of your own. A
+  theme of yours has to be checked by you.
 
 ## Density and sizes
 

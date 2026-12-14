@@ -1,0 +1,159 @@
+/*
+ * Native: the chart as part of a desktop application. The header is the page itself, bars are
+ * tinted blocks with an outline as calendar events are, the list is a sidebar, and colour is kept
+ * for the accent and for today.
+ *
+ * To use it, copy this file, put `class="theme-native"` on an element around the chart and the
+ * task list, and pass the sizes: layout { rowHeight: 34, barHeight: 22, headerRowHeight: [30, 26] }.
+ * Every declaration is a `--gantt-*` token, or a `--nv-*` colour of this theme that they use.
+ */
+.theme-native :is(.gantt, .gantt-scope) {
+  --nv-bg: #fff;
+  --nv-ink: #1d1d1f;
+  --nv-quiet: #5e5e64;
+  --nv-side: #f4f4f6;
+  --nv-edge: #dedee2;
+  --nv-rule: #efeff1;
+  --nv-major: #dcdce0;
+  --nv-off: #f7f7f9;
+  --nv-event: #e4e4e9;
+  --nv-keyline: #85858c;
+  --nv-mark: #3a3a40;
+  --nv-accent: #0a66d0;
+  --nv-fill: #1a7cf2;
+  --nv-on-event: #14141a;
+  --nv-summary: #45454c;
+  --nv-on-summary: #fff;
+  --nv-link: #86868c;
+  --nv-today: #d70a1f;
+  --nv-press: #ececef;
+
+  --gantt-font-family: system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
+  --gantt-font-size: 13px;
+  --gantt-bar-label-font-size: 12px;
+  --gantt-bar-label-font-weight: 500;
+
+  --gantt-background-color: var(--nv-bg);
+  --gantt-scrollbar-color: color-mix(in srgb, var(--nv-quiet) 45%, transparent) transparent;
+  --gantt-foreground-color: var(--nv-ink);
+  --gantt-border-color: var(--nv-edge);
+
+  --gantt-header-background-color: var(--nv-bg);
+  --gantt-header-text-color: var(--nv-quiet);
+  --gantt-header-font-size: 11px;
+  --gantt-header-font-weight: 500;
+  --gantt-header-cell-border-width: 0px;
+  --gantt-header-cell-justify: center;
+  --gantt-header-cell-padding: 8px;
+  --gantt-header-current-color: transparent;
+  --gantt-header-current-text-color: var(--nv-ink);
+  --gantt-header-current-font-weight: 700;
+  --gantt-header-range-color: color-mix(in srgb, var(--nv-ink) 6%, transparent);
+  --gantt-header-range-radius: 0px;
+
+  --gantt-grid-vertical-line-color: transparent;
+  --gantt-grid-horizontal-line-color: var(--nv-rule);
+  --gantt-grid-major-line-color: var(--nv-major);
+  --gantt-grid-minor-line-color: transparent;
+  --gantt-nonworking-color: var(--nv-off);
+  --gantt-row-highlight-color: color-mix(in srgb, var(--nv-accent) 6%, transparent);
+  --gantt-row-selected-color: color-mix(in srgb, var(--nv-accent) 14%, transparent);
+
+  --gantt-today-color: var(--nv-today);
+  --gantt-today-width: 1px;
+  --gantt-today-marker-width: 5px;
+  --gantt-today-marker-height: 5px;
+  --gantt-today-marker-offset: 0;
+
+  --gantt-bar-radius: 5px;
+  --gantt-bar-color: var(--nv-event);
+  --gantt-bar-border-color: var(--nv-keyline);
+  --gantt-bar-border-width: 1px;
+  --gantt-bar-progress-shade-color: var(--nv-fill);
+  --gantt-bar-progress-shade: 52%;
+  --gantt-bar-label-color: var(--nv-on-event);
+  --gantt-bar-label-outside-color: var(--nv-ink);
+  --gantt-group-bar-color: var(--nv-summary);
+  --gantt-group-bar-label-color: var(--nv-on-summary);
+  --gantt-milestone-color: var(--nv-mark);
+  --gantt-bar-selected-color: var(--nv-accent);
+  --gantt-bar-selected-width: 2.5px;
+  --gantt-bar-hover-color: var(--nv-accent);
+  --gantt-bar-hover-width: 1.5px;
+  --gantt-handle-color: var(--nv-accent);
+  --gantt-handle-radius: 3px;
+
+  --gantt-link-color: var(--nv-link);
+  --gantt-link-width: 1.25px;
+  --gantt-link-selected-color: var(--nv-accent);
+  --gantt-link-selected-width: 2px;
+
+  --gantt-popover-background-color: var(--nv-bg);
+  --gantt-popover-foreground-color: var(--nv-ink);
+  --gantt-popover-border-color: var(--nv-edge);
+  --gantt-popover-radius: 10px;
+  --gantt-popover-padding: 9px 12px;
+  --gantt-popover-shadow: 0 8px 24px rgb(0 0 0 / 16%), 0 1px 3px rgb(0 0 0 / 12%);
+  --gantt-popover-secondary-text-color: var(--nv-quiet);
+  --gantt-control-radius: 6px;
+  --gantt-control-padding: 4px 10px;
+  --gantt-control-background-color: var(--nv-press);
+  --gantt-control-border-color: transparent;
+  --gantt-control-text-color: var(--nv-ink);
+  --gantt-control-hover-background-color: color-mix(in srgb, var(--nv-accent) 18%, var(--nv-bg));
+
+  --gantt-task-list-background-color: var(--nv-side);
+  --gantt-task-list-header-font-weight: 500;
+  --gantt-task-list-group-font-weight: 600;
+  --gantt-task-list-cell-padding: 12px;
+  --gantt-task-list-tree-gap: 6px;
+  --gantt-task-list-toggle-line-width: 1.5px;
+  --gantt-task-list-toggle-opacity: 0.55;
+  --gantt-focus-ring-color: var(--nv-accent);
+}
+
+.theme-native :is(.gantt, .gantt-scope)[data-theme='dark'] {
+  --nv-bg: #1e1e20;
+  --nv-ink: #f2f2f5;
+  --nv-quiet: #a1a1a8;
+  --nv-side: #27272a;
+  --nv-edge: #3a3a3f;
+  --nv-rule: #2a2a2e;
+  --nv-major: #3a3a3f;
+  --nv-off: #242427;
+  --nv-event: #38383e;
+  --nv-keyline: #85858e;
+  --nv-mark: #d2d2d8;
+  --nv-accent: #5aa2ff;
+  --nv-fill: #1f6fd6;
+  --nv-on-event: #f1f6ff;
+  --nv-summary: #6a6a73;
+  --nv-on-summary: #fff;
+  --nv-link: #8a8a92;
+  --nv-today: #ff6259;
+  --nv-press: #34343a;
+}
+
+@media (prefers-color-scheme: dark) {
+  .theme-native :is(.gantt, .gantt-scope)[data-theme='auto'] {
+    --nv-bg: #1e1e20;
+    --nv-ink: #f2f2f5;
+    --nv-quiet: #a1a1a8;
+    --nv-side: #27272a;
+    --nv-edge: #3a3a3f;
+    --nv-rule: #2a2a2e;
+    --nv-major: #3a3a3f;
+    --nv-off: #242427;
+    --nv-event: #38383e;
+    --nv-keyline: #85858e;
+    --nv-mark: #d2d2d8;
+    --nv-accent: #5aa2ff;
+    --nv-fill: #1f6fd6;
+    --nv-on-event: #f1f6ff;
+    --nv-summary: #6a6a73;
+    --nv-on-summary: #fff;
+    --nv-link: #8a8a92;
+    --nv-today: #ff6259;
+    --nv-press: #34343a;
+  }
+}

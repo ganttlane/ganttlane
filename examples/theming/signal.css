@@ -1,0 +1,190 @@
+/*
+ * Signal: the chart as a game's interface. An acid band for the calendar, flat square blocks in
+ * solid colour with black lettering, a charge that fills a grey bar with acid, wide heavy capitals
+ * over monospaced text.
+ *
+ * To use it, copy this file, put `class="theme-signal"` on an element around the chart and the
+ * task list, and pass the sizes: layout { rowHeight: 36, barHeight: 24, headerRowHeight: [40, 28] }.
+ * Every declaration is a `--gantt-*` token, or a `--sg-*` colour of this theme that they use.
+ *
+ * The faces it asks for first (Unbounded, Space Mono) are not part of it: without them it takes the
+ * heavy and the monospaced faces of the system.
+ */
+.theme-signal :is(.gantt, .gantt-scope) {
+  --sg-bg: #fff;
+  --sg-ink: #0b0c0f;
+  --sg-panel: #e4e6ea;
+  --sg-rule: #dfe1e5;
+  --sg-major: #0b0c0f;
+  --sg-off: #eef0f2;
+  --sg-acid: #c2fe0b;
+  --sg-on-acid: #0b0c0f;
+  --sg-idle: #808590;
+  --sg-squad: #8f68f5;
+  --sg-frame: #0b0c0f;
+  --sg-mark: #0b0c0f;
+  --sg-link: #0b0c0f;
+  --sg-today: #2b2bff;
+  --sg-choose: #c400a8;
+  --sg-alarm: #d8002c;
+  --sg-warn: #c25400;
+  --sg-card: #0b0c0f;
+  --sg-card-ink: #f2f3ee;
+  --sg-card-quiet: #b9bcb2;
+  --sg-focus: #2b2bff;
+
+  --gantt-font-family:
+    'Space Mono', 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono',
+    monospace;
+  --gantt-font-size: 12px;
+  --gantt-bar-label-font-size: 11.5px;
+  --gantt-bar-label-font-weight: 700;
+  --gantt-bar-label-text-transform: uppercase;
+
+  --gantt-background-color: var(--sg-bg);
+  --gantt-foreground-color: var(--sg-ink);
+  --gantt-border-color: var(--sg-rule);
+  --gantt-scrollbar-color: var(--sg-idle) var(--sg-panel);
+
+  --gantt-header-background-color: var(--sg-acid);
+  --gantt-header-text-color: var(--sg-on-acid);
+  --gantt-header-font-family:
+    'Unbounded', 'Monument Extended', 'Arial Black', 'Segoe UI Black', system-ui, sans-serif;
+  --gantt-header-font-size: 12px;
+  --gantt-header-font-weight: 900;
+  --gantt-header-letter-spacing: 0.06em;
+  --gantt-header-text-transform: uppercase;
+  --gantt-header-cell-justify: center;
+  --gantt-header-border-width: 0px;
+  --gantt-header-cell-border-color: color-mix(in srgb, var(--sg-on-acid) 35%, transparent);
+  --gantt-header-cell-major-border-color: var(--sg-on-acid);
+  --gantt-header-current-color: var(--sg-on-acid);
+  --gantt-header-current-text-color: var(--sg-acid);
+  --gantt-header-current-font-weight: 900;
+  --gantt-header-range-color: color-mix(in srgb, var(--sg-on-acid) 10%, transparent);
+
+  --gantt-grid-line-color: var(--sg-rule);
+  --gantt-grid-major-line-color: var(--sg-major);
+  --gantt-grid-minor-line-color: transparent;
+  --gantt-nonworking-color: var(--sg-off);
+  --gantt-row-highlight-color: color-mix(in srgb, var(--sg-ink) 7%, transparent);
+  --gantt-row-selected-color: color-mix(in srgb, var(--sg-choose) 20%, transparent);
+
+  --gantt-today-color: var(--sg-today);
+  --gantt-today-width: 2px;
+  --gantt-today-marker-width: 14px;
+  --gantt-today-marker-height: 4px;
+  --gantt-today-marker-radius: 0;
+  --gantt-today-marker-offset: 0;
+
+  --gantt-bar-radius: 0px;
+  --gantt-bar-color: var(--sg-idle);
+  --gantt-bar-progress-shade-color: var(--sg-acid);
+  --gantt-bar-progress-shade: 100%;
+  --gantt-bar-border-color: var(--sg-frame);
+  --gantt-bar-border-width: 2px;
+  --gantt-bar-label-color: var(--sg-on-acid);
+  --gantt-bar-label-outside-color: var(--sg-ink);
+  --gantt-group-bar-color: var(--sg-squad);
+  --gantt-milestone-color: var(--sg-mark);
+  --gantt-bar-selected-color: var(--sg-choose);
+  --gantt-bar-selected-width: 4px;
+  --gantt-bar-hover-color: var(--sg-today);
+  --gantt-bar-hover-width: 3px;
+  --gantt-bar-conflict-color: var(--sg-alarm);
+  --gantt-bar-conflict-width: 4px;
+  --gantt-bar-invalid-color: var(--sg-warn);
+  --gantt-bar-invalid-width: 3px;
+  --gantt-bar-invalid-opacity: 1;
+  --gantt-handle-color: var(--sg-frame);
+  --gantt-handle-radius: 0;
+
+  --gantt-link-color: var(--sg-link);
+  --gantt-link-width: 1.5px;
+  --gantt-link-selected-color: var(--sg-choose);
+  --gantt-link-selected-width: 3px;
+  --gantt-link-conflict-color: var(--sg-alarm);
+  --gantt-link-line-cap: butt;
+  --gantt-link-line-join: miter;
+
+  --gantt-popover-background-color: var(--sg-card);
+  --gantt-popover-foreground-color: var(--sg-card-ink);
+  --gantt-popover-border-color: var(--sg-acid);
+  --gantt-popover-border-width: 3px;
+  --gantt-popover-radius: 0px;
+  --gantt-popover-padding: 10px 14px;
+  --gantt-popover-shadow: 0 8px 20px rgb(0 0 0 / 35%);
+  --gantt-popover-title-text-transform: uppercase;
+  --gantt-popover-title-font-weight: 700;
+  --gantt-popover-title-font-size: 14px;
+  --gantt-popover-secondary-text-color: var(--sg-card-quiet);
+  --gantt-control-radius: 0px;
+  --gantt-control-padding: 5px 12px;
+  --gantt-control-background-color: var(--sg-acid);
+  --gantt-control-border-color: var(--sg-acid);
+  --gantt-control-text-color: var(--sg-on-acid);
+  --gantt-control-hover-background-color: var(--sg-squad);
+  --gantt-control-hover-text-color: var(--sg-on-acid);
+  --gantt-control-font-weight: 700;
+
+  --gantt-task-list-background-color: var(--sg-panel);
+  --gantt-task-list-border-width: 4px;
+  --gantt-task-list-border-color: var(--sg-frame);
+  --gantt-task-list-row-border-width: 1px;
+  --gantt-task-list-row-border-color: var(--sg-rule);
+  --gantt-task-list-group-font-weight: 700;
+  --gantt-task-list-header-font-weight: 700;
+  --gantt-task-list-cell-padding: 10px;
+  --gantt-task-list-toggle-line-width: 3px;
+  --gantt-focus-ring-color: var(--sg-focus);
+}
+
+.theme-signal :is(.gantt, .gantt-scope)[data-theme='dark'] {
+  --sg-bg: #101115;
+  --sg-ink: #eceee8;
+  --sg-panel: #17181d;
+  --sg-rule: #26282f;
+  --sg-major: #454853;
+  --sg-off: #191a20;
+  --sg-acid: #c2fe0b;
+  --sg-on-acid: #0b0c0f;
+  --sg-idle: #808590;
+  --sg-squad: #8f68f5;
+  --sg-frame: #c2fe0b;
+  --sg-mark: #f4f5f0;
+  --sg-link: #eceee8;
+  --sg-today: #00d9ff;
+  --sg-choose: #ff4de3;
+  --sg-alarm: #ff2a55;
+  --sg-warn: #ff9a1f;
+  --sg-card: #d9dbe0;
+  --sg-card-ink: #0b0c0f;
+  --sg-card-quiet: #3c3f46;
+  --sg-focus: #00d9ff;
+}
+
+@media (prefers-color-scheme: dark) {
+  .theme-signal :is(.gantt, .gantt-scope)[data-theme='auto'] {
+    --sg-bg: #101115;
+    --sg-ink: #eceee8;
+    --sg-panel: #17181d;
+    --sg-rule: #26282f;
+    --sg-major: #454853;
+    --sg-off: #191a20;
+    --sg-acid: #c2fe0b;
+    --sg-on-acid: #0b0c0f;
+    --sg-idle: #808590;
+    --sg-squad: #8f68f5;
+    --sg-frame: #c2fe0b;
+    --sg-mark: #f4f5f0;
+    --sg-link: #eceee8;
+    --sg-today: #00d9ff;
+    --sg-choose: #ff4de3;
+    --sg-alarm: #ff2a55;
+    --sg-warn: #ff9a1f;
+    --sg-card: #d9dbe0;
+    --sg-card-ink: #0b0c0f;
+    --sg-card-quiet: #3c3f46;
+    --sg-focus: #00d9ff;
+  }
+}
