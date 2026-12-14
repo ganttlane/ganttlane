@@ -132,9 +132,10 @@ describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
     expect(at('gantt__toggle')).toBe(at('gantt__bar-label') + 1);
     expect(at('gantt__handle')).toBeGreaterThan(at('gantt__toggle'));
     expect(at('gantt__link-handle')).toBeGreaterThan(at('gantt__toggle'));
-    expect(order.slice(0, 3)).toEqual([
+    expect(order.slice(0, 4)).toEqual([
       'gantt__bar-track',
       'gantt__bar-progress',
+      'gantt__bar-border',
       'gantt__bar-label',
     ]);
   });

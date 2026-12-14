@@ -72,7 +72,7 @@ each one shows).
 
 | Example                                                       | Package | Shows                                                                                                              |
 | ------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------ |
-| [Theming](theming/README.md)                                  | both    | `theme` (light, dark, auto), and a palette and density from `--gantt-*` custom properties: three presets           |
+| [Theming](theming/README.md)                                  | both    | Three example themes made of `--gantt-*` tokens, Planner, Native and Signal, each in light and dark                |
 | [Unstyled](unstyled/README.md)                                | both    | No default stylesheet: a chart styled from scratch with the documented classes, `data-*` attributes and properties |
 | [Task colours and classes](task-colors-and-classes/README.md) | both    | `task.className`, `task.rowClassName`, `task.color`, `task.progressColor` and `display.rowStripes`                 |
 | [Bar labels](bar-labels/README.md)                            | both    | `display.barLabel` (inside, outside, auto, none) and `display.renderBarLabel`: text, a node, a disposable node     |

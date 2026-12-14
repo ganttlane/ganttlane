@@ -253,7 +253,8 @@ createGanttCore({
 | `ar-EG`        | Saturday              | Friday, Saturday |
 
 `'locale'`, the default of both options, can also be written out. `createFloatingAdapter` and
-`createWorkCalendar` have no locale: Monday, and Saturday and Sunday.
+`createWorkCalendar` have no locale: Monday, and Saturday and Sunday. Nor has `createStore`: its
+`defaultWeekends` option is the weekend where `calendar.weekends` is not given.
 
 The region decides, given or likely (`en` reads as `en-US`; a tag with no region, such as `xx`,
 reads as `en`), and `getLocaleWeek(locale)` returns both as a `LocaleWeek`; the type of the
@@ -1016,7 +1017,7 @@ so it runs in a worker as it is.
 ## Size
 
 Minified and gzipped, with its dependencies (`@internationalized/date`, `valibot`), the production
-build is about 64 kB for the whole entry and about 61 kB for an application that imports only
+build is about 65 kB for the whole entry and about 61 kB for an application that imports only
 `createGanttCore`; the development build adds about 5 kB. The entry points `@ganttlane/core/schema` and `@ganttlane/core/migrate` are about 2 kB and 3 kB on their own. `pnpm size` measures the current numbers
 against the budgets, and `pnpm size:report` breaks a build down by module and
 dependency. `pnpm bench` measures the performance numbers.

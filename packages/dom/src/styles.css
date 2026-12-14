@@ -3,10 +3,16 @@
  *
  * - Everything lives in `@layer gantt`, so any application style (unlayered) wins without
  *   `!important`, and no rule is more specific than a class plus `data-*` / pseudo-class.
- * - The look is driven by `--gantt-*` tokens declared on `.gantt` (documented in README.md), and
- *   on `.gantt-scope`, for anything beside a chart that wants them: a sibling cannot inherit them.
- *   `data-theme="light"` is the default, `"dark"` swaps the token values, and `"auto"` swaps
- *   them under `prefers-color-scheme: dark`. Rules never change between themes, only tokens do.
+ * - The look is driven by `--gantt-*` tokens (all documented in README.md). The base tokens are
+ *   declared on `.gantt`, and on `.gantt-scope`, for anything beside a chart that wants them: a
+ *   sibling cannot inherit them. `data-theme="light"` is the default, `"dark"` swaps the token
+ *   values, and `"auto"` swaps them under `prefers-color-scheme: dark`. Rules never change between
+ *   themes, only tokens do.
+ * - The optional tokens are declared nowhere: a rule reads one with what applies without it, another
+ *   token or a literal, so it follows the tokens it derives from, and may be set on an ancestor. One
+ *   read with no fallback is an inherited property (a font, a colour of the scrollbar) and inherits
+ *   while the token is unset.
+ * - A selector with `--_gantt-*` is the sheet's own: not a token, not for overriding.
  * - CSP-safe: no `url()`, no `@import`; the renderer only sets custom properties (CSSOM) and
  *   attributes, never `style` text.
  * - The class names and `data-*` attributes below are the "unstyled contract" (README.md):
@@ -283,6 +289,8 @@
     color: var(--gantt-foreground-color);
     font-family: var(--gantt-font-family);
     font-size: var(--gantt-font-size);
+    font-weight: var(--gantt-font-weight);
+    letter-spacing: var(--gantt-letter-spacing);
   }
 
   /* `display` below would win over the UA's `[hidden]`, so say it again. */
@@ -291,6 +299,8 @@
   }
 
   .gantt__scroller {
+    scrollbar-color: var(--gantt-scrollbar-color);
+    scrollbar-width: var(--gantt-scrollbar-width, auto);
     -webkit-user-select: none;
     user-select: none;
   }
@@ -307,7 +317,13 @@
     overflow: clip;
     background: var(--gantt-header-background-color);
     color: var(--gantt-header-text-color);
-    border-block-end: var(--gantt-border-width) solid var(--gantt-border-color);
+    font-family: var(--gantt-header-font-family);
+    font-size: var(--gantt-header-font-size);
+    font-weight: var(--gantt-header-font-weight);
+    letter-spacing: var(--gantt-header-letter-spacing);
+    text-transform: var(--gantt-header-text-transform);
+    border-block-end: var(--gantt-header-border-width, var(--gantt-border-width)) solid
+      var(--gantt-header-border-color, var(--gantt-border-color));
   }
 
   .gantt__header-row {
@@ -318,7 +334,8 @@
   }
 
   .gantt__header-row + .gantt__header-row {
-    border-block-start: var(--gantt-border-width) solid var(--gantt-border-color);
+    border-block-start: var(--gantt-header-border-width, var(--gantt-border-width)) solid
+      var(--gantt-header-border-color, var(--gantt-border-color));
   }
 
   .gantt__header-cell {
@@ -327,20 +344,32 @@
     box-sizing: border-box;
     display: flex;
     align-items: center;
-    padding-inline: 6px;
+    justify-content: var(--gantt-header-cell-justify, normal);
+    padding-inline: var(--gantt-header-cell-padding, 6px);
     overflow: clip;
     white-space: nowrap;
-    border-inline-start: var(--gantt-border-width) solid var(--gantt-border-color);
+    border-inline-start: var(
+        --gantt-header-cell-border-width,
+        var(--gantt-header-border-width, var(--gantt-border-width))
+      )
+      solid
+      var(
+        --gantt-header-cell-border-color,
+        var(--gantt-header-border-color, var(--gantt-border-color))
+      );
   }
 
   .gantt__header-cell[data-major] {
-    border-inline-start-color: var(--gantt-grid-major-line-color);
+    border-inline-start-color: var(
+      --gantt-header-cell-major-border-color,
+      var(--gantt-grid-major-line-color)
+    );
   }
 
   .gantt__header-cell[data-current] {
     background: var(--gantt-header-current-color);
-    color: var(--gantt-foreground-color);
-    font-weight: 600;
+    color: var(--gantt-header-current-text-color, var(--gantt-foreground-color));
+    font-weight: var(--gantt-header-current-font-weight, 600);
   }
 
   .gantt__header-label {
@@ -349,10 +378,13 @@
     text-overflow: ellipsis;
   }
 
-  /* A label that stays in view while its cell is partly scrolled out. */
+  /*
+   * A label that stays in view while its cell is partly scrolled out. Both edges hold it: with
+   * `--gantt-header-cell-justify` the middle or the end of a long cell is past the right edge.
+   */
   .gantt__header-label[data-sticky] {
     position: sticky;
-    inset-inline-start: 6px;
+    inset-inline: var(--gantt-header-cell-padding, 6px);
   }
 
   /* The hovered bar's range: a tint over the cells, never a hit target. */
@@ -360,18 +392,19 @@
     position: absolute;
     inset-block: 0;
     background: var(--gantt-header-range-color);
+    border-radius: var(--gantt-header-range-radius, 0);
     pointer-events: none;
   }
 
   /* A dot on the header's lower edge; centred with a margin so `left` and `transform` both work. */
   .gantt__today-marker {
     position: absolute;
-    inset-block-end: 2px;
-    width: 10px;
-    height: 10px;
-    margin-inline-start: -5px;
-    border-radius: 50%;
-    background: var(--gantt-today-color);
+    inset-block-end: var(--gantt-today-marker-offset, 2px);
+    width: var(--gantt-today-marker-width, 10px);
+    height: var(--gantt-today-marker-height, 10px);
+    margin-inline-start: calc(var(--gantt-today-marker-width, 10px) / -2);
+    border-radius: var(--gantt-today-marker-radius, 50%);
+    background: var(--gantt-today-marker-color, var(--gantt-today-color));
     pointer-events: none;
   }
 
@@ -416,6 +449,7 @@
 
   .gantt__stripes-line {
     stroke: var(--gantt-nonworking-stripe-color);
+    stroke-width: var(--gantt-nonworking-stripe-width, 1px);
   }
 
   /* Any colour works here: the opacity keeps rows and lines readable under it. */
@@ -425,35 +459,68 @@
   }
 
   .gantt__gridline {
-    stroke: var(--gantt-grid-line-color);
     stroke-width: var(--gantt-grid-line-width);
+    stroke-dasharray: var(--gantt-grid-line-dash, none);
     shape-rendering: crispedges;
     pointer-events: none;
+  }
+
+  .gantt__gridline[data-orientation='vertical'] {
+    stroke: var(--gantt-grid-vertical-line-color, var(--gantt-grid-line-color));
+  }
+
+  .gantt__gridline[data-orientation='horizontal'] {
+    stroke: var(--gantt-grid-horizontal-line-color, var(--gantt-grid-line-color));
   }
 
   .gantt__gridline[data-major] {
     stroke: var(--gantt-grid-major-line-color);
     stroke-width: var(--gantt-grid-major-line-width);
+    stroke-dasharray: var(--gantt-grid-major-line-dash, var(--gantt-grid-line-dash, none));
   }
 
   /* Minor lines (the snap steps inside a column) are fainter and dotted. */
   .gantt__gridline[data-minor] {
     stroke: var(--gantt-grid-minor-line-color);
-    stroke-dasharray: 2 3;
+    stroke-width: var(--gantt-grid-minor-line-width, var(--gantt-grid-line-width));
+    stroke-dasharray: var(--gantt-grid-minor-line-dash, 2 3);
   }
 
   .gantt__today {
     stroke: var(--gantt-today-color);
     stroke-width: var(--gantt-today-width);
+    stroke-dasharray: var(--gantt-today-dash, none);
     pointer-events: none;
   }
 
   /*
    * BARS (SVG). State lives on the bar's group as `stroke` / `opacity`; the track and the
    * milestone inherit the outline, the progress and the label opt out.
+   *
+   * A group (a task with children) and a milestone may have a colour of their own. The group of
+   * bars keeps what the theme says for a bar, so that a bar can fall back to it; the colour of a
+   * task, written on the bar itself, still wins.
    */
+  .gantt__bars {
+    --_gantt-bar-color: var(--gantt-bar-color);
+    --_gantt-bar-label-color: var(--gantt-bar-label-color);
+    --_gantt-bar-radius: var(--gantt-bar-radius);
+  }
+
   .gantt__bar {
+    stroke: var(--gantt-bar-border-color, none);
+    stroke-width: var(--gantt-bar-border-width, 1px);
     cursor: grab;
+  }
+
+  .gantt__bar[data-type='milestone'] {
+    --gantt-bar-color: var(--gantt-milestone-color, var(--_gantt-bar-color));
+  }
+
+  .gantt__bar[data-group] {
+    --gantt-bar-color: var(--gantt-group-bar-color, var(--_gantt-bar-color));
+    --gantt-bar-label-color: var(--gantt-group-bar-label-color, var(--_gantt-bar-label-color));
+    --gantt-bar-radius: var(--gantt-group-bar-radius, var(--_gantt-bar-radius));
   }
 
   .gantt__bar:is([data-readonly], [data-locked]) {
@@ -463,6 +530,33 @@
   .gantt__bar-track,
   .gantt__bar-milestone {
     fill: var(--gantt-bar-color);
+    filter: var(--gantt-bar-filter, none);
+  }
+
+  /*
+   * The radius is `layout.barRadius`, which the renderer writes as `rx` / `ry` and repeats in
+   * `--gantt-bar-layout-radius`; `--gantt-bar-radius` replaces it. Either is kept within half the
+   * height and width of the rect (`--gantt-bar-max-radius`), as the option is.
+   */
+  .gantt__bar-track,
+  .gantt__bar-expected,
+  .gantt__bar-progress,
+  .gantt__bar-border {
+    rx: min(var(--gantt-bar-radius, var(--gantt-bar-layout-radius)), var(--gantt-bar-max-radius));
+    ry: min(var(--gantt-bar-radius, var(--gantt-bar-layout-radius)), var(--gantt-bar-max-radius));
+  }
+
+  /*
+   * The border of a bar and the outlines of its states are the stroke of its group, painted by
+   * this rect over the track and the parts on it, so that none of them cuts into it.
+   */
+  .gantt__bar-track {
+    stroke: none;
+  }
+
+  .gantt__bar-border {
+    fill: none;
+    pointer-events: none;
   }
 
   /* The progress is the bar's colour mixed towards the shade; without color-mix() an overlay of the shade. */
@@ -492,7 +586,7 @@
    */
   .gantt__bar-expected {
     fill: var(--gantt-bar-expected-color, var(--gantt-bar-progress-shade-color));
-    fill-opacity: 0.14;
+    fill-opacity: var(--gantt-bar-expected-shade, 14%);
     stroke: none;
   }
 
@@ -500,7 +594,11 @@
     .gantt__bar-expected {
       fill: var(
         --gantt-bar-expected-color,
-        color-mix(in srgb, var(--gantt-bar-color), var(--gantt-bar-progress-shade-color) 14%)
+        color-mix(
+          in srgb,
+          var(--gantt-bar-color),
+          var(--gantt-bar-progress-shade-color) var(--gantt-bar-expected-shade, 14%)
+        )
       );
       fill-opacity: 1;
     }
@@ -510,6 +608,11 @@
   .gantt__bar-label {
     fill: var(--gantt-bar-label-color);
     color: var(--gantt-bar-label-color);
+    font-family: var(--gantt-bar-label-font-family);
+    font-size: var(--gantt-bar-label-font-size);
+    font-weight: var(--gantt-bar-label-font-weight);
+    letter-spacing: var(--gantt-bar-label-letter-spacing);
+    text-transform: var(--gantt-bar-label-text-transform);
     stroke: none;
     white-space: nowrap;
     pointer-events: none;
@@ -614,48 +717,60 @@
    * stands before a bar too narrow for it.
    */
   .gantt__toggle {
-    color: var(--gantt-bar-label-color);
+    color: var(--gantt-toggle-color, var(--gantt-bar-label-color));
     cursor: pointer;
   }
 
   .gantt__toggle[data-placement='outside'] {
-    color: var(--gantt-bar-label-outside-color);
+    color: var(--gantt-toggle-color, var(--gantt-bar-label-outside-color));
   }
 
   .gantt__toggle-hit {
     fill: currentcolor;
     fill-opacity: 0;
+    rx: var(--gantt-toggle-radius, auto);
+    ry: var(--gantt-toggle-radius, auto);
     pointer-events: all;
   }
 
   .gantt__toggle:hover .gantt__toggle-hit {
-    fill-opacity: 0.18;
+    fill-opacity: var(--gantt-toggle-hover-opacity, 0.18);
   }
 
   .gantt__toggle-icon {
     fill: none;
     stroke: currentcolor;
-    stroke-width: 2;
+    stroke-width: var(--gantt-toggle-line-width, 2);
     stroke-linecap: round;
     stroke-linejoin: round;
     pointer-events: none;
   }
 
   .gantt__bar:is([data-hovered], :hover) {
-    stroke: color-mix(in srgb, var(--gantt-bar-color), var(--gantt-bar-progress-shade-color) 45%);
-    stroke-width: var(--gantt-border-width);
+    stroke: var(
+      --gantt-bar-hover-color,
+      color-mix(
+        in srgb,
+        var(--gantt-bar-color),
+        var(--gantt-bar-progress-shade-color) var(--gantt-bar-hover-shade, 45%)
+      )
+    );
+    stroke-width: var(
+      --gantt-bar-hover-width,
+      var(--gantt-bar-border-width, var(--gantt-border-width))
+    );
   }
 
   .gantt__bar[data-invalid] {
     stroke: var(--gantt-bar-invalid-color);
-    stroke-width: var(--gantt-bar-selected-width);
-    stroke-dasharray: 4 3;
-    opacity: 0.7;
+    stroke-width: var(--gantt-bar-invalid-width, var(--gantt-bar-selected-width));
+    stroke-dasharray: var(--gantt-bar-invalid-dash, 4 3);
+    opacity: var(--gantt-bar-invalid-opacity, 0.7);
   }
 
   .gantt__bar[data-conflict] {
     stroke: var(--gantt-bar-conflict-color);
-    stroke-width: var(--gantt-bar-selected-width);
+    stroke-width: var(--gantt-bar-conflict-width, var(--gantt-bar-selected-width));
   }
 
   /* After invalid and conflict, which it must beat. */
@@ -665,7 +780,7 @@
   }
 
   .gantt__bar:is([data-dragging], [data-resizing]) {
-    opacity: 0.85;
+    opacity: var(--gantt-bar-dragging-opacity, 0.85);
   }
 
   .gantt__bar[data-dragging] {
@@ -687,6 +802,8 @@
   .gantt__handle {
     fill: var(--gantt-handle-color);
     stroke: none;
+    rx: var(--gantt-handle-radius, auto);
+    ry: var(--gantt-handle-radius, auto);
   }
 
   .gantt__handle[data-handle^='resize'] {
@@ -699,9 +816,9 @@
 
   /* No `r`: the renderer draws it (`interaction.handles.link`). */
   .gantt__link-handle {
-    fill: var(--gantt-background-color);
-    stroke: var(--gantt-link-selected-color);
-    stroke-width: var(--gantt-bar-selected-width);
+    fill: var(--gantt-link-handle-background-color, var(--gantt-background-color));
+    stroke: var(--gantt-link-handle-color, var(--gantt-link-selected-color));
+    stroke-width: var(--gantt-link-handle-width, var(--gantt-bar-selected-width));
     cursor: crosshair;
   }
 
@@ -720,7 +837,7 @@
   }
 
   .gantt__link:hover {
-    color: var(--gantt-link-selected-color);
+    color: var(--gantt-link-hover-color, var(--gantt-link-selected-color));
   }
 
   .gantt__link[data-selected] {
@@ -735,19 +852,20 @@
   .gantt__link-path {
     fill: none;
     stroke: currentcolor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    stroke-linecap: var(--gantt-link-line-cap, round);
+    stroke-linejoin: var(--gantt-link-line-join, round);
+    stroke-dasharray: var(--gantt-link-dash, none);
     pointer-events: none;
   }
 
   .gantt__link[data-cycle] .gantt__link-path {
-    stroke-dasharray: 5 4;
+    stroke-dasharray: var(--gantt-link-cycle-dash, 5 4);
   }
 
   .gantt__link-arrow {
     fill: currentcolor;
     stroke: currentcolor;
-    stroke-linejoin: round;
+    stroke-linejoin: var(--gantt-link-line-join, round);
     pointer-events: none;
   }
 
@@ -773,13 +891,16 @@
     box-sizing: border-box;
     width: max-content;
     max-width: min(var(--gantt-popover-max-width), 100%);
-    padding: 6px 10px;
+    padding: var(--gantt-popover-padding, 6px 10px);
     overflow-wrap: anywhere;
     background: var(--gantt-popover-background-color);
     color: var(--gantt-popover-foreground-color);
-    border: var(--gantt-border-width) solid var(--gantt-popover-border-color);
+    font-family: var(--gantt-popover-font-family);
+    font-size: var(--gantt-popover-font-size);
+    border: var(--gantt-popover-border-width, var(--gantt-border-width)) solid
+      var(--gantt-popover-border-color);
     border-radius: var(--gantt-popover-radius);
-    box-shadow: 0 2px 8px var(--gantt-popover-shadow-color);
+    box-shadow: var(--gantt-popover-shadow, 0 2px 8px var(--gantt-popover-shadow-color));
     transform: translate(var(--gantt-popover-x, 0), var(--gantt-popover-y, 0));
   }
 
@@ -788,19 +909,21 @@
   }
 
   .gantt__popover-title {
-    font-weight: 600;
+    font-size: var(--gantt-popover-title-font-size);
+    font-weight: var(--gantt-popover-title-font-weight, 600);
+    text-transform: var(--gantt-popover-title-text-transform);
   }
 
   .gantt__popover-subtitle,
   .gantt__popover-details {
-    color: var(--gantt-header-text-color);
+    color: var(--gantt-popover-secondary-text-color, var(--gantt-header-text-color));
   }
 
   .gantt__popover-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin-block-start: 6px;
+    gap: var(--gantt-popover-actions-gap, 6px);
+    margin-block-start: var(--gantt-popover-actions-gap, 6px);
   }
 
   /* A link menu is a column of items. */
@@ -808,23 +931,31 @@
     flex-direction: column;
   }
 
+  /* `--gantt-control-*` are for every button of the chart and its shell. */
   .gantt__popover-action {
-    padding: 2px 8px;
+    padding: var(--gantt-control-padding, 2px 8px);
     font: inherit;
+    font-weight: var(--gantt-control-font-weight);
     text-align: start;
-    color: var(--gantt-link-selected-color);
-    background: transparent;
-    border: var(--gantt-border-width) solid var(--gantt-popover-border-color);
-    border-radius: calc(var(--gantt-popover-radius) / 2);
+    color: var(--gantt-control-text-color, var(--gantt-link-selected-color));
+    background: var(--gantt-control-background-color, transparent);
+    border: var(--gantt-control-border-width, var(--gantt-border-width)) solid
+      var(--gantt-control-border-color, var(--gantt-popover-border-color));
+    border-radius: var(--gantt-control-radius, calc(var(--gantt-popover-radius) / 2));
     cursor: pointer;
   }
 
   .gantt__popover-action:is(:hover, :focus-visible) {
-    background: var(--gantt-header-background-color);
+    color: var(
+      --gantt-control-hover-text-color,
+      var(--gantt-control-text-color, var(--gantt-link-selected-color))
+    );
+    background: var(--gantt-control-hover-background-color, var(--gantt-header-background-color));
   }
 
   .gantt__popover-action:focus-visible {
-    outline: var(--gantt-focus-ring-width) solid var(--gantt-focus-ring-color);
+    outline: var(--gantt-focus-ring-width) var(--gantt-focus-ring-style, solid)
+      var(--gantt-focus-ring-color);
     outline-offset: 1px;
   }
 
@@ -837,9 +968,9 @@
     fill: none;
     stroke: var(--gantt-link-conflict-color);
     stroke-width: var(--gantt-link-selected-width);
-    stroke-dasharray: 5 4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    stroke-dasharray: var(--gantt-link-preview-dash, 5 4);
+    stroke-linecap: var(--gantt-link-line-cap, round);
+    stroke-linejoin: var(--gantt-link-line-join, round);
   }
 
   .gantt__link-preview[data-valid]:not([data-valid='false']) {
@@ -860,7 +991,8 @@
 
   /* FOCUS (bars with `keyboard.barFocus`; links and handles are not focusable yet). */
   .gantt__scroller:focus-visible {
-    outline: var(--gantt-focus-ring-width) solid var(--gantt-focus-ring-color);
+    outline: var(--gantt-focus-ring-width) var(--gantt-focus-ring-style, solid)
+      var(--gantt-focus-ring-color);
     outline-offset: calc(var(--gantt-focus-ring-width) * -1);
   }
 
@@ -873,7 +1005,8 @@
 
   /* An outline, beside the stroke that says a bar is selected, invalid or in conflict. */
   .gantt__bar:focus-visible > :is(.gantt__bar-track, .gantt__bar-milestone) {
-    outline: var(--gantt-focus-ring-width) solid var(--gantt-focus-ring-color);
+    outline: var(--gantt-focus-ring-width) var(--gantt-focus-ring-style, solid)
+      var(--gantt-focus-ring-color);
     outline-offset: var(--gantt-focus-ring-width);
   }
 
@@ -957,12 +1090,15 @@
     width: var(--gantt-task-list-width, 280px);
     height: 100%;
     overflow: clip;
-    border-inline-end: var(--gantt-border-width) solid var(--gantt-border-color);
-    color: var(--gantt-foreground-color);
-    background: var(--gantt-background-color);
-    font-family: var(--gantt-font-family);
-    font-size: var(--gantt-font-size);
-    line-height: 1.2;
+    border-inline-end: var(--gantt-task-list-border-width, var(--gantt-border-width)) solid
+      var(--gantt-task-list-border-color, var(--gantt-border-color));
+    color: var(--gantt-task-list-text-color, var(--gantt-foreground-color));
+    background: var(--gantt-task-list-background-color, var(--gantt-background-color));
+    font-family: var(--gantt-task-list-font-family, var(--gantt-font-family));
+    font-size: var(--gantt-task-list-font-size, var(--gantt-font-size));
+    font-weight: var(--gantt-font-weight);
+    letter-spacing: var(--gantt-letter-spacing);
+    line-height: var(--gantt-task-list-line-height, 1.2);
   }
 
   /* As tall as its rows, also as a flex item of the box that scrolls, which would stretch it. */
@@ -978,7 +1114,11 @@
     height: var(--gantt-task-list-header-height, 0);
     color: var(--gantt-header-text-color);
     background: var(--gantt-header-background-color);
-    font-weight: 600;
+    font-family: var(--gantt-header-font-family);
+    font-size: var(--gantt-header-font-size);
+    font-weight: var(--gantt-task-list-header-font-weight, var(--gantt-header-font-weight, 600));
+    letter-spacing: var(--gantt-header-letter-spacing);
+    text-transform: var(--gantt-header-text-transform);
   }
 
   .gantt-task-list__header-row,
@@ -991,7 +1131,8 @@
 
   .gantt-task-list__header-row {
     height: 100%;
-    border-block-end: var(--gantt-border-width) solid var(--gantt-border-color);
+    border-block-end: var(--gantt-header-border-width, var(--gantt-border-width)) solid
+      var(--gantt-header-border-color, var(--gantt-border-color));
   }
 
   .gantt-task-list__body {
@@ -1021,6 +1162,8 @@
     inset-inline: 0;
     top: 0;
     height: var(--gantt-task-list-row-height, 0);
+    border-block-end: var(--gantt-task-list-row-border-width, 0) solid
+      var(--gantt-task-list-row-border-color, var(--gantt-grid-line-color));
     outline: none;
     cursor: default;
     transform: translateY(var(--gantt-task-list-y, 0));
@@ -1052,22 +1195,24 @@
   }
 
   .gantt-task-list__row:focus-visible {
-    outline: var(--gantt-focus-ring-width) solid var(--gantt-focus-ring-color);
+    outline: var(--gantt-focus-ring-width) var(--gantt-focus-ring-style, solid)
+      var(--gantt-focus-ring-color);
     outline-offset: calc(var(--gantt-focus-ring-width) * -1);
   }
 
   .gantt-task-list__cell:focus-visible {
-    outline: var(--gantt-focus-ring-width) solid var(--gantt-focus-ring-color);
+    outline: var(--gantt-focus-ring-width) var(--gantt-focus-ring-style, solid)
+      var(--gantt-focus-ring-color);
     outline-offset: calc(var(--gantt-focus-ring-width) * -1);
   }
 
   .gantt-task-list__row[data-group] {
-    font-weight: 600;
+    font-weight: var(--gantt-task-list-group-font-weight, 600);
   }
 
   .gantt-task-list__cell {
     min-width: 0;
-    padding-inline: 8px;
+    padding-inline: var(--gantt-task-list-cell-padding, 8px);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1084,9 +1229,10 @@
   .gantt-task-list__cell[data-tree] {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--gantt-task-list-tree-gap, 4px);
     padding-inline-start: calc(
-      4px + var(--gantt-task-list-depth, 0) * var(--gantt-task-list-indent, 16px)
+      var(--gantt-task-list-tree-padding, 4px) + var(--gantt-task-list-depth, 0) *
+        var(--gantt-task-list-indent, 16px)
     );
   }
 
@@ -1100,8 +1246,8 @@
   .gantt-task-list__toggle {
     position: relative;
     flex: none;
-    width: 14px;
-    height: 14px;
+    width: var(--gantt-task-list-toggle-size, 14px);
+    height: var(--gantt-task-list-toggle-size, 14px);
   }
 
   .gantt-task-list__toggle::before {
@@ -1112,9 +1258,10 @@
     content: '';
     position: absolute;
     inset: 3px 4px 3px 2px;
-    border: solid currentcolor;
-    border-width: 0 2px 2px 0;
-    opacity: 0.7;
+    border: solid var(--gantt-task-list-toggle-color, currentcolor);
+    border-width: 0 var(--gantt-task-list-toggle-line-width, 2px)
+      var(--gantt-task-list-toggle-line-width, 2px) 0;
+    opacity: var(--gantt-task-list-toggle-opacity, 0.7);
     transform: translate(25%, 0) rotate(-45deg) scale(0.9);
   }
 
@@ -1127,7 +1274,7 @@
     inset-block: 0;
     inset-inline-end: 0;
     z-index: 3;
-    width: 6px;
+    width: var(--gantt-task-list-splitter-width, 6px);
     outline: none;
     cursor: col-resize;
     touch-action: none;
@@ -1138,7 +1285,7 @@
   }
 
   .gantt-task-list__splitter:is(:hover, :focus-visible, [data-resizing]) {
-    background: var(--gantt-focus-ring-color);
+    background: var(--gantt-task-list-splitter-color, var(--gantt-focus-ring-color));
   }
 
   /*
@@ -1150,6 +1297,7 @@
   .gantt__marker {
     stroke: var(--gantt-marker-color, var(--gantt-link-selected-color));
     stroke-width: var(--gantt-marker-width, var(--gantt-today-width));
+    stroke-dasharray: var(--gantt-marker-dash, none);
     pointer-events: none;
   }
 
@@ -1189,15 +1337,15 @@
     width: max-content;
     max-width: var(--gantt-marker-room, 0);
     height: var(--gantt-marker-label-height, 15px);
-    padding-inline: 5px;
+    padding-inline: var(--gantt-marker-label-padding, 5px);
     overflow: hidden;
     border: 1px solid var(--gantt-marker-color, var(--gantt-link-selected-color));
     border-inline-start: 0;
     border-radius: 0 var(--gantt-marker-label-radius, 3px) var(--gantt-marker-label-radius, 3px) 0;
-    background: var(--gantt-background-color);
+    background: var(--gantt-marker-label-background-color, var(--gantt-background-color));
     color: var(--gantt-marker-label-text-color, var(--gantt-foreground-color));
     font-size: var(--gantt-marker-label-font-size, 11px);
-    font-weight: 600;
+    font-weight: var(--gantt-marker-label-font-weight, 600);
     line-height: calc(var(--gantt-marker-label-height, 15px) - 2px);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1205,10 +1353,13 @@
 
   @supports (color: color-mix(in srgb, red, blue)) {
     .gantt__marker-label {
-      background: color-mix(
-        in srgb,
-        var(--gantt-marker-color, var(--gantt-link-selected-color)) 16%,
-        var(--gantt-background-color)
+      background: var(
+        --gantt-marker-label-background-color,
+        color-mix(
+          in srgb,
+          var(--gantt-marker-color, var(--gantt-link-selected-color)) 16%,
+          var(--gantt-background-color)
+        )
       );
     }
   }
@@ -1238,6 +1389,8 @@
     color: var(--gantt-toolbar-text-color, var(--gantt-foreground-color));
     font-family: var(--gantt-font-family);
     font-size: var(--gantt-font-size);
+    font-weight: var(--gantt-font-weight);
+    letter-spacing: var(--gantt-letter-spacing);
   }
 
   .gantt-toolbar__group {
@@ -1253,7 +1406,7 @@
     min-width: var(--gantt-toolbar-height, 32px);
     margin: 0;
     padding: var(--gantt-control-padding, 0 10px);
-    border: var(--gantt-border-width) solid
+    border: var(--gantt-control-border-width, var(--gantt-border-width)) solid
       var(--gantt-control-border-color, var(--gantt-border-color));
     border-radius: var(--gantt-control-radius, var(--gantt-popover-radius));
     background: var(--gantt-control-background-color, var(--gantt-background-color));
@@ -1262,7 +1415,8 @@
       var(--gantt-toolbar-text-color, var(--gantt-foreground-color))
     );
     font: inherit;
-    font-weight: var(--gantt-control-font-weight, normal);
+    font-weight: var(--gantt-control-font-weight);
+    letter-spacing: inherit;
     cursor: pointer;
   }
 
@@ -1273,17 +1427,25 @@
 
   .gantt-toolbar__button:hover:not([aria-disabled='true']),
   .gantt-toolbar__select:hover {
+    color: var(
+      --gantt-control-hover-text-color,
+      var(
+        --gantt-control-text-color,
+        var(--gantt-toolbar-text-color, var(--gantt-foreground-color))
+      )
+    );
     background: var(--gantt-control-hover-background-color, var(--gantt-header-background-color));
   }
 
   .gantt-toolbar__button[aria-disabled='true'] {
-    opacity: 0.45;
+    opacity: var(--gantt-control-disabled-opacity, 0.45);
     cursor: default;
   }
 
   .gantt-toolbar__button:focus-visible,
   .gantt-toolbar__select:focus-visible {
-    outline: var(--gantt-focus-ring-width) solid var(--gantt-focus-ring-color);
+    outline: var(--gantt-focus-ring-width) var(--gantt-focus-ring-style, solid)
+      var(--gantt-focus-ring-color);
     outline-offset: 1px;
   }
 

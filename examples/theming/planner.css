@@ -1,0 +1,159 @@
+/*
+ * Planner: a dense working schedule. Every cell is ruled, rows are tight, and colour carries
+ * status, as scheduling software prints it: green is what remains, blue is what is done, black is a
+ * milestone.
+ *
+ * To use it, copy this file, put `class="theme-planner"` on an element around the chart and the
+ * task list, and pass the sizes: layout { rowHeight: 26, barHeight: 16, headerRowHeight: [22, 20] }.
+ * Every declaration is a `--gantt-*` token, or a `--pl-*` colour of this theme that they use.
+ */
+.theme-planner :is(.gantt, .gantt-scope) {
+  --pl-bg: #fff;
+  --pl-ink: #1b1b1b;
+  --pl-chrome: #f2f2f2;
+  --pl-chrome-ink: #3d3d3d;
+  --pl-edge: #c6c6c6;
+  --pl-rule: #e4e4e4;
+  --pl-major: #b9b9b9;
+  --pl-off: #f1f1f1;
+  --pl-remaining: #2f7a44;
+  --pl-done: #163b73;
+  --pl-on-bar: #fff;
+  --pl-summary: #4a4a4a;
+  --pl-on-summary: #fff;
+  --pl-mark: #111;
+  --pl-link: #5a5a5a;
+  --pl-today: #c4161c;
+  --pl-choose: #d97000;
+  --pl-pick: #cfe3fa;
+  --pl-lit: #eaf2fc;
+  --pl-focus: #1a66d9;
+
+  --gantt-font-family: Tahoma, 'DejaVu Sans Condensed', Verdana, Geneva, sans-serif;
+  --gantt-font-size: 11px;
+  --gantt-bar-label-font-size: 11px;
+
+  --gantt-background-color: var(--pl-bg);
+  --gantt-scrollbar-color: var(--pl-major) var(--pl-chrome);
+  --gantt-foreground-color: var(--pl-ink);
+  --gantt-border-color: var(--pl-edge);
+
+  --gantt-header-background-color: var(--pl-chrome);
+  --gantt-header-text-color: var(--pl-chrome-ink);
+  --gantt-header-font-weight: 400;
+  --gantt-header-cell-padding: 4px;
+  --gantt-header-current-color: transparent;
+  --gantt-header-current-text-color: var(--pl-ink);
+  --gantt-header-current-font-weight: 700;
+  --gantt-header-range-color: color-mix(in srgb, var(--pl-done) 9%, transparent);
+
+  --gantt-grid-line-color: var(--pl-rule);
+  --gantt-grid-major-line-color: var(--pl-major);
+  --gantt-grid-minor-line-color: transparent;
+  --gantt-nonworking-color: var(--pl-off);
+  --gantt-row-highlight-color: var(--pl-lit);
+  --gantt-row-selected-color: var(--pl-pick);
+
+  --gantt-today-color: var(--pl-today);
+  --gantt-today-width: 1px;
+  --gantt-today-marker-width: 12px;
+  --gantt-today-marker-height: 3px;
+  --gantt-today-marker-radius: 0;
+  --gantt-today-marker-offset: 0;
+
+  --gantt-bar-radius: 1px;
+  --gantt-bar-color: var(--pl-remaining);
+  --gantt-bar-progress-shade-color: var(--pl-done);
+  --gantt-bar-progress-shade: 100%;
+  --gantt-bar-label-color: var(--pl-on-bar);
+  --gantt-bar-label-outside-color: var(--pl-ink);
+  --gantt-group-bar-color: var(--pl-summary);
+  --gantt-group-bar-label-color: var(--pl-on-summary);
+  --gantt-group-bar-radius: 0px;
+  --gantt-milestone-color: var(--pl-mark);
+  --gantt-bar-selected-color: var(--pl-choose);
+  --gantt-bar-selected-width: 2px;
+  --gantt-bar-hover-color: var(--pl-ink);
+  --gantt-handle-radius: 0;
+
+  --gantt-link-color: var(--pl-link);
+  --gantt-link-width: 1px;
+  --gantt-link-selected-color: var(--pl-focus);
+  --gantt-link-selected-width: 2px;
+  --gantt-link-line-cap: butt;
+  --gantt-link-line-join: miter;
+
+  --gantt-popover-background-color: var(--pl-bg);
+  --gantt-popover-foreground-color: var(--pl-ink);
+  --gantt-popover-border-color: var(--pl-major);
+  --gantt-popover-radius: 2px;
+  --gantt-popover-padding: 5px 8px;
+  --gantt-popover-shadow: 0 2px 6px rgb(0 0 0 / 22%);
+  --gantt-popover-secondary-text-color: var(--pl-chrome-ink);
+  --gantt-popover-actions-gap: 4px;
+  --gantt-control-radius: 2px;
+  --gantt-control-background-color: var(--pl-chrome);
+  --gantt-control-text-color: var(--pl-ink);
+  --gantt-control-hover-background-color: var(--pl-pick);
+
+  --gantt-task-list-line-height: 1.25;
+  --gantt-task-list-row-border-width: 1px;
+  --gantt-task-list-row-border-color: var(--pl-rule);
+  --gantt-task-list-header-font-weight: 400;
+  --gantt-task-list-group-font-weight: 700;
+  --gantt-task-list-cell-padding: 6px;
+  --gantt-task-list-tree-padding: 2px;
+  --gantt-task-list-toggle-size: 11px;
+  --gantt-task-list-toggle-line-width: 1.5px;
+  --gantt-handle-color: var(--pl-mark);
+  --gantt-header-cell-justify: center;
+  --gantt-focus-ring-color: var(--pl-focus);
+}
+
+.theme-planner :is(.gantt, .gantt-scope)[data-theme='dark'] {
+  --pl-bg: #1e1e1e;
+  --pl-ink: #e4e4e4;
+  --pl-chrome: #2a2a2a;
+  --pl-chrome-ink: #c9c9c9;
+  --pl-edge: #484848;
+  --pl-rule: #303030;
+  --pl-major: #505050;
+  --pl-off: #272727;
+  --pl-remaining: #93d6a6;
+  --pl-done: #5590e4;
+  --pl-on-bar: #0c1420;
+  --pl-summary: #909090;
+  --pl-on-summary: #141414;
+  --pl-mark: #f0f0f0;
+  --pl-link: #a6a6a6;
+  --pl-today: #ff6a6a;
+  --pl-choose: #ffa02e;
+  --pl-pick: #1f3a5c;
+  --pl-lit: #24303f;
+  --pl-focus: #6aa5ff;
+}
+
+@media (prefers-color-scheme: dark) {
+  .theme-planner :is(.gantt, .gantt-scope)[data-theme='auto'] {
+    --pl-bg: #1e1e1e;
+    --pl-ink: #e4e4e4;
+    --pl-chrome: #2a2a2a;
+    --pl-chrome-ink: #c9c9c9;
+    --pl-edge: #484848;
+    --pl-rule: #303030;
+    --pl-major: #505050;
+    --pl-off: #272727;
+    --pl-remaining: #93d6a6;
+    --pl-done: #5590e4;
+    --pl-on-bar: #0c1420;
+    --pl-summary: #909090;
+    --pl-on-summary: #141414;
+    --pl-mark: #f0f0f0;
+    --pl-link: #a6a6a6;
+    --pl-today: #ff6a6a;
+    --pl-choose: #ffa02e;
+    --pl-pick: #1f3a5c;
+    --pl-lit: #24303f;
+    --pl-focus: #6aa5ff;
+  }
+}

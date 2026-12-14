@@ -109,7 +109,7 @@ from 1.0) takes fixes and never a breaking change.
   give no file.
 - **`dist/ganttlane.global.js`** is the readable build, with the full issue messages and the hints
   for old option names. Use it while you write the page or move from frappe-gantt.
-- **`dist/styles.min.css`** is `styles.css` minified (4.4 kB gzipped).
+- **`dist/styles.min.css`** is `styles.css` minified (5.3 kB gzipped).
 - **`dist/THIRD-PARTY-LICENSES.txt`** holds the licences of the code inside the scripts.
 - The files are not in `exports`: a bundler never picks them up, and `import '@ganttlane/dom'` is
   unchanged. If you have a bundler, use the package: the script is about 300 kB (99 kB gzipped)
@@ -815,8 +815,8 @@ an existing chart looks as it did. A task list turns on `display.rowHover` while
 which gives that token the theme's colour (`--gantt-row-highlight-color`). To have a row hover
 without a list, set `display: { rowHover: true }`, or set the token yourself.
 
-**Tokens beside the chart.** The list has the class `gantt-scope`, which declares every `--gantt-*`
-token and honours `data-theme`. A sibling cannot inherit them from `.gantt`, so put the class on
+**Tokens beside the chart.** The list has the class `gantt-scope`, which declares the base
+tokens and honours `data-theme`. A sibling cannot inherit them from `.gantt`, so put the class on
 your own panels too, to use them there.
 
 **Its markup** is part of the contract, the same in vanilla and React: `div.gantt-task-list` (with
@@ -1048,10 +1048,15 @@ All of the library's CSS is in `@layer gantt`, and no selector is more specific 
 `.roadmap { --gantt-bar-color: red }`, is never inherited by the chart: its own declaration is
 closer and wins. Use `.gantt` (every chart) or a descendant selector such as `.roadmap .gantt` (one
 chart, as above); a class you add to the container is the hook for that selector, not the place for
-the tokens.
+the tokens. This holds for the tokens the stylesheet declares; an [optional
+token](#optional-tokens) is declared nowhere and can be set on any ancestor.
 
 If your own styles live in cascade layers, declare the order once, `@layer gantt, app;`, so that
 yours come later.
+
+The [theming example](https://github.com/ganttlane/ganttlane/tree/main/examples/theming) has three
+themes to copy, made of tokens alone, each in light and dark: a dense working schedule, a desktop
+application and a game's interface.
 
 ### Per-element colours
 
@@ -1067,6 +1072,8 @@ inherits the one of the theme.
 | `--gantt-bar-label-room`     | `.gantt__bar-label`     | Width of the bar between its two margins, set with the shift.                                                               |
 | `--gantt-bar-label-clip`     | `.gantt__bar-label`     | Where a label that a [toggle held at the edge](#group-toggle) lies under is cut: x in px, in the drawing's own coordinates. |
 | `--gantt-bar-label-x`        | `text.gantt__bar-label` | The x of the anchor of a text that is cut so, in the same coordinates: a text is cut from its own box.                      |
+| `--gantt-bar-layout-radius`  | the rects of a bar      | `layout.barRadius`, as clamped for that rect. Read by `--gantt-bar-radius`'s rule; not for setting.                         |
+| `--gantt-bar-max-radius`     | the rects of a bar      | Half of the rect's height or width, the less: the largest radius it takes. Not for setting.                                 |
 | `--gantt-highlight-color`    | highlight node          | The highlight's `color`.                                                                                                    |
 
 The progress colour is `color-mix(in srgb, <bar colour>, <shade> <amount>)`, with the shade and
@@ -1142,15 +1149,214 @@ theme keeps the light value (sizes and widths).
 | `--gantt-focus-ring-color`         | `#2563eb`                                                  | `#7aa7ff`                 | Keyboard focus ring (`:focus-visible`)                                                                       |
 | `--gantt-focus-ring-width`         | `2px`                                                      | —                         | Keyboard focus ring                                                                                          |
 
-Geometry is not a token: the row height, bar height, bar radius and every coordinate come from
-the chart's options and are written by the renderer (`layout.rowHeight`, `layout.barHeight`, …).
-CSS only decides how it looks.
+Sizes that the layout and the hit test depend on are not tokens: the row height, the bar height,
+the header row heights and every coordinate come from the chart's options and are written by the
+renderer (`layout.rowHeight`, `layout.barHeight`, …). CSS only decides how they look. The corners
+of a bar are `layout.barRadius` until `--gantt-bar-radius` replaces them.
 
 That includes the size of the round link handles. It is `interaction.handles.link` (the radius
 in px, default 6), the same number the hit test uses, and the renderer writes it as the `r` of
 each circle. The sheet sets no `r` (there is no `--gantt-handle-size` token), so the renderer's
 radius is the one drawn, and a click lands exactly where the circle is; to make the handles
 bigger or smaller, set that option.
+
+### Optional tokens
+
+These have no declared value: unset, each rule falls back to another token or to a literal, the
+"Default" below, so a theme sets only what it changes, and a token that follows another stays in
+step with it. Because nothing declares them on `.gantt`, they can be set on any ancestor of the
+chart too, unlike the tokens above. "Inherited" means the property comes from the element around,
+as it would without the token.
+
+#### Type, scrollbar and focus
+
+| Token                      | Default   | Used for                                                         |
+| -------------------------- | --------- | ---------------------------------------------------------------- |
+| `--gantt-font-weight`      | inherited | Weight of every text of the chart, the task list and the toolbar |
+| `--gantt-letter-spacing`   | inherited | Letter spacing of the same                                       |
+| `--gantt-scrollbar-color`  | inherited | The chart's scrollbars, as `scrollbar-color` (thumb, then track) |
+| `--gantt-scrollbar-width`  | `auto`    | `auto`, `thin` or `none`                                         |
+| `--gantt-focus-ring-style` | `solid`   | Line style of the focus ring                                     |
+
+#### Header
+
+| Token                                    | Default                                                       | Used for                                                 |
+| ---------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------- |
+| `--gantt-header-font-family`             | inherited                                                     | The header of the chart and of the task list             |
+| `--gantt-header-font-size`               | inherited                                                     | The same                                                 |
+| `--gantt-header-font-weight`             | inherited; `600` in a task list                               | The same; a task list is bold on its own                 |
+| `--gantt-header-letter-spacing`          | inherited                                                     | The same                                                 |
+| `--gantt-header-text-transform`          | inherited                                                     | The same, as `text-transform`                            |
+| `--gantt-header-border-width`            | `var(--gantt-border-width)`                                   | Lower edge of the header and the line between its rows   |
+| `--gantt-header-border-color`            | `var(--gantt-border-color)`                                   | The same                                                 |
+| `--gantt-header-cell-border-width`       | `var(--gantt-header-border-width, var(--gantt-border-width))` | The lines between cells; `0` for none                    |
+| `--gantt-header-cell-border-color`       | `var(--gantt-header-border-color, var(--gantt-border-color))` | The same                                                 |
+| `--gantt-header-cell-major-border-color` | `var(--gantt-grid-major-line-color)`                          | The line before a month or a year                        |
+| `--gantt-header-cell-padding`            | `6px`                                                         | Inline padding of a cell, and where a sticky label stops |
+| `--gantt-header-cell-justify`            | `normal`                                                      | Where a label stands in its cell, as `justify-content`   |
+| `--gantt-header-current-text-color`      | `var(--gantt-foreground-color)`                               | Text of the cell that contains today                     |
+| `--gantt-header-current-font-weight`     | `600`                                                         | Its weight                                               |
+| `--gantt-header-range-radius`            | `0`                                                           | Corners of the hovered bar's range                       |
+
+#### Today
+
+| Token                         | Default                    | Used for                                        |
+| ----------------------------- | -------------------------- | ----------------------------------------------- |
+| `--gantt-today-dash`          | `none`                     | Dashes of the today line, as `stroke-dasharray` |
+| `--gantt-today-marker-width`  | `10px`                     | The marker on the header's lower edge           |
+| `--gantt-today-marker-height` | `10px`                     | Its height                                      |
+| `--gantt-today-marker-radius` | `50%`                      | Its corners; `0` for a square                   |
+| `--gantt-today-marker-offset` | `2px`                      | Its distance from the lower edge                |
+| `--gantt-today-marker-color`  | `var(--gantt-today-color)` | Its colour                                      |
+
+#### Grid and days off
+
+| Token                                | Default                             | Used for                                        |
+| ------------------------------------ | ----------------------------------- | ----------------------------------------------- |
+| `--gantt-grid-line-dash`             | `none`                              | Dashes of the grid lines, as `stroke-dasharray` |
+| `--gantt-grid-vertical-line-color`   | `var(--gantt-grid-line-color)`      | Lines between columns; `transparent` for none   |
+| `--gantt-grid-horizontal-line-color` | `var(--gantt-grid-line-color)`      | Lines between rows; `transparent` for none      |
+| `--gantt-grid-major-line-dash`       | `var(--gantt-grid-line-dash, none)` | Dashes of the major lines                       |
+| `--gantt-grid-minor-line-width`      | `var(--gantt-grid-line-width)`      | Width of the minor lines                        |
+| `--gantt-grid-minor-line-dash`       | `2 3`                               | Their dashes                                    |
+| `--gantt-nonworking-stripe-width`    | `1px`                               | The hatching of days off, `stripes` mode        |
+
+#### Bars
+
+| Token                              | Default                                                                                                               | Used for                                                                                       |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `--gantt-bar-radius`               | `var(--gantt-bar-layout-radius)`                                                                                      | Corners of a bar, a length; kept within half its height and width. Replaces `layout.barRadius` |
+| `--gantt-bar-border-color`         | `none`                                                                                                                | A border on a bar and a milestone                                                              |
+| `--gantt-bar-border-width`         | `1px`; `var(--gantt-border-width)` on hover                                                                           | Its width                                                                                      |
+| `--gantt-bar-filter`               | `none`                                                                                                                | A CSS `filter` on the body of a bar, such as `drop-shadow(…)`                                  |
+| `--gantt-bar-hover-color`          | `color-mix(in srgb, var(--gantt-bar-color), var(--gantt-bar-progress-shade-color) var(--gantt-bar-hover-shade, 45%))` | The outline of a hovered bar                                                                   |
+| `--gantt-bar-hover-shade`          | `45%`                                                                                                                 | How much of the progress shade that outline has, while the colour above is unset               |
+| `--gantt-bar-hover-width`          | `var(--gantt-bar-border-width, var(--gantt-border-width))`                                                            | Its width                                                                                      |
+| `--gantt-bar-conflict-width`       | `var(--gantt-bar-selected-width)`                                                                                     | Outline of a bar in conflict                                                                   |
+| `--gantt-bar-invalid-width`        | `var(--gantt-bar-selected-width)`                                                                                     | Outline of an invalid bar                                                                      |
+| `--gantt-bar-invalid-dash`         | `4 3`                                                                                                                 | Its dashes, as `stroke-dasharray`                                                              |
+| `--gantt-bar-invalid-opacity`      | `0.7`                                                                                                                 | How faded an invalid bar is                                                                    |
+| `--gantt-bar-dragging-opacity`     | `0.85`                                                                                                                | How faded a bar is while it is dragged or resized                                              |
+| `--gantt-bar-expected-shade`       | `14%`                                                                                                                 | How much of the shade the [expected part](#expected-progress) has                              |
+| `--gantt-bar-label-font-family`    | inherited                                                                                                             | Labels of bars; see the note on label widths below                                             |
+| `--gantt-bar-label-font-size`      | inherited                                                                                                             | The same                                                                                       |
+| `--gantt-bar-label-font-weight`    | inherited                                                                                                             | The same                                                                                       |
+| `--gantt-bar-label-letter-spacing` | inherited                                                                                                             | The same                                                                                       |
+| `--gantt-bar-label-text-transform` | inherited                                                                                                             | The same                                                                                       |
+| `--gantt-group-bar-color`          | `var(--gantt-bar-color)`                                                                                              | Bars of groups (tasks with children) without their own colour                                  |
+| `--gantt-group-bar-label-color`    | `var(--gantt-bar-label-color)`                                                                                        | Labels inside them                                                                             |
+| `--gantt-group-bar-radius`         | `var(--gantt-bar-radius)`                                                                                             | Their corners                                                                                  |
+| `--gantt-milestone-color`          | `var(--gantt-bar-color)`                                                                                              | Milestones without their own colour                                                            |
+
+#### Handles and the group toggle
+
+| Token                                  | Default                                                                | Used for                                                         |
+| -------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `--gantt-handle-radius`                | `auto`                                                                 | Corners of the resize and progress handles                       |
+| `--gantt-link-handle-background-color` | `var(--gantt-background-color)`                                        | Fill of the round link handles                                   |
+| `--gantt-link-handle-color`            | `var(--gantt-link-selected-color)`                                     | Their line                                                       |
+| `--gantt-link-handle-width`            | `var(--gantt-bar-selected-width)`                                      | Its width                                                        |
+| `--gantt-toggle-color`                 | `var(--gantt-bar-label-color)`, `var(--gantt-bar-label-outside-color)` | The chevron of a group; unset, the colour of the label beside it |
+| `--gantt-toggle-line-width`            | `2`                                                                    | Its stroke                                                       |
+| `--gantt-toggle-radius`                | `auto`                                                                 | Corners of its hover area                                        |
+| `--gantt-toggle-hover-opacity`         | `0.18`                                                                 | How strong that area is                                          |
+
+#### Links
+
+| Token                       | Default                            | Used for                                                                                                    |
+| --------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `--gantt-link-hover-color`  | `var(--gantt-link-selected-color)` | A hovered link                                                                                              |
+| `--gantt-link-dash`         | `none`                             | Dashes of a link, as `stroke-dasharray`                                                                     |
+| `--gantt-link-cycle-dash`   | `5 4`                              | Of a link in a cycle                                                                                        |
+| `--gantt-link-preview-dash` | `5 4`                              | Of the link being drawn                                                                                     |
+| `--gantt-link-line-cap`     | `round`                            | Ends of the lines, as `stroke-linecap`                                                                      |
+| `--gantt-link-line-join`    | `round`                            | Corners of the lines and arrows, as `stroke-linejoin`. The radius of the route is `display.linkCurveRadius` |
+
+#### Tooltips and menus
+
+| Token                                  | Default                                       | Used for                             |
+| -------------------------------------- | --------------------------------------------- | ------------------------------------ |
+| `--gantt-popover-padding`              | `6px 10px`                                    | Padding of a popover                 |
+| `--gantt-popover-font-family`          | inherited                                     | Its type                             |
+| `--gantt-popover-font-size`            | inherited                                     | Its type size                        |
+| `--gantt-popover-border-width`         | `var(--gantt-border-width)`                   | Its border                           |
+| `--gantt-popover-shadow`               | `0 2px 8px var(--gantt-popover-shadow-color)` | Its shadow, as `box-shadow`          |
+| `--gantt-popover-title-font-size`      | inherited                                     | The title                            |
+| `--gantt-popover-title-font-weight`    | `600`                                         | The title                            |
+| `--gantt-popover-title-text-transform` | inherited                                     | The title                            |
+| `--gantt-popover-secondary-text-color` | `var(--gantt-header-text-color)`              | Subtitle and details                 |
+| `--gantt-popover-actions-gap`          | `6px`                                         | Space around and between the buttons |
+
+#### Buttons
+
+| Token                                    | Default                                                                                                                                                                               | Used for                              |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `--gantt-control-text-color`             | `var(--gantt-link-selected-color)`; in the toolbar `var(--gantt-toolbar-text-color, var(--gantt-foreground-color))`                                                                   | Text of a button                      |
+| `--gantt-control-background-color`       | `transparent`; in the toolbar `var(--gantt-background-color)`                                                                                                                         | Its fill                              |
+| `--gantt-control-border-color`           | `var(--gantt-popover-border-color)`; in the toolbar `var(--gantt-border-color)`                                                                                                       | Its border                            |
+| `--gantt-control-border-width`           | `var(--gantt-border-width)`                                                                                                                                                           | Its width                             |
+| `--gantt-control-radius`                 | `calc(var(--gantt-popover-radius) / 2)`; in the toolbar `var(--gantt-popover-radius)`                                                                                                 | Its corners                           |
+| `--gantt-control-padding`                | `2px 8px`; in the toolbar `0 10px`                                                                                                                                                    | Its padding                           |
+| `--gantt-control-font-weight`            | inherited                                                                                                                                                                             | Its weight                            |
+| `--gantt-control-hover-text-color`       | `var(--gantt-control-text-color, var(--gantt-link-selected-color))`; in the toolbar `var(--gantt-control-text-color, var(--gantt-toolbar-text-color, var(--gantt-foreground-color)))` | Text of a hovered or focused button   |
+| `--gantt-control-hover-background-color` | `var(--gantt-header-background-color)`                                                                                                                                                | Its fill                              |
+| `--gantt-control-disabled-opacity`       | `0.45`                                                                                                                                                                                | How faded a zoom button at its end is |
+
+#### Markers
+
+| Token                                   | Default                                                                                                                                                                  | Used for                                                                   |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| `--gantt-marker-color`                  | `var(--gantt-link-selected-color)`                                                                                                                                       | Lines of markers and the frames of their labels, without their own `color` |
+| `--gantt-marker-width`                  | `var(--gantt-today-width)`                                                                                                                                               | Width of the line                                                          |
+| `--gantt-marker-dash`                   | `none`                                                                                                                                                                   | Its dashes in the body, as `stroke-dasharray`                              |
+| `--gantt-marker-label-background-color` | `var(--gantt-background-color)`; with `color-mix()` `color-mix(in srgb, var(--gantt-marker-color, var(--gantt-link-selected-color)) 16%, var(--gantt-background-color))` | Fill of the label                                                          |
+| `--gantt-marker-label-text-color`       | `var(--gantt-foreground-color)`                                                                                                                                          | Its text                                                                   |
+| `--gantt-marker-label-font-size`        | `11px`                                                                                                                                                                   | Its type size                                                              |
+| `--gantt-marker-label-font-weight`      | `600`                                                                                                                                                                    | Its weight                                                                 |
+| `--gantt-marker-label-height`           | `15px`                                                                                                                                                                   | Its height                                                                 |
+| `--gantt-marker-label-padding`          | `5px`                                                                                                                                                                    | Its inline padding                                                         |
+| `--gantt-marker-label-radius`           | `3px`                                                                                                                                                                    | Its corners away from the line                                             |
+
+#### Toolbar
+
+| Token                        | Default                         | Used for               |
+| ---------------------------- | ------------------------------- | ---------------------- |
+| `--gantt-toolbar-text-color` | `var(--gantt-foreground-color)` | Text of the toolbar    |
+| `--gantt-toolbar-height`     | `32px`                          | Height of its controls |
+| `--gantt-toolbar-gap`        | `6px`                           | Space between them     |
+
+Its buttons and its select also read the `--gantt-control-*` tokens above.
+
+#### Task list
+
+| Token                                  | Default                                | Used for                                                              |
+| -------------------------------------- | -------------------------------------- | --------------------------------------------------------------------- |
+| `--gantt-task-list-background-color`   | `var(--gantt-background-color)`        | The list                                                              |
+| `--gantt-task-list-text-color`         | `var(--gantt-foreground-color)`        | Its text                                                              |
+| `--gantt-task-list-font-family`        | `var(--gantt-font-family)`             | Its type                                                              |
+| `--gantt-task-list-font-size`          | `var(--gantt-font-size)`               | Its type size                                                         |
+| `--gantt-task-list-line-height`        | `1.2`                                  | Its line height                                                       |
+| `--gantt-task-list-border-color`       | `var(--gantt-border-color)`            | The line between the list and the chart                               |
+| `--gantt-task-list-border-width`       | `var(--gantt-border-width)`            | Its width                                                             |
+| `--gantt-task-list-header-font-weight` | `var(--gantt-header-font-weight, 600)` | The header of the list only                                           |
+| `--gantt-task-list-row-border-width`   | `0`                                    | A line under each row; `1px` to match the chart's grid                |
+| `--gantt-task-list-row-border-color`   | `var(--gantt-grid-line-color)`         | Its colour                                                            |
+| `--gantt-task-list-group-font-weight`  | `600`                                  | The rows of groups                                                    |
+| `--gantt-task-list-cell-padding`       | `8px`                                  | Inline padding of a cell                                              |
+| `--gantt-task-list-tree-padding`       | `4px`                                  | Start of the tree column; the indent per level is the `indent` option |
+| `--gantt-task-list-tree-gap`           | `4px`                                  | Space between the toggle and the name                                 |
+| `--gantt-task-list-toggle-size`        | `14px`                                 | Box of the chevron                                                    |
+| `--gantt-task-list-toggle-color`       | `currentcolor`                         | The chevron                                                           |
+| `--gantt-task-list-toggle-line-width`  | `2px`                                  | Its stroke                                                            |
+| `--gantt-task-list-toggle-opacity`     | `0.7`                                  | Its opacity                                                           |
+| `--gantt-task-list-splitter-width`     | `6px`                                  | The area that resizes the list                                        |
+| `--gantt-task-list-splitter-color`     | `var(--gantt-focus-ring-color)`        | Its colour while it is hovered, focused or dragged                    |
+
+The `--gantt-control-*` tokens are shared by every button of the chart and its shell.
+
+Label widths are estimated for 12px Arial-like text (measuring would force a layout on every
+frame). With a much larger or wider label face, `display.barLabel: 'auto'` can put a label inside
+a bar where it does not fit: choose `'inside'` or `'outside'` then.
 
 ### CSS support
 
@@ -1201,10 +1407,11 @@ div.gantt[data-theme][data-height]
       g.gantt__bars
         g.gantt__bar[data-task-id][data-type][data-selected][data-hovered][data-dragging]
                     [data-resizing][data-locked][data-readonly][data-movable][data-invalid]
-                    [data-conflict][data-widened]
+                    [data-conflict][data-widened][data-group]
           rect.gantt__bar-track
           rect.gantt__bar-expected                    (with display.expectedProgress)
           rect.gantt__bar-progress
+          rect.gantt__bar-border                      (the border and the outlines of its states)
           polygon.gantt__bar-milestone                (a milestone instead of the rects)
           text.gantt__bar-label[data-placement][data-stuck][data-clipped]
           foreignObject.gantt__bar-label[data-placement][data-stuck][data-clipped]    (custom label: instead of the text)
@@ -1232,15 +1439,8 @@ div.gantt-toolbar.gantt-scope[data-theme][role=toolbar]    (createToolbar, a sub
     button.gantt-toolbar__button[data-item=zoomOut|zoomIn]
 ```
 
-The markers and the toolbar read their own properties with a fallback, so they can be set on the
-chart, on the toolbar or above them: `--gantt-marker-color` (also written per element for a
-marker's `color`), `--gantt-marker-width`, `--gantt-marker-label-text-color`,
-`--gantt-marker-label-font-size`, `--gantt-marker-label-height`, `--gantt-marker-label-radius`,
-`--gantt-toolbar-text-color`, `--gantt-toolbar-height` and `--gantt-toolbar-gap`, and the tokens of
-a control, which the toolbar's buttons and select read: `--gantt-control-background-color`,
-`--gantt-control-hover-background-color`, `--gantt-control-text-color`,
-`--gantt-control-border-color`, `--gantt-control-radius`, `--gantt-control-padding` and
-`--gantt-control-font-weight`. The renderer writes `--gantt-marker-base` and
+The tokens of the markers and the toolbar are in [Optional tokens](#optional-tokens). The renderer
+writes `--gantt-marker-color` per element for a marker's `color`, and `--gantt-marker-base` and
 `--gantt-marker-room` on the flags.
 
 Attributes marked optional appear only while they are true (`data-selected`, `data-current`, …).
@@ -1268,6 +1468,7 @@ of an action in the content it was rendered from.
 | `data-readonly`                  | bar               | The task cannot be edited                                                                                             |
 | `data-movable`                   | bar               | The task may be moved: its body can be dragged                                                                        |
 | `data-widened`                   | bar               | Wider than its time (`zoom.minBarWidth`): no resizing                                                                 |
+| `data-group`                     | bar               | The task has children: its bar is a group's                                                                           |
 | `data-pinch`                     | scroller          | A pinch zooms the chart (`zoom.pinch`)                                                                                |
 | `data-invalid`                   | bar, row          | The task is invalid                                                                                                   |
 | `data-conflict`                  | bar, link         | The schedule violates a link                                                                                          |
@@ -1827,8 +2028,8 @@ input is tested in Chromium only, and iOS momentum scrolling is not tested autom
 Minified and gzipped, the JavaScript of this package is about 28 kB on top of
 [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 61 kB for the part `createGantt` uses.
 The [task list](#task-list), a subpath of its own, adds about 5.4 kB when you import it. The [toolbar](#toolbar) is a subpath of its own too.
-The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 40 kB, which is
-9.4 kB gzipped. A build that minifies your CSS brings it to about 23 kB, under 5 kB gzipped.
+The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 49 kB, which is
+11 kB gzipped. A build that minifies your CSS brings it to about 30 kB, under 6 kB gzipped.
 `pnpm size` in the repository checks the budgets, `pnpm size:report --package dom` breaks the
 package down by layer, and `pnpm bench` measures the performance numbers.
 

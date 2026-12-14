@@ -187,6 +187,8 @@ const RENDERER_INPUTS = [
   '--gantt-bar-label-room',
   '--gantt-bar-label-clip',
   '--gantt-bar-label-x',
+  '--gantt-bar-layout-radius',
+  '--gantt-bar-max-radius',
   '--gantt-popover-x',
   '--gantt-popover-y',
   '--gantt-task-list-width',
@@ -203,25 +205,11 @@ const RENDERER_INPUTS = [
 ];
 
 /** Properties the sheet only reads, for the application to set: it derives a default itself. */
-const APP_INPUTS = [
-  '--gantt-bar-expected-color',
-  '--gantt-marker-color',
-  '--gantt-marker-width',
-  '--gantt-marker-label-text-color',
-  '--gantt-marker-label-font-size',
-  '--gantt-marker-label-height',
-  '--gantt-marker-label-radius',
-  '--gantt-control-background-color',
-  '--gantt-control-hover-background-color',
-  '--gantt-control-text-color',
-  '--gantt-control-border-color',
-  '--gantt-control-radius',
-  '--gantt-control-padding',
-  '--gantt-control-font-weight',
-  '--gantt-toolbar-text-color',
-  '--gantt-toolbar-height',
-  '--gantt-toolbar-gap',
-];
+const APP_INPUTS = ['--gantt-bar-expected-color'];
+
+/** The focus ring of everything that takes the focus. */
+const FOCUS_RING =
+  'var(--gantt-focus-ring-width) var(--gantt-focus-ring-style, solid) var(--gantt-focus-ring-color)';
 
 /** Every class of the unstyled contract. */
 const CONTRACT_CLASSES = [
@@ -255,6 +243,7 @@ const CONTRACT_CLASSES = [
   'gantt__bar-track',
   'gantt__bar-expected',
   'gantt__bar-progress',
+  'gantt__bar-border',
   'gantt__bar-label',
   'gantt__bar-label-content',
   'gantt__bar-milestone',
@@ -302,7 +291,6 @@ const CONTRACT_CLASSES = [
 const UNSTYLED_CLASSES = [
   'gantt__grid',
   'gantt__links',
-  'gantt__bars',
   'gantt__rows',
   'gantt__stripes',
   'gantt__highlights',
@@ -375,8 +363,6 @@ const UNSTYLED_ATTRIBUTES = [
   'data-day',
   'data-reason',
   'data-highlight',
-  'data-orientation',
-  'data-type',
   'data-link-id',
   'data-action',
   'data-focused',
@@ -548,19 +534,21 @@ describe('styles.css: the unstyled contract', () => {
     }
     // The ring is an outline, so it takes no stroke from the selection, nor from invalid or conflict.
     const ring = '.gantt__bar:focus-visible > :is(.gantt__bar-track, .gantt__bar-milestone)';
-    expect(valueOf(ring, 'outline')).toBe(
-      'var(--gantt-focus-ring-width) solid var(--gantt-focus-ring-color)',
-    );
+    expect(valueOf(ring, 'outline')).toBe(FOCUS_RING);
     expect(valueOf('.gantt__bar:focus-visible', 'stroke')).toBeUndefined();
   });
 
   it('FR-EDIT-7: the sheet draws no geometry: the renderer writes the radius of a handle, the bounds of a bar', () => {
     // A CSS `r` would out-rank the `r` attribute and make `interaction.handles.link` change the
-    // hit test but not the circle; the same goes for every other SVG geometry property.
-    const geometry = new Set(['r', 'cx', 'cy', 'rx', 'ry', 'x', 'y']);
+    // hit test but not the circle; the same goes for every other SVG geometry property. Rounded
+    // corners (`rx`, `ry`) move nothing the hit test reads, and are the theme's (FR-THEME-7).
+    const geometry = new Set(['r', 'cx', 'cy', 'x', 'y', 'width', 'height']);
     const declared = rules
+      .filter((rule) => selectorsOf(rule).some((s) => /bar-|handle|toggle-hit/.test(s)))
       .flatMap((rule) => rule.declarations.map(({ property }) => [rule.selector, property]))
-      .filter(([, property]) => geometry.has(property ?? ''));
+      .filter(([, property]) => geometry.has(property ?? ''))
+      // The HTML node of a custom label fills its box.
+      .filter(([selector]) => !selector?.includes('gantt__bar-label-content'));
     expect(declared).toEqual([]);
     expect(readme).toMatch(/interaction\.handles\.link/);
     expect(readme).toMatch(/sets no `r`|leave `r`/);
@@ -662,9 +650,7 @@ describe('styles.css: the unstyled contract', () => {
     for (const selector of focusable) {
       expect(allSelectors, selector).toContain(selector);
     }
-    expect(valueOf('.gantt__scroller:focus-visible', 'outline')).toBe(
-      'var(--gantt-focus-ring-width) solid var(--gantt-focus-ring-color)',
-    );
+    expect(valueOf('.gantt__scroller:focus-visible', 'outline')).toBe(FOCUS_RING);
   });
 });
 
@@ -759,26 +745,56 @@ describe('styles.css: popovers (plan step 4.8)', () => {
   });
 
   it('FR-TIP-1: action buttons show keyboard focus with the focus ring tokens', () => {
-    expect(valueOf('.gantt__popover-action:focus-visible', 'outline')).toBe(
-      'var(--gantt-focus-ring-width) solid var(--gantt-focus-ring-color)',
-    );
+    expect(valueOf('.gantt__popover-action:focus-visible', 'outline')).toBe(FOCUS_RING);
   });
 });
 
-describe('styles.css: tokens', () => {
-  const usedTokens = rules
-    .flatMap((rule) => rule.declarations)
-    .flatMap(({ value }) =>
-      [...value.matchAll(/var\(\s*(--gantt-[\w-]+)\s*(,)?/g)].map((match) => ({
-        name: match[1] ?? '',
-        hasFallback: match[2] !== undefined,
-      })),
-    );
+/** Each `var(--gantt-*)` in a value, with its fallback (`''` for none), nested ones included. */
+function reads(value: string): { readonly name: string; readonly fallback: string }[] {
+  return [...value.matchAll(/var\(\s*(?=--gantt-)/g)].map((match) => {
+    const start = match.index + 'var('.length;
+    let depth = 1;
+    let end = start;
+    for (; end < value.length; end += 1) {
+      if (value[end] === '(') depth += 1;
+      if (value[end] === ')') depth -= 1;
+      if (depth === 0) break;
+    }
+    const [name = '', ...fallback] = splitTopLevel(value.slice(start, end), ',');
+    // What the sheet keeps for itself (`--_gantt-x`) stands for the token it was taken from.
+    // A value wrapped over several lines reads as one written on a line.
+    const whole = fallback.join(', ').replaceAll('( ', '(').replaceAll(' )', ')');
+    return { name, fallback: whole.replaceAll('--_gantt-', '--gantt-') };
+  });
+}
 
-  it('FR-THEME-1: every token the sheet reads is declared on `.gantt` or has a fallback', () => {
+const usedTokens = rules
+  .flatMap((rule) => rule.declarations)
+  .filter(({ property }) => !property.startsWith('--_'))
+  .flatMap(({ value }) => reads(value));
+
+/** The tokens that are declared nowhere, each with what every rule that reads it falls back to. */
+const optionalTokens = new Map<string, Set<string>>();
+for (const { name, fallback } of usedTokens) {
+  if (lightTokens.has(name) || RENDERER_INPUTS.includes(name) || APP_INPUTS.includes(name))
+    continue;
+  const found = optionalTokens.get(name) ?? new Set();
+  optionalTokens.set(name, found.add(fallback));
+}
+
+/**
+ * Optional tokens that may be read with nothing to fall back on: each of these is read by an
+ * inherited property, which inherits while the token is unset, as it did before the token.
+ */
+const INHERITED =
+  /-(font-family|font-size|font-weight|letter-spacing|text-transform|scrollbar-color)$/;
+
+describe('styles.css: tokens', () => {
+  it('FR-THEME-1: every token read without a fallback is declared, or is an inherited property', () => {
     const missing = usedTokens
-      .filter(({ name, hasFallback }) => !hasFallback && !lightTokens.has(name))
-      .map(({ name }) => name);
+      .filter(({ name, fallback }) => fallback === '' && !lightTokens.has(name))
+      .map(({ name }) => name)
+      .filter((name) => !INHERITED.test(name) && !RENDERER_INPUTS.includes(name));
     expect(missing).toEqual([]);
   });
 
@@ -787,11 +803,13 @@ describe('styles.css: tokens', () => {
     expect([...lightTokens.keys()].filter((name) => !read.has(name))).toEqual([]);
   });
 
-  it('FR-THEME-1: renderer-written properties are the documented ones', () => {
-    const fallbackOnly = usedTokens
-      .filter(({ name }) => !lightTokens.has(name))
-      .map(({ name }) => name);
-    expect([...new Set(fallbackOnly)].sort()).toEqual([...RENDERER_INPUTS, ...APP_INPUTS].sort());
+  it('FR-THEME-7: every optional token is declared nowhere, so it can be set on an ancestor', () => {
+    const declared = rules
+      .filter((rule) =>
+        selectorsOf(rule).some((s) => /^\.gantt(-scope)?(\[data-theme.*)?$/.test(s)),
+      )
+      .flatMap((rule) => rule.declarations.map(({ property }) => property));
+    expect(declared.filter((property) => optionalTokens.has(property))).toEqual([]);
   });
 
   it('FR-THEME-1: tokens are `--gantt-` lowercase words', () => {
@@ -807,7 +825,10 @@ describe('styles.css: tokens', () => {
   it('FR-THEME-2: so every theme defines every token it reads', () => {
     for (const theme of [darkTokens, autoDarkTokens]) {
       const effective = new Map([...lightTokens, ...theme]);
-      const read = usedTokens.filter(({ hasFallback }) => !hasFallback).map(({ name }) => name);
+      const read = usedTokens
+        .filter(({ name, fallback }) => fallback === '' && !INHERITED.test(name))
+        .map(({ name }) => name)
+        .filter((name) => !RENDERER_INPUTS.includes(name));
       expect(read.filter((name) => !effective.has(name))).toEqual([]);
     }
   });
@@ -863,10 +884,9 @@ describe('styles.css: themes', () => {
     expect(derived?.value).toContain('var(--gantt-bar-color)');
     expect(derived?.value).toMatch(/^var\( ?--gantt-bar-progress-color,/);
     // The fallback for browsers without color-mix(): the shade as an overlay.
-    expect(rulesFor('.gantt__bar-progress', [LAYER])[0]?.declarations).toContainEqual({
-      property: 'fill-opacity',
-      value: 'var(--gantt-bar-progress-shade)',
-    });
+    expect(
+      rulesFor('.gantt__bar-progress', [LAYER]).flatMap((rule) => rule.declarations),
+    ).toContainEqual({ property: 'fill-opacity', value: 'var(--gantt-bar-progress-shade)' });
   });
 });
 
@@ -878,7 +898,7 @@ describe('styles.css: the expected progress (FR-BAR-7)', () => {
     expect(supported?.value).toMatch(/^var\( ?--gantt-bar-expected-color,/);
     expect(supported?.value).toContain('var(--gantt-bar-color)');
     const shade = Number(
-      /var\(--gantt-bar-progress-shade-color\) (\d+)%/.exec(supported?.value ?? '')?.[1],
+      /var\(--gantt-bar-expected-shade, (\d+)%\)/.exec(supported?.value ?? '')?.[1],
     );
     for (const tokens of [lightTokens, darkTokens]) {
       const done = Number.parseFloat(tokens.get('--gantt-bar-progress-shade') ?? '');
@@ -1017,16 +1037,37 @@ describe('styles.css: motion', () => {
 });
 
 describe('README.md documents the sheet', () => {
+  const tableRows = (text: string): Map<string, string[]> =>
+    new Map(
+      text
+        .split('\n')
+        .map((line) => /^\|\s*`(--gantt-[\w-]+)`\s*\|(.*)\|\s*$/.exec(line))
+        .filter((match) => match !== null)
+        .map((match) => {
+          const cells = (match[2] ?? '').split('|').map((cell) => cell.trim());
+          return [match[1] ?? '', cells] as const;
+        }),
+    );
+  /** The section under a `###` heading. */
+  const section = (heading: string): string =>
+    readme.split(`\n### ${heading}\n`)[1]?.split(/\n###? /)[0] ?? '';
+  const optional = tableRows(section('Optional tokens'));
   const rows = new Map(
-    readme
-      .split('\n')
-      .map((line) => /^\|\s*`(--gantt-[\w-]+)`\s*\|(.*)\|\s*$/.exec(line))
-      .filter((match) => match !== null)
-      .map((match) => {
-        const cells = (match[2] ?? '').split('|').map((cell) => cell.trim().replace(/^`|`$/g, ''));
-        return [match[1] ?? '', cells] as const;
-      }),
+    [...tableRows(readme.replace(section('Optional tokens'), ''))].map(
+      ([name, cells]) => [name, cells.map((cell) => cell.replace(/^`|`$/g, ''))] as const,
+    ),
   );
+
+  it('FR-THEME-7: lists every optional token with what applies while it is unset', () => {
+    expect([...optional.keys()].sort()).toEqual([...optionalTokens.keys()].sort());
+    for (const [name, fallbacks] of optionalTokens) {
+      const [documented = ''] = optional.get(name) ?? [];
+      for (const fallback of fallbacks) {
+        const said = fallback === '' ? 'inherited' : `\`${fallback}\``;
+        expect(documented, `${name}: ${said}`).toContain(said);
+      }
+    }
+  });
 
   it('FR-THEME-1: lists every token with its light and dark default', () => {
     for (const [name, light] of lightTokens) {

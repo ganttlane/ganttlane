@@ -162,6 +162,7 @@ describe('bars layer: markup', () => {
     expect([...design.children].map((child) => child.getAttribute('class'))).toEqual([
       'gantt__bar-track',
       'gantt__bar-progress',
+      'gantt__bar-border',
       'gantt__bar-label',
       'gantt__handle',
       'gantt__handle',
@@ -195,6 +196,27 @@ describe('bars layer: markup', () => {
     expect(num(progress, 'y')).toBe(bar.y);
     expect(num(progress, 'width')).toBe(bar.progressWidth);
     expect(num(progress, 'height')).toBe(bar.height);
+  });
+
+  it('FR-THEME-7: the border of a bar is a rect of its own, as large as the track and over it', () => {
+    const chart = chartOf(
+      [{ id: 'half', name: 'Mostly done', start: '2026-03-02', end: '2026-03-06', progress: 60 }],
+      { layout: { barRadius: 4 } },
+    );
+    const group = chart.bar('half')!;
+    const track = group.querySelector('.gantt__bar-track')!;
+    const border = group.querySelector('.gantt__bar-border')!;
+
+    for (const name of ['x', 'y', 'width', 'height', 'rx', 'ry']) {
+      expect(border.getAttribute(name), name).toBe(track.getAttribute(name));
+    }
+    // A sheet that replaces the library's need not know the rect: by itself it paints nothing.
+    expect(border.getAttribute('fill')).toBe('none');
+    expect(border.getAttribute('pointer-events')).toBe('none');
+    const order = [...group.children];
+    expect(order.indexOf(border)).toBeGreaterThan(
+      order.indexOf(group.querySelector('.gantt__bar-progress')!),
+    );
   });
 
   it('FR-BAR-2: a zero-width bar and a narrow done part keep a valid radius', () => {
@@ -251,9 +273,10 @@ describe('bars layer: markup', () => {
     chart.core.setTasks([{ id: 'x', name: 'X', start: '2026-03-04', end: '2026-03-06' }]);
     chart.draw();
     expect(group.querySelector('polygon')).toBeNull();
-    expect([...group.children].slice(0, 3).map((c) => c.getAttribute('class'))).toEqual([
+    expect([...group.children].slice(0, 4).map((c) => c.getAttribute('class'))).toEqual([
       'gantt__bar-track',
       'gantt__bar-progress',
+      'gantt__bar-border',
       'gantt__bar-label',
     ]);
   });
@@ -712,6 +735,7 @@ describe('bars layer: label', () => {
       expect([...group.children].map((child) => child.getAttribute('class'))).toEqual([
         'gantt__bar-track',
         'gantt__bar-progress',
+        'gantt__bar-border',
         'gantt__bar-label',
         'gantt__handle',
         'gantt__handle',
@@ -935,7 +959,7 @@ describe('bars layer: state flags (FR-BAR-3)', () => {
     expect([...conflicts.keys()]).toEqual(['child']);
     expect(flags(chart, 'child')).toEqual(['conflict']);
     expect(flags(chart, 'inside')).toEqual([]);
-    expect(flags(chart, 'parent')).toEqual([]);
+    expect(flags(chart, 'parent')).toEqual(['group']);
   });
 
   it('every flag is present or absent, never a value', () => {
@@ -981,9 +1005,17 @@ describe('bars layer: class and colour', () => {
     const setProperty = vi.spyOn(CSSStyleDeclaration.prototype, 'setProperty');
     const chart = chartOf([styled]);
 
+    // The task's colours, then the radius of the track, of the progress rect (empty here) and of
+    // the border.
     expect(setProperty.mock.calls).toEqual([
       ['--gantt-bar-color', 'tomato'],
       ['--gantt-bar-progress-color', '#036'],
+      ['--gantt-bar-layout-radius', '3px'],
+      ['--gantt-bar-max-radius', '15px'],
+      ['--gantt-bar-layout-radius', '0px'],
+      ['--gantt-bar-max-radius', '0px'],
+      ['--gantt-bar-layout-radius', '3px'],
+      ['--gantt-bar-max-radius', '15px'],
     ]);
     expect(chart.bar('a')!.style.getPropertyValue('--gantt-bar-color')).toBe('tomato');
   });

@@ -284,6 +284,7 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
             ? toggleOf(bar, handles, scrollLeft, row.isExpanded)
             : undefined;
         items.push({
+          group: row?.id === bar.id && row.hasChildren,
           toggle,
           bar,
           model,

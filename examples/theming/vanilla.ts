@@ -1,27 +1,36 @@
 import '@ganttlane/dom/styles.css';
 import './styles.css';
+// One file per theme: an application takes the one it wants.
+import './planner.css';
+import './native.css';
+import './signal.css';
 
 import { createGantt, type ThemeOption } from '@ganttlane/dom';
+import { createTaskList } from '@ganttlane/dom/task-list';
 
 import { links, tasks } from './data';
-import { options, presets } from './options';
+import { columns, LIST_WIDTH, options, themes } from './options';
 
-const THEMES: readonly ThemeOption[] = ['auto', 'light', 'dark'];
+const MODES: readonly ThemeOption[] = ['auto', 'light', 'dark'];
 
 export function mount(container: HTMLElement): () => void {
   const root = document.createElement('div');
   const toolbar = document.createElement('div');
   toolbar.setAttribute('role', 'toolbar');
-  // The container of the chart. The preset is its `data-preset` attribute, which `styles.css`
-  // selects on (`[data-preset='brand'] .gantt`). The chart fills it, so it needs a height.
+  // The element around the list and the chart. The theme is its class, `theme-<id>`, which the
+  // theme's stylesheet selects on: `.theme-signal :is(.gantt, .gantt-scope)`.
+  const plan = document.createElement('div');
+  plan.className = 'plan theme-default';
+  const side = document.createElement('div');
   const chart = document.createElement('div');
-  chart.style.height = '330px';
-  chart.dataset.preset = 'default';
+  chart.className = 'plan__chart';
+  plan.append(side, chart);
   const status = document.createElement('p');
-  root.append(toolbar, chart, status);
+  root.append(toolbar, plan, status);
   container.append(root);
 
   const gantt = createGantt(chart, { tasks, links, ...options });
+  const list = createTaskList(side, gantt, { columns, width: LIST_WIDTH });
 
   const controller = new AbortController();
   const addSelect = (
@@ -44,47 +53,58 @@ export function mount(container: HTMLElement): () => void {
     return select;
   };
 
-  let note: string = presets[0].note;
-  // The `theme` option is the `data-theme` attribute of the chart's root, `div.gantt`. Read it
-  // back rather than trusting the select: a page may set the attribute itself (this site does, to
-  // keep every chart in its own theme), and then the select should show what the chart has.
-  const chartRoot = chart.querySelector('.gantt');
-  const themeSelect = addSelect(
-    'Theme',
-    THEMES.map((id) => [id, id]),
-    (value) => {
-      const theme = THEMES.find((id) => id === value);
-      if (theme) gantt.setOptions({ theme });
-    },
-  );
-  const show = (): void => {
-    const theme = chartRoot?.getAttribute('data-theme') ?? '';
-    themeSelect.value = theme;
-    status.textContent = `data-theme="${theme}" · ${note}`;
-  };
+  let mode: ThemeOption = options.theme;
+  let note: string = themes[0].note;
 
   addSelect(
-    'Palette and density',
-    presets.map(({ id, label }) => [id, label]),
+    'Style',
+    themes.map(({ id, label }) => [id, label]),
     (value) => {
-      const preset = presets.find(({ id }) => id === value);
-      if (!preset) return;
-      // The palette is CSS: an attribute on the container. The density has a second half that is
-      // not a token, the size of rows and bars, which is the `layout` option.
-      chart.dataset.preset = preset.id;
-      gantt.setOptions({ layout: preset.layout });
-      note = preset.note;
+      const theme = themes.find(({ id }) => id === value);
+      if (!theme) return;
+      // The look is CSS: a class on the element around the chart. The density has a second half
+      // that is not a token, the size of rows and bars, which is the `layout` option.
+      plan.className = `plan theme-${theme.id}`;
+      gantt.setOptions({ layout: theme.layout });
+      note = theme.note;
       show();
     },
   );
+  const modeSelect = addSelect(
+    'Theme',
+    MODES.map((id) => [id, id]),
+    (value) => {
+      const next = MODES.find((id) => id === value);
+      if (!next) return;
+      mode = next;
+      gantt.setOptions({ theme: mode });
+      show();
+    },
+  );
+  const show = (): void => {
+    modeSelect.value = mode;
+    status.textContent = `data-theme="${mode}" · ${note}`;
+  };
 
-  const observer = new MutationObserver(show);
+  // The `theme` option is the `data-theme` attribute of the chart's root, `div.gantt`. A page may
+  // set the attribute itself (this site does, to keep every chart in its own theme): hand it back
+  // to the chart as its option, so that the task list follows it too.
+  const chartRoot = chart.querySelector('.gantt');
+  const observer = new MutationObserver(() => {
+    const attribute = chartRoot?.getAttribute('data-theme');
+    const next = MODES.find((id) => id === attribute);
+    if (!next || next === mode) return;
+    mode = next;
+    gantt.setOptions({ theme: mode });
+    show();
+  });
   if (chartRoot) observer.observe(chartRoot, { attributes: true, attributeFilter: ['data-theme'] });
   show();
 
   return () => {
     controller.abort();
     observer.disconnect();
+    list.destroy();
     gantt.destroy();
     root.remove();
   };

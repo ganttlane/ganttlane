@@ -82,6 +82,9 @@ import { createWorkCalendar, getLocaleWeek } from '@ganttlane/core';
 const { calendar } = createWorkCalendar({ weekends: getLocaleWeek('he-IL').weekends });
 ```
 
+A store of your own (`createStore`) has no locale either: pass those days as `defaultWeekends`, its
+weekend where `calendar.weekends` is not given.
+
 See [Locale and strings](../../options/#locale-and-strings) for where the data comes from.
 
 A day's reason is one of `'working'`, `'weekend'`, `'holiday'`, `'custom'` (your rule) or

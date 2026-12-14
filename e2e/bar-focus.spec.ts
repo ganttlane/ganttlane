@@ -324,7 +324,9 @@ for (const renderer of RENDERERS) {
       const look = (): Promise<{ stroke: string; ring: string; color: string }> =>
         track(page, 't1').evaluate((node) => {
           const style = getComputedStyle(node);
-          return { stroke: style.stroke, ring: style.outlineStyle, color: style.outlineColor };
+          const border = node.parentElement!.querySelector('.gantt__bar-border')!;
+          const { stroke } = getComputedStyle(border);
+          return { stroke, ring: style.outlineStyle, color: style.outlineColor };
         });
       await scroller(page).focus();
       await page.keyboard.press('Tab');
@@ -351,7 +353,8 @@ for (const renderer of RENDERERS) {
       await expect(bar(page, 't2')).toHaveAttribute('aria-pressed', 'true');
       const pressedByMouse = await track(page, 't2').evaluate((node) => {
         const style = getComputedStyle(node);
-        return { stroke: style.stroke, ring: style.outlineStyle };
+        const border = node.parentElement!.querySelector('.gantt__bar-border')!;
+        return { stroke: getComputedStyle(border).stroke, ring: style.outlineStyle };
       });
       expect(pressedByMouse.ring).toBe('none');
       expect(pressedByMouse.stroke).toBe(pressed.stroke);
