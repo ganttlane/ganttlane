@@ -537,9 +537,23 @@
    */
   .gantt__bar-track,
   .gantt__bar-expected,
-  .gantt__bar-progress {
+  .gantt__bar-progress,
+  .gantt__bar-border {
     rx: min(var(--gantt-bar-radius, var(--gantt-bar-layout-radius)), var(--gantt-bar-max-radius));
     ry: min(var(--gantt-bar-radius, var(--gantt-bar-layout-radius)), var(--gantt-bar-max-radius));
+  }
+
+  /*
+   * The border of a bar and the outlines of its states are the stroke of its group, painted by
+   * this rect over the track and the parts on it, so that none of them cuts into it.
+   */
+  .gantt__bar-track {
+    stroke: none;
+  }
+
+  .gantt__bar-border {
+    fill: none;
+    pointer-events: none;
   }
 
   /* The progress is the bar's colour mixed towards the shade; without color-mix() an overlay of the shade. */

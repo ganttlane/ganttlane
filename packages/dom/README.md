@@ -1320,6 +1320,7 @@ div.gantt[data-theme][data-height]
           rect.gantt__bar-track
           rect.gantt__bar-expected                    (with display.expectedProgress)
           rect.gantt__bar-progress
+          rect.gantt__bar-border                      (the border and the outlines of its states)
           polygon.gantt__bar-milestone                (a milestone instead of the rects)
           text.gantt__bar-label[data-placement][data-stuck][data-clipped]
           foreignObject.gantt__bar-label[data-placement][data-stuck][data-clipped]    (custom label: instead of the text)

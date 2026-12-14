@@ -241,6 +241,7 @@ const CONTRACT_CLASSES = [
   'gantt__bar-track',
   'gantt__bar-expected',
   'gantt__bar-progress',
+  'gantt__bar-border',
   'gantt__bar-label',
   'gantt__bar-label-content',
   'gantt__bar-milestone',

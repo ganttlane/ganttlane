@@ -261,8 +261,10 @@
  * `fill: var(--gantt-bar-color, var(--bar-fill))`. It must then not be loaded next to the default
  * sheet, which defines that property on every chart.)
  */
+/* The stroke of a bar is painted by `rect.gantt__bar-border`, over the progress: once is enough. */
 .paper .gantt__bar-track {
   fill: var(--bar-fill);
+  stroke: none;
 }
 
 .paper .gantt__bar-milestone {

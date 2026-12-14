@@ -97,7 +97,15 @@ type HandlePart = 'resize-start' | 'resize-end' | 'progress-handle' | 'link-star
 
 /** The parts a bar is made of; a view creates each on first use. */
 type Part =
-  'track' | 'milestone' | 'expected' | 'progress' | 'text' | 'object' | 'toggle' | HandlePart;
+  | 'track'
+  | 'milestone'
+  | 'expected'
+  | 'progress'
+  | 'border'
+  | 'text'
+  | 'object'
+  | 'toggle'
+  | HandlePart;
 
 /** Child order: a slot holds one part at most, and the parts of a slot exclude each other. */
 const SLOT = {
@@ -105,20 +113,22 @@ const SLOT = {
   milestone: 0,
   expected: 1,
   progress: 2,
-  text: 3,
-  object: 3,
-  toggle: 4,
-  'resize-start': 5,
-  'resize-end': 6,
-  'progress-handle': 7,
-  'link-start': 8,
-  'link-end': 9,
+  border: 3,
+  text: 4,
+  object: 4,
+  toggle: 5,
+  'resize-start': 6,
+  'resize-end': 7,
+  'progress-handle': 8,
+  'link-start': 9,
+  'link-end': 10,
 } as const satisfies Record<Part, number>;
 const EXPECTED_SLOT = SLOT.expected;
 const PROGRESS_SLOT = SLOT.progress;
+const BORDER_SLOT = SLOT.border;
 const LABEL_SLOT = SLOT.text;
 const TOGGLE_SLOT = SLOT.toggle;
-const SLOT_COUNT = 10;
+const SLOT_COUNT = 11;
 
 /** How each handle is made, where `barHandles` puts it and which permission it needs. */
 interface HandleSpec {
@@ -292,7 +302,7 @@ function dropLabel(view: BarView): void {
 
 /**
  * Draws the body of a bar: a rounded track with the expected part and then the done part on it,
- * or a milestone diamond.
+ * and the border over them, or a milestone diamond.
  */
 function drawShape(view: BarView, env: BarEnv, item: BarItem): void {
   const { bar, expectedWidth } = item;
@@ -301,6 +311,7 @@ function drawShape(view: BarView, env: BarEnv, item: BarItem): void {
     // A task that became a milestone keeps its group.
     vacate(view, EXPECTED_SLOT);
     vacate(view, PROGRESS_SLOT);
+    vacate(view, BORDER_SLOT);
     const diamond = place(view, 'milestone', () =>
       createSvg(env.document, 'polygon', { class: 'gantt__bar-milestone' }),
     );
@@ -328,6 +339,17 @@ function drawShape(view: BarView, env: BarEnv, item: BarItem): void {
     createSvg(env.document, 'rect', { class: 'gantt__bar-progress' }),
   );
   setRect(progress, bar, bar.progressWidth, Math.min(bar.radius, bar.progressWidth / 2));
+  // The stroke of the bar is centred on its edge, so it is drawn by a rect of its own, over the
+  // parts above: on the track they would cover its inner half. The two attributes keep it unseen
+  // where no stylesheet says so, since a rect is filled black by default.
+  const border = place(view, 'border', () =>
+    createSvg(env.document, 'rect', {
+      class: 'gantt__bar-border',
+      fill: 'none',
+      'pointer-events': 'none',
+    }),
+  );
+  setRect(border, bar, width, bar.radius);
 }
 
 /**

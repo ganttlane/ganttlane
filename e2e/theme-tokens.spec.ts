@@ -11,6 +11,8 @@ import { watchPage } from './edit-harness';
  */
 
 const PLAIN = '#gantt .gantt__bar:not([data-group]):not([data-type="milestone"]) .gantt__bar-track';
+const DONE =
+  '#gantt .gantt__bar:not([data-group]):not([data-type="milestone"]) .gantt__bar-progress';
 const GROUP = '#gantt .gantt__bar[data-group]:not([data-type="milestone"]) .gantt__bar-track';
 
 async function open(page: Page): Promise<void> {
@@ -36,6 +38,23 @@ const look = (page: Page, selector: string): Promise<Look> =>
       half: Math.min(Number(rect.getAttribute('width')), Number(rect.getAttribute('height'))) / 2,
       fill: getComputedStyle(rect).fill,
     }));
+
+/** The colour of the one pixel of a screenshot, decoded by the page. */
+const pixel = (page: Page, shot: Buffer): Promise<number[]> =>
+  page.evaluate(
+    async (source) => {
+      const image = new Image();
+      image.src = source;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      return Array.from(context.getImageData(0, 0, 1, 1).data.slice(0, 3));
+    },
+    `data:image/png;base64,${shot.toString('base64')}`,
+  );
 
 test.describe('theme tokens', () => {
   test('FR-THEME-7: with no token set a bar has the radius of the layout option', async ({
@@ -66,6 +85,26 @@ test.describe('theme tokens', () => {
 
     await page.addStyleTag({ content: ':root { --gantt-bar-radius: 0px; }' });
     expect((await look(page, PLAIN)).rx).toBe('0px');
+    expect(problems.list).toEqual([]);
+  });
+
+  test('FR-THEME-7: a thick border is whole over the done part of a bar', async ({ page }) => {
+    const problems = watchPage(page);
+    await open(page);
+    await page.addStyleTag({
+      content:
+        ':root { --gantt-bar-border-color: rgb(255, 0, 255); --gantt-bar-border-width: 8px; --gantt-bar-radius: 0px; }',
+    });
+
+    const done = page.locator(`${DONE}:not([width="0"])`).first();
+    await done.scrollIntoViewIfNeeded();
+    const box = await done.boundingBox();
+    if (box === null) throw new Error('no done part to look at');
+    // Just inside the top edge: the half of the stroke that the done part used to cover.
+    const shot = await page.screenshot({
+      clip: { x: Math.round(box.x + 2), y: Math.round(box.y + 2), width: 1, height: 1 },
+    });
+    expect(await pixel(page, shot)).toEqual([255, 0, 255]);
     expect(problems.list).toEqual([]);
   });
 });
