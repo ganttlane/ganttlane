@@ -1449,10 +1449,12 @@
     outline-offset: 1px;
   }
 
-  * MENUS. What the context menu of a bar (`contextMenu`) adds to a popover,
-  and what any menu * draws for `disabled`,
-  `destructive` and `group`. The tokens take their values from the * popover's and the chart's,
-  so a theme of those is a theme of the menu. */ .gantt,
+  /*
+   * MENUS. What the context menu of a bar (`contextMenu`) adds to a popover, and what any menu
+   * draws for `disabled`, `destructive` and `group`. The tokens take their values from the
+   * popover's and the chart's, so a theme of those is a theme of the menu.
+   */
+  .gantt,
   .gantt-scope {
     --gantt-menu-min-width: 168px;
     --gantt-menu-padding: 4px;
