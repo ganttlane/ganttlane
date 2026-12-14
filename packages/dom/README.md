@@ -42,8 +42,9 @@ Coming from frappe-gantt, or from a modified fork of it? See the [migration guid
 - [Unstyled contract](#unstyled-contract)
 - [Behaviour](#behaviour)
   - [Expected progress](#expected-progress), [sticky bar labels](#sticky-bar-labels), [group toggle](#group-toggle)
+  - [Context menu](#context-menu-1), [keyboard focus on the bars](#keyboard-focus-on-the-bars)
   - [Pointer input](#pointer-input)
-  - [Scrolling](#scrolling), [initial scroll and `scrollTo*`](#initial-scroll-and-scrollto), [height](#height)
+  - [Scrolling](#scrolling), [back to tasks](#back-to-tasks-1), [initial scroll and `scrollTo*`](#initial-scroll-and-scrollto), [height](#height)
   - [Performance](#performance)
 - [Bindings and building blocks](#bindings-and-building-blocks)
 - [Accessibility](#accessibility)
@@ -109,10 +110,10 @@ from 1.0) takes fixes and never a breaking change.
   give no file.
 - **`dist/ganttlane.global.js`** is the readable build, with the full issue messages and the hints
   for old option names. Use it while you write the page or move from frappe-gantt.
-- **`dist/styles.min.css`** is `styles.css` minified (5.3 kB gzipped).
+- **`dist/styles.min.css`** is `styles.css` minified (5.8 kB gzipped).
 - **`dist/THIRD-PARTY-LICENSES.txt`** holds the licences of the code inside the scripts.
 - The files are not in `exports`: a bundler never picks them up, and `import '@ganttlane/dom'` is
-  unchanged. If you have a bundler, use the package: the script is about 300 kB (101 kB gzipped)
+  unchanged. If you have a bundler, use the package: the script is about 300 kB (102 kB gzipped)
   because it holds the whole library with its calendar, where frappe-gantt's file is 25.6 kB.
 - To load the package as a module instead, import it in a `<script type="module">` from
   `https://cdn.jsdelivr.net/npm/@ganttlane/dom@VERSION/+esm` (or `https://esm.sh/@ganttlane/dom@VERSION`).
@@ -949,6 +950,7 @@ const uk: GanttStringsInput = {
   },
   dateRange: (from, to) => `${from} — ${to}`,
   removeLink: 'Видалити залежність',
+  backToTasks: 'До задач',
 };
 
 createGantt(container, { tasks, locale: 'uk', strings: uk });
@@ -1298,39 +1300,39 @@ as it would without the token.
 
 The items also read `--gantt-control-*`, below, which comes before the value named here.
 
-| Token                                      | Default                                                              | Used for                                          |
-| ------------------------------------------ | -------------------------------------------------------------------- | ------------------------------------------------- |
-| `--gantt-menu-item-padding`                | `var(--gantt-control-padding, 5px 10px)`                             | Padding of a menu item                            |
-| `--gantt-menu-item-radius`                 | `var(--gantt-control-radius, calc(var(--gantt-popover-radius) / 2))` | Corner radius of an item                          |
-| `--gantt-menu-item-hover-background-color` | `var(--gantt-control-hover-background-color, …header background)`    | Item under the pointer or with the keyboard focus |
-| `--gantt-menu-separator-color`             | `var(--gantt-popover-border-color)`                                  | Lines between groups of items                     |
-| `--gantt-menu-destructive-text-color`      | a mix of `--gantt-bar-conflict-color` and the popover text           | Text of a `destructive` action                    |
+| Token                                      | Default                                                                                          | Used for                                          |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| `--gantt-menu-item-padding`                | `var(--gantt-control-padding, 5px 10px)`                                                         | Padding of a menu item                            |
+| `--gantt-menu-item-radius`                 | `var(--gantt-control-radius, calc(var(--gantt-popover-radius) / 2))`                             | Corner radius of an item                          |
+| `--gantt-menu-item-hover-background-color` | `var(--gantt-control-hover-background-color, var(--gantt-header-background-color))`              | Item under the pointer or with the keyboard focus |
+| `--gantt-menu-separator-color`             | `var(--gantt-popover-border-color)`                                                              | Lines between groups of items                     |
+| `--gantt-menu-destructive-text-color`      | `color-mix(in srgb, var(--gantt-bar-conflict-color) 78%, var(--gantt-popover-foreground-color))` | Text of a `destructive` action                    |
 
 #### Back to tasks
 
-| Token                                  | Default                                                                  | Used for            |
-| -------------------------------------- | ------------------------------------------------------------------------ | ------------------- |
-| `--gantt-back-button-background-color` | `var(--gantt-control-background-color, …popover background)`             | Button background   |
-| `--gantt-back-button-text-color`       | `var(--gantt-control-text-color, var(--gantt-popover-foreground-color))` | Button text         |
-| `--gantt-back-button-border-color`     | `var(--gantt-control-border-color, var(--gantt-popover-border-color))`   | Button border       |
-| `--gantt-back-button-radius`           | `var(--gantt-control-radius, 999px)`                                     | Button corners      |
-| `--gantt-back-button-padding`          | `var(--gantt-control-padding, 5px 12px)`                                 | Button padding      |
-| `--gantt-back-button-shadow`           | `0 2px 8px var(--gantt-popover-shadow-color)`                            | Button `box-shadow` |
+| Token                                  | Default                                                                        | Used for            |
+| -------------------------------------- | ------------------------------------------------------------------------------ | ------------------- |
+| `--gantt-back-button-background-color` | `var(--gantt-control-background-color, var(--gantt-popover-background-color))` | Button background   |
+| `--gantt-back-button-text-color`       | `var(--gantt-control-text-color, var(--gantt-popover-foreground-color))`       | Button text         |
+| `--gantt-back-button-border-color`     | `var(--gantt-control-border-color, var(--gantt-popover-border-color))`         | Button border       |
+| `--gantt-back-button-radius`           | `var(--gantt-control-radius, 999px)`                                           | Button corners      |
+| `--gantt-back-button-padding`          | `var(--gantt-control-padding, 5px 12px)`                                       | Button padding      |
+| `--gantt-back-button-shadow`           | `0 2px 8px var(--gantt-popover-shadow-color)`                                  | Button `box-shadow` |
 
 #### Buttons
 
-| Token                                    | Default                                                                                                                                                                               | Used for                              |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `--gantt-control-text-color`             | `var(--gantt-link-selected-color)`; in the toolbar `var(--gantt-toolbar-text-color, var(--gantt-foreground-color))`                                                                   | Text of a button                      |
-| `--gantt-control-background-color`       | `transparent`; in the toolbar `var(--gantt-background-color)`                                                                                                                         | Its fill                              |
-| `--gantt-control-border-color`           | `var(--gantt-popover-border-color)`; in the toolbar `var(--gantt-border-color)`                                                                                                       | Its border                            |
-| `--gantt-control-border-width`           | `var(--gantt-border-width)`                                                                                                                                                           | Its width                             |
-| `--gantt-control-radius`                 | `calc(var(--gantt-popover-radius) / 2)`; in the toolbar `var(--gantt-popover-radius)`                                                                                                 | Its corners                           |
-| `--gantt-control-padding`                | `2px 8px`; in the toolbar `0 10px`                                                                                                                                                    | Its padding                           |
-| `--gantt-control-font-weight`            | inherited                                                                                                                                                                             | Its weight                            |
-| `--gantt-control-hover-text-color`       | `var(--gantt-control-text-color, var(--gantt-link-selected-color))`; in the toolbar `var(--gantt-control-text-color, var(--gantt-toolbar-text-color, var(--gantt-foreground-color)))` | Text of a hovered or focused button   |
-| `--gantt-control-hover-background-color` | `var(--gantt-header-background-color)`                                                                                                                                                | Its fill                              |
-| `--gantt-control-disabled-opacity`       | `0.45`                                                                                                                                                                                | How faded a zoom button at its end is |
+| Token                                    | Default                                                                                                                                                                                                                                                                             | Used for                              |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `--gantt-control-text-color`             | `var(--gantt-link-selected-color)`; in the toolbar `var(--gantt-toolbar-text-color, var(--gantt-foreground-color))`; in the context menu and on the back to tasks button `var(--gantt-popover-foreground-color)`                                                                    | Text of a button                      |
+| `--gantt-control-background-color`       | `transparent`; in the toolbar `var(--gantt-background-color)`; on the back to tasks button `var(--gantt-popover-background-color)`                                                                                                                                                  | Its fill                              |
+| `--gantt-control-border-color`           | `var(--gantt-popover-border-color)`; in the toolbar `var(--gantt-border-color)`                                                                                                                                                                                                     | Its border                            |
+| `--gantt-control-border-width`           | `var(--gantt-border-width)`                                                                                                                                                                                                                                                         | Its width                             |
+| `--gantt-control-radius`                 | `calc(var(--gantt-popover-radius) / 2)`; in the toolbar `var(--gantt-popover-radius)`; the back to tasks button `999px`                                                                                                                                                             | Its corners                           |
+| `--gantt-control-padding`                | `2px 8px`; in the toolbar `0 10px`; a menu item `5px 10px`; the back to tasks button `5px 12px`                                                                                                                                                                                     | Its padding                           |
+| `--gantt-control-font-weight`            | inherited                                                                                                                                                                                                                                                                           | Its weight                            |
+| `--gantt-control-hover-text-color`       | `var(--gantt-control-text-color, var(--gantt-link-selected-color))`; in the toolbar `var(--gantt-control-text-color, var(--gantt-toolbar-text-color, var(--gantt-foreground-color)))`; in the context menu `var(--gantt-control-text-color, var(--gantt-popover-foreground-color))` | Text of a hovered or focused button   |
+| `--gantt-control-hover-background-color` | `var(--gantt-header-background-color)`                                                                                                                                                                                                                                              | Its fill                              |
+| `--gantt-control-disabled-opacity`       | `0.45`                                                                                                                                                                                                                                                                              | How faded a zoom button at its end is |
 
 #### Markers
 
@@ -2126,8 +2128,8 @@ input is tested in Chromium only, and iOS momentum scrolling is not tested autom
 Minified and gzipped, the JavaScript of this package is about 31 kB on top of
 [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 61 kB for the part `createGantt` uses.
 The [task list](#task-list), a subpath of its own, adds about 5.4 kB when you import it. The [toolbar](#toolbar) is a subpath of its own too.
-The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 49 kB, which is
-11 kB gzipped. A build that minifies your CSS brings it to about 30 kB, under 6 kB gzipped.
+The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 54 kB, which is
+12 kB gzipped. A build that minifies your CSS brings it to about 34 kB, under 6 kB gzipped.
 `pnpm size` in the repository checks the budgets, `pnpm size:report --package dom` breaks the
 package down by layer, and `pnpm bench` measures the performance numbers.
 

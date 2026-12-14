@@ -1466,12 +1466,13 @@
     padding: var(--gantt-menu-padding);
   }
 
+  /* Not `>`: content drawn by a binding sits one element further down, in its host. */
   :where(.gantt__popover[data-kind='context'])
-    > :is(.gantt__popover-title, .gantt__popover-subtitle, .gantt__popover-details) {
+    :is(.gantt__popover-title, .gantt__popover-subtitle, .gantt__popover-details) {
     padding-inline: 10px;
   }
 
-  :where(.gantt__popover[data-kind='context']) > .gantt__popover-title {
+  :where(.gantt__popover[data-kind='context']) .gantt__popover-title {
     padding-block-start: 4px;
   }
 
@@ -1482,7 +1483,7 @@
     margin-block-start: 0;
   }
 
-  :where(.gantt__popover[data-kind='context']) > * + .gantt__popover-actions {
+  :where(.gantt__popover[data-kind='context']) * + .gantt__popover-actions {
     margin-block-start: var(--gantt-menu-padding);
     padding-block-start: var(--gantt-menu-padding);
     border-block-start: var(--gantt-border-width) solid
@@ -1491,7 +1492,7 @@
 
   :where(.gantt__popover[data-kind='context']) .gantt__popover-action {
     padding: var(--gantt-menu-item-padding, var(--gantt-control-padding, 5px 10px));
-    color: inherit;
+    color: var(--gantt-control-text-color, var(--gantt-popover-foreground-color));
     border: 0;
     border-radius: var(
       --gantt-menu-item-radius,
@@ -1500,6 +1501,10 @@
   }
 
   :where(.gantt__popover[data-kind='context']) .gantt__popover-action:is(:hover, :focus-visible) {
+    color: var(
+      --gantt-control-hover-text-color,
+      var(--gantt-control-text-color, var(--gantt-popover-foreground-color))
+    );
     background: var(
       --gantt-menu-item-hover-background-color,
       var(--gantt-control-hover-background-color, var(--gantt-header-background-color))
@@ -1563,6 +1568,7 @@
     align-items: center;
     padding: var(--gantt-back-button-padding, var(--gantt-control-padding, 5px 12px));
     font: inherit;
+    font-weight: var(--gantt-control-font-weight);
     font-family: var(--gantt-font-family);
     font-size: var(--gantt-font-size);
     white-space: nowrap;
@@ -1574,7 +1580,7 @@
       --gantt-back-button-background-color,
       var(--gantt-control-background-color, var(--gantt-popover-background-color))
     );
-    border: var(--gantt-border-width) solid
+    border: var(--gantt-control-border-width, var(--gantt-border-width)) solid
       var(
         --gantt-back-button-border-color,
         var(--gantt-control-border-color, var(--gantt-popover-border-color))
@@ -1599,7 +1605,8 @@
   }
 
   .gantt__back:focus-visible {
-    outline: var(--gantt-focus-ring-width) solid var(--gantt-focus-ring-color);
+    outline: var(--gantt-focus-ring-width) var(--gantt-focus-ring-style, solid)
+      var(--gantt-focus-ring-color);
     outline-offset: 1px;
   }
 

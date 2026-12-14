@@ -41,6 +41,7 @@ const reuseExistingServer = !isCI && process.env.GANTTLANE_E2E_NO_REUSE !== '1';
  * | `task-list` | `createTaskList` and `<TaskList>`, production build; a smoke test on React's other two builds | the list beside the chart: one spec on two renderers |
  * | `toolbar` | `createToolbar` and `<Toolbar>`, production build; a smoke test on React's other two builds | the toolbar and the markers: one spec on two renderers |
  * | `bar-focus` | `createGantt` and `useGantt` with and without a list, production build | the keyboard focus of the bars and Ctrl or Cmd selection: one spec on two renderers |
+ * | `context-menu`, `back-to-tasks` | vanilla renderer and `<Gantt>`, production build | the menu of a bar and the button back to the tasks: each spec on two renderers |
  * | the rest (`edit-*`, `scroll-*`, `popover-*`, `header-grid`, `i18n`, `facade`, `vanilla-page`, `playground`, `bench`) | vanilla renderer, production build | renderer internals: React only wraps the renderer, so they gain nothing from a second run |
  *
  * The journeys are written once and run on both renderers through a driver (`e2e/journeys/driver.ts`);

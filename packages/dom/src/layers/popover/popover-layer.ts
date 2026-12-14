@@ -124,7 +124,7 @@ type Instance = Pick<RendererLayer, 'update' | 'destroy'> & Pick<PopoverLayer, '
  *
  * ```
  * div.gantt__layer
- *   div.gantt__popover[data-kind="task|link|day"][data-placement][data-interactive][role]
+ *   div.gantt__popover[data-kind="task|link|day|context"][data-placement][data-interactive][role]
  *     div.gantt__popover-title / -subtitle / -details          (the structured form)
  *     div.gantt__popover-actions > button.gantt__popover-action[data-action]
  * ```
