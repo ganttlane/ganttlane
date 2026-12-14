@@ -1,6 +1,6 @@
 /*
  * Planner: a dense working schedule. Every cell is ruled, rows are tight, and colour carries
- * status, as scheduling software prints it: green is what remains, blue is what is done, black is a
+ * status, as scheduling software prints it: green is what is done, grey is what remains, black is a
  * milestone.
  *
  * To use it, copy this file, put `class="theme-planner"` on an element around the chart and the
@@ -16,11 +16,12 @@
   --pl-rule: #e4e4e4;
   --pl-major: #b9b9b9;
   --pl-off: #f1f1f1;
-  --pl-remaining: #2f7a44;
-  --pl-done: #163b73;
-  --pl-on-bar: #fff;
-  --pl-summary: #4a4a4a;
-  --pl-on-summary: #fff;
+  --pl-remaining: #eef1f4;
+  --pl-done: #1b8a40;
+  --pl-on-bar: #000;
+  --pl-summary: #d2d8df;
+  --pl-outline: #6f7782;
+  --pl-on-summary: #000;
   --pl-mark: #111;
   --pl-link: #5a5a5a;
   --pl-today: #c4161c;
@@ -45,7 +46,7 @@
   --gantt-header-current-color: transparent;
   --gantt-header-current-text-color: var(--pl-ink);
   --gantt-header-current-font-weight: 700;
-  --gantt-header-range-color: color-mix(in srgb, var(--pl-done) 9%, transparent);
+  --gantt-header-range-color: color-mix(in srgb, var(--pl-focus) 10%, transparent);
 
   --gantt-grid-line-color: var(--pl-rule);
   --gantt-grid-major-line-color: var(--pl-major);
@@ -65,6 +66,8 @@
   --gantt-bar-color: var(--pl-remaining);
   --gantt-bar-progress-shade-color: var(--pl-done);
   --gantt-bar-progress-shade: 100%;
+  --gantt-bar-border-color: var(--pl-outline);
+  --gantt-bar-border-width: 1px;
   --gantt-bar-label-color: var(--pl-on-bar);
   --gantt-bar-label-outside-color: var(--pl-ink);
   --gantt-group-bar-color: var(--pl-summary);
@@ -119,11 +122,12 @@
   --pl-rule: #303030;
   --pl-major: #505050;
   --pl-off: #272727;
-  --pl-remaining: #93d6a6;
-  --pl-done: #5590e4;
-  --pl-on-bar: #0c1420;
-  --pl-summary: #909090;
-  --pl-on-summary: #141414;
+  --pl-remaining: #282b30;
+  --pl-done: #1d8741;
+  --pl-on-bar: #fff;
+  --pl-summary: #101113;
+  --pl-on-summary: #fff;
+  --pl-outline: #858b94;
   --pl-mark: #f0f0f0;
   --pl-link: #a6a6a6;
   --pl-today: #ff6a6a;
@@ -143,11 +147,12 @@
     --pl-rule: #303030;
     --pl-major: #505050;
     --pl-off: #272727;
-    --pl-remaining: #93d6a6;
-    --pl-done: #5590e4;
-    --pl-on-bar: #0c1420;
-    --pl-summary: #909090;
-    --pl-on-summary: #141414;
+    --pl-remaining: #282b30;
+    --pl-done: #1d8741;
+    --pl-on-bar: #fff;
+    --pl-summary: #101113;
+    --pl-on-summary: #fff;
+    --pl-outline: #858b94;
     --pl-mark: #f0f0f0;
     --pl-link: #a6a6a6;
     --pl-today: #ff6a6a;

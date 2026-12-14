@@ -19,6 +19,8 @@ interface Look {
   readonly barHeight: number;
   /** Contrast of the text pairs, by name. */
   readonly contrast: Readonly<Record<string, number>>;
+  /** Contrast of the graphics that say something, by name. */
+  readonly graphics: Readonly<Record<string, number>>;
 }
 
 const lookOf = (pane: Locator): Promise<Look> =>
@@ -61,6 +63,21 @@ const lookOf = (pane: Locator): Promise<Look> =>
       font: chart.fontFamily,
       background: chart.backgroundColor,
       barHeight: Number(host.querySelector(`${task} .gantt__bar-track`)!.getAttribute('height')),
+      graphics: {
+        'done part of a task': ratio(
+          style(`${task} .gantt__bar-progress`).fill,
+          style(`${task} .gantt__bar-track`).fill,
+        ),
+        'done part of a group': ratio(
+          style(`${group} .gantt__bar-progress`).fill,
+          style(`${group} .gantt__bar-track`).fill,
+        ),
+        // A pale group bar has its extent from its outline.
+        'outline of a group': ratio(
+          style(`${group} .gantt__bar-border`).stroke,
+          chart.backgroundColor,
+        ),
+      },
       contrast: {
         'task list text': ratio(list.color, list.backgroundColor),
         'header text': ratio(day.color, style('.gantt__header').backgroundColor),
@@ -98,6 +115,9 @@ for (const mode of ['vanilla', 'react'] as const) {
         const look = await lookOf(pane);
         for (const [pair, contrast] of Object.entries(look.contrast)) {
           expect(contrast, `${style} ${theme}: ${pair}`).toBeGreaterThanOrEqual(4.5);
+        }
+        for (const [name, contrast] of Object.entries(look.graphics)) {
+          expect(contrast, `${style} ${theme}: ${name}`).toBeGreaterThanOrEqual(3);
         }
         seen.add(`${look.font} ${look.background}`);
       }
