@@ -1801,7 +1801,7 @@ nothing listens for the keys.
   End take the progress to 0 and 100), a button for a new link at each end (Enter, then Up and Down
   choose the target and Left and Right its start or finish, Enter creates, Escape cancels) and the
   links of the task (Enter is a click, so the link menu; Delete removes through `linkMenu.onRemove`).
-  Escape, `F2` or `E` goes back to the bar. The sliders and new links need `keyboard.edit` and the
+  `F2`, `E` or Escape goes back to the bar (Escape closes an open tooltip first). The sliders and new links need `keyboard.edit` and the
   permissions of the pointer's handles; the links need only `barFocus`.
 - **Tooltip and menus.** The bar with the keyboard focus opens its tooltip (`tooltip.trigger`
   `'hover'` or `'focus'`), Escape closes it; the arrows walk a link menu, and it closes when the

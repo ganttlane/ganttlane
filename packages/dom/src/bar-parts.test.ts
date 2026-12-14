@@ -584,6 +584,46 @@ describe('keyboard: where the focus of the parts goes (FR-A11Y-1)', () => {
     expect(fixture.chart.contains(document.activeElement)).toBe(true);
   });
 
+  it('FR-A11Y-1: in an open shadow root the parts open, keep the focus and edit', async () => {
+    const fixture = create();
+    const host = document.body.appendChild(document.createElement('div'));
+    const shadow = host.attachShadow({ mode: 'open' });
+    shadow.append(fixture.chart);
+    fixture.bar('a').focus();
+    fixture.frames.step();
+    const active = (): Element | null => shadow.activeElement;
+    const key = (name: string): void => {
+      active()?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: name, bubbles: true, composed: true }),
+      );
+    };
+    key('F2');
+    fixture.frames.step();
+    expect(active()?.getAttribute('data-key')).toBe('start');
+    for (const type of ['pointerdown', 'pointerup']) {
+      active()?.dispatchEvent(new PointerEvent(type, { bubbles: true, composed: true }));
+    }
+    key('ArrowRight');
+    await settle(fixture);
+    expect(active()?.getAttribute('data-key')).toBe('start');
+    expect(dates(fixture, 'a')).toBe('2026-03-03/2026-03-06');
+  });
+
+  it('FR-A11Y-1: the letter typed into a control of a bar label stays with it', () => {
+    const fixture = create({
+      display: {
+        barLabel: 'inside',
+        renderBarLabel: () => document.createElement('input'),
+      },
+    });
+    const input = fixture.bar('a').querySelector('input');
+    input?.focus();
+    fixture.frames.step();
+    expect(press('e').defaultPrevented).toBe(false);
+    expect(fixture.keys()).toEqual([]);
+    expect(document.activeElement).toBe(input);
+  });
+
   it('a destroyed chart leaves no parts', () => {
     const fixture = create();
     enter(fixture, 'a');

@@ -116,7 +116,7 @@ for (const renderer of RENDERERS) {
       await page.keyboard.press('e');
       await expect(part(page, 'start')).toBeFocused();
       // The next Tab past the last part leaves the chart's parts, which then close.
-      for (let index = 0; index < order.length; index++) await page.keyboard.press('Tab');
+      for (const _ of order) await page.keyboard.press('Tab');
       await expect(page.locator('.gantt__parts')).toHaveCount(0);
       expect(errors).toEqual([]);
     });

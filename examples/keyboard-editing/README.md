@@ -17,7 +17,7 @@ reason `move`, `resize-start` or `resize-end`.
 
 Press `F2` (or `E`) on a bar to enter its parts, which Tab walks: a slider for the start, one for the
 end and one for the progress, a button for a new link at each end, and the links of the task. `F2`
-or `Escape` goes back to the bar.
+or `Escape` goes back to the bar (`Escape` closes an open tooltip first).
 
 The chart also adds a hidden live region (`role="status"`) that says the result, for a screen
 reader: the task, its new dates, its working days and how many other tasks the change moved. Each bar

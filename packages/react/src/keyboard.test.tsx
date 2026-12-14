@@ -265,4 +265,51 @@ describe('<Gantt keyboard>: the parts of a bar (FR-A11Y-1, FR-LINK-4)', () => {
     expect(ref.current?.canConnect({ source: 'b', target: 'a' })).toBe('cycle');
     await view.unmount();
   });
+
+  it('FR-TIP-8: a controlled selection that does not change leaves the link menu open', async () => {
+    const view = await renderInto(
+      <Gantt
+        defaultTasks={TASKS}
+        defaultLinks={[{ id: 'ab', source: 'a', target: 'b' }]}
+        selectedKeys={['b']}
+        now={NOW}
+        renderer={{ frames }}
+        keyboard={{ barFocus: true }}
+      />,
+    );
+    frames.step();
+    view.container.querySelector<SVGElement>('.gantt__bar[data-task-id="a"]')?.focus();
+    await act(async () => {
+      press('F2');
+      press('Enter');
+      await settle();
+    });
+    await act(settle);
+    expect(view.container.querySelector('.gantt__popover[data-kind="link"]')).not.toBeNull();
+    await view.unmount();
+  });
+
+  it('FR-TIP-8: renderTooltip is drawn for the bar with the keyboard focus', async () => {
+    const matches = Element.prototype.matches;
+    vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, selector) {
+      return selector === ':focus-visible' ? true : matches.call(this, selector);
+    });
+    const view = await renderInto(
+      <Gantt
+        defaultTasks={TASKS}
+        now={NOW}
+        renderer={{ frames }}
+        keyboard={{ barFocus: true }}
+        renderTooltip={({ task }) => <em>{`Owner of ${task.name}`}</em>}
+      />,
+    );
+    frames.step();
+    await act(async () => {
+      view.container.querySelector<SVGElement>('.gantt__bar[data-task-id="a"]')?.focus();
+      await settle();
+    });
+    await act(settle);
+    expect(view.container.querySelector('.gantt__popover em')?.textContent).toBe('Owner of Alpha');
+    await view.unmount();
+  });
 });
