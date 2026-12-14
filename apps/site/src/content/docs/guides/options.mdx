@@ -920,18 +920,18 @@ React the selected tasks are the props `selectedKeys` and `defaultSelectedKeys`.
 
 ## Keyboard
 
-| Option              | Type      | Default | What it does                                                                                                                                                                           |
-| ------------------- | --------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `keyboard.barFocus` | `boolean` | `false` | Bars take the keyboard focus, with one tab stop for all of them, and are named with their dates, progress and length. The bar of a group opens and shuts with `+`, `-`, Left and Right |
-| `keyboard.edit`     | `boolean` | `false` | Needs `barFocus`. Left and Right move the focused task one snap step, Shift moves its end, Alt and Shift its start                                                                     |
-| `keyboard.announce` | `boolean` | `false` | A live region says when the selection changes other than by a press on a bar. `edit` always adds the region and says what it changed                                                   |
-| `keyboard.undo`     | `boolean` | `false` | Needs `history`. Ctrl or Cmd + Z undoes, Ctrl or Cmd + Shift + Z and Ctrl + Y redo, with the focus on a bar or the chart. The result is said when the chart announces                  |
+| Option              | Type      | Default | What it does                                                                                                                                                                                                                                                                                     |
+| ------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `keyboard.barFocus` | `boolean` | `false` | Bars take the keyboard focus, with one tab stop for all of them, and are named with their dates, progress and length. The bar of a group opens and shuts with `+`, `-`, Left and Right; `F2` enters a bar's [parts](../accessibility/#the-parts-of-a-bar), and the focused bar opens its tooltip |
+| `keyboard.edit`     | `boolean` | `false` | Needs `barFocus`. Left and Right move the focused task one snap step, Shift moves its end, Alt and Shift its start; the parts of a bar get sliders for its edges and progress and buttons for a new link                                                                                         |
+| `keyboard.announce` | `boolean` | `false` | A live region says when the selection changes other than by a press on a bar. `edit` always adds the region and says what it changed                                                                                                                                                             |
+| `keyboard.undo`     | `boolean` | `false` | Needs `history`. Ctrl or Cmd + Z undoes, Ctrl or Cmd + Shift + Z and Ctrl + Y redo, with the focus on a bar or the chart. The result is said when the chart announces                                                                                                                            |
 
 Off, a bar cannot be focused and nothing listens for the keys, so existing charts behave as they
 did. See [Accessibility](../accessibility/#focus-on-the-bars) for the keys, the
 [announcements](../accessibility/#announcements), and
 [`focusBar(id)`](../methods/#hover-and-focus-of-a-row) to move the focus from code. The same step as
-`edit` is the method [`nudge`](../methods/#nudge).
+`edit` is the method [`nudge`](../methods/#nudge), and a new link is [`connect`](../methods/#canconnect-and-connect).
 
 ## Display
 
@@ -1048,14 +1048,14 @@ default.
 
 ### Task tooltip
 
-| Option                      | Type                                      | Default                                    | What it does                                                                     |
-| --------------------------- | ----------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------- |
-| `tooltip.trigger`           | `'hover' \| 'click' \| 'focus' \| 'none'` | `'hover'`                                  | What opens the tooltip. `'focus'` is not available yet and opens nothing.        |
-| `tooltip.followCursor`      | `boolean`                                 | `false`                                    | The tooltip sits above the cursor and follows it, instead of sitting on the bar. |
-| `tooltip.showWhileDragging` | `boolean`                                 | `true`                                     | Keep the tooltip during a drag, showing the previewed values.                    |
-| `tooltip.render`            | `(context) => TooltipContent \| null`     | the name, dates, progress and working days | The content. `null` shows nothing.                                               |
-| `tooltip.delay`             | `number` (ms)                             | `150`                                      | How long a hovered bar waits before its tooltip opens. Finite, `0` or more.      |
-| `tooltip.placement`         | `'top' \| 'bottom'`                       | `'top'`                                    | The side the tooltip prefers; it flips when there is no room.                    |
+| Option                      | Type                                      | Default                                    | What it does                                                                                                                       |
+| --------------------------- | ----------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `tooltip.trigger`           | `'hover' \| 'click' \| 'focus' \| 'none'` | `'hover'`                                  | What opens the tooltip. With `keyboard.barFocus`, `'hover'` opens it for the keyboard focus too, and `'focus'` for the focus only. |
+| `tooltip.followCursor`      | `boolean`                                 | `false`                                    | The tooltip sits above the cursor and follows it, instead of sitting on the bar.                                                   |
+| `tooltip.showWhileDragging` | `boolean`                                 | `true`                                     | Keep the tooltip during a drag, showing the previewed values.                                                                      |
+| `tooltip.render`            | `(context) => TooltipContent \| null`     | the name, dates, progress and working days | The content. `null` shows nothing.                                                                                                 |
+| `tooltip.delay`             | `number` (ms)                             | `150`                                      | How long a hovered bar waits before its tooltip opens. Finite, `0` or more.                                                        |
+| `tooltip.placement`         | `'top' \| 'bottom'`                       | `'top'`                                    | The side the tooltip prefers; it flips when there is no room.                                                                      |
 
 `render` is called when the tooltip opens and when its inputs change (another task, new previewed
 values while dragging), not on every mouse move. What it returns decides how it is inserted:
@@ -1196,6 +1196,14 @@ the **strings** are the words the chart writes itself.
 | `notChanged`                                                               | `(name: string, locale: string) => string`                    | `'Design was not changed'`                                                                   | What is said when a keyboard change left the task as it was.                                                                             |
 | `selection`                                                                | `(count: number, name: string, locale: string) => string`     | `'Design selected'`, `'3 tasks selected'`, `'Selection cleared'`                             | What is said when the selection changes (`keyboard.announce`).                                                                           |
 | `undone`, `redone`                                                         | `(detail: string, locale: string) => string`                  | `'Undone. Design, Mar 2, 2026 – …'`, `'Undone'`                                              | What is said after an undo or a redo from the keyboard (`keyboard.undo`); `detail` is `taskChanged` of the first task, empty for a link. |
+| `partsLabel`                                                               | `(name: string, locale: string) => string`                    | `'Design: handles and links'`                                                                | The name of the [parts of a bar](../accessibility/#the-parts-of-a-bar).                                                                  |
+| `startHandle`, `endHandle`, `progressHandle`                               | `string`                                                      | `'Start'`, `'End'`, `'Progress'`                                                             | The names of the sliders in the parts.                                                                                                   |
+| `linkFromStart`, `linkFromEnd`                                             | `string`                                                      | `'New link from the start'`, `'New link from the finish'`                                    | The new-link buttons in the parts.                                                                                                       |
+| `linkName`                                                                 | `(source, target, type, locale) => string`                    | `'Finish to start link: Design → Build'`                                                     | The name of a link in the parts.                                                                                                         |
+| `linkStarted`, `linkCancelled`, `linkRemoved`                              | `string`                                                      | `'New link. Up and Down choose a task, …'`, `'Link cancelled'`, `'Dependency removed'`       | What is said when a new link starts or is given up, and when one is removed from the keyboard.                                           |
+| `linkTarget`                                                               | `(target, type, locale) => string`                            | `'Build: finish to start'`                                                                   | What is said of the target a new link points at.                                                                                         |
+| `linkRefused`                                                              | `(target, reason, locale) => string`                          | `'Build: would create a cycle'`                                                              | What is said of a target that may not be linked; `reason` is a `RefusalReason`.                                                          |
+| `linkCreated`, `linkFailed`                                                | `(source, target, type, locale)`, `(target, locale)`          | `'Linked: Design → Build, finish to start'`, `'The link to Build was not created'`           | What is said after Enter on a target.                                                                                                    |
 | `today`, `zoomIn`, `zoomOut`, `viewMode`, `zoomToFit`, `toolbarLabel`      | `string`                                                      | `'Today'`, `'Zoom in'`, `'Zoom out'`, `'View mode'`, `'Fit'`, `'Gantt toolbar'`              | The [toolbar](../toolbar/).                                                                                                              |
 | `hour`, `quarterDay`, `halfDay`, `day`, `week`, `month`, `quarter`, `year` | `string`                                                      | `'Hour'`, `'Quarter day'`, `'Half day'`, `'Day'`, `'Week'`, `'Month'`, `'Quarter'`, `'Year'` | The names in the toolbar's view mode switcher.                                                                                           |
 
@@ -1257,10 +1265,9 @@ These are accepted, but they have no effect yet. A value that is reported is an
 `unsupported-option` issue at the path in the table; the last column says what the chart does
 instead.
 
-| Option                     | Today                                                                                   |
-| -------------------------- | --------------------------------------------------------------------------------------- |
-| `direction: 'rtl'`         | An `unsupported-option` issue at `direction`. The chart is drawn left to right.         |
-| `tooltip.trigger: 'focus'` | An `unsupported-option` issue at `tooltip.trigger`. No tooltip opens, as with `'none'`. |
+| Option             | Today                                                                           |
+| ------------------ | ------------------------------------------------------------------------------- |
+| `direction: 'rtl'` | An `unsupported-option` issue at `direction`. The chart is drawn left to right. |
 
 ## Related
 

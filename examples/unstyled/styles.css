@@ -482,6 +482,67 @@
   stroke: var(--ink);
 }
 
+/* REQUIRED with `keyboard.announce` or `keyboard.edit`: said by a screen reader, not seen. */
+.paper .gantt__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+ * ---- The parts of a bar that the keyboard enters (`keyboard.barFocus`, F2) ----
+ * Edge and progress sliders, the two "new link" buttons and the links of the task.
+ */
+
+/* REQUIRED: the parts are for the keyboard; the handles under them stay for the pointer. */
+.paper .gantt__parts {
+  pointer-events: none;
+}
+
+.paper .gantt__bar[data-parts] :is(.gantt__handle, .gantt__link-handle) {
+  opacity: 0;
+}
+
+.paper .gantt__part:is(rect, circle) {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+/* REQUIRED: the focusable copy of a link's path is seen only while it has the focus. */
+.paper .gantt__part[data-part='link'] {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 3;
+}
+
+.paper .gantt__part:is(rect, circle):focus-visible {
+  fill: var(--accent);
+  stroke: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.paper .gantt__part[data-part='link']:focus-visible {
+  stroke: var(--accent);
+  outline: none;
+}
+
+/* The task a link being made would go to. */
+.paper .gantt__link-target {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.paper .gantt__link-target[data-refused] {
+  stroke: var(--accent);
+  stroke-dasharray: 2 3;
+}
+
 /* ---- The cursor of a gesture: the renderer sets `data-cursor` on the root while one lasts ---- */
 
 .paper .gantt[data-cursor] * {

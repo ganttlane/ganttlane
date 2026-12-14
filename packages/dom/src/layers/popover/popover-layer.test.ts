@@ -703,7 +703,7 @@ describe('popover layer: click and focus triggers', () => {
     expect(placed(c.popover()!)).toEqual({ x: expected.x, y: expected.y });
   });
 
-  it('FR-TIP-1: trigger focus is reserved for P1 and opens nothing yet', () => {
+  it('FR-TIP-8: trigger focus opens nothing without keyboard.barFocus', () => {
     const c = mount({ tooltip: { trigger: 'focus', delay: 0 } });
     const bar = document.createElementNS(SVG_NS, 'g');
     bar.setAttribute('class', 'gantt__bar');
