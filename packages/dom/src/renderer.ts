@@ -55,6 +55,7 @@ export type RendererCore = Pick<
   | 'refreshNow'
   | 'on'
   | 'getTask'
+  | 'select'
   | 'getLink'
   | 'focusTask'
   | 'scrollToTask'
@@ -334,6 +335,9 @@ export function mountRenderer<TCore extends RendererCore>(
         },
         send: (event) => (destroyed ? [] : core.send(event)),
         on: subscribe,
+        select: (ids) => {
+          if (!destroyed) core.select(ids);
+        },
         getTask: (id) => core.getTask(id),
         getLink: (id) => core.getLink(id),
       };

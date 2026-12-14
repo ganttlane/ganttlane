@@ -231,6 +231,12 @@ export interface ScrollInfo {
   readonly y: number;
   /** The date at the left edge of the viewport. */
   readonly date: Date;
+  /**
+   * The dates in view when it scrolled, from `date` to the right edge, as `getVisibleRange()`
+   * gives them. A change of the viewport's width or of the zoom that moves nothing fires no
+   * `onScroll`: ask `getVisibleRange()` then.
+   */
+  readonly range: DateRange;
 }
 
 /**

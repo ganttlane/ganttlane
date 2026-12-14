@@ -455,7 +455,15 @@ describe('createGanttCore: events and handlers', () => {
       ['linkCreate', { source: 'build', target: 'phase', type: 'SS' }, 'build:SS:phase'],
       ['linkDelete', expect.objectContaining({ id: 'design-build', source: 'design' })],
       ['linkClick', expect.objectContaining({ id: 'build:SS:phase' }), { type: 'up' }],
-      ['scroll', { x: 120, y: 30, date: toDate(timeline.scale.xToDate(120)) }],
+      [
+        'scroll',
+        {
+          x: 120,
+          y: 30,
+          date: toDate(timeline.scale.xToDate(120)),
+          range: gantt.getVisibleRange(),
+        },
+      ],
     ]);
     expect(gantt.getSnapshot().selection).toEqual({ tasks: [], link: 'build:SS:phase' });
   });

@@ -184,7 +184,8 @@ export interface DisplayOptions<TData = unknown> {
   /**
    * A button over the chart while no bar of the rows in view is in the visible range: it sits on
    * the side the nearest of them is on, points there, and scrolls to it (`scroll.behavior`, at
-   * once under `prefers-reduced-motion`). Default `false`. Its text is `strings.backToTasks`.
+   * once under `prefers-reduced-motion`). Default `true`; `false` draws none. Its text is
+   * `strings.backToTasks`.
    */
   readonly backToTasks?: boolean | undefined;
 
@@ -283,7 +284,7 @@ export const DISPLAY_DEFAULTS: ResolvedDisplay = Object.freeze({
   stickyBarLabels: false,
   groupToggle: true,
   expectedProgress: false,
-  backToTasks: false,
+  backToTasks: true,
   tooltip: Object.freeze({}),
   linkMenu: Object.freeze({}),
   contextMenu: Object.freeze({}),

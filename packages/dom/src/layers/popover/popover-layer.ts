@@ -656,6 +656,9 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
 
   // ---- the context menu of a bar ----
 
+  const sameIds = (a: readonly TaskId[], b: readonly TaskId[]): boolean =>
+    a.length === b.length && a.every((id, i) => id === b[i]);
+
   /** The bar of a task that is in the document now. */
   const barOf = (id: TaskId): SVGElement | undefined =>
     [...scroller.querySelectorAll<SVGElement>('.gantt__bar')].find(
@@ -677,20 +680,29 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
       : { x, y: y - 6, width, height: 0 };
   };
 
-  /** Opens the context menu of a task; `remake` is the same menu made again. */
+  /**
+   * Opens the context menu of a task; `remake` is the same menu made again.
+   *
+   * The menu selects its task, as a file manager does: a task that is one of the selected ones
+   * leaves the selection as it is, any other becomes the only selected one. Nothing is selected
+   * when there is no menu.
+   */
   const openMenu = (id: TaskId, request: MenuRequest, remake = false): boolean => {
     const task = ctx.getTask(id);
     const { render } = ctx.display.contextMenu;
     if (snapshot === undefined || task === undefined || typeof render !== 'function') return false;
     const snap = snapshot;
     const { graph, model } = snap.state.derived;
+    const kept = remake || snap.selection.tasks.includes(id);
+    // What the selection will be: the application reads it before the menu is known to open.
+    const selection = kept ? snap.selection.tasks : Object.freeze([id]);
     const context: ContextMenuContext = {
       task,
       parent: task.parentId === undefined ? undefined : ctx.getTask(task.parentId),
       predecessors: graph.predecessorsOf(id),
       successors: graph.successorsOf(id),
       permissions: resolvePermissions(model.taskById.get(id), snap.editing),
-      selection: snap.selection.tasks,
+      selection,
       locale: snap.header.locale,
       api,
     };
@@ -713,7 +725,8 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
           // Gone, hidden in a collapsed group, or another selection than the one it was made for.
           return record &&
             now.layout.getBarRect(id) !== undefined &&
-            now.selection.tasks === context.selection
+            // The same tasks, or the snapshot from before this menu selected its own.
+            (now.selection === snap.selection || sameIds(now.selection.tasks, selection))
             ? [
                 record,
                 context.parent && ctx.getTask(context.parent.id),
@@ -731,7 +744,9 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
       },
       remake,
     );
-    return shown?.context === context;
+    const opened = shown?.context === context;
+    if (opened && !kept) ctx.select(selection);
+    return opened;
   };
 
   const hasMenu = (): boolean => typeof ctx.display.contextMenu.render === 'function';
