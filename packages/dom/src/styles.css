@@ -1164,6 +1164,7 @@
     inset-block-end: 0;
     width: 0;
     height: calc(var(--gantt-marker-base, 0px) + var(--gantt-marker-label-height, 15px));
+    max-height: 100%;
   }
 
   .gantt__marker-flag[data-lane='1'] {
@@ -1190,17 +1191,31 @@
     height: var(--gantt-marker-label-height, 15px);
     padding-inline: 5px;
     overflow: hidden;
+    border: 1px solid var(--gantt-marker-color, var(--gantt-link-selected-color));
+    border-inline-start: 0;
     border-radius: 0 var(--gantt-marker-label-radius, 3px) var(--gantt-marker-label-radius, 3px) 0;
-    background: var(--gantt-marker-color, var(--gantt-link-selected-color));
-    color: var(--gantt-marker-label-color, var(--gantt-background-color));
+    background: var(--gantt-background-color);
+    color: var(--gantt-marker-label-color, var(--gantt-foreground-color));
     font-size: var(--gantt-marker-label-size, 11px);
     font-weight: 600;
-    line-height: var(--gantt-marker-label-height, 15px);
+    line-height: calc(var(--gantt-marker-label-height, 15px) - 2px);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
+  @supports (color: color-mix(in srgb, red, blue)) {
+    .gantt__marker-label {
+      background: color-mix(
+        in srgb,
+        var(--gantt-marker-color, var(--gantt-link-selected-color)) 16%,
+        var(--gantt-background-color)
+      );
+    }
+  }
+
   .gantt__marker-flag[data-side='start'] > .gantt__marker-label {
+    border-inline: 0 solid var(--gantt-marker-color, var(--gantt-link-selected-color));
+    border-inline-start-width: 1px;
     right: 0;
     left: auto;
     border-radius: var(--gantt-marker-label-radius, 3px) 0 0 var(--gantt-marker-label-radius, 3px);

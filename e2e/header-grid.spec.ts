@@ -75,6 +75,7 @@ test.describe('header and grid layers (plan step 4.2)', () => {
       'gantt__nonworking',
       'gantt__highlights',
       'gantt__gridlines',
+      'gantt__markers',
     ]);
     expect(await root.locator('.gantt__row').count()).toBeGreaterThan(0);
     expect(

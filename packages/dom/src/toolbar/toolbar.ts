@@ -77,6 +77,8 @@ export function createToolbar<TData = unknown>(
   /** What the children were built for, and the choices of the switcher. */
   let builtFor = '';
   let listedFor = '';
+  /** What the controls show: a scroll or a drag publishes a snapshot that changes none of it. */
+  let drawnFrom: readonly unknown[] = [];
 
   const control = (item: ToolbarItem): HTMLButtonElement | HTMLSelectElement =>
     item === 'viewMode'
@@ -90,7 +92,18 @@ export function createToolbar<TData = unknown>(
   const sync = (): void => {
     if (destroyed) return;
     const { state, viewMode } = gantt.core.getSnapshot();
-    const { strings, theme } = gantt.getAppearance();
+    const appearance = gantt.getAppearance();
+    const { strings, theme } = appearance;
+    const from = [
+      state.settings.viewModes.modes,
+      viewMode,
+      appearance,
+      current,
+      gantt.canZoomIn,
+      gantt.canZoomOut,
+    ];
+    if (from.every((value, i) => Object.is(value, drawnFrom[i]))) return;
+    drawnFrom = from;
     const items = toolbarItems(current.items);
     if (builtFor !== items.join()) {
       builtFor = items.join();
@@ -128,7 +141,8 @@ export function createToolbar<TData = unknown>(
           title: name,
           'aria-disabled': can ? undefined : 'true',
         });
-        element.textContent = item === 'zoomIn' ? '+' : '−';
+        const sign = item === 'zoomIn' ? '+' : '−';
+        if (element.textContent !== sign) element.textContent = sign;
       } else {
         const name = strings[item as 'today' | 'zoomToFit'];
         if (element.textContent !== name) element.textContent = name;

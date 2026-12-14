@@ -6,6 +6,9 @@ import { type MarkerInput, type PlacedMarker, placeMarkers } from '../../shared/
 /** A label closer than this to the one after it goes up a lane, so that both can be read. */
 const ROOM = 88;
 
+/** The rows above the last one need this height in px to take a second lane of labels. */
+const UPPER_LANE = 32;
+
 /** Narrower than this a label says nothing, so it is not shown. */
 const MIN_LABEL = 20;
 
@@ -27,7 +30,11 @@ interface LabelItem extends PlacedMarker {
  * upper lane for the upper one. A label with no room to the right of its line and room to the
  * left stands there.
  */
-function placeLabels(placed: readonly PlacedMarker[], contentWidth: number): LabelItem[] {
+function placeLabels(
+  placed: readonly PlacedMarker[],
+  contentWidth: number,
+  twoLanes: boolean,
+): LabelItem[] {
   const items: LabelItem[] = [];
   /** The next line to the right, and the next label of the upper lane. */
   let nextLine = contentWidth;
@@ -37,7 +44,7 @@ function placeLabels(placed: readonly PlacedMarker[], contentWidth: number): Lab
     if (typeof label !== 'string' || label === '') continue;
     const lower = nextLine - marker.x;
     const upper = nextUpper - marker.x;
-    const lane = lower < ROOM && upper > lower ? 1 : 0;
+    const lane = twoLanes && lower < ROOM && upper > lower ? 1 : 0;
     const room = lane === 0 ? lower : upper;
     const before = marker.x - (placed[at - 1]?.x ?? 0);
     const side = at === placed.length - 1 && room < ROOM && before > room ? 'start' : 'end';
@@ -53,13 +60,14 @@ export interface MarkerLabels {
   /**
    * Draws the labels.
    *
-   * @param bottom - Height of the last header row, above which the labels stand.
+   * @param rows - The header row heights. The labels stand above the last row; a header with no
+   * room there keeps them inside itself, in one lane.
    */
   sync(
     markers: readonly MarkerInput[],
     header: HeaderContext,
     contentWidth: number,
-    bottom: number,
+    rows: readonly number[],
   ): void;
   /** Removes every label. */
   clear(): void;
@@ -84,8 +92,14 @@ export function createMarkerLabels(document: Document, root: HTMLElement): Marke
     box = undefined;
   };
   return {
-    sync(markers, header, contentWidth, bottom): void {
-      const items = placeLabels(placeMarkers(markers, header, contentWidth), contentWidth);
+    sync(markers, header, contentWidth, rows): void {
+      const bottom = rows.at(-1) ?? 0;
+      const above = rows.reduce((sum, height) => sum + height, 0) - bottom;
+      const items = placeLabels(
+        placeMarkers(markers, header, contentWidth),
+        contentWidth,
+        above >= UPPER_LANE,
+      );
       if (items.length === 0) {
         clear();
         return;

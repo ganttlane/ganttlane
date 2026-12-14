@@ -9,7 +9,8 @@ import { createGantt, type MarkerInput, type Task } from '@ganttlane/dom';
 import { createTaskList } from '@ganttlane/dom/task-list';
 import { createToolbar } from '@ganttlane/dom/toolbar';
 
-const theme = new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light';
+const query = new URLSearchParams(location.search);
+const theme = query.get('theme') === 'dark' ? 'dark' : 'light';
 document.body.style.background = theme === 'dark' ? '#0f141d' : '#fff';
 document.body.style.colorScheme = theme;
 
@@ -26,6 +27,10 @@ const markers: MarkerInput[] = [
   { id: 'beta', date: day(21), label: 'Beta' },
   { id: 'code', date: day(23), label: 'Code freeze', color: '#c2410c' },
 ];
+
+if (query.has('first')) {
+  markers.push({ id: 'month', date: '2026-04-01', label: 'April release', color: '#047857' });
+}
 
 const bar = document.createElement('div');
 bar.style.marginBottom = '8px';
@@ -44,7 +49,20 @@ const gantt = createGantt(chart, {
   links: [{ source: 'research', target: 'design' }],
   markers,
   theme,
-  viewMode: 'day',
+  viewMode: query.get('mode') ?? 'day',
+  ...(query.get('mode') === 'one'
+    ? {
+        viewModes: [
+          {
+            id: 'one',
+            unit: 'day',
+            pxPerDay: 40,
+            headers: [{ unit: 'day', format: { day: 'numeric' } }],
+          },
+        ],
+      }
+    : {}),
+  ...(query.has('row') ? { layout: { headerRowHeight: Number(query.get('row')) } } : {}),
   now: () => '2026-03-09T12:00',
   timeline: { range: { start: day(1), end: '2026-04-10' } },
 });

@@ -67,10 +67,12 @@ import { progressToDate } from '../progress';
 import {
   createTimeScale,
   MIN_BAR_WIDTH,
+  type ResolvedSnap,
   type TimeRange,
   type TimeScale,
   type ViewMode,
   zoomLevel,
+  type ZoomRules,
 } from '../scale';
 import {
   type ChangeSet,
@@ -984,23 +986,42 @@ export function createGanttCore<TData = unknown>(
   // ---- zoom steps ----
 
   /**
-   * The zoom level `zoomIn` (`1`) and `zoomOut` (`-1`) go to, `undefined` at an end: the first
-   * level at least `ZOOM_STEP` times away. Not the neighbouring level: those can be 1 px a day
+   * The zoom level `zoomIn` (`1`) and `zoomOut` (`-1`) go to, `undefined` at an end. The steps
+   * are the levels nearest the view mode's scale times a power of `ZOOM_STEP`, so a step out and
+   * a step in come back to where they started. Not the neighbouring level: those can be 1 px a day
    * apart. Without `zoom.min` / `zoom.max` the ends are those of the gestures: a tenth and ten
    * times the view mode's scale, and a scale already outside is never pulled back.
    */
+  const zoomRung = (
+    now: number,
+    base: number,
+    snap: ResolvedSnap,
+    rules: ZoomRules | undefined,
+    way: -1 | 1,
+  ): number | undefined => {
+    const home = zoomLevel(base, 0, snap, rules);
+    const min = rules?.min ?? Math.min(home / 10, now);
+    const max = rules?.max ?? Math.max(home * 10, now);
+    const bounds = { ...rules, min, max };
+    const near = Math.log(now / base) / Math.log(ZOOM_STEP);
+    for (let rung = (way > 0 ? Math.floor(near) : Math.ceil(near)) - way; ; rung += way) {
+      const wanted = base * ZOOM_STEP ** rung;
+      const level = zoomLevel(wanted, 0, snap, bounds);
+      if ((level - now) * way > 1e-9) return level;
+      if (way > 0 ? wanted >= max : wanted <= min) return undefined;
+    }
+  };
+  // A toolbar asks on every snapshot, so each direction keeps its last answer.
+  const zoomRungs = { '1': memoize(zoomRung), '-1': memoize(zoomRung) };
   const zoomStep = (way: -1 | 1): number | undefined => {
     const state = store.getSnapshot();
-    const { snap } = state.derived.snap;
-    const rules = current.zoom;
-    const now = timelineNow().scale.pxPerDay;
-    const home = zoomLevel(viewModeOf(state).pxPerDay, 0, snap, rules);
-    const next = zoomLevel(way > 0 ? now * ZOOM_STEP : now / ZOOM_STEP, way, snap, {
-      ...rules,
-      min: rules?.min ?? Math.min(home / 10, now),
-      max: rules?.max ?? Math.max(home * 10, now),
-    });
-    return (next - now) * way > 1e-9 ? next : undefined;
+    return zoomRungs[way](
+      timelineNow().scale.pxPerDay,
+      viewModeOf(state).pxPerDay,
+      state.derived.snap.snap,
+      current.zoom,
+      way,
+    );
   };
 
   // ---- timeline ----

@@ -107,7 +107,6 @@ export function Toolbar<TData = unknown>(props: ToolbarProps<TData>): ReactEleme
     >
       {items.map((item) => {
         const common = {
-          key: item,
           'data-item': item,
           tabIndex: item === active ? 0 : -1,
           onFocus: () => {

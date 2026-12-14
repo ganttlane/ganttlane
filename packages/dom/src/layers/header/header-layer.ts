@@ -84,7 +84,8 @@ interface LabelInputs {
   readonly markers: ResolvedDisplay['markers'];
   readonly header: HeaderContext;
   readonly contentWidth: number;
-  readonly bottom: number;
+  /** The header row heights, the same array while their values are. */
+  readonly rows: readonly number[];
 }
 
 /** What the sticky and current flags were last set for. */
@@ -346,11 +347,11 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
         markers: display.markers,
         header: snapshot.header,
         contentWidth: snapshot.contentWidth,
-        bottom: snapshot.layoutOptions.headerRowHeights.at(-1) ?? 0,
+        rows: snapshot.layoutOptions.headerRowHeights,
       };
       if (labelInputs === undefined || !same(labelInputs, wantedLabels)) {
-        const { markers, header, contentWidth, bottom } = wantedLabels;
-        labels.sync(markers, header, contentWidth, bottom);
+        const { markers, header, contentWidth, rows: heights } = wantedLabels;
+        labels.sync(markers, header, contentWidth, heights);
         labelInputs = wantedLabels;
       }
     },
