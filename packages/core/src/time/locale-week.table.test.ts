@@ -4,7 +4,7 @@ import { getLocaleWeek } from './locale-week';
 
 // A runtime without week info: the library falls back to its own table. The file has a worker of
 // its own, so nothing has asked for a week before this.
-Reflect.deleteProperty(Intl.Locale.prototype, 'getWeekInfo');
+Reflect.deleteProperty(Intl.Locale.prototype as object, 'getWeekInfo');
 
 describe('getLocaleWeek without the week info of the runtime', () => {
   it.each([
