@@ -4,7 +4,7 @@ import { Gantt } from '@ganttlane/react';
 import { useEffect, useRef, useState } from 'react';
 
 import { links, tasks } from './data';
-import { locales, options } from './options';
+import { locales, options, weeks } from './options';
 import { wordings } from './strings';
 
 const VIEW_MODES = ['day', 'week', 'month'];
@@ -12,11 +12,16 @@ const VIEW_MODES = ['day', 'week', 'month'];
 export default function Example() {
   const root = useRef<HTMLDivElement>(null);
   const [locale, setLocale] = useState<string>(options.locale);
+  const [weekId, setWeekId] = useState<string>(weeks[0][0]);
   const [wordingId, setWordingId] = useState(wordings[0].id);
   // `viewMode` is controlled by its prop: the chart shows the one your state holds.
   const [viewMode, setViewMode] = useState<string>(options.viewMode);
   const [label, setLabel] = useState('Gantt chart'); // English until the observer hears of another
   const wording = wordings.find(({ id }) => id === wordingId) ?? wordings[0];
+  const week = weeks.find(([id]) => id === weekId) ?? weeks[0];
+  // Two options follow the locale when asked: the first day of the week and the weekend.
+  // `undefined` is their default, Monday and Saturday plus Sunday.
+  const fromLocale = week[0] === 'locale' ? 'locale' : undefined;
 
   // The accessible name of the chart is one of the strings (`chartLabel`): read it from the DOM, as
   // a screen reader does. It changes in the frame after the prop does.
@@ -46,6 +51,16 @@ export default function Example() {
             {locales.map(([tag, name]) => (
               <option key={tag} value={tag}>
                 {name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Week{' '}
+          <select value={weekId} onChange={(event) => setWeekId(event.target.value)}>
+            {weeks.map(([id, text]) => (
+              <option key={id} value={id}>
+                {text}
               </option>
             ))}
           </select>
@@ -81,13 +96,14 @@ export default function Example() {
         viewMode={viewMode}
         // Dates and numbers: the header, and the dates and numbers of the tooltip.
         locale={locale}
+        weekStartsOn={fromLocale}
+        calendar={{ weekends: fromLocale }}
         // What the chart says. A prop is merged key by key and one that goes away is reset, so
         // switching to a smaller set puts English back for the keys it leaves out.
         strings={wording.strings}
       />
       <p>
-        locale: {locale} · strings: {wording.label} · aria-label: “{label}” · weeks start on Monday
-        in every locale
+        locale: {locale} · week: {week[1]} · strings: {wording.label} · aria-label: “{label}”
       </p>
     </div>
   );

@@ -217,7 +217,8 @@ an issue.
 1. `workingDays`: exceptions that are working whatever else is true (a worked Saturday);
 2. `holidays`: non-working days, optionally named (`{ date, name }`);
 3. `isWorkingDay(day)`: your function; it must be pure. `true`, `false`, or `undefined` to go on;
-4. `weekends`: weekdays that are off, `0` = Sunday … `6` = Saturday. Default `[0, 6]`.
+4. `weekends`: weekdays that are off, `0` = Sunday … `6` = Saturday. Default `[0, 6]`, in every
+   locale. On the chart, `'locale'` takes the weekend of the `locale` option.
 
 A working day is a whole 24 hours; working hours and shifts are not modelled. With
 `durationMode: 'working'` (per task or in `scheduling`) a duration counts working time only: five
@@ -225,7 +226,63 @@ working days from a Friday end on the next Thursday, and a time of day is kept a
 `scheduling.skipNonWorkingDays` makes drags land on working days (`move` and `progress` default to
 `true`, `resize` to `false`); a bar that still lands on a non-working day is reported as a conflict.
 
-The calendar is also a standalone function, [`createWorkCalendar`](#building-blocks).
+The calendar is also a standalone function, [`createWorkCalendar`](#building-blocks). It has no
+locale, so give it the days: `createWorkCalendar({ weekends: getLocaleWeek('he-IL').weekends })`.
+
+### Weeks and the locale
+
+By default weeks start on Monday and the weekend is Saturday and Sunday, whatever the `locale`.
+Ask for the locale's own with two options; they follow it when it changes:
+
+```ts
+createGanttCore({
+  tasks,
+  locale: 'ar-EG',
+  weekStartsOn: 'locale', // Saturday; or a day: 0 = Sunday … 6 = Saturday
+  calendar: { weekends: 'locale' }, // Friday and Saturday
+});
+```
+
+| `locale` | `weekStartsOn: 'locale'` | `calendar.weekends: 'locale'` |
+| -------- | ------------------------ | ----------------------------- |
+| `en-US`  | Sunday                   | Saturday, Sunday              |
+| `uk`     | Monday                   | Saturday, Sunday              |
+| `he-IL`  | Sunday                   | Friday, Saturday              |
+| `ar-EG`  | Saturday                 | Friday, Saturday              |
+
+The region decides, given or likely (`en` reads as `en-US`; a tag with no region, such as `xx`,
+reads as `en`), and `getLocaleWeek(locale)` returns both. The data is the one of
+`@internationalized/date`: the first day comes from the runtime's `Intl.Locale` week info where it
+has it and from the library's table elsewhere, the weekend from the table. The table is behind in
+places: `ar-AE` can start on Monday and still rest on Friday and Saturday. Where that matters, or a
+server and a browser must draw the same, give the days yourself.
+
+A new week start moves the week columns, header cells, grid lines, the range aligned to them and
+snapping in whole weeks. A new weekend changes working durations and the dates derived from a
+task's `duration`. Neither rewrites a task: there is no `ChangeSet`. In uncontrolled mode a new
+weekend clears the history, like any new `calendar`.
+
+A week row can show ISO week numbers with `formatIsoWeek`:
+
+```ts
+import { createGanttCore, formatIsoWeek } from '@ganttlane/core';
+
+createGanttCore({
+  tasks,
+  viewMode: 'week',
+  viewModes: {
+    week: {
+      headers: [
+        { unit: 'month', format: { month: 'long', year: 'numeric' } },
+        { unit: 'week', format: (...args) => `W${formatIsoWeek(...args)}` },
+      ],
+    },
+  },
+});
+```
+
+ISO weeks run Monday to Sunday. A week that starts on another day shows the ISO week that holds
+most of its days: a Sunday week reads as the week of its Monday.
 
 ### Hierarchy
 
@@ -426,13 +483,14 @@ default is used.
 
 ### View
 
-| Option      | Type                                                                                                       | Default          | Meaning                                                                                                                                                            |
-| ----------- | ---------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `viewMode`  | `'hour'` \| `'quarter-day'` \| `'half-day'` \| `'day'` \| `'week'` \| `'month'` \| `'year'` or your own id | `'day'`          | The scale preset in use. An unknown id falls back to `'day'` (to the first mode when a custom `viewModes` list has no `'day'`) with an `unknown-view-mode` warning |
-| `viewModes` | `ViewMode[]` or `{ [id]: Partial<ViewMode> }`                                                              | presets          | A complete list (replaces the presets), or overrides merged over them; a new id adds a mode                                                                        |
-| `locale`    | BCP 47 tag                                                                                                 | `'en'`           | Formats header labels. Not the runtime's locale, so a server and a browser agree                                                                                   |
-| `direction` | `'ltr'` \| `'rtl'`                                                                                         | `'ltr'`          | Stored only: mirroring is planned                                                                                                                                  |
-| `now`       | `() => DateInput`                                                                                          | the system clock | The source of "today" (tests, a server clock)                                                                                                                      |
+| Option         | Type                                                                                                       | Default          | Meaning                                                                                                                                                            |
+| -------------- | ---------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `viewMode`     | `'hour'` \| `'quarter-day'` \| `'half-day'` \| `'day'` \| `'week'` \| `'month'` \| `'year'` or your own id | `'day'`          | The scale preset in use. An unknown id falls back to `'day'` (to the first mode when a custom `viewModes` list has no `'day'`) with an `unknown-view-mode` warning |
+| `viewModes`    | `ViewMode[]` or `{ [id]: Partial<ViewMode> }`                                                              | presets          | A complete list (replaces the presets), or overrides merged over them; a new id adds a mode                                                                        |
+| `locale`       | BCP 47 tag                                                                                                 | `'en'`           | Formats header labels. Not the runtime's locale, so a server and a browser agree                                                                                   |
+| `weekStartsOn` | `0` … `6` \| `'locale'`                                                                                    | `1` (Monday)     | The first day of the week; see [Weeks and the locale](#weeks-and-the-locale)                                                                                       |
+| `direction`    | `'ltr'` \| `'rtl'`                                                                                         | `'ltr'`          | Stored only: mirroring is planned                                                                                                                                  |
+| `now`          | `() => DateInput`                                                                                          | the system clock | The source of "today" (tests, a server clock)                                                                                                                      |
 
 A **view mode** is `{ id, label?, unit, step?, pxPerDay, headers, majorLine?, minorLine?, snap?, padding? }`:
 one column is `step` of `unit` (`'hour'`, `'day'`, `'week'`, `'month'`, `'quarter'`, `'year'`),
@@ -978,7 +1036,7 @@ Limits you should know about today:
 The [API reference](https://ganttlane.github.io/ganttlane/api/) is generated from the TSDoc of the
 sources and is on the documentation site.
 
-Planned for 1.0: week-start and weekend defaults from the locale, RTL. Later: zoned dates, working hours, baselines, critical path, rollup
+Planned for 1.0: RTL. Later: zoned dates, working hours, baselines, critical path, rollup
 of parent dates.
 
 ## License

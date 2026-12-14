@@ -3,7 +3,7 @@ import '@ganttlane/dom/styles.css';
 import { createGantt } from '@ganttlane/dom';
 
 import { links, tasks } from './data';
-import { locales, options } from './options';
+import { locales, options, weeks } from './options';
 import { wordings } from './strings';
 
 const VIEW_MODES = ['day', 'week', 'month'] as const;
@@ -24,10 +24,11 @@ export function mount(container: HTMLElement): () => void {
   // a screen reader does. It changes in the frame after `setOptions`.
   let locale: string = options.locale;
   let wording = wordings[0].label;
+  let week: string = weeks[0][1];
   const scroller = chart.querySelector('.gantt__scroller');
   const show = (): void => {
     const label = scroller?.getAttribute('aria-label') ?? '';
-    status.textContent = `locale: ${locale} · strings: ${wording} · aria-label: “${label}” · weeks start on Monday in every locale`;
+    status.textContent = `locale: ${locale} · week: ${week} · strings: ${wording} · aria-label: “${label}”`;
   };
   const observer = new MutationObserver(show);
   if (scroller) observer.observe(scroller, { attributes: true, attributeFilter: ['aria-label'] });
@@ -67,6 +68,19 @@ export function mount(container: HTMLElement): () => void {
       show();
     },
     options.locale,
+  );
+  addSelect(
+    'Week',
+    weeks,
+    (id) => {
+      // Two options follow the locale when asked: the first day of the week and the weekend.
+      // `undefined` puts the defaults back, Monday and Saturday plus Sunday. No task date changes.
+      const from = id === 'locale' ? 'locale' : undefined;
+      gantt.setOptions({ weekStartsOn: from, calendar: { weekends: from } });
+      week = weeks.find(([value]) => value === id)?.[1] ?? week;
+      show();
+    },
+    weeks[0][0],
   );
   addSelect(
     'Strings',

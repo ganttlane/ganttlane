@@ -19,7 +19,7 @@ first:
 | 1. Exceptions | `calendar.workingDays`  | `DateInput[]`                                | none     | working, whatever else is true (a worked Saturday)                 |
 | 2. Holidays   | `calendar.holidays`     | `(DateInput \| { date, name? })[]`           | none     | off. A `name` is the label of the day                              |
 | 3. Your rule  | `calendar.isWorkingDay` | `(day: CalendarDay) => boolean \| undefined` | none     | working for `true`, off for `false`. `undefined` passes the day on |
-| 4. Weekends   | `calendar.weekends`     | `number[]`                                   | `[0, 6]` | off when its weekday is listed. `0` = Sunday, `6` = Saturday       |
+| 4. Weekends   | `calendar.weekends`     | `number[] \| 'locale'`                       | `[0, 6]` | off when its weekday is listed. `0` = Sunday, `6` = Saturday       |
 
 ```ts
 import { createGantt } from '@ganttlane/dom';
@@ -53,6 +53,33 @@ createGantt(container, {
   whole week and nothing else works. They are listed in `getIssues().data`.
 - **The calendar is immutable.** `setOptions({ calendar })` builds a new one. The group merges field
   by field, and a list you give (`holidays`, `weekends`, ...) replaces the old list whole.
+
+### The weekend of the locale
+
+The weekend is Saturday and Sunday in every `locale` until you ask for the locale's own:
+
+```ts
+createGantt(container, {
+  tasks,
+  locale: 'he-IL',
+  weekStartsOn: 'locale', // Sunday
+  calendar: { weekends: 'locale' }, // Friday and Saturday
+});
+```
+
+It follows `locale` when `setOptions` changes it. A new weekend is a new calendar: working
+durations and the dates derived from a task's `duration` are counted again, shading moves, and no
+task is rewritten (there is no `ChangeSet`). In uncontrolled mode that clears the history, like any
+change of the calendar. Outside a chart ask for the days with
+[`getLocaleWeek`](../../../api/ganttlane/core/functions/getlocaleweek/):
+
+```ts
+import { createWorkCalendar, getLocaleWeek } from '@ganttlane/core';
+
+const { calendar } = createWorkCalendar({ weekends: getLocaleWeek('he-IL').weekends });
+```
+
+See [Locale and strings](../../options/#locale-and-strings) for where the data comes from.
 
 A day's reason is one of `'working'`, `'weekend'`, `'holiday'`, `'custom'` (your rule) or
 `'exception'` (a `workingDays` entry); see `explain` below. [Options: Calendar](../../options/#calendar)
@@ -266,8 +293,6 @@ says so. In the chart the holiday shades Wednesday and shows `Office closed` on 
 
 - **Working hours.** A working day is 24 hours. Shifts, breaks and a 9-to-5 day are not modelled.
 - **Calendars per task or per resource.** One calendar per chart.
-- **Locale defaults.** The weekend is Saturday and Sunday and weeks start on Monday whatever the
-  `locale`. Set `calendar.weekends` yourself.
 - **Holiday lists.** The calendar knows only the days you give it.
 
 ## Related
@@ -281,4 +306,6 @@ says so. In the chart the holiday shades Wednesday and shows `Office closed` on 
   [working calendar example](../../../examples/scheduling/#working-calendar).
 - API reference: [`createWorkCalendar`](../../../api/ganttlane/core/functions/createworkcalendar/),
   [`WorkCalendarOptions`](../../../api/ganttlane/core/interfaces/workcalendaroptions/),
+  [`GanttCalendarOptions`](../../../api/ganttlane/core/interfaces/ganttcalendaroptions/),
+  [`getLocaleWeek`](../../../api/ganttlane/core/functions/getlocaleweek/),
   [`WorkCalendar`](../../../api/ganttlane/core/interfaces/workcalendar/).

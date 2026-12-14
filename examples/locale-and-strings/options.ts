@@ -17,4 +17,15 @@ export const locales = [
   ['de', 'Deutsch'],
   ['ja', '日本語'],
   ['th-TH-u-ca-buddhist', 'ไทย (Buddhist calendar)'],
+  // Left to right in English, with the week of Egypt: from Saturday, Friday and Saturday off.
+  ['en-EG', 'English (Egypt)'],
+] as const;
+
+/**
+ * The week of the chart. By default it starts on Monday and Saturday and Sunday are off, whatever
+ * the locale; `'locale'` asks for the locale's own.
+ */
+export const weeks = [
+  ['monday', 'Monday, Sat–Sun off'],
+  ['locale', 'From the locale'],
 ] as const;

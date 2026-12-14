@@ -865,8 +865,9 @@ runtime does not have (`'xx'`) is not an error, and is drawn in English too, nev
 runtime's own language (the dates and numbers of the chart and of the default tooltip ask for the
 tag and then for `'en'`); `context.locale` still names the tag you gave, so a function of yours
 that formats with it should do the same (`toLocaleString([locale, 'en'])`). A locale with another calendar
-(`'th-TH-u-ca-buddhist'`) writes its years; the cells themselves stay Gregorian (week starts and
-weekends from the locale are planned).
+(`'th-TH-u-ca-buddhist'`) writes its years; the cells themselves stay Gregorian. The first day of
+the week and the weekend do not follow the locale unless you ask: `weekStartsOn: 'locale'` and
+`calendar: { weekends: 'locale' }` (by default Monday, with Saturday and Sunday off).
 
 **The strings** are every piece of text the renderer writes on its own. They are English, and
 the `strings` option overrides any of them; `gantt.setOptions({ strings })` changes them later
@@ -1777,8 +1778,7 @@ Limits you should know about today (what is planned for 1.0 is listed at the end
   divides a day, a task spans at most 10 years (see
   [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#limits-and-roadmap)).
 
-Planned for 1.0: a toolbar, markers, right-to-left charts, week-start and weekend defaults from the
-locale and a context menu.
+Planned for 1.0: a toolbar, markers, right-to-left charts and a context menu.
 
 The generated [API reference](https://ganttlane.github.io/ganttlane/api/) is not on that list: it
 exists, on the [documentation site](https://ganttlane.github.io/ganttlane/), next to the guides and

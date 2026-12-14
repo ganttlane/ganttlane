@@ -1436,8 +1436,8 @@ complete lists are in "Limits and roadmap" in the READMEs of
   `zoomToFit()` from code), and so are bars as focusable buttons, keyboard editing and the undo and
   redo hotkeys (`keyboard.barFocus`, `keyboard.edit`, `keyboard.undo`).
 - **`on_date_click` and `hover_on_date`.** There is no date-click event.
-- **Right-to-left charts** and week-start and weekend defaults from the locale (`calendar.weekends` is
-  explicit): planned for 1.0.
+- **Right-to-left charts:** planned for 1.0. (The week can follow the locale, on request:
+  `weekStartsOn: 'locale'` and `calendar.weekends: 'locale'`; by default it starts on Monday.)
 - **A selector as the container** (it throws a `TypeError`), and a closed shadow root.
 - **Time zones and offsets.** Time is floating wall-clock time (zoned dates are planned for later). Working hours and
   shifts, per-task calendars, baselines, a critical path and rollup of parent dates are planned for

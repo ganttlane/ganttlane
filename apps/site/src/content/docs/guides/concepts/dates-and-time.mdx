@@ -210,9 +210,10 @@ the length of every month. `createFloatingAdapter({ weekStartsOn })` creates one
 Monday unless you say otherwise, and formatting runs `Intl` over the wall-clock fields, ignoring
 the zone, so header labels and tooltips show the same numbers everywhere.
 
-The chart builds its own adapter. There is no option to replace it, and the first day of the week
-is Monday; the adapter is for the building blocks of `@ganttlane/core` (`createTimeScale`,
-`headerRows`, `snapTime`) that take one. Fixed-length work, such as days and hours, is plain
+The chart builds its own adapter. There is no option to replace it; the first day of the week is
+the [`weekStartsOn`](../../options/#locale-and-strings) option, Monday by default. An adapter of
+your own is for the building blocks of `@ganttlane/core` (`createTimeScale`, `headerRows`,
+`snapTime`) that take one. Fixed-length work, such as days and hours, is plain
 arithmetic on the numbers.
 
 ## How time becomes pixels
