@@ -25,6 +25,8 @@ describe('DEFAULT_STRINGS', () => {
         'undone',
         'zoomIn',
         'zoomOut',
+        'zoomToFit',
+        'toolbarLabel',
         'viewMode',
         'hour',
         'quarterDay',

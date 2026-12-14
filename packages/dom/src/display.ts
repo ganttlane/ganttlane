@@ -6,6 +6,7 @@ import type {
   TooltipOptions,
 } from './layers/popover/types';
 import type { DisposableNode } from './shared';
+import type { MarkerInput } from './shared/markers';
 
 /** Which grid lines the body draws. */
 export type GridLinesOption = 'none' | 'vertical' | 'horizontal' | 'both';
@@ -39,6 +40,8 @@ export interface HighlightInput {
   /** Colour, set as `--gantt-highlight-color` on the highlight's nodes. */
   readonly color?: string | undefined;
 }
+
+export type { MarkerInput } from './shared/markers';
 
 /**
  * What {@link BarLabelRenderer} is told about the bar it labels.
@@ -88,6 +91,8 @@ export interface DisplayOptions<TData = unknown> {
   readonly highlights?: boolean | undefined;
   /** Highlighted days. Default none. */
   readonly highlightDays?: readonly HighlightInput[] | undefined;
+  /** Vertical lines at dates, with labels. Default none. `createGantt` takes it as `markers`. */
+  readonly markers?: readonly MarkerInput[] | undefined;
   /** Row stripes. Default `false`. */
   readonly rowStripes?: RowStripesOption | undefined;
   /**
@@ -195,6 +200,7 @@ export type PlainDisplayKey = Exclude<
   keyof DisplayOptions,
   | GroupKey
   | 'highlightDays'
+  | 'markers'
   | 'barFocus'
   | 'keyEdit'
   | 'announce'
@@ -214,6 +220,7 @@ export interface ResolvedDisplay {
   readonly nonWorkingDays: NonWorkingDaysOption;
   readonly highlights: boolean;
   readonly highlightDays: readonly HighlightInput[];
+  readonly markers: readonly MarkerInput[];
   readonly rowStripes: RowStripesOption;
   readonly rowHover: boolean;
   readonly barFocus: boolean;
@@ -245,6 +252,7 @@ export const DISPLAY_DEFAULTS: ResolvedDisplay = Object.freeze({
   nonWorkingDays: 'fill',
   highlights: true,
   highlightDays: Object.freeze([]),
+  markers: Object.freeze([]),
   rowStripes: false,
   rowHover: false,
   barFocus: false,
@@ -342,6 +350,7 @@ const ALL_RULES: { readonly [K in keyof ResolvedDisplay]: Rule } = {
   zoomMin: size(),
   zoomMax: size(),
   highlightDays: [Array.isArray],
+  markers: [Array.isArray],
   tooltip: object,
   linkMenu: object,
   highlightTooltip: object,

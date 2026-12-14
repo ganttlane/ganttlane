@@ -67,6 +67,7 @@ describe('server rendering (no DOM at all)', () => {
         'GanttChart',
         'GanttRoot',
         'TaskList',
+        'Toolbar',
         'patchTasks',
         'useGantt',
         'useGanttBar',

@@ -253,6 +253,7 @@ describe('createGantt: what each part is given (FR-API-1)', () => {
       strings: {},
       display: {},
       highlights: [],
+      markers: [],
       tooltip: {},
       linkMenu: {},
       highlightTooltip: {},

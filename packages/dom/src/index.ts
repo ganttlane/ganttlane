@@ -14,6 +14,7 @@ export type {
   GridLinesOption,
   GroupKey,
   HighlightInput,
+  MarkerInput,
   NonWorkingDaysOption,
   PlainDisplayKey,
   ResolvedDisplay,

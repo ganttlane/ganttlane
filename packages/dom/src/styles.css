@@ -1141,6 +1141,127 @@
     background: var(--gantt-focus-ring-color);
   }
 
+  /*
+   * MARKERS. A line in the body and, when it has a label, a flag in the header: the label above
+   * the last header row and a stem down to the line. The `--gantt-marker-*` tokens are read with
+   * a fallback, not declared, so an application sets them on the chart or above it.
+   * `--gantt-marker-color` is written per element for a marker's `color`.
+   */
+  .gantt__marker {
+    stroke: var(--gantt-marker-color, var(--gantt-link-selected-color));
+    stroke-width: var(--gantt-marker-width, var(--gantt-today-width));
+    pointer-events: none;
+  }
+
+  .gantt__marker-flags {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .gantt__marker-flag {
+    position: absolute;
+    inset-block-end: 0;
+    width: 0;
+    height: calc(var(--gantt-marker-base, 0px) + var(--gantt-marker-label-height, 15px));
+  }
+
+  .gantt__marker-flag[data-lane='1'] {
+    height: calc(var(--gantt-marker-base, 0px) + var(--gantt-marker-label-height, 15px) * 2 + 2px);
+  }
+
+  /* The stem, centred on the line as an SVG stroke is. */
+  .gantt__marker-flag::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--gantt-marker-width, var(--gantt-today-width)) / -2);
+    width: var(--gantt-marker-width, var(--gantt-today-width));
+    background: var(--gantt-marker-color, var(--gantt-link-selected-color));
+  }
+
+  .gantt__marker-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: var(--gantt-marker-room, 0);
+    height: var(--gantt-marker-label-height, 15px);
+    padding-inline: 5px;
+    overflow: hidden;
+    border-radius: 0 var(--gantt-marker-label-radius, 3px) var(--gantt-marker-label-radius, 3px) 0;
+    background: var(--gantt-marker-color, var(--gantt-link-selected-color));
+    color: var(--gantt-marker-label-color, var(--gantt-background-color));
+    font-size: var(--gantt-marker-label-size, 11px);
+    font-weight: 600;
+    line-height: var(--gantt-marker-label-height, 15px);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .gantt__marker-flag[data-side='start'] > .gantt__marker-label {
+    right: 0;
+    left: auto;
+    border-radius: var(--gantt-marker-label-radius, 3px) 0 0 var(--gantt-marker-label-radius, 3px);
+  }
+
+  /* No room for a word: the line says it alone, and the text stays for a screen reader. */
+  .gantt__marker-flag[data-clipped] > .gantt__marker-label {
+    opacity: 0;
+  }
+
+  /*
+   * TOOLBAR (`@ganttlane/dom/toolbar`). It stands beside the chart, so its tokens come from
+   * `.gantt-scope`, which it has.
+   */
+  .gantt-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gantt-toolbar-gap, 6px);
+    align-items: center;
+    color: var(--gantt-toolbar-foreground-color, var(--gantt-foreground-color));
+    font-family: var(--gantt-font-family);
+    font-size: var(--gantt-font-size);
+  }
+
+  .gantt-toolbar__button,
+  .gantt-toolbar__select {
+    box-sizing: border-box;
+    height: var(--gantt-toolbar-height, 32px);
+    min-width: var(--gantt-toolbar-height, 32px);
+    margin: 0;
+    padding: 0 10px;
+    border: var(--gantt-border-width) solid
+      var(--gantt-toolbar-border-color, var(--gantt-border-color));
+    border-radius: var(--gantt-toolbar-radius, var(--gantt-popover-radius));
+    background: var(--gantt-toolbar-background-color, var(--gantt-background-color));
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .gantt-toolbar__button:is([data-item='zoomIn'], [data-item='zoomOut']) {
+    padding: 0;
+    font-size: 1.35em;
+  }
+
+  .gantt-toolbar__button:hover:not([aria-disabled='true']),
+  .gantt-toolbar__select:hover {
+    background: var(--gantt-toolbar-hover-color, var(--gantt-header-background-color));
+  }
+
+  .gantt-toolbar__button[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .gantt-toolbar__button:focus-visible,
+  .gantt-toolbar__select:focus-visible {
+    outline: var(--gantt-focus-ring-width) solid var(--gantt-focus-ring-color);
+    outline-offset: 1px;
+  }
+
   /* MOTION: the last rule of the sheet, so it beats every transition above. */
   @media (prefers-reduced-motion: reduce) {
     .gantt *,

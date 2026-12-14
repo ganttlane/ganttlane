@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'v
 
 import type { Gantt } from './create-gantt';
 import { createGantt } from './create-gantt';
+import { DEFAULT_STRINGS } from './strings';
 import type { ListenerTracker, ManualFrames } from './testing';
 import {
   countNodes,
@@ -301,6 +302,7 @@ describe('createGantt: methods', () => {
       rowStripes: 'group',
       rowHover: false,
       multiSelect: false,
+      strings: DEFAULT_STRINGS,
     });
     expect(Object.isFrozen(first)).toBe(true);
     const seen: unknown[] = [];
@@ -315,9 +317,30 @@ describe('createGantt: methods', () => {
     gantt.setOptions({ layout: { height: 'auto' } });
     gantt.setOptions({ display: { rowStripes: 'row', rowHover: true } });
     expect(seen).toEqual([
-      { theme: 'light', height: 300, rowStripes: 'group', rowHover: false, multiSelect: false },
-      { theme: 'light', height: 'auto', rowStripes: 'group', rowHover: false, multiSelect: false },
-      { theme: 'light', height: 'auto', rowStripes: 'row', rowHover: true, multiSelect: false },
+      {
+        theme: 'light',
+        height: 300,
+        rowStripes: 'group',
+        rowHover: false,
+        multiSelect: false,
+        strings: DEFAULT_STRINGS,
+      },
+      {
+        theme: 'light',
+        height: 'auto',
+        rowStripes: 'group',
+        rowHover: false,
+        multiSelect: false,
+        strings: DEFAULT_STRINGS,
+      },
+      {
+        theme: 'light',
+        height: 'auto',
+        rowStripes: 'row',
+        rowHover: true,
+        multiSelect: false,
+        strings: DEFAULT_STRINGS,
+      },
     ]);
     frames.step();
     expect(container.querySelector('.gantt')?.hasAttribute('data-row-hover')).toBe(true);

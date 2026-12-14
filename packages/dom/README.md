@@ -1120,6 +1120,9 @@ div.gantt[data-theme][data-height]
           span.gantt__header-label[data-sticky]
       div.gantt__header-range
       div.gantt__today-marker
+      div.gantt__marker-flags                     (with labelled markers)
+        div.gantt__marker-flag[data-marker][data-lane][data-side][data-clipped]
+          span.gantt__marker-label
     svg.gantt__body
       g.gantt__grid
         g.gantt__rows
@@ -1131,6 +1134,8 @@ div.gantt[data-theme][data-height]
           rect.gantt__highlight[data-highlight][data-day]
         g.gantt__gridlines
           line.gantt__gridline[data-orientation][data-major][data-minor]
+        g.gantt__markers
+          line.gantt__marker[data-marker]
         line.gantt__today
       g.gantt__links
         g.gantt__link[data-link-id][data-type][data-selected][data-conflict][data-cycle]
@@ -1163,7 +1168,20 @@ div.gantt[data-theme][data-height]
       div.gantt__popover-details
       div.gantt__popover-actions
         button.gantt__popover-action[data-action][role=menuitem]
+
+div.gantt-toolbar.gantt-scope[data-theme][role=toolbar]    (createToolbar, a subpath of its own)
+  button.gantt-toolbar__button[data-item=today|zoomOut|zoomIn|zoomToFit]
+  select.gantt-toolbar__select[data-item=viewMode]
 ```
+
+The markers and the toolbar read their own properties with a fallback, so they can be set on the
+chart, on the toolbar or above them: `--gantt-marker-color` (also written per element for a
+marker's `color`), `--gantt-marker-width`, `--gantt-marker-label-color`,
+`--gantt-marker-label-size`, `--gantt-marker-label-height`, `--gantt-marker-label-radius`,
+`--gantt-toolbar-background-color`, `--gantt-toolbar-foreground-color`,
+`--gantt-toolbar-border-color`, `--gantt-toolbar-hover-color`, `--gantt-toolbar-height`,
+`--gantt-toolbar-radius` and `--gantt-toolbar-gap`. The renderer writes `--gantt-marker-base` and
+`--gantt-marker-room` on the flags.
 
 Attributes marked optional appear only while they are true (`data-selected`, `data-current`, …).
 `data-theme` is `light`, `dark` or `auto`; `data-height` is `auto` while the chart's height follows its rows (the header is then in `div.gantt__pin`, in front of the scroller, instead of in the scroller) and absent otherwise; `data-unit` is a time scale unit (`day`, `week`, …);

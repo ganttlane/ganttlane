@@ -62,19 +62,22 @@ export interface GanttStrings {
   /** What is said after a redo from the keyboard: see `undone`. */
   readonly redone: (detail: string, locale: string) => string;
 
-  // ---- the toolbar (not available yet: nothing draws these) ----
+  // ---- the toolbar (`@ganttlane/dom/toolbar`) ----
 
+  /** The toolbar's accessible name. */
+  readonly toolbarLabel: string;
   /** The button that scrolls to today. */
   readonly today: string;
   /** The button that zooms in. */
   readonly zoomIn: string;
   /** The button that zooms out. */
   readonly zoomOut: string;
+  /** The button that zooms so that every task is in view. */
+  readonly zoomToFit: string;
   /** The name of the view mode switcher. */
   readonly viewMode: string;
 
-  // ---- view mode names (for the switcher's items, not available yet; `quarterDay` is
-  // `quarter-day`) ----
+  // ---- view mode names, the items of the switcher (`quarterDay` is `quarter-day`) ----
 
   readonly hour: string;
   readonly quarterDay: string;
@@ -131,9 +134,11 @@ export const DEFAULT_STRINGS: GanttStrings = Object.freeze<GanttStrings>({
         : `${count(selected, locale)} tasks selected`,
   undone: (detail) => (detail === '' ? 'Undone' : `Undone. ${detail}`),
   redone: (detail) => (detail === '' ? 'Redone' : `Redone. ${detail}`),
+  toolbarLabel: 'Gantt toolbar',
   today: 'Today',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
+  zoomToFit: 'Fit',
   viewMode: 'View mode',
   hour: 'Hour',
   quarterDay: 'Quarter day',

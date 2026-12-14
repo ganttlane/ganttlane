@@ -198,10 +198,27 @@ const RENDERER_INPUTS = [
   '--gantt-task-list-y',
   '--gantt-task-list-depth',
   '--gantt-task-list-indent',
+  '--gantt-marker-base',
+  '--gantt-marker-room',
 ];
 
 /** Properties the sheet only reads, for the application to set: it derives a default itself. */
-const APP_INPUTS = ['--gantt-bar-expected-color'];
+const APP_INPUTS = [
+  '--gantt-bar-expected-color',
+  '--gantt-marker-color',
+  '--gantt-marker-width',
+  '--gantt-marker-label-color',
+  '--gantt-marker-label-size',
+  '--gantt-marker-label-height',
+  '--gantt-marker-label-radius',
+  '--gantt-toolbar-background-color',
+  '--gantt-toolbar-foreground-color',
+  '--gantt-toolbar-border-color',
+  '--gantt-toolbar-hover-color',
+  '--gantt-toolbar-height',
+  '--gantt-toolbar-radius',
+  '--gantt-toolbar-gap',
+];
 
 /** Every class of the unstyled contract. */
 const CONTRACT_CLASSES = [
@@ -268,6 +285,14 @@ const CONTRACT_CLASSES = [
   'gantt-task-list__text',
   'gantt-task-list__toggle',
   'gantt-task-list__splitter',
+  'gantt__markers',
+  'gantt__marker',
+  'gantt__marker-flags',
+  'gantt__marker-flag',
+  'gantt__marker-label',
+  'gantt-toolbar',
+  'gantt-toolbar__button',
+  'gantt-toolbar__select',
 ];
 /** Contract classes without a rule on purpose: plain grouping elements (and the stripes pattern). */
 const UNSTYLED_CLASSES = [
@@ -279,6 +304,7 @@ const UNSTYLED_CLASSES = [
   'gantt__highlights',
   'gantt__gridlines',
   'gantt-task-list__grid',
+  'gantt__markers',
 ];
 
 /** Every `data-*` attribute of the unstyled contract. */
@@ -332,6 +358,9 @@ const CONTRACT_ATTRIBUTES = [
   'data-stuck',
   'data-clipped',
   'data-open',
+  'data-marker',
+  'data-lane',
+  'data-item',
 ];
 /** Contract attributes that are hooks for the application (ids, kinds), not visual states. */
 const UNSTYLED_ATTRIBUTES = [
@@ -344,13 +373,13 @@ const UNSTYLED_ATTRIBUTES = [
   'data-highlight',
   'data-orientation',
   'data-type',
-  'data-side',
   'data-link-id',
   'data-action',
   'data-focused',
   'data-column',
   'data-toggle',
   'data-widened',
+  'data-marker',
 ];
 
 describe('styles.css: a plain sheet in @layer gantt', () => {

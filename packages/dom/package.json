@@ -47,6 +47,11 @@
       "types": "./dist/task-list.d.ts",
       "default": "./dist/task-list.js"
     },
+    "./toolbar": {
+      "@ganttlane/source": "./src/toolbar/index.ts",
+      "types": "./dist/toolbar.d.ts",
+      "default": "./dist/toolbar.js"
+    },
     "./styles.css": {
       "@ganttlane/source": "./src/styles.css",
       "types": "./dist/styles.css.d.ts",
@@ -90,6 +95,10 @@
       "./task-list": {
         "types": "./dist/task-list.d.ts",
         "default": "./dist/task-list.js"
+      },
+      "./toolbar": {
+        "types": "./dist/toolbar.d.ts",
+        "default": "./dist/toolbar.js"
       },
       "./styles.css": {
         "types": "./dist/styles.css.d.ts",

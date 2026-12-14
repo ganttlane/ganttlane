@@ -54,6 +54,8 @@ export interface GanttAppearance {
   readonly rowHover: boolean;
   /** `selection.multiple`, which a list beside the chart follows. */
   readonly multiSelect: boolean;
+  /** The text the chart writes (`strings` over the defaults), which a toolbar beside it shows. */
+  readonly strings: GanttStrings;
 }
 
 /**
@@ -63,7 +65,7 @@ export interface GanttAppearance {
  * @typeParam TData - Type of `task.data`.
  */
 export type GanttChartEventMap<TData = unknown> = GanttEventMap<TData> & {
-  /** The theme, the height, the row stripes or the row hover of the chart changed. */
+  /** The theme, the height, the row display or the strings of the chart changed. */
   readonly appearanceChange: (appearance: GanttAppearance) => void;
 };
 
@@ -157,6 +159,14 @@ export interface Gantt<TData = unknown> {
    * lands on a zoom level (`ZoomOptions`).
    */
   readonly zoomTo: (...args: Parameters<GanttCore<TData>['zoomTo']>) => void;
+  /** Zooms in one step; see `GanttCore.zoomIn`. */
+  readonly zoomIn: (...args: Parameters<GanttCore<TData>['zoomIn']>) => void;
+  /** Zooms out one step. */
+  readonly zoomOut: (...args: Parameters<GanttCore<TData>['zoomOut']>) => void;
+  /** Whether `zoomIn()` has a level to go to. */
+  readonly canZoomIn: boolean;
+  /** Whether `zoomOut()` has a level to go to. */
+  readonly canZoomOut: boolean;
   /** Zooms and scrolls so that all tasks, the given ones or a date range fill the chart. */
   readonly zoomToFit: (...args: Parameters<GanttCore<TData>['zoomToFit']>) => void;
   /** Scrolls a date into view; the infinite timeline grows first. */
@@ -313,6 +323,8 @@ const SAME = [
 const SCROLLING = [
   'setViewMode',
   'zoomTo',
+  'zoomIn',
+  'zoomOut',
   'zoomToFit',
   'scrollToDate',
   'scrollToToday',
@@ -480,11 +492,18 @@ export function createChart<TData = unknown>(
       rowStripes: display.rowStripes,
       rowHover: display.rowHover,
       multiSelect: display.multiSelect,
+      strings,
     });
   let appearance = appearanceNow();
   const syncAppearance = (): void => {
     const next = appearanceNow();
-    if (JSON.stringify(next) === JSON.stringify(appearance)) return;
+    // `JSON.stringify` leaves out the strings that are functions, so compare the object too.
+    if (
+      next.strings === appearance.strings &&
+      JSON.stringify(next) === JSON.stringify(appearance)
+    ) {
+      return;
+    }
     appearance = next;
     bus.emit('appearanceChange', next);
   };
@@ -592,6 +611,12 @@ export function createChart<TData = unknown>(
     },
     get canRedo() {
       return core.canRedo;
+    },
+    get canZoomIn() {
+      return core.canZoomIn;
+    },
+    get canZoomOut() {
+      return core.canZoomOut;
     },
     getAppearance: () => appearance,
     on: (name, handler) =>

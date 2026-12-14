@@ -38,14 +38,14 @@ const config: SizeLimitConfig = [
   {
     name: '@ganttlane/core',
     path: 'packages/core/dist/index.js',
-    limit: '63.9 kB',
+    limit: '64.2 kB',
     gzip: true,
   },
   {
     name: '@ganttlane/core: createGanttCore only',
     path: 'packages/core/dist/index.js',
     import: '{ createGanttCore }',
-    limit: '60.4 kB',
+    limit: '60.8 kB',
     gzip: true,
   },
   // Single utilities (plan step 6.2, ADR-019): what an app pays for importing one function of the
@@ -98,7 +98,7 @@ const config: SizeLimitConfig = [
   {
     name: '@ganttlane/core development build (export condition `development`)',
     path: 'packages/core/dist/index.development.js',
-    limit: '69.1 kB',
+    limit: '69.5 kB',
     gzip: true,
   },
   // Subpaths of their own (plan step 7.6): what an app pays for them, valibot included (schema
@@ -133,6 +133,14 @@ const config: SizeLimitConfig = [
     gzip: true,
   },
   {
+    // A subpath of its own (plan step 7.9, ADR-038): what an application with a toolbar adds.
+    name: '@ganttlane/dom/toolbar (on top of core and dom)',
+    path: 'packages/dom/dist/toolbar.js',
+    ignore: ['@ganttlane/core'],
+    limit: '2.4 kB',
+    gzip: true,
+  },
+  {
     name: '@ganttlane/react (on top of core and dom, without React)',
     path: 'packages/react/dist/index.js',
     ignore: ['@ganttlane/core', '@ganttlane/dom', ...REACT_EXTERNALS],
@@ -154,7 +162,7 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/dom/styles.css',
     path: 'packages/dom/dist/styles.css',
     rolldown: false,
-    limit: '8.7 kB',
+    limit: '9.6 kB',
     gzip: true,
   },
   {
@@ -181,7 +189,7 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/react/styles.css (a copy of the one above)',
     path: 'packages/react/dist/styles.css',
     rolldown: false,
-    limit: '8.7 kB',
+    limit: '9.6 kB',
     gzip: true,
   },
 ];

@@ -177,6 +177,21 @@ const config: IConfiguration = {
       },
     },
     {
+      name: 'dom-toolbar-on-public-api',
+      comment:
+        'Plan step 7.9, ADR-038: like the task list, the toolbar uses the public API of the chart only.',
+      severity: 'error',
+      from: { path: '^packages/dom/src/toolbar/', pathNot: TEST_FILE },
+      to: {
+        path: '^packages/dom/src/',
+        pathNot: [
+          '^packages/dom/src/toolbar/',
+          '^packages/dom/src/(shared|dom-utils)/',
+          '^packages/dom/src/(container|create-gantt|skeleton)\\.ts$',
+        ],
+      },
+    },
+    {
       name: 'dom-testing-only-from-tests',
       comment: 'Test helpers (`packages/dom/src/testing/`) are imported by test files only.',
       severity: 'error',

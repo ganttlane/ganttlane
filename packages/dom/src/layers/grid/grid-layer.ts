@@ -13,6 +13,7 @@ import {
   type LineItem,
   verticalLines,
 } from './lines';
+import { createMarkerLines } from './markers';
 import { createRowsSection } from './rows';
 
 /** What the row backgrounds and the horizontal lines were computed from. */
@@ -42,6 +43,7 @@ interface TimeInputs {
   readonly nonWorkingDays: LayerContext['display']['nonWorkingDays'];
   readonly highlights: LayerContext['display']['highlights'];
   readonly highlightDays: LayerContext['display']['highlightDays'];
+  readonly markers: LayerContext['display']['markers'];
   readonly vertical: boolean;
 }
 
@@ -62,6 +64,8 @@ interface TimeInputs {
  *     rect.gantt__highlight[data-highlight][data-day]
  *   g.gantt__gridlines
  *     line.gantt__gridline[data-orientation][data-major?][data-minor?]
+ *   g.gantt__markers
+ *     line.gantt__marker[data-marker]
  *   line.gantt__today?
  * ```
  *
@@ -126,6 +130,7 @@ function createInstance(context: LayerContext<LayerSlots['grid']>): GridInstance
     nonWorking: group('gantt__nonworking'),
     highlights: group('gantt__highlights'),
     lines: group('gantt__gridlines'),
+    markers: group('gantt__markers'),
   };
   // `fill`: without a stylesheet a rect is black, and the tint is nothing until a sheet colours it.
   const tint = createSvg(document, 'rect', {
@@ -133,12 +138,20 @@ function createInstance(context: LayerContext<LayerSlots['grid']>): GridInstance
     display: 'none',
     fill: 'none',
   });
-  root.append(groups.rows, tint, groups.nonWorking, groups.highlights, groups.lines);
+  root.append(
+    groups.rows,
+    tint,
+    groups.nonWorking,
+    groups.highlights,
+    groups.lines,
+    groups.markers,
+  );
 
   const rows = createRowsSection(document, groups.rows, tint);
   const nonWorking = createNonWorkingSection(context, groups.nonWorking);
   const highlights = createHighlightsSection(document, groups.highlights);
   const lines = createLinesSection(document, groups.lines);
+  const markers = createMarkerLines(document, groups.markers);
   const today = createTodayLine(document, root);
 
   let rowInputs: RowInputs | undefined;
@@ -175,6 +188,7 @@ function createInstance(context: LayerContext<LayerSlots['grid']>): GridInstance
         nonWorkingDays: display.nonWorkingDays,
         highlights: display.highlights,
         highlightDays: display.highlightDays,
+        markers: display.markers,
         vertical: hasVerticalLines(display.gridLines),
       };
       const redrawTime =
@@ -205,6 +219,7 @@ function createInstance(context: LayerContext<LayerSlots['grid']>): GridInstance
           height,
         });
         vertical = wantedTime.vertical ? verticalLines(viewMode, time, header, height) : [];
+        markers.sync(wantedTime.markers, header, contentWidth, height);
         timeInputs = wantedTime;
         span = spanOf(snapshot);
       }
@@ -217,6 +232,7 @@ function createInstance(context: LayerContext<LayerSlots['grid']>): GridInstance
       nonWorking.clear();
       highlights.clear();
       lines.clear();
+      markers.clear();
       today.clear();
       for (const node of Object.values(groups)) node.remove();
       tint.remove();

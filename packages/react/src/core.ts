@@ -194,6 +194,7 @@ export type {
   LinkViolatedConflict,
   Listener,
   MajorLineSpec,
+  MarkerInput,
   ModelIssue,
   ModelIssueCode,
   MoveChildren,
