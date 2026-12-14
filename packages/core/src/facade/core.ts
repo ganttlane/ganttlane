@@ -208,6 +208,9 @@ type IntentPlan = Omit<ScrollPlan, 'scrollLeft'> & {
   readonly scrollTop?: number | undefined;
 };
 
+/** How far one `zoomIn` or `zoomOut` goes, at least. */
+const ZOOM_STEP = 1.5;
+
 /** Why the timeline was re-derived: the scale, the timeline options or the data changed. */
 type SyncReason = 'view-mode' | 'zoom' | 'options' | 'data';
 
@@ -957,6 +960,49 @@ export function createGanttCore<TData = unknown>(
     reportLater([result.error], 'a before-hook threw');
   };
 
+  // ---- zoom ----
+
+  const zoomTo = (pxPerDay: number, zoomOptions: ZoomToOptions = {}): ScrollRequest | undefined => {
+    if (destroyed || !(isFiniteNumber(pxPerDay) && pxPerDay > 0)) return undefined;
+    return batch(() => {
+      const made = scrollRequest;
+      const state = store.getSnapshot();
+      const anchorX = isRecord(zoomOptions) ? zoomOptions.anchor : undefined;
+      if (intent?.kind === 'fit') intent = undefined;
+      zoom = { viewMode: viewModeOf(state), pxPerDay };
+      rebase = {
+        reason: 'zoom',
+        anchorX: isFiniteNumber(anchorX) ? anchorX : undefined,
+        reset: false,
+      };
+      syncTimeline(state);
+      rebase = undefined;
+      return scrollRequest === made ? undefined : scrollRequest;
+    });
+  };
+
+  // ---- zoom steps ----
+
+  /**
+   * The zoom level `zoomIn` (`1`) and `zoomOut` (`-1`) go to, `undefined` at an end: the first
+   * level at least `ZOOM_STEP` times away. Not the neighbouring level: those can be 1 px a day
+   * apart. Without `zoom.min` / `zoom.max` the ends are those of the gestures: a tenth and ten
+   * times the view mode's scale, and a scale already outside is never pulled back.
+   */
+  const zoomStep = (way: -1 | 1): number | undefined => {
+    const state = store.getSnapshot();
+    const { snap } = state.derived.snap;
+    const rules = current.zoom;
+    const now = timelineNow().scale.pxPerDay;
+    const home = zoomLevel(viewModeOf(state).pxPerDay, 0, snap, rules);
+    const next = zoomLevel(way > 0 ? now * ZOOM_STEP : now / ZOOM_STEP, way, snap, {
+      ...rules,
+      min: rules?.min ?? Math.min(home / 10, now),
+      max: rules?.max ?? Math.max(home * 10, now),
+    });
+    return (next - now) * way > 1e-9 ? next : undefined;
+  };
+
   // ---- timeline ----
 
   /**
@@ -1648,23 +1694,14 @@ export function createGanttCore<TData = unknown>(
         return scrollRequest === made ? undefined : scrollRequest;
       });
     },
-    zoomTo: (pxPerDay: number, zoomOptions: ZoomToOptions = {}): ScrollRequest | undefined => {
-      if (destroyed || !(isFiniteNumber(pxPerDay) && pxPerDay > 0)) return undefined;
-      return batch(() => {
-        const made = scrollRequest;
-        const state = store.getSnapshot();
-        const anchorX = isRecord(zoomOptions) ? zoomOptions.anchor : undefined;
-        if (intent?.kind === 'fit') intent = undefined;
-        zoom = { viewMode: viewModeOf(state), pxPerDay };
-        rebase = {
-          reason: 'zoom',
-          anchorX: isFiniteNumber(anchorX) ? anchorX : undefined,
-          reset: false,
-        };
-        syncTimeline(state);
-        rebase = undefined;
-        return scrollRequest === made ? undefined : scrollRequest;
-      });
+    zoomTo,
+    zoomIn: (zoomOptions?: ZoomToOptions): ScrollRequest | undefined => {
+      const next = destroyed ? undefined : zoomStep(1);
+      return next === undefined ? undefined : zoomTo(next, zoomOptions);
+    },
+    zoomOut: (zoomOptions?: ZoomToOptions): ScrollRequest | undefined => {
+      const next = destroyed ? undefined : zoomStep(-1);
+      return next === undefined ? undefined : zoomTo(next, zoomOptions);
     },
     zoomToFit: (
       target?: ZoomToFitTarget,
@@ -1761,6 +1798,12 @@ export function createGanttCore<TData = unknown>(
     },
     get canRedo(): boolean {
       return history.canRedo;
+    },
+    get canZoomIn(): boolean {
+      return zoomStep(1) !== undefined;
+    },
+    get canZoomOut(): boolean {
+      return zoomStep(-1) !== undefined;
     },
     on: <K extends GanttEventName>(name: K, handler: GanttEventMap<TData>[K]): Unsubscribe => {
       if (destroyed || typeof handler !== 'function') return () => undefined;
