@@ -46,16 +46,13 @@ export function mount(container: HTMLElement): () => void {
       display: { today: state.today },
     });
     // The chart scrolled, by the user or by a call: where it is, in px and as dates. `on` is the
-    // `onScroll` option for a chart that already exists, so the handler can ask it for the
-    // visible range (the option's handler would run for the first scroll, inside `createGantt`).
-    const show = (x: number, y: number): void => {
-      status.textContent = describe(created.getVisibleRange(), x, y);
-    };
-    created.on('scroll', ({ x, y }) => {
-      show(x, y);
+    // `onScroll` option for a chart that already exists.
+    created.on('scroll', ({ x, y, range }) => {
+      status.textContent = describe(range, x, y);
     });
+    // The first scroll happened inside `createGantt`: ask the chart where it is.
     const { timeline, scrollTop } = created.core.getSnapshot();
-    show(timeline.scrollLeft, scrollTop);
+    status.textContent = describe(created.getVisibleRange(), timeline.scrollLeft, scrollTop);
     return created;
   };
   let gantt = create();

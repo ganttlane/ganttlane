@@ -39,7 +39,7 @@ pnpm add @ganttlane/react react react-dom   # React
 | `display.today`   | `true`                                  | The today line and marker; the checkbox switches it                                          |
 | `now`             | `() => '2026-04-15'`                    | The source of "today" (the system clock by default); pinned so that the demo never changes   |
 | `viewMode`        | `'week'`                                | The scale of the timeline (React: `defaultViewMode`, as nothing here changes it)             |
-| `onScroll`        | a function (vanilla: `on('scroll', …)`) | `{ x, y, date }` on every scroll: the offsets in px and the date at the left edge            |
+| `onScroll`        | a function (vanilla: `on('scroll', …)`) | `{ x, y, date, range }` on every scroll: the offsets in px and the dates in view             |
 
 ## What to try
 
@@ -72,11 +72,12 @@ line and the header marker go away.
   parents of the row first (`expand: false` does not).
 - **Calls made too early** (before the chart has a width) are remembered, the latest one wins, and
   they are performed at mount instead of `scroll.initial`.
-- **The dates are wall-clock `Date`s.** `getVisibleRange()` and the `date` of `onScroll` are `Date`s
+- **The dates are wall-clock `Date`s.** `getVisibleRange()` and the `date` and `range` of `onScroll` are `Date`s
   that read the same in every time zone, so format them with the local formatter, as
   [`helpers.ts`](helpers.ts) does. `now` is floating wall-clock time too.
 - **Why `on('scroll')` in the vanilla code.** The first scroll of a chart, the one that applies
-  `scroll.initial`, happens inside `createGantt`, before the function has returned the chart. An
-  `onScroll` option that reads the chart would run too early, so the example adds the listener
-  with `gantt.on('scroll', …)` once it has the chart. React has no such trouble: the handle in the
-  `ref` is set before the first event.
+  `scroll.initial`, happens inside `createGantt`, before the function has returned the chart. The
+  example adds the listener with `gantt.on('scroll', …)` once it has the chart, and asks the chart
+  where it is for the first status line.
+- **Scrolled away from the tasks?** The chart offers a button back to them
+  ([Back to tasks](../back-to-tasks/README.md)).
