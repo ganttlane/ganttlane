@@ -508,7 +508,7 @@ createGanttCore({
 The scale only takes **zoom levels**: values at which each snap step is a whole number of px, or one
 px is a whole number of steps, so a drag of the same length always moves a task by the same time.
 With `keepDayPrecision` the same holds for the whole days a day task drags by.
-The view mode's `pxPerDay`, `zoomTo` and `zoomToFit` all end on one. So `quarter-day` and `half-day`
+The view mode's `pxPerDay`, `zoomTo`, `zoomIn`, `zoomOut` and `zoomToFit` all end on one. So `quarter-day` and `half-day`
 are drawn at `168` and `72` px per day when the data step is an hour or finer.
 
 A bar of a task that takes time is never narrower than `minBarWidth`. While it is drawn wider than
@@ -636,7 +636,7 @@ the state the chart had.
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Data          | `setTasks(tasks)`, `setLinks(links)`, `updateTask(id, { start?, end?, progress? }, { snap? })`, `nudge(id, gesture, direction)`, `addLink(link)`, `removeLink(id)`                                                         |
 | Options       | `setOptions(patch)` returns the issues of the options now in use                                                                                                                                                           |
-| View          | `setViewMode(id, { keepScroll })`, `zoomTo(pxPerDay, { anchor })`, `zoomToFit(target?, { behavior })`                                                                                                                      |
+| View          | `setViewMode(id, { keepScroll })`, `zoomTo(pxPerDay, { anchor })`, `zoomIn({ anchor })`, `zoomOut({ anchor })`, `canZoomIn`, `canZoomOut`, `zoomToFit(target?, { behavior })`                                              |
 | Scrolling     | `scrollToDate(date, { align, behavior })`, `scrollToToday(options)`, `scrollToTask(id, { align, alignY, behavior, expand })` (`align` and `alignY` also take `'nearest'` and `false`), `scrollTo({ left, top, behavior })` |
 | Rows          | `expand(id)`, `collapse(id)`, `toggle(id)`, `expandAll()`, `collapseAll()`, `setHoveredRow(id)`, `focusTask(id)`                                                                                                           |
 | Selection     | `select(ids)`, `selectLink(id)`, `clearSelection()`                                                                                                                                                                        |
@@ -672,9 +672,12 @@ the state the chart had.
 - **`undo()` and `redo()`** are synchronous and return a `status`: `'undone'` / `'redone'` (with the
   `entry`), `'empty'` (nothing to step through), `'stale'` (your data changed behind the history's
   back, and the history was cleared), `'busy'` or `'cancelled'`.
+- **`zoomIn()` and `zoomOut()`** step to scales about 1.5 times apart, each a zoom level, so that a
+  step out and a step in come back to the same one. The ends are `zoom.min` and `zoom.max`, else a
+  tenth and ten times the view mode's scale; there `canZoomIn` / `canZoomOut` are `false`.
 - **`zoomToFit(target?, { behavior })`** zooms to the closest level that shows the target whole (a
   day at least) and centres it. The target is all tasks, a list of ids or `{ start, end }`.
-- **`scrollTo*`, `setViewMode`, `zoomTo` and `zoomToFit`** return a [`ScrollRequest`](#scroll-requests), or
+- **`scrollTo*`, `setViewMode`, `zoomTo`, `zoomIn`, `zoomOut` and `zoomToFit`** return a [`ScrollRequest`](#scroll-requests), or
   `undefined`. A `scrollTo*` or `zoomToFit` made before the viewport has a width is remembered,
   the latest one wins, and it replaces `scroll.initial` when the chart mounts.
 - **`subscribe(listener)`** is called after every change of the snapshot and returns a function

@@ -1,0 +1,84 @@
+---
+title: Toolbar and markers
+description: The built-in toolbar with Today, the view mode, zoom and fit, and the lines that mark deadlines and releases.
+---
+
+Two things stand beside and on a chart without being tasks: a **toolbar** of controls above it, and
+**markers**, lines at dates with labels. See them working in the
+[toolbar example](../../examples/time-scale/#toolbar) and the
+[markers example](../../examples/time-scale/#markers).
+
+## Toolbar
+
+The toolbar is a part of its own: an application with controls of its own does not pay for it.
+
+```ts
+import '@ganttlane/dom/styles.css';
+import { createGantt } from '@ganttlane/dom';
+import { createToolbar } from '@ganttlane/dom/toolbar';
+
+const gantt = createGantt(chart, { tasks });
+const toolbar = createToolbar(bar, gantt, { viewModes: ['day', 'week', 'month'] });
+// toolbar.setOptions(patch), toolbar.destroy()
+```
+
+In React it is a component, which takes the chart of the `GanttRoot` around it, or a `gantt` prop:
+
+```tsx
+import '@ganttlane/react/styles.css';
+import { GanttChart, GanttRoot, Toolbar } from '@ganttlane/react';
+
+export function Plan() {
+  return (
+    <GanttRoot defaultTasks={tasks}>
+      <Toolbar viewModes={['day', 'week', 'month']} />
+      <GanttChart style={{ height: 480 }} />
+    </GanttRoot>
+  );
+}
+```
+
+| Option      | Default                                                   | What it does                                  |
+| ----------- | --------------------------------------------------------- | --------------------------------------------- |
+| `items`     | `['today', 'viewMode', 'zoomOut', 'zoomIn', 'zoomToFit']` | The controls, in this order                   |
+| `viewModes` | all of the chart's                                        | The ids of the view modes the switcher offers |
+| `theme`     | the chart's                                               | `'light'`, `'dark'` or `'auto'`               |
+
+- **Zoom steps** go to scales about 1.5 times apart, so that a step out and a step in come back to
+  the same one. The ends are `zoom.min` and `zoom.max`, else a tenth and ten times the view mode's
+  scale. A button at an end is `aria-disabled` and keeps the focus.
+- **Your own controls** get the same steps from `gantt.zoomIn()`, `gantt.zoomOut()`, `canZoomIn` and
+  `canZoomOut`, beside `scrollToToday()`, `setViewMode()` and `zoomToFit()`
+  (see [Methods](../methods/)).
+- **Text** comes from the chart's `strings`: `today`, `viewMode`, `zoomIn`, `zoomOut`, `zoomToFit`,
+  `toolbarLabel` and the names of the view modes. A view mode of yours shows its `label`.
+- **Keyboard:** the toolbar (`role="toolbar"`) is one tab stop. Left and Right move between the
+  controls, Home and End go to the first and the last; the switcher keeps Up, Down, Home and End.
+
+## Markers
+
+```ts
+createGantt(chart, {
+  tasks,
+  markers: [
+    { id: 'freeze', date: '2026-03-13', edge: 'end', label: 'Code freeze', color: '#7c3aed' },
+    { id: 'launch', date: '2026-04-07', label: 'Launch' },
+  ],
+});
+```
+
+A marker is for the eye only: it changes no date and no calendar. In React `markers` is a prop.
+
+| Field       | What it does                                                                     |
+| ----------- | -------------------------------------------------------------------------------- |
+| `id`        | The name of a marker (required, and unique); `data-marker` on its line and label |
+| `date`      | A date, a date with a time, a `Date` or epoch ms                                 |
+| `edge`      | For a date without a time: `'start'` (default), where the day begins, or `'end'` |
+| `label`     | The text at the top of the line, inserted as text                                |
+| `color`     | `--gantt-marker-color` of the line and the label                                 |
+| `className` | An extra class on the line and the label                                         |
+
+- Of two labels close together one goes up, and a label with no room left is cut off with an
+  ellipsis. A header with a single row holds the labels inside it.
+- A marker outside the timeline is not drawn; it does not widen the timeline.
+- A bad marker is dropped and reported as an issue at `markers[i]` (see [Events](../events/)).

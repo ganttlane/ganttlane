@@ -111,13 +111,13 @@ the [documentation site](https://ganttlane.github.io/ganttlane/).
   date, today or a task, and automatic or fixed height with a sticky header.
 - **Presentation.** Light and dark themes through `--gantt-*` custom properties in `@layer gantt`,
   an unstyled contract of stable classes and `data-*` attributes, tooltips and link menus with safe
-  content types, localisable strings, and `ReactNode` slots in React.
+  content types, localisable strings, markers for deadlines and releases, a toolbar of its own entry,
+  and `ReactNode` slots in React.
 - **Engineering.** Typed everywhere (`TData` flows from `task.data` to every handler), the caller's
   data is never mutated, bad data and options are issues (never a throw), every instance cleans up after
   itself, and React server rendering and StrictMode are supported.
 
-What is not there yet (a toolbar, right-to-left) is listed in each package's "Limits
-and roadmap".
+What is not there yet (right-to-left) is listed in each package's "Limits and roadmap".
 
 ## Documentation
 

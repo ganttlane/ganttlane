@@ -328,9 +328,9 @@ const gantt = createGantt(container, { tasks, links, ...options });
 - `unmapped` lists **every other key**, so nothing is lost without you seeing it, with one exception:
   of two `view_modes` entries with the same name the later replaces the earlier without a report.
   The `reason` says what to do: `'manual'` (it has a place now, with another contract: `popup`,
-  `holidays`, `ignore`, `is_weekend`, the `on_*` events and the functions of a view mode; read the table below),
-  `'unsupported'` (turned on, and ganttlane cannot do it yet: `today_button`,
-  `view_mode_select`), `'removed'` (no such option now) or `'unknown'`
+  `holidays`, `ignore`, `is_weekend`, a switched-on `today_button` or `view_mode_select`, the `on_*`
+  events and the functions of a view mode; read the table below),
+  `'removed'` (no such option now) or `'unknown'`
   (not an option of frappe-gantt, a misspelling for one). A view mode of your own comes back with a
   `suggested` start to complete with `headers`.
 - `notes` are about what was converted but is not the same: `padding` is the gap between bars there
@@ -372,8 +372,8 @@ something to keep in the application.
 | `lines`                  | `'both'`             | `display.gridLines`        | The same four values: `'both'`, `'vertical'`, `'horizontal'`, `'none'`.                                                                                                  |
 | `auto_move_label`        | `false`              | `display.stickyBarLabels`  | A label that fits inside its bar stays at the start edge of the view while the bar scrolls out; the others scroll with the chart.                                        |
 | `show_expected_progress` | `false`              | `display.expectedProgress` | A band under the done part. Counted in whole data steps (with day data, today counts once it is over) and, per `durationMode`, in working time; the tooltip says it too. |
-| `today_button`           | `true`               | `toolbar.todayButton`      | **Not available yet:** nothing draws a toolbar. Add your own button and call `gantt.scrollToToday()`.                                                                    |
-| `view_mode_select`       | `false`              | `toolbar.viewModeSelect`   | **Not available yet.** Build a select with `gantt.setViewMode(id)` and `onViewModeChange`.                                                                               |
+| `today_button`           | `true`               | a toolbar beside the chart | `createToolbar` of `@ganttlane/dom/toolbar` (`<Toolbar>` in React) has a Today button; `items` picks the controls. A chart has no toolbar of its own.                    |
+| `view_mode_select`       | `false`              | a toolbar beside the chart | The same toolbar has a view mode select; `viewModes` picks what it offers.                                                                                               |
 | `date_format`            | `'YYYY-MM-DD HH:mm'` | removed                    | It never formatted what you see: it was the key of CSS classes and of the "today" lookup. Dates in the tooltip follow `locale`; header labels are `viewModes[].headers`. |
 | `hover_on_date`          | `false`              | removed                    | There is no date-click event (`on_date_click`). A hovered highlighted day shows its `label`: see `highlights`.                                                           |
 
@@ -620,7 +620,7 @@ createGantt(container, {
 | `clear()`                                                          | `destroy()`                                                                      | Removes the DOM, every listener, observer and timer. Safe to call twice.                                                                                                                                                          |
 | the internal helpers, public upstream                              | none                                                                             | Use the queries: `getTask`, `getLink`, `getVisibleRange`, `getRowMetrics`, `getBarRect`, `getIssues`.                                                                                                                             |
 
-New methods: `addLink` and `removeLink`, `zoomTo` and `zoomToFit`, `expand`, `collapse`, `expandAll`,
+New methods: `addLink` and `removeLink`, `zoomTo`, `zoomIn`, `zoomOut` and `zoomToFit`, `expand`, `collapse`, `expandAll`,
 `collapseAll`, the edit session (`edit.begin()`, `commit()`, `rollback()`, `getChanges()`),
 `undo()` and `redo()` (with `history: true`), and `on`. See
 [Methods](packages/dom/README.md#methods).
@@ -1017,7 +1017,7 @@ note says so.
 | `holidays` (visual)                          | weekends        | `highlights[]`                                             | See below.                                                                                                                                                 |
 | `display_holidays`                           | `true`          | `display.highlights`                                       |                                                                                                                                                            |
 | `holiday_label_follows_cursor`               | `false`         | `highlightTooltip.followCursor`                            |                                                                                                                                                            |
-| `today_button`, `view_mode_select`           | `true`, `false` | `toolbar.todayButton`, `toolbar.viewModeSelect`            | **Not available yet** (reserved). Use `scrollToToday()` and `setViewMode(id)` from your own controls.                                                      |
+| `today_button`, `view_mode_select`           | `true`, `false` | a toolbar beside the chart                                 | `createToolbar` of `@ganttlane/dom/toolbar`, `<Toolbar>` in React: Today, the view mode, zoom out and in, fit.                                             |
 
 ### Calendar and highlights
 
@@ -1427,8 +1427,6 @@ complete lists are in "Limits and roadmap" in the READMEs of
 - **A converter for tasks, event handlers and the extended fork.** `fromFrappeGanttOptions` converts
   the options of frappe-gantt, not its tasks (the converters above help) or its event handlers,
   whose arguments differ. No adapter for the extended fork's options is planned yet.
-- **The toolbar.** `today_button`, `view_mode_select` and zoom buttons: the `toolbar` options are
-  reserved. Use `scrollToToday()`, `setViewMode(id)` and `zoomTo(pxPerDay)` from your own controls.
 - **The fork's "adjust" button** (back to the bars): `getVisibleRange()` and `scrollToTask(id)` are the
   pieces to build one. A left-hand task list is there now: `createTaskList` of
   `@ganttlane/dom/task-list`, `<TaskList>` of `@ganttlane/react`.
@@ -1442,4 +1440,4 @@ complete lists are in "Limits and roadmap" in the READMEs of
 - **Time zones and offsets.** Time is floating wall-clock time (zoned dates are planned for later). Working hours and
   shifts, per-task calendars, baselines, a critical path and rollup of parent dates are planned for
   later.
-- **React:** a toolbar component and the integration of the React Aria utilities (not here yet).
+- **React:** the integration of the React Aria utilities (not here yet).

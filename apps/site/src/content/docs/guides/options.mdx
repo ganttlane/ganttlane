@@ -19,7 +19,7 @@ The groups, in the order of the reference:
 - **Editing:** [Editing](#editing), [Interaction](#interaction), [History](#history),
   [Selection](#selection), [Keyboard](#keyboard)
 - **Look:** [Display](#display), [Highlights](#highlights), [Tooltip](#tooltip), [Theme](#theme),
-  [Toolbar](#toolbar), [Locale and strings](#locale-and-strings)
+  [Markers](#markers), [Toolbar](#toolbar), [Locale and strings](#locale-and-strings)
 - **Events:** [Handlers](#handlers)
 - **Other:** [Mount options](#mount-options), [Not available yet](#not-available-yet)
 
@@ -1077,15 +1077,19 @@ It changes at runtime without a redraw. Any other value is an `invalid-option` i
 `'auto'`. The colours, sizes and tokens are in [Theming](../theming/); the stylesheet is
 `@ganttlane/dom/styles.css`. Example: [theming](../../examples/customization/#theming).
 
+## Markers
+
+| Option    | Type                                                | Default | What it does                                     |
+| --------- | --------------------------------------------------- | ------- | ------------------------------------------------ |
+| `markers` | `{ id, date, edge?, label?, className?, color? }[]` | none    | Lines at dates, with labels: deadlines, releases |
+
+A date without a time is where that day begins; `edge: 'end'` puts the line where it is over. The
+list is replaced as a whole. See [Toolbar and markers](../toolbar/#markers).
+
 ## Toolbar
 
-| Option    | Type                                                                           | Default | What it does                                                            |
-| --------- | ------------------------------------------------------------------------------ | ------- | ----------------------------------------------------------------------- |
-| `toolbar` | `false \| { todayButton?: boolean; viewModeSelect?: boolean; zoom?: boolean }` | `false` | A today button, a view mode select and zoom buttons. Not available yet. |
-
-Until it is available, build your own controls on `scrollToToday()`, `setViewMode()` and `zoomTo()`
-(see [Methods](../methods/)). Any value but `false` or `undefined` is an `unsupported-option`
-issue and draws nothing.
+`createGantt` has no toolbar option: a toolbar is made beside the chart, with `createToolbar` of
+`@ganttlane/dom/toolbar` or `<Toolbar>` of `@ganttlane/react`. See [Toolbar and markers](../toolbar/).
 
 ## Locale and strings
 
@@ -1187,12 +1191,10 @@ These are accepted, but they have no effect yet. A value that is reported is an
 `unsupported-option` issue at the path in the table; the last column says what the chart does
 instead.
 
-| Option                                                                                        | Today                                                                                   |
-| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `toolbar` (anything but `false` or `undefined`), with `todayButton`, `viewModeSelect`, `zoom` | An `unsupported-option` issue at `toolbar`. Nothing is drawn.                           |
-| `direction: 'rtl'`                                                                            | An `unsupported-option` issue at `direction`. The chart is drawn left to right.         |
-| `tooltip.trigger: 'focus'`                                                                    | An `unsupported-option` issue at `tooltip.trigger`. No tooltip opens, as with `'none'`. |
-| `strings.today`, `zoomIn`, `zoomOut`, `viewMode` and the view mode names                      | Accepted, no issue. Nothing draws them.                                                 |
+| Option                     | Today                                                                                   |
+| -------------------------- | --------------------------------------------------------------------------------------- |
+| `direction: 'rtl'`         | An `unsupported-option` issue at `direction`. The chart is drawn left to right.         |
+| `tooltip.trigger: 'focus'` | An `unsupported-option` issue at `tooltip.trigger`. No tooltip opens, as with `'none'`. |
 
 ## Related
 

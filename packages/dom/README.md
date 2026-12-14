@@ -30,6 +30,8 @@ Coming from frappe-gantt, or from a modified fork of it? See the [migration guid
 - [Issues](#issues)
 - [Tooltips, the link menu and day labels](#tooltips-the-link-menu-and-day-labels)
 - [Task list](#task-list)
+- [Markers](#markers)
+- [Toolbar](#toolbar)
 - [Locale and strings](#locale-and-strings)
 - [Theme](#theme)
   - [Themes](#themes)
@@ -263,8 +265,8 @@ the details are in [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/bl
 | `theme`                                                                             | the renderer | `'auto'` (default), `'light'` or `'dark'` (see [Themes](#themes))                                   |
 | `strings`                                                                           | the renderer | The words of the chart (see [Locale and strings](#locale-and-strings))                              |
 | `layout.height`                                                                     | the renderer | `'auto'`, a number of px, or the container's (see [Height](#height))                                |
-| `display`, `highlights`, `tooltip`, `linkMenu`, `highlightTooltip`                  | the renderer | Grid lines, today line, non-working days, bar labels, … and popovers (see below)                    |
-| `toolbar`, `direction: 'rtl'`                                                       | nobody yet   | Planned: accepted and reported as `unsupported-option`                                              |
+| `display`, `highlights`, `markers`, `tooltip`, `linkMenu`, `highlightTooltip`       | the renderer | Grid lines, today line, non-working days, bar labels, markers, … and popovers (see below)           |
+| `direction: 'rtl'`                                                                  | nobody yet   | Planned: accepted and reported as `unsupported-option`                                              |
 | `renderer: { idPrefix, layers, frames }`                                            | the renderer | How the renderer is mounted (stable ids, replacement layers, a frame source); at creation only      |
 
 The **core's options** (the first four rows) are listed with their types and defaults in
@@ -320,10 +322,10 @@ type argument it is inferred from `tasks`.
 | `display.groupToggle`          | `boolean`                                                                | `true`                                                                                                                        | A chevron on the bar of a group that opens and shuts it: [Group toggle](#group-toggle)                                 |
 | `display.expectedProgress`     | `boolean`                                                                | `false`                                                                                                                       | A band showing where each task should be by now: [Expected progress](#expected-progress)                               |
 | `highlights`                   | `{ id, dates?, range?, match?, label?, className?, color? }[]`           | none                                                                                                                          | Highlighted days, visual only: they change no schedule (details below)                                                 |
+| `markers`                      | `{ id, date, edge?, label?, className?, color? }[]`                      | none                                                                                                                          | Lines at dates with labels: [Markers](#markers)                                                                        |
 | `tooltip`                      | `{ trigger, followCursor, showWhileDragging, render, delay, placement }` | `'hover'`, `false`, `true`, built in, `150`, `'top'` (a field left out takes its default; `setOptions` takes the group whole) | The task tooltip: [Tooltips](#tooltips-the-link-menu-and-day-labels)                                                   |
 | `linkMenu`                     | `{ render, onRemove }`                                                   | a remove action; `onRemove` is `removeLink`                                                                                   | The menu a click on an arrow opens                                                                                     |
 | `highlightTooltip`             | `{ followCursor }`                                                       | `{ followCursor: false }`                                                                                                     | The label of a highlighted day or a holiday                                                                            |
-| `toolbar`                      | `false` \| `{ todayButton, viewModeSelect, zoom }`                       | `false`                                                                                                                       | Reserved: enabling it is an `unsupported-option`; draws nothing                                                        |
 | `renderer.idPrefix`            | `string`                                                                 | `gantt-1`, `gantt-2`, …                                                                                                       | Prefix of every element id and the id of the root; give your own for ids that repeat across renders (server rendering) |
 | `renderer.layers`              | `{ [name]: factory }`                                                    | built in                                                                                                                      | Replaces built-in layers by name (advanced: custom renderers and tests)                                                |
 | `renderer.frames`              | `{ request, cancel }`                                                    | `requestAnimationFrame`                                                                                                       | Where frames come from; mainly for tests                                                                               |
@@ -456,7 +458,7 @@ behind.
 |              | `nudge(id, gesture, direction)`                                                                                                                                                 | a promise of the commit's result, or `{ status: 'refused', reason }`: one snap step of `'move'`, `'resize-start'` or `'resize-end'`, `-1` or `1`, what an arrow key does                                            |
 |              | `addLink(link)`, `removeLink(id)`                                                                                                                                               | a promise of `{ status: 'created' \| 'deleted' }`, `{ status: 'rejected', reason }`, `{ status: 'cancelled', reason: 'hook' \| 'error' \| 'disposed' }` or `{ status: 'busy' }`                                     |
 | Options      | `setOptions(patch)`                                                                                                                                                             | the issues of the options now in use                                                                                                                                                                                |
-| View         | `setViewMode(id, { keepScroll })`, `zoomTo(pxPerDay, { anchor })`, `zoomToFit(target?, { behavior })`                                                                           | nothing                                                                                                                                                                                                             |
+| View         | `setViewMode(id, { keepScroll })`, `zoomTo(pxPerDay, { anchor })`, `zoomIn(options)`, `zoomOut(options)`, `canZoomIn`, `canZoomOut`, `zoomToFit(target?, { behavior })`         | nothing; the two `can…` are booleans                                                                                                                                                                                |
 | Scrolling    | `scrollToDate(date, { align, behavior })`, `scrollToToday(options)`, `scrollToTask(id, { align, alignY, behavior, expand })`                                                    | nothing                                                                                                                                                                                                             |
 | Rows         | `expand(id)`, `collapse(id)`, `toggle(id)`, `expandAll()`, `collapseAll()`, `setHoveredRow(id)`, `focusTask(id)`, `focusBar(id)`                                                | nothing                                                                                                                                                                                                             |
 | Selection    | `select(ids)`, `selectLink(id)`, `clearSelection()`                                                                                                                             | nothing                                                                                                                                                                                                             |
@@ -467,7 +469,7 @@ behind.
 | Events       | `on(event, handler)`                                                                                                                                                            | a function that removes the listener                                                                                                                                                                                |
 | Life cycle   | `destroy()`; `core`                                                                                                                                                             | `core` is the chart's `GanttCore`, for what the facade leaves out                                                                                                                                                   |
 
-- **The view methods return nothing.** `setViewMode`, `zoomTo`, `zoomToFit` and the `scrollTo*` methods make
+- **The view methods return nothing.** `setViewMode`, `zoomTo`, `zoomIn`, `zoomOut`, `zoomToFit` and the `scrollTo*` methods make
   the chart scroll in its next frame; the request that the core makes for the renderer is not
   yours to apply (`gantt.core.scrollToTask(…)` returns it, and the renderer still applies it).
   `scrollToTask` scrolls both axes and expands the collapsed parents of a hidden row unless
@@ -555,9 +557,8 @@ and the items of `highlights`. A highlight whose `id` is missing or repeats an e
 left out (`highlights[2]`, `highlights[2].id`); a field of the wrong kind (`dates` that is no
 array, a `range` without both ends, a `match` that is no function, a `label` that is neither a
 string nor a function, a `className` or `color` that is no string) is dropped and the highlight
-stays. A value planned for a later release (`toolbar` when it is on, `direction: 'rtl'`,
-`tooltip.trigger: 'focus'`)
-is an `unsupported-option`. All of it is
+stays. A value planned for a later release (`direction: 'rtl'`,
+`tooltip.trigger: 'focus'`) is an `unsupported-option`. All of it is
 in `getIssues().options`, in what `setOptions` returns and in the `issues` event (`onIssues` or `gantt.on('issues', …)`,
 `source: 'options'`), which fires when the list changes, also when the chart is created. A
 listener that throws does not stop the others; its error goes to `onError` when the core's issues
@@ -845,6 +846,58 @@ The list writes these custom properties, which a replacement stylesheet has to s
 | `--gantt-task-list-y`             | a row    | Where the row lies                                           |
 | `--gantt-task-list-depth`         | a row    | Its level in the tree                                        |
 
+## Markers
+
+The `markers` option draws a vertical line at a date, with a label at its top in the header: a
+deadline, a release. A marker is for the eye only: it changes no date and no calendar.
+
+```ts
+createGantt(element, {
+  tasks,
+  markers: [
+    { id: 'freeze', date: '2026-03-13', edge: 'end', label: 'Code freeze', color: '#7c3aed' },
+    { id: 'launch', date: '2026-04-07', label: 'Launch' },
+  ],
+});
+```
+
+- `date` is a date, a date with a time, a `Date` or epoch ms. A date without a time is where that
+  day begins; `edge: 'end'` puts the line where the day is over, as the bar of a task that ends
+  that day does.
+- `label` is inserted as text. Of two labels close together one goes up, and a label with no room
+  left is cut off with an ellipsis. A header with a single row holds the labels inside it.
+- A marker outside the timeline is not drawn; it does not widen the timeline.
+- `setOptions({ markers })` replaces the list, and `undefined` or `[]` removes it.
+- A marker without a string `id`, with an `id` an earlier one has, or without a readable `date` is
+  dropped and reported as an `invalid-option` issue.
+
+## Toolbar
+
+`createToolbar`, a subpath of its own, draws a toolbar for a chart into an element of yours: a
+button that scrolls to today, a switcher of the view mode, buttons that zoom out and in one step,
+and one that fits every task. The stylesheet of the chart styles it.
+
+```ts
+import { createToolbar } from '@ganttlane/dom/toolbar';
+
+const toolbar = createToolbar(bar, gantt, { viewModes: ['day', 'week', 'month'] });
+// toolbar.setOptions(patch), toolbar.destroy()
+```
+
+| Option      | Default                                                   | Meaning                                       |
+| ----------- | --------------------------------------------------------- | --------------------------------------------- |
+| `items`     | `['today', 'viewMode', 'zoomOut', 'zoomIn', 'zoomToFit']` | The controls, in this order                   |
+| `viewModes` | all of the chart's                                        | The ids of the view modes the switcher offers |
+| `theme`     | the chart's                                               | `'light'`, `'dark'` or `'auto'`               |
+
+- **Zoom steps** go to scales about 1.5 times apart, so that a step out and a step in come back to
+  the same scale. The ends are `zoom.min` and `zoom.max`, else a tenth and ten times the view
+  mode's scale; a button at an end is `aria-disabled` and keeps the focus. `gantt.zoomIn()`,
+  `zoomOut()`, `canZoomIn` and `canZoomOut` give your own controls the same steps.
+- **Text** comes from the chart's `strings`. A view mode of yours shows its `label`, else its id.
+- **Keyboard:** the toolbar (`role="toolbar"`) is one tab stop; Left and Right move between the
+  controls, Home and End go to the first and the last. The switcher keeps Up, Down, Home and End.
+
 ## Locale and strings
 
 Two things make a chart speak your language, and they are separate on purpose.
@@ -909,8 +962,8 @@ createGantt(container, { tasks, locale: 'uk', strings: uk });
 | `notChanged(name, locale)`                                                 | `Design was not changed`                        | What is said when a keyboard change left the task as it was            |
 | `selection(count, name, locale)`                                           | `Design selected`, `3 tasks selected`           | What is said when the selection changes (`keyboard.announce`)          |
 | `undone(detail, locale)`, `redone(detail, locale)`                         | `Undone. Design, Mar 2, 2026 – …`, `Undone`     | What is said after an undo or redo from the keyboard (`keyboard.undo`) |
-| `today`, `zoomIn`, `zoomOut`, `viewMode`                                   | `Today`, `Zoom in`, `Zoom out`, `View mode`     | The toolbar (reserved: nothing draws them yet)                         |
-| `hour`, `quarterDay`, `halfDay`, `day`, `week`, `month`, `quarter`, `year` | `Hour`, `Quarter day`, … `Year`                 | The view mode switcher's items (reserved)                              |
+| `today`, `zoomIn`, `zoomOut`, `viewMode`, `zoomToFit`, `toolbarLabel`      | `Today`, `Zoom in`, …, `Fit`, `Gantt toolbar`   | The [toolbar](#toolbar)                                                |
+| `hour`, `quarterDay`, `halfDay`, `day`, `week`, `month`, `quarter`, `year` | `Hour`, `Quarter day`, … `Year`                 | The names in the toolbar's view mode switcher                          |
 
 - A string that puts a number or a name into a sentence is a **function** of the value and the
   chart's locale; the others are plain strings. Strings are inserted as text, never as markup.
@@ -1743,7 +1796,8 @@ What the chart does today:
 - Colours come from tokens, in a light and a dark theme (`prefers-color-scheme` when `theme` is
   `'auto'`).
 
-The [task list](#task-list) is a `role="treegrid"` that the keyboard walks, with a focusable
+The [toolbar](#toolbar) is a `role="toolbar"` with one tab stop that the arrow keys walk. The
+[task list](#task-list) is a `role="treegrid"` that the keyboard walks, with a focusable
 splitter, and it is the way to give keyboard users the plan as a table. Beside the chart, switch on
 `keyboard.barFocus`, `keyboard.edit` and `keyboard.announce`, and the bars are a second way in: each
 is a button named with its dates and progress (the expected one too, when on), the arrow keys move and resize it, and a live region says what
@@ -1787,8 +1841,7 @@ Limits you should know about today (what is planned for 1.0 is listed at the end
   `@ganttlane/react` renders its container on a server and draws the chart after hydration.
 - **Left to right only.** `.gantt` sets `direction: ltr` whatever the page says; `direction: 'rtl'`
   is reported as unsupported.
-- **No toolbar:** its options are reserved.
-- **There is no** Shift + click range, context menu or markers.
+- **There is no** Shift + click range or context menu.
 - **Zoom keeps the view mode's units:** far out the header cells get narrow and their labels are
   left out; `setViewMode` changes the units.
 - With `layout.height: 'auto'` no ancestor between the chart and what scrolls it may clip
@@ -1799,7 +1852,7 @@ Limits you should know about today (what is planned for 1.0 is listed at the end
   divides a day, a task spans at most 10 years (see
   [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#limits-and-roadmap)).
 
-Planned for 1.0: a toolbar, markers, right-to-left charts, week-start and weekend defaults from the
+Planned for 1.0: right-to-left charts, week-start and weekend defaults from the
 locale and a context menu.
 
 The generated [API reference](https://ganttlane.github.io/ganttlane/api/) is not on that list: it

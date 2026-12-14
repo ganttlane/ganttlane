@@ -16,7 +16,7 @@ See it working in the [GanttRoot example](../../examples/react/#react-compound).
 
 ```tsx
 import '@ganttlane/react/styles.css';
-import { GanttChart, GanttRoot, TaskList } from '@ganttlane/react';
+import { GanttChart, GanttRoot, TaskList, Toolbar } from '@ganttlane/react';
 
 export function Plan() {
   return (
@@ -43,7 +43,7 @@ export function Plan() {
 - **`GanttChart`** is the `div` the chart is drawn into, with the `id`, `className`, `style`,
   `aria-*` and `data-*` props `<Gantt>` gives its own. It needs a height, like `<Gantt>`. A root
   has one chart, so one `GanttChart`; a second one is reported in development.
-- **`TaskList`** takes the chart of the root when it is given no `gantt` prop.
+- **`TaskList`** and **`Toolbar`** take the chart of the root when they are given no `gantt` prop.
 
 There are no `Header`, `Grid` or `Bars` components: the header, the grid, the bars and the links
 are layers of the one skeleton the vanilla renderer draws, and are styled with CSS and the
