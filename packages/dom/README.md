@@ -109,10 +109,10 @@ from 1.0) takes fixes and never a breaking change.
   give no file.
 - **`dist/ganttlane.global.js`** is the readable build, with the full issue messages and the hints
   for old option names. Use it while you write the page or move from frappe-gantt.
-- **`dist/styles.min.css`** is `styles.css` minified (3.9 kB gzipped).
+- **`dist/styles.min.css`** is `styles.css` minified (4.4 kB gzipped).
 - **`dist/THIRD-PARTY-LICENSES.txt`** holds the licences of the code inside the scripts.
 - The files are not in `exports`: a bundler never picks them up, and `import '@ganttlane/dom'` is
-  unchanged. If you have a bundler, use the package: the script is about 290 kB (96 kB gzipped)
+  unchanged. If you have a bundler, use the package: the script is about 290 kB (98 kB gzipped)
   because it holds the whole library with its calendar, where frappe-gantt's file is 25.6 kB.
 - To load the package as a module instead, import it in a `<script type="module">` from
   `https://cdn.jsdelivr.net/npm/@ganttlane/dom@VERSION/+esm` (or `https://esm.sh/@ganttlane/dom@VERSION`).
@@ -485,7 +485,7 @@ behind.
   10 000 tasks, and only when it is read. `getRowWindow()` says which rows the chart draws
   (`firstRow`, `lastRow`), `getLayoutMetrics()` its sizes (`headerHeight`, `rowHeight`, `barHeight`,
   `bodyHeight`, `contentWidth`, `viewportWidth`, `viewportHeight`) and `getAppearance()` its `theme`,
-  `height`, `rowStripes`, `rowHover` and `multiSelect`. `setHoveredRow(id)` lights a row from outside
+  `height`, `rowStripes`, `rowHover`, `multiSelect` and `strings`. `setHoveredRow(id)` lights a row from outside
   the chart (`snapshot.hoveredRow`), and `focusTask(id)` says which task's row or bar has the keyboard
   focus (`snapshot.focusedTask`). The [task list](#task-list) is built on these and nothing else, and
   you can build your own on them.
@@ -1821,11 +1821,11 @@ input is tested in Chromium only, and iOS momentum scrolling is not tested autom
 
 ## Size
 
-Minified and gzipped, the JavaScript of this package is about 27 kB on top of
-[`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 60 kB for the part `createGantt` uses.
-The [task list](#task-list), a subpath of its own, adds about 5.4 kB when you import it.
-The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 35 kB, which is
-8.5 kB gzipped. A build that minifies your CSS brings it to about 20 kB, under 4 kB gzipped.
+Minified and gzipped, the JavaScript of this package is about 28 kB on top of
+[`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 61 kB for the part `createGantt` uses.
+The [task list](#task-list), a subpath of its own, adds about 5.4 kB when you import it. The [toolbar](#toolbar) is a subpath of its own too.
+The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 40 kB, which is
+9.4 kB gzipped. A build that minifies your CSS brings it to about 23 kB, under 5 kB gzipped.
 `pnpm size` in the repository checks the budgets, `pnpm size:report --package dom` breaks the
 package down by layer, and `pnpm bench` measures the performance numbers.
 

@@ -868,10 +868,10 @@ export interface GanttCore<TData = unknown> {
    */
   readonly zoomTo: (pxPerDay: number, options?: ZoomToOptions) => ScrollRequest | undefined;
   /**
-   * Zooms in one step, to the first zoom level (`ZoomOptions`) at least 1.5 times the scale shown,
-   * keeping the anchor date in place, as `zoomTo` does. It stays within `zoom.min` and `zoom.max`, or, without them, within a
-   * tenth and ten times the view mode's own scale, the limits of the gestures. `undefined` when
-   * there is no further level ({@link GanttCore.canZoomIn}).
+   * Zooms in one step, to a zoom level (`ZoomOptions`) about 1.5 times the scale shown, keeping
+   * the anchor date in place, as `zoomTo` does. It stays within `zoom.min` and `zoom.max`, or,
+   * without them, within a tenth and ten times the view mode's own scale, the limits of the
+   * gestures. `undefined` when there is no further level ({@link GanttCore.canZoomIn}).
    */
   readonly zoomIn: (options?: ZoomToOptions) => ScrollRequest | undefined;
   /** Zooms out one step, the other way: see {@link GanttCore.zoomIn}. */
@@ -946,12 +946,12 @@ export interface GanttCore<TData = unknown> {
   readonly redo: () => HistoryResult;
   /** Whether `undo()` has an entry. */
   readonly canUndo: boolean;
+  /** Whether `redo()` has an entry. */
+  readonly canRedo: boolean;
   /** Whether `zoomIn()` has a level to go to. */
   readonly canZoomIn: boolean;
   /** Whether `zoomOut()` has a level to go to. */
   readonly canZoomOut: boolean;
-  /** Whether `redo()` has an entry. */
-  readonly canRedo: boolean;
   /**
    * Adds a listener with the same signature as the `on<Name>` option.
    *

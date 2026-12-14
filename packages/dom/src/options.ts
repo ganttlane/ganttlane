@@ -310,10 +310,11 @@ const MARKERS: ListRules = {
 };
 
 /**
- * Goes through a list of highlights or markers: the usable part of it, and what is wrong with the rest. An
- * item that is no object or has no string `id`, and an item whose `id` an earlier one has, is
- * left out; a field of the wrong kind is dropped from its item, which stays. The list itself is
- * returned when nothing was wrong, so that the renderer sees the caller's array.
+ * Goes through a list of highlights or markers: the usable part of it, and what is wrong with the
+ * rest. An item that is no object or has no string `id`, an item whose `id` an earlier one has and
+ * one without its required field is left out; a field of the wrong kind is dropped from its item,
+ * which stays. The list itself is returned when nothing was wrong, so that the renderer sees the
+ * caller's array.
  *
  * @param value - The `highlights` array, as given.
  * @param path - The option's path, the start of every issue's path.

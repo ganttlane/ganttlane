@@ -2,13 +2,13 @@ import type { SizeLimitConfig } from 'size-limit';
 
 /**
  * NFR-SIZE-1 budgets, min + gzip, measured on the built `dist` (run `pnpm build` first). The
- * numbers below are those of plan step 7.16; the budgets are the limits in the entries.
+ * numbers below are those of plan step 7.9; the budgets are the limits in the entries.
  *
  * Core budgets (plan step 3.9, ADR-019) were set at the size measured then plus about 10 %, rounded
- * up to a whole kB: the production entry with every export (63.70 kB now; `@internationalized/date`
- * and valibot included), what an app importing only `createGanttCore` ships (60.27 kB), and,
+ * up to a whole kB: the production entry with every export (63.94 kB now; `@internationalized/date`
+ * and valibot included), what an app importing only `createGanttCore` ships (60.52 kB), and,
  * loosely, the development build with the full issue messages and the hints for unknown options
- * (69.01 kB). `pnpm size:report` breaks a build down by core module and dependency.
+ * (69.33 kB). `pnpm size:report` breaks a build down by core module and dependency.
  *
  * The single-utility entries (plan step 6.2) are set the same way, but rounded up to 0.1 kB: a
  * whole kB would leave `createTimeScale` (0.43 kB) a margin of 130 %, and the point of these entries
@@ -19,9 +19,10 @@ import type { SizeLimitConfig } from 'size-limit';
  * `@ganttlane/dom` and `@ganttlane/react` are "on top of what they are built on": the packages
  * below them are marked external via `ignore` (core for dom; core, dom with all its subpaths
  * (`/facade`, `/dom-utils`) and React for react), so the number is what the package adds to an app
- * that already ships those. dom is 27.02 kB of 29.5; its subpath `task-list` is 5.38 kB of 6
- * (ADR-031, raised for the cell navigation of 7.11); react is 9.10 kB of 10 (an app that imports
- * only `<Gantt>` ships 6.84 of it, see the entry below); the stylesheet is 8.50 kB of 8.7.
+ * that already ships those. dom is 27.93 kB of 29.5; its subpath `task-list` is 5.41 kB of 6
+ * (ADR-031, raised for the cell navigation of 7.11); react is 9.73 kB of 10 (an app that imports
+ * only `<Gantt>` ships 6.85 of it, see the entry below); the stylesheet is 9.37 kB of 9.6. The
+ * subpath `toolbar` has an entry of its own below.
  * `pnpm size:report --package dom` breaks the dom number down by layer, shared helper and file
  * (plan step 4.5); `pnpm bench` prints every entry next to its limit with the performance numbers
  * (`docs/perf.md`).
@@ -102,7 +103,7 @@ const config: SizeLimitConfig = [
     gzip: true,
   },
   // Subpaths of their own (plan step 7.6): what an app pays for them, valibot included (schema
-  // 2.02 kB, migrate 3.17 kB). Neither is in `createGanttCore` or in the main entry of the
+  // 2.02 kB, migrate 3.24 kB). Neither is in `createGanttCore` or in the main entry of the
   // production build; the development build of the main entry holds the hints for unknown options
   // (the table of old names), which is why its limit is above.
   {
@@ -114,7 +115,7 @@ const config: SizeLimitConfig = [
   {
     name: '@ganttlane/core/migrate (fromFrappeGanttOptions)',
     path: 'packages/core/dist/migrate.js',
-    limit: '3.2 kB',
+    limit: '3.3 kB',
     gzip: true,
   },
   {
@@ -149,7 +150,7 @@ const config: SizeLimitConfig = [
   },
   {
     // What an app that imports only `<Gantt>` pays: the compound components, `useGanttBar` and the
-    // context must not reach it. 6.84 kB measured; the limit is this entry's own.
+    // context must not reach it. 6.85 kB measured; the limit is this entry's own.
     name: '@ganttlane/react: Gantt only (on top of core and dom, without React)',
     path: 'packages/react/dist/index.js',
     import: '{ Gantt }',

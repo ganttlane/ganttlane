@@ -123,7 +123,7 @@ export interface Gantt<TData = unknown> {
    * | `layout.height` | the renderer: `setHeight` |
    * | `theme` | the renderer: `setTheme`, the `data-theme` attribute only |
    * | `strings` | the renderer: `setStrings` |
-   * | `display`, `highlights`, `tooltip`, `linkMenu`, `highlightTooltip` | the renderer: `setDisplay` |
+   * | `display`, `highlights`, `markers`, `tooltip`, `linkMenu`, `highlightTooltip` | the renderer: `setDisplay` |
    * | `renderer` | ignored: it is for creation |
    *
    * An option object is merged field by field, one level deep, with the one set before: the
