@@ -827,10 +827,9 @@ describe('createGantt: the renderer’s options are validated (FR-DATA-4)', () =
 
     const found = gantt.getIssues().options;
     expect(found.map((item) => [item.code, item.path])).toEqual([
-      ['unsupported-option', 'tooltip.trigger'],
       ['unsupported-option', 'direction'],
     ]);
-    // Accepted all the same: 'rtl' is stored (drawn left to right) and 'focus' opens nothing.
+    // Accepted all the same: 'rtl' is stored (drawn left to right).
     expect(gantt.core.getSnapshot().timeline.scale.direction).toBe('rtl');
     expect(mounted.display.tooltip).toEqual({ trigger: 'focus' });
     expect(chart({ direction: 'ltr' }).gantt.getIssues().options).toEqual([]);

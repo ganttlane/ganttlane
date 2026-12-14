@@ -102,6 +102,10 @@ export interface Gantt<TData = unknown> {
    * `keyboard.edit` (reason `'move'`, `'resize-start'` or `'resize-end'`). See `GanttCore.nudge`.
    */
   readonly nudge: GanttCore<TData>['nudge'];
+  /** Why `connect` would refuse a link now. See `GanttCore.canConnect`. */
+  readonly canConnect: GanttCore<TData>['canConnect'];
+  /** Creates a link as a user does, with the permissions of the pointer. See `GanttCore.connect`. */
+  readonly connect: GanttCore<TData>['connect'];
   /** Creates a link through `onBeforeLinkCreate`. */
   readonly addLink: GanttCore<TData>['addLink'];
   /** Deletes a link by id. */
@@ -290,6 +294,8 @@ const SAME = [
   'setLinks',
   'updateTask',
   'nudge',
+  'canConnect',
+  'connect',
   'addLink',
   'removeLink',
   'expand',

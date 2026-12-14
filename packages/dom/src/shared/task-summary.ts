@@ -58,6 +58,12 @@ export function previewOf(snap: GanttSnapshot, task: TaskRecord, patch: TaskPatc
   };
 }
 
+/** A date of a task in the chart's locale, with the time of day where the task has one. */
+export function formatDate(date: Date, precision: 'day' | 'time', locale: string): string {
+  // English where the runtime does not have the locale: `Intl` would use its own for 'xx'.
+  return date.toLocaleString([locale, 'en'], precision === 'time' ? DATE_TIME : DATE);
+}
+
 /** The three lines a task is described with. */
 export interface TaskTexts {
   readonly title: string;
@@ -88,10 +94,8 @@ export function taskTexts(
   const shown = preview ?? task;
   const { start, end } = shown;
   if (start === undefined || end === undefined) return { title: task.name };
-  const options = task.precision === 'time' ? DATE_TIME : DATE;
-  // English where the runtime does not have the locale: `Intl` would use its own for 'xx'.
-  const from = start.toLocaleString([locale, 'en'], options);
-  const to = end.toLocaleString([locale, 'en'], options);
+  const from = formatDate(start, task.precision, locale);
+  const to = formatDate(end, task.precision, locale);
   const days = preview ? preview.workingDays : (task.duration?.workingDays ?? 0);
   const milestone = task.type === 'milestone';
   return {

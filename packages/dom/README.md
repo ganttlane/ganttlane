@@ -1442,7 +1442,7 @@ div.gantt[data-theme][data-height]
       g.gantt__bars
         g.gantt__bar[data-task-id][data-type][data-selected][data-hovered][data-dragging]
                     [data-resizing][data-locked][data-readonly][data-movable][data-invalid]
-                    [data-conflict][data-widened][data-group]
+                    [data-conflict][data-widened][data-group][data-parts]
           rect.gantt__bar-track
           rect.gantt__bar-expected                    (with display.expectedProgress)
           rect.gantt__bar-progress
@@ -1456,8 +1456,11 @@ div.gantt[data-theme][data-height]
             path.gantt__toggle-icon
           rect.gantt__handle[data-handle]
           circle.gantt__link-handle[data-side]
+      g.gantt__parts[role=group][data-task-id]        (only after F2, with keyboard.barFocus)
+        rect|circle|path.gantt__part[data-part][data-key][role=slider|button]
       g.gantt__overlay
         path.gantt__link-preview[data-valid]
+        rect.gantt__link-target[data-refused]         (a new link made from the keyboard)
   div.gantt__live[role=status]                    (only with keyboard.announce or keyboard.edit)
   div.gantt__layer
     div.gantt__popover[data-kind][data-placement][data-interactive][role=tooltip|menu]
@@ -1467,6 +1470,7 @@ div.gantt[data-theme][data-height]
       div.gantt__popover-actions
         button.gantt__popover-action[data-action][role=menuitem][data-destructive][aria-disabled]
         div.gantt__popover-separator[role=separator]    (a menu, between two groups)
+    div.gantt__popover.gantt__link-label          (the words of a new link made from the keyboard)
   button.gantt__back[data-side]                   (only with display.backToTasks)
     span.gantt__back-arrow[aria-hidden]
 
@@ -1495,7 +1499,10 @@ its anchor it sits on (`top` or `bottom`, after a flip), `data-interactive` mark
 popover with action buttons (the only one that takes pointer events) and `data-action` is the index
 of an action in the content it was rendered from. `data-destructive` marks a destructive action,
 `data-context-menu` on the root says that a context menu is configured, and `data-side` of
-`button.gantt__back` is the side the tasks are on (`start` or `end`).
+`button.gantt__back` is the side the tasks are on (`start` or `end`). On a part of a bar
+(`.gantt__part`), `data-part` is `start`, `end`, `progress`, `new` or `link` and `data-key` tells
+it from the others; `data-parts` marks the bar whose parts are open, and `data-refused` the target
+a new link may not be made to.
 
 ### States
 

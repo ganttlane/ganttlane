@@ -1,3 +1,5 @@
+import type { LinkType, RefusalReason } from '@ganttlane/core';
+
 /**
  * Every piece of text the renderer writes on its own, so that it can be translated or reworded.
  * The defaults are English; override any subset with the `strings` renderer option
@@ -62,6 +64,37 @@ export interface GanttStrings {
   /** What is said after a redo from the keyboard: see `undone`. */
   readonly redone: (detail: string, locale: string) => string;
 
+  // ---- the parts of a focused bar (F2, `keyboard.barFocus`) ----
+
+  /** The name of the group of parts of a task. */
+  readonly partsLabel: (name: string, locale: string) => string;
+  /** The name of the slider of a task's start. */
+  readonly startHandle: string;
+  /** The name of the slider of a task's end. */
+  readonly endHandle: string;
+  /** The name of the slider of a task's progress. */
+  readonly progressHandle: string;
+  /** The button that starts a link from the start of a task. */
+  readonly linkFromStart: string;
+  /** The button that starts a link from the finish of a task. */
+  readonly linkFromEnd: string;
+  /** The name of a link: its type and the two tasks. */
+  readonly linkName: (source: string, target: string, type: LinkType, locale: string) => string;
+  /** What is said when a new link starts: how to choose its target. */
+  readonly linkStarted: string;
+  /** What is said of the target a new link points at now, when it may be created. */
+  readonly linkTarget: (target: string, type: LinkType, locale: string) => string;
+  /** What is said of a target that may not be linked, and why. */
+  readonly linkRefused: (target: string, reason: RefusalReason, locale: string) => string;
+  /** A link that a `beforeLinkCreate` hook or a check stopped. */
+  readonly linkFailed: (target: string, locale: string) => string;
+  /** A link that was made. */
+  readonly linkCreated: (source: string, target: string, type: LinkType, locale: string) => string;
+  /** A link that was removed from the keyboard. */
+  readonly linkRemoved: string;
+  /** A new link given up. */
+  readonly linkCancelled: string;
+
   // ---- the button back to tasks (`display.backToTasks`) ----
 
   /** The text of the button that scrolls to the nearest tasks; an arrow beside it is drawn. */
@@ -111,6 +144,19 @@ export type GanttStringsInput = {
 const count = (value: number, locale: string, options?: Intl.NumberFormatOptions): string =>
   value.toLocaleString([locale, 'en'], options);
 
+const TYPE_NAMES: Readonly<Record<LinkType, string>> = {
+  FS: 'finish to start',
+  SS: 'start to start',
+  FF: 'finish to finish',
+  SF: 'start to finish',
+};
+
+/** Why a link may not be made, where the words differ from "cannot be linked". */
+const REFUSALS: Partial<Readonly<Record<RefusalReason, string>>> = {
+  cycle: 'would create a cycle',
+  duplicate: 'is linked already',
+};
+
 /**
  * The built-in strings, English; frozen. Grammar is English too, whatever the chart's locale: the
  * locale only formats the numbers, so a translation replaces the functions, not the locale.
@@ -139,6 +185,24 @@ export const DEFAULT_STRINGS: GanttStrings = Object.freeze<GanttStrings>({
         : `${count(selected, locale)} tasks selected`,
   undone: (detail) => (detail === '' ? 'Undone' : `Undone. ${detail}`),
   redone: (detail) => (detail === '' ? 'Redone' : `Redone. ${detail}`),
+  partsLabel: (name) => `${name}: handles and links`,
+  startHandle: 'Start',
+  endHandle: 'End',
+  progressHandle: 'Progress',
+  linkFromStart: 'New link from the start',
+  linkFromEnd: 'New link from the finish',
+  linkName: (source, target, type) => {
+    const words = TYPE_NAMES[type];
+    return `${words.charAt(0).toUpperCase()}${words.slice(1)} link: ${source} → ${target}`;
+  },
+  linkStarted:
+    'New link. Up and Down choose a task, Left and Right its start or finish, Enter creates, Escape cancels.',
+  linkTarget: (target, type) => `${target}: ${TYPE_NAMES[type]}`,
+  linkRefused: (target, reason) => `${target}: ${REFUSALS[reason] ?? 'cannot be linked'}`,
+  linkFailed: (target) => `The link to ${target} was not created`,
+  linkCreated: (source, target, type) => `Linked: ${source} → ${target}, ${TYPE_NAMES[type]}`,
+  linkRemoved: 'Dependency removed',
+  linkCancelled: 'Link cancelled',
   toolbarLabel: 'Gantt toolbar',
   backToTasks: 'Back to tasks',
   today: 'Today',

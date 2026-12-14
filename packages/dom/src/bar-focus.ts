@@ -7,6 +7,7 @@ import {
 } from '@ganttlane/core';
 
 import type { Announcer } from './announce';
+import { isPartsKey } from './bar-parts';
 import { type Dispose, listen } from './dom-utils';
 import { modifiersOf } from './dom-utils/pointer';
 import { taskIdIn } from './shared';
@@ -35,12 +36,19 @@ export interface BarFocusOptions {
   readonly groupToggle: () => boolean;
   /** Says what became of a keyboard change. */
   readonly announcer: Announcer;
+  /** Enters the parts of a bar (F2); `false` when it has none. */
+  readonly parts: (id: TaskId) => boolean;
 }
 
 /** The bars' focus of one renderer, see {@link mountBarFocus}. */
 export interface BarFocus {
   /** Moves the browser's focus to the bar of a task and scrolls to it. */
   readonly focus: (id: TaskId) => void;
+  /**
+   * Changes a task from a key: `nudge`, then what became of it is said, and the bar is kept in
+   * view.
+   */
+  readonly nudge: GanttCore['nudge'];
   /**
    * Call it before every draw: a bar with the browser's focus is the focused task, or it would not be
    * kept in the document. Not when the task was just told to let go of the focus: then the draw
@@ -118,7 +126,8 @@ const NEAREST: ScrollToTaskOptions = {
  *   Page Down a page of rows. Enter and Space are a click (`ClickInput`, modifiers included). Left and
  *   Right stay the scroller's, unless the arrows edit (`keyboard.edit`): then they move the task
  *   one snap step, with Shift its end, with Alt and Shift its start (`nudge`), and what is said of
- *   it goes to the announcer. A task that cannot be edited that way leaves the key alone.
+ *   it goes to the announcer. A task that cannot be edited that way leaves the key alone. F2 or E
+ *   enters the parts of the bar (`bar-parts.ts`), which keep the task focused while they have it.
  *
  * The listeners are added when the option is first on, so a chart without it has none.
  *
@@ -163,8 +172,9 @@ export function mountBarFocus(options: BarFocusOptions): BarFocus {
   };
 
   /** Moves a task one step from the keyboard, says how it went and keeps the bar in view. */
-  const nudge = (id: TaskId, gesture: NudgeGesture, direction: -1 | 1): void => {
-    void core.nudge(id, gesture, direction).then((result) => {
+  const nudge: GanttCore['nudge'] = (id, gesture, direction, how) => {
+    const done = core.nudge(id, gesture, direction, how);
+    void done.then((result) => {
       if (result.status === 'committed') core.scrollToTask(id, NEAREST);
       announcer.report(id, result);
       // The call returns the error of a throwing before-hook, and a key press has nobody to return
@@ -176,6 +186,7 @@ export function mountBarFocus(options: BarFocusOptions): BarFocus {
         );
       }
     });
+    return done;
   };
 
   const focus = (id: TaskId): void => {
@@ -219,7 +230,7 @@ export function mountBarFocus(options: BarFocusOptions): BarFocus {
       held = false;
       // A bar or a row of the same tasks takes it: that says so itself, with no gap between.
       const next = (event.relatedTarget as Partial<Element> | null)?.closest?.(
-        '.gantt__bar,[data-row]',
+        '.gantt__bar,[data-row],.gantt__parts',
       );
       if (core.getSnapshot().focusedTask === id && idOf(next) === undefined) {
         core.focusTask(undefined);
@@ -264,7 +275,10 @@ export function mountBarFocus(options: BarFocusOptions): BarFocus {
         ) {
           return;
         }
-        nudge(id, gesture, key === 'ArrowLeft' ? -1 : 1);
+        void nudge(id, gesture, key === 'ArrowLeft' ? -1 : 1);
+      } else if (isPartsKey(event)) {
+        // A bar without parts leaves the key alone.
+        if (!options.parts(id)) return;
       } else if (key === 'Enter' || key === ' ') {
         if (!event.repeat) {
           const target = { kind: 'task', id, part: 'body' } as const;
@@ -302,6 +316,7 @@ export function mountBarFocus(options: BarFocusOptions): BarFocus {
 
   return {
     focus,
+    nudge,
     claim(): void {
       if (!enabled() || letGo || core.getSnapshot().focusedTask !== undefined) return;
       const id = idOf(barOf(activeElement()));

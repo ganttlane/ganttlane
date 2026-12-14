@@ -232,6 +232,7 @@ export type {
   NormalizedModel,
   NormalizeModelOptions,
   NoSessionResult,
+  ConnectResult,
   NudgeGesture,
   NudgeRefusedResult,
   NudgeResult,

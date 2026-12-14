@@ -209,6 +209,7 @@ export type {
   NoSessionResult,
   NudgeGesture,
   NudgeRefusedResult,
+  ConnectResult,
   NudgeResult,
   OptionIssue,
   OptionIssueCode,

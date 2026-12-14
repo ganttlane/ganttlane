@@ -3,6 +3,7 @@ import type { GanttCore, GanttSnapshot, TaskId } from '@ganttlane/core';
 import { mountAnnouncer } from './announce';
 import { mountBackToTasks } from './back-to-tasks';
 import { mountBarFocus } from './bar-focus';
+import { mountBarParts } from './bar-parts';
 import { assertContainer } from './container';
 import { type DisplayOptions, type ResolvedDisplay, resolveDisplay } from './display';
 import {
@@ -61,6 +62,8 @@ export type RendererCore = Pick<
   | 'scrollToTask'
   | 'getLayoutMetrics'
   | 'nudge'
+  | 'canConnect'
+  | 'connect'
   | 'undo'
   | 'redo'
   | 'zoomTo'
@@ -358,7 +361,28 @@ export function mountRenderer<TCore extends RendererCore>(
       strings: () => strings,
       pressed: () => display.barFocus && display.clickSelects,
     });
+    const barParts = mountBarParts({
+      core,
+      scroller: skeleton.scroller,
+      body: skeleton.body,
+      overlay: skeleton.overlay,
+      layer: skeleton.popover,
+      signal: abort.signal,
+      enabled: () => display.barFocus,
+      edit: () => display.keyEdit,
+      display: () => display,
+      strings: () => strings,
+      announcer,
+      focusBar: (id) => {
+        barFocus.focus(id);
+      },
+      nudge: (id, gesture, direction, how) => barFocus.nudge(id, gesture, direction, how),
+      hidePopover: () => {
+        hideTooltip();
+      },
+    });
     const barFocus = mountBarFocus({
+      parts: barParts.open,
       core,
       scroller: skeleton.scroller,
       signal: abort.signal,
@@ -447,6 +471,7 @@ export function mountRenderer<TCore extends RendererCore>(
         }
       });
       announcer.sync();
+      barParts.sync();
       backToTasks.sync();
       armHistoryKeys();
       armZoom();

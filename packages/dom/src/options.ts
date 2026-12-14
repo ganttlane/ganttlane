@@ -513,8 +513,7 @@ export const ISSUE_KEYS: readonly string[] = CHECKED.map((key) =>
  * keys it gives and leaves the others. The core checks its own options.
  *
  * Also reported as `unsupported-option` (reserved for a later release): `direction: 'rtl'`
- * (accepted, and drawn as `'ltr'`) and `tooltip.trigger: 'focus'` (opens nothing yet, like
- * `'none'`).
+ * (accepted, and drawn as `'ltr'`).
  *
  * @param source - Options or a patch of them.
  * @returns The issues by key.
@@ -540,9 +539,6 @@ export function checkVisual(source: Fields): ReadonlyMap<string, readonly Option
       if (value === 'rtl') issues.push(unsupported(key, value));
     } else {
       testGroup(key, value, GROUPS[key] ?? {}, issues);
-      if (key === 'tooltip' && isRecord(value) && value.trigger === 'focus') {
-        issues.push(unsupported('tooltip.trigger', 'focus'));
-      }
     }
     found.set(ISSUE_KEYS[index] ?? key, issues);
   });
