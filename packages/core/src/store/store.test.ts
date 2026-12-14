@@ -2,7 +2,8 @@ import { deepFreeze } from '@ganttlane/fixtures';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import type { Task } from '../model';
-import { createSelector, createStore, type StoreState } from './index';
+import { type DayKey, parseDateInput, toDayKey } from '../time';
+import { createSelector, createStore, type StoreOptions, type StoreState } from './index';
 
 const TASKS: readonly Task[] = deepFreeze([
   { id: 'phase', name: 'Phase', start: '2026-03-02', end: '2026-03-13' },
@@ -103,6 +104,33 @@ describe('createStore', () => {
     expect(() => {
       store.dispatch({ type: 'setViewMode', id: 'day' });
     }).toThrow(second);
+  });
+
+  it('FR-CAL-8: defaultWeekends stands where calendar.weekends is not given', () => {
+    const store = createStore({ tasks: TASKS, options: { defaultWeekends: [5, 6] } });
+    const sunday = parseDateInput('2026-03-01');
+    if (!sunday.ok) throw new Error('bad date');
+    const off = (): number[] => {
+      const { calendar } = store.getSnapshot().settings.calendar;
+      // 2026-03-01 is a Sunday: the offsets from it are the weekdays.
+      const first = toDayKey(sunday.value.value);
+      return [0, 1, 2, 3, 4, 5, 6].filter((day) => !calendar.isWorkingDay((first + day) as DayKey));
+    };
+    const set = (options: StoreOptions): void => store.dispatch({ type: 'setOptions', options });
+    expect(off()).toEqual([5, 6]);
+
+    const { calendar } = store.getSnapshot().settings;
+    set({ defaultWeekends: [5, 6] });
+    expect(store.getSnapshot().settings.calendar).toBe(calendar);
+
+    set({ calendar: { weekends: [1] } });
+    expect(off()).toEqual([1]);
+    const given = store.getSnapshot().settings.calendar;
+    set({ defaultWeekends: [0] });
+    expect(store.getSnapshot().settings.calendar).toBe(given);
+
+    set({ calendar: undefined });
+    expect(off()).toEqual([0]);
   });
 
   it('FR-TX-3: select reads the current snapshot', () => {

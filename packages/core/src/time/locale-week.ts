@@ -28,8 +28,8 @@ const SUNDAY_DAY = 7;
  * `'ar-EG'`. The region decides, given or likely (`en` is read as `en-US`), whether or not the
  * runtime can write the language; a tag with no region at all (`'xx'`) is read as `'en'`.
  *
- * The chart does this itself for `weekStartsOn: 'locale'` and `calendar.weekends: 'locale'`. Call
- * it for what you build yourself: `createWorkCalendar` in a form, or `createFloatingAdapter`.
+ * The chart does this itself for `weekStartsOn` and `calendar.weekends`, unless they give days.
+ * Call it for what you build yourself: `createWorkCalendar` in a form, or `createFloatingAdapter`.
  *
  * The data is the one of `@internationalized/date`. It asks the runtime for the first day of the
  * week (`Intl.Locale` week info) where the runtime has it and uses a table of its own elsewhere;

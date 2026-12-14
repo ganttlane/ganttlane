@@ -4,15 +4,22 @@
 '@ganttlane/react': minor
 ---
 
-The first day of the week and the weekend can now follow the locale, and headers can show ISO week
-numbers.
+**Breaking:** the first day of the week and the weekend now follow the `locale` option, and headers
+can show ISO week numbers.
 
-- `weekStartsOn`: a new option, `0` (Sunday) … `6` (Saturday) or `'locale'`. Default `1` (Monday),
-  as before.
-- `calendar.weekends: 'locale'` takes the weekend of the `locale` option. Default `[0, 6]`, as
-  before.
-- `getLocaleWeek(locale)` returns both for your own code, such as `createWorkCalendar`.
+- `weekStartsOn`: a new option, `0` (Sunday) … `6` (Saturday) or `'locale'`, the default. With the
+  default `locale: 'en'` **weeks now start on Sunday**, not on Monday. `'en-GB'`, `'uk'` or `'de'`
+  keep Monday.
+- `calendar.weekends` also takes `'locale'`, which is now the default of the chart. Saturday and
+  Sunday stay in most locales. In one with another weekend (`'he-IL'`, `'ar-EG'`) shading, working
+  durations and the dates derived from a task's `duration` change. No task is rewritten.
+- A new `locale` can therefore change the calendar, which clears the undo history of an
+  uncontrolled chart.
+- **To keep what the chart did before**, give the days:
+  `weekStartsOn: 1, calendar: { weekends: [0, 6] }`.
+- `createWorkCalendar` and `createFloatingAdapter` have no locale and keep Saturday and Sunday, and
+  Monday.
+- `getLocaleWeek(locale)` returns both days for your own code.
 - `formatIsoWeek` is a header format for a week row of a custom view mode.
-
-No default changes: a chart that does not ask keeps Monday and Saturday plus Sunday in every
-locale.
+- The store of `createStore` has a new option, `defaultWeekends`, the weekend where
+  `calendar.weekends` is not given.

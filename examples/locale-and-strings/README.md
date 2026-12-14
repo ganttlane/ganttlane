@@ -35,14 +35,14 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Options
 
-| Option           | Value                                                               | What it does                                                                 |
-| ---------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `locale`         | `'en'`; the select: `'uk'`, `'de'`, `'ja'`, `'th-TH-u-ca-buddhist'` | The tag for `Intl`: header labels, dates and numbers in the tooltip          |
-| `weekStartsOn`   | none (Monday); the Week select: `'locale'`                          | The first day of the week: header cells, grid lines, snapping in weeks       |
-| `calendar`       | none; the Week select: `{ weekends: 'locale' }`                     | The days off: shading and working days                                       |
-| `strings`        | none; the select: `uk`, `linkMenuOnly`                              | The words of the chart. Any subset works; `undefined` puts English back      |
-| `viewMode`       | `'week'`; the select: `'day'`, `'month'`                            | The scale, so you can see the header rows of each (React: a controlled prop) |
-| `scroll.initial` | `'first-task'`                                                      | Opens on the plan                                                            |
+| Option           | Value                                                                     | What it does                                                                 |
+| ---------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `locale`         | `'en'`; the select: `'uk'`, `'de'`, `'ja'`, `'th-TH-u-ca-buddhist'`       | The tag for `Intl`: header labels, dates and numbers in the tooltip          |
+| `weekStartsOn`   | none (the day of the locale); the Week select: `1`                        | The first day of the week: header cells, grid lines, snapping in weeks       |
+| `calendar`       | none (the weekend of the locale); the Week select: `{ weekends: [0, 6] }` | The days off: shading and working days                                       |
+| `strings`        | none; the select: `uk`, `linkMenuOnly`                                    | The words of the chart. Any subset works; `undefined` puts English back      |
+| `viewMode`       | `'week'`; the select: `'day'`, `'month'`                                  | The scale, so you can see the header rows of each (React: a controlled prop) |
+| `scroll.initial` | `'first-task'`                                                            | Opens on the plan                                                            |
 
 The keys of `strings`, with their English default and what they are used for:
 
@@ -62,9 +62,10 @@ The keys of `strings`, with their English default and what they are used for:
 
 Choose a locale and look at the header: the month names, the order of day and month, the range of a
 week and the era of the year (the Thai locale writes Buddhist years) all change, and the dates in the
-tooltip with them. Choose "From the locale" in the Week select: with `en` the weeks now start on
-Sunday, with `uk` on Monday, with English (Egypt) on Saturday and Friday and Saturday are shaded.
-The bars stay where they are. Hover a bar: the words of the tooltip are still English. Choose the Ukrainian
+tooltip with them. The week follows too: with `en` it starts on Sunday, with `uk` on Monday, with
+English (Egypt) on Saturday, and Friday and Saturday are shaded. Choose "Monday, Sat–Sun off" in the
+Week select and the locale no longer moves them. The bars stay where they are.
+Hover a bar: the words of the tooltip are still English. Choose the Ukrainian
 strings: the tooltip, the link menu (click an arrow), and the `aria-label` in the status line speak
 Ukrainian. Hover Brief ("1 робочий день"), Design ("3 робочі дні") and Docs ("5 робочих днів"): the
 word for "day" changes with the number, which is what `Intl.PluralRules` is for. Choose the third set: only two strings
@@ -83,11 +84,11 @@ Ukrainian words writes the numbers the German way.
   going back to English first: `setOptions({ strings: undefined })`, then the new set (a React prop
   that changes is reset field by field for you). A value of the wrong kind (a function where a string
   goes, an empty string) puts that key's default back.
-- **The week does not follow the locale unless you ask.** It starts on Monday and Saturday and
-  Sunday are off in every locale. `weekStartsOn: 'locale'` and `calendar.weekends: 'locale'` take
-  both from the region of the tag (`en` reads as `en-US`, so its week starts on Sunday). A weekend
-  is part of the [work calendar](../working-calendar-hourly/README.md): a new one changes working
-  durations and shading, never the tasks.
+- **The week follows the locale.** The first day of the week and the weekend come from the region of
+  the tag (`en` reads as `en-US`, so its week starts on Sunday). Give `weekStartsOn` and
+  `calendar.weekends` as numbers to fix them. A weekend is part of the
+  [work calendar](../working-calendar-hourly/README.md): a new one changes working durations and
+  shading, never the tasks.
 - **Not available yet: right-to-left.** `direction: 'rtl'` is accepted and reported as an
   `unsupported-option`; the chart is always drawn left to right.
 - **What is not a string:** task names and the labels of highlighted days and holidays (yours), the

@@ -99,7 +99,6 @@ import {
   type DateTimeMs,
   DAY,
   DEFAULT_GRANULARITY,
-  DEFAULT_WEEK_STARTS_ON,
   getLocaleWeek,
   type Granularity,
   parseDateInput,
@@ -146,6 +145,7 @@ import {
 import { buildRows, createRecordCache, dateRange, type RecordSource, taskDates } from './records';
 import type {
   DateRange,
+  GanttCalendarOptions,
   GanttCore,
   GanttCoreOptions,
   GanttCoreOptionsPatch,
@@ -302,7 +302,7 @@ const BEHAVIORS: ReadonlySet<unknown> = /* @__PURE__ */ new Set(['smooth', 'inst
  * | `layout` | row metrics (`rowHeight`, `headerRowHeight`) or bars (`barHeight`, `barRadius`); no model |
  * | `timeline`, `direction` | range, scale and the infinite timeline's policy |
  * | `now` | as above, and the snapshot's `now` (the minute) |
- * | `locale` | header labels; with `'locale'` week options, the week start (as below) and the weekend (as `calendar`) |
+ * | `locale` | header labels; the week start (as below) and the weekend (as `calendar`) where they follow the locale |
  * | `weekStartsOn` | header cells and grid lines, range, scale and the infinite timeline's policy, week snapping; no model |
  * | `scroll` | scroll options / interaction context only |
  * | `editing` | the snapshot's `editing` part and the interaction context only |
@@ -387,28 +387,27 @@ export function createGanttCore<TData = unknown>(
   );
   /** The calendar math of the options now in use: one adapter per first day of the week. */
   const adapterNow = (): DateAdapter => {
-    const { weekStartsOn = DEFAULT_WEEK_STARTS_ON, locale = 'en' } = current;
+    const { weekStartsOn = 'locale', locale = 'en' } = current;
     return adapterOf(weekStartsOn === 'locale' ? localeWeekOf(locale).weekStartsOn : weekStartsOn);
   };
   /**
-   * The store's part of a patch with the locale's days in place of
-   * `calendar.weekends: 'locale'`: the store knows no locale, so a new one patches the calendar.
+   * The store's part of a patch. The store knows no locale: `calendar.weekends: 'locale'` reaches
+   * it as not given, and a locale as the weekend that stands for it.
    */
   const storePatchOf = (changes: Readonly<Record<string, unknown>>): StoreOptions => {
-    const patch = storeOptionsOf(changes);
-    if (
-      current.calendar?.weekends !== 'locale' ||
-      !('calendar' in changes || 'locale' in changes)
-    ) {
-      return patch;
-    }
-    const { weekends } = localeWeekOf(current.locale ?? 'en');
-    return { ...patch, calendar: { ...patch.calendar, weekends } };
+    const given = changes.calendar as GanttCalendarOptions | undefined;
+    const patch = storeOptionsOf(
+      given?.weekends === 'locale'
+        ? { ...changes, calendar: { ...given, weekends: undefined } }
+        : changes,
+    );
+    if (!('locale' in changes)) return patch;
+    return { ...patch, defaultWeekends: localeWeekOf(current.locale ?? 'en').weekends };
   };
   const store = createStore<TData>({
     tasks: (created.values.tasks ?? []) as readonly Task<TData>[],
     links: created.values.links as readonly Link[] | undefined,
-    options: storePatchOf(split.options),
+    options: storePatchOf({ locale: undefined, ...split.options }),
     viewMode: current.viewMode,
     expandedKeys: current.hierarchy?.expandedKeys,
   });

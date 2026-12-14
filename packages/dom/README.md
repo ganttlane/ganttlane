@@ -921,8 +921,8 @@ runtime's own language (the dates and numbers of the chart and of the default to
 tag and then for `'en'`); `context.locale` still names the tag you gave, so a function of yours
 that formats with it should do the same (`toLocaleString([locale, 'en'])`). A locale with another calendar
 (`'th-TH-u-ca-buddhist'`) writes its years; the cells themselves stay Gregorian. The first day of
-the week and the weekend do not follow the locale unless you ask: `weekStartsOn: 'locale'` and
-`calendar: { weekends: 'locale' }` (by default Monday, with Saturday and Sunday off).
+the week and the weekend are the ones of the locale too (Sunday in `en`, with Saturday and Sunday
+off): give `weekStartsOn` and `calendar: { weekends }` as numbers to keep them in every locale.
 
 **The strings** are every piece of text the renderer writes on its own. They are English, and
 the `strings` option overrides any of them; `gantt.setOptions({ strings })` changes them later

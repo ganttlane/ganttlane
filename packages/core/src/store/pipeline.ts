@@ -138,10 +138,16 @@ function resolveSettings<TData>(
   const old = prev?.settings;
   const before = prev?.options;
   const { dates, scheduling: s = {}, hierarchy: h = {} } = options;
+  const given = options.calendar?.weekends;
+  const weekends = given ?? options.defaultWeekends;
   const calendar =
-    old && before?.calendar === options.calendar
+    old &&
+    before?.calendar === options.calendar &&
+    (given !== undefined || before?.defaultWeekends === options.defaultWeekends)
       ? old.calendar
-      : createWorkCalendar(options.calendar);
+      : createWorkCalendar(
+          weekends === undefined ? options.calendar : { ...options.calendar, weekends },
+        );
   const granularity =
     old && before?.scheduling?.granularity === s.granularity ? old.granularity : granularityOf(s);
   return reuse(old, {

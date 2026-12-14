@@ -14,12 +14,12 @@ calendar and working durations, and use the same calendar without a chart.
 The `calendar` option holds four rules. A day is decided by the first rule that applies, strongest
 first:
 
-| Rule          | Option                  | Type                                         | Default  | A day it matches is                                                |
-| ------------- | ----------------------- | -------------------------------------------- | -------- | ------------------------------------------------------------------ |
-| 1. Exceptions | `calendar.workingDays`  | `DateInput[]`                                | none     | working, whatever else is true (a worked Saturday)                 |
-| 2. Holidays   | `calendar.holidays`     | `(DateInput \| { date, name? })[]`           | none     | off. A `name` is the label of the day                              |
-| 3. Your rule  | `calendar.isWorkingDay` | `(day: CalendarDay) => boolean \| undefined` | none     | working for `true`, off for `false`. `undefined` passes the day on |
-| 4. Weekends   | `calendar.weekends`     | `number[] \| 'locale'`                       | `[0, 6]` | off when its weekday is listed. `0` = Sunday, `6` = Saturday       |
+| Rule          | Option                  | Type                                         | Default    | A day it matches is                                                |
+| ------------- | ----------------------- | -------------------------------------------- | ---------- | ------------------------------------------------------------------ |
+| 1. Exceptions | `calendar.workingDays`  | `DateInput[]`                                | none       | working, whatever else is true (a worked Saturday)                 |
+| 2. Holidays   | `calendar.holidays`     | `(DateInput \| { date, name? })[]`           | none       | off. A `name` is the label of the day                              |
+| 3. Your rule  | `calendar.isWorkingDay` | `(day: CalendarDay) => boolean \| undefined` | none       | working for `true`, off for `false`. `undefined` passes the day on |
+| 4. Weekends   | `calendar.weekends`     | `number[] \| 'locale'`                       | `'locale'` | off when its weekday is listed. `0` = Sunday, `6` = Saturday       |
 
 ```ts
 import { createGantt } from '@ganttlane/dom';
@@ -56,21 +56,24 @@ createGantt(container, {
 
 ### The weekend of the locale
 
-The weekend is Saturday and Sunday in every `locale` until you ask for the locale's own:
+The weekend of the chart is the one of its `locale` option: Saturday and Sunday in `'en'`, the
+default, and Friday and Saturday in `he-IL`. The first day of the week comes from the locale too.
 
 ```ts
 createGantt(container, {
   tasks,
-  locale: 'he-IL',
-  weekStartsOn: 'locale', // Sunday
-  calendar: { weekends: 'locale' }, // Friday and Saturday
+  locale: 'he-IL', // weeks from Sunday, Friday and Saturday off
 });
 ```
+
+To keep the same days in every locale, give them: `calendar: { weekends: [0, 6] }`, and
+`weekStartsOn: 1` for weeks from Monday.
 
 It follows `locale` when `setOptions` changes it. A new weekend is a new calendar: working
 durations and the dates derived from a task's `duration` are counted again, shading moves, and no
 task is rewritten (there is no `ChangeSet`). In uncontrolled mode that clears the history, like any
-change of the calendar. Outside a chart ask for the days with
+change of the calendar. `createWorkCalendar` on its own has no locale and takes `[0, 6]`; ask for
+the days of a locale with
 [`getLocaleWeek`](../../../api/ganttlane/core/functions/getlocaleweek/):
 
 ```ts

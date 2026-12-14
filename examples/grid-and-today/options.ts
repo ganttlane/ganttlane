@@ -15,6 +15,9 @@ export const options = {
     headerRangeHighlight: true,
   },
   viewMode: 'week',
+  // Weeks from Monday: by default they start on the day of the `locale` (Sunday in `en`), and the
+  // sprint lines below are asked about the column starts only, so they need Monday columns.
+  weekStartsOn: 1,
   // Shorter rows than the default (48 and 30 px), so that the whole plan is on the screen.
   layout: { rowHeight: 34, barHeight: 22 },
   // Open on the plan (today is on it, thanks to `now`).

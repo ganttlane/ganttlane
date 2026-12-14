@@ -6,6 +6,9 @@ export const VIEW_MODES = ['day', 'week', 'sprint', 'quarter'] as const;
 export const options = {
   // A view mode of our own, defined below.
   viewMode: 'sprint',
+  // The sprints start on a Monday. By default the week starts on the day of the `locale`, which is
+  // Sunday in `en`; the columns of the week and sprint modes follow it.
+  weekStartsOn: 1,
   // `viewModes` is an object keyed by view mode id. An id of a preset (`day`, `week`, ...) is an
   // override: it is merged over the preset, and each field it gives replaces the preset's.
   // Any other id is a new view mode, which has to be complete: `unit`, `pxPerDay` and `headers`.

@@ -73,10 +73,13 @@ export function mount(container: HTMLElement): () => void {
     'Week',
     weeks,
     (id) => {
-      // Two options follow the locale when asked: the first day of the week and the weekend.
-      // `undefined` puts the defaults back, Monday and Saturday plus Sunday. No task date changes.
-      const from = id === 'locale' ? 'locale' : undefined;
-      gantt.setOptions({ weekStartsOn: from, calendar: { weekends: from } });
+      // Two options follow the locale by default: the first day of the week and the weekend.
+      // Numbers fix them, `undefined` goes back to the locale. No task date changes.
+      const fixed = id === 'monday';
+      gantt.setOptions({
+        weekStartsOn: fixed ? 1 : undefined,
+        calendar: { weekends: fixed ? [0, 6] : undefined },
+      });
       week = weeks.find(([value]) => value === id)?.[1] ?? week;
       show();
     },

@@ -44,6 +44,7 @@ pnpm add @ganttlane/react react react-dom   # React
 | `display.headerRangeHighlight`  | `true`; the checkbox                       | The range of the hovered bar, highlighted in the header                                      |
 | `viewModes`                     | `{ day: { majorLine } }`, …                | Overrides merged over the presets: `majorLine` as a function of a column's start, or `false` |
 | `viewMode`                      | `'week'`; the select: `'day'`, `'month'`   | The scale: each has its own major lines (React: a controlled prop)                           |
+| `weekStartsOn`                  | `1`                                        | Monday columns, so that the sprint lines fall on column starts                               |
 | `now`                           | `() => '2026-03-18T12:00'`                 | A fixed today, so the line is on the plan. Leave it out in an application                    |
 | `layout.rowHeight`, `barHeight` | `34`, `22`                                 | Shorter rows than the default 48 and 30, so the whole plan is on the screen                  |
 | `scroll.initial`                | `'first-task'`                             | Opens on the plan                                                                            |

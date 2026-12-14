@@ -206,12 +206,12 @@ fields of the task. Format it with its local getters or with a formatter that us
 Calendar-aware arithmetic goes through a `DateAdapter`: adding months, the start of a week, a month
 or a year, the day of the week, ISO weeks, and locale formatting. The default engine is
 `@internationalized/date` (Gregorian calendar, no zone), which also validates ISO strings and knows
-the length of every month. `createFloatingAdapter({ weekStartsOn })` creates one: weeks start on
-Monday unless you say otherwise, and formatting runs `Intl` over the wall-clock fields, ignoring
+the length of every month. `createFloatingAdapter({ weekStartsOn })` creates one: it has no locale,
+so weeks start on Monday unless you say otherwise, and formatting runs `Intl` over the wall-clock fields, ignoring
 the zone, so header labels and tooltips show the same numbers everywhere.
 
 The chart builds its own adapter. There is no option to replace it; the first day of the week is
-the [`weekStartsOn`](../../options/#locale-and-strings) option, Monday by default. An adapter of
+the [`weekStartsOn`](../../options/#locale-and-strings) option, by default the one of the `locale`. An adapter of
 your own is for the building blocks of `@ganttlane/core` (`createTimeScale`, `headerRows`,
 `snapTime`) that take one. Fixed-length work, such as days and hours, is plain
 arithmetic on the numbers.
