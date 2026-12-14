@@ -1130,6 +1130,10 @@ theme keeps the light value (sizes and widths).
 | `--gantt-popover-shadow-color`     | `rgb(15 23 42 / 18%)`                                      | `rgb(0 0 0 / 55%)`        | Popover shadow                                                                                               |
 | `--gantt-popover-radius`           | `6px`                                                      | —                         | Popover corner radius                                                                                        |
 | `--gantt-popover-max-width`        | `320px`                                                    | —                         | Widest a popover grows before its text wraps                                                                 |
+| `--gantt-menu-min-width`           | `168px`                                                    | —                         | Context menu: narrowest it is                                                                                |
+| `--gantt-menu-padding`             | `4px`                                                      | —                         | Space around the items                                                                                       |
+| `--gantt-menu-disabled-opacity`    | `0.45`                                                     | —                         | How faded a `disabled` action is                                                                             |
+| `--gantt-back-button-inset`        | `10px`                                                     | —                         | Its distance from the edge of the view                                                                       |
 | `--gantt-bar-color`                | `#3f6fd1`                                                  | `#4170d3`                 | Bars without their own colour                                                                                |
 | `--gantt-bar-progress-shade-color` | `#000`                                                     | `#000`                    | What the progress colour is mixed towards                                                                    |
 | `--gantt-bar-progress-shade`       | `30%`                                                      | `35%`                     | How much of the shade the progress colour has                                                                |
@@ -1287,6 +1291,29 @@ as it would without the token.
 | `--gantt-popover-secondary-text-color` | `var(--gantt-header-text-color)`              | Subtitle and details                 |
 | `--gantt-popover-actions-gap`          | `6px`                                         | Space around and between the buttons |
 
+#### Context menu
+
+The items also read `--gantt-control-*`, below, which comes before the value named here.
+
+| Token                                      | Default                                                              | Used for                                          |
+| ------------------------------------------ | -------------------------------------------------------------------- | ------------------------------------------------- |
+| `--gantt-menu-item-padding`                | `var(--gantt-control-padding, 5px 10px)`                             | Padding of a menu item                            |
+| `--gantt-menu-item-radius`                 | `var(--gantt-control-radius, calc(var(--gantt-popover-radius) / 2))` | Corner radius of an item                          |
+| `--gantt-menu-item-hover-background-color` | `var(--gantt-control-hover-background-color, …header background)`    | Item under the pointer or with the keyboard focus |
+| `--gantt-menu-separator-color`             | `var(--gantt-popover-border-color)`                                  | Lines between groups of items                     |
+| `--gantt-menu-destructive-text-color`      | a mix of `--gantt-bar-conflict-color` and the popover text           | Text of a `destructive` action                    |
+
+#### Back to tasks
+
+| Token                                  | Default                                                                  | Used for            |
+| -------------------------------------- | ------------------------------------------------------------------------ | ------------------- |
+| `--gantt-back-button-background-color` | `var(--gantt-control-background-color, …popover background)`             | Button background   |
+| `--gantt-back-button-text-color`       | `var(--gantt-control-text-color, var(--gantt-popover-foreground-color))` | Button text         |
+| `--gantt-back-button-border-color`     | `var(--gantt-control-border-color, var(--gantt-popover-border-color))`   | Button border       |
+| `--gantt-back-button-radius`           | `var(--gantt-control-radius, 999px)`                                     | Button corners      |
+| `--gantt-back-button-padding`          | `var(--gantt-control-padding, 5px 12px)`                                 | Button padding      |
+| `--gantt-back-button-shadow`           | `0 2px 8px var(--gantt-popover-shadow-color)`                            | Button `box-shadow` |
+
 #### Buttons
 
 | Token                                    | Default                                                                                                                                                                               | Used for                              |
@@ -1430,7 +1457,10 @@ div.gantt[data-theme][data-height]
       div.gantt__popover-subtitle
       div.gantt__popover-details
       div.gantt__popover-actions
-        button.gantt__popover-action[data-action][role=menuitem]
+        button.gantt__popover-action[data-action][role=menuitem][data-destructive][aria-disabled]
+        div.gantt__popover-separator[role=separator]    (a menu, between two groups)
+  button.gantt__back[data-side]                   (only with display.backToTasks)
+    span.gantt__back-arrow[aria-hidden]
 
 div.gantt-toolbar.gantt-scope[data-theme][role=toolbar]    (createToolbar, a subpath of its own)
   button.gantt-toolbar__button[data-item=today|zoomToFit]
@@ -1452,10 +1482,12 @@ Attributes marked optional appear only while they are true (`data-selected`, `da
 `data-reason` the calendar's reason a day does not work (`weekend`, `holiday`, `custom` or
 `exception`); `data-link-id` is the link's id, on the group and on its hit path, so that a pointer target finds it with
 `closest`; `data-task-id` is the task id on a bar and on the row of its task.
-On a popover, `data-kind` is what it is about (`task`, `link` or `day`), `data-placement` the side of
+On a popover, `data-kind` is what it is about (`task`, `link`, `day` or `context`), `data-placement` the side of
 its anchor it sits on (`top` or `bottom`, after a flip), `data-interactive` marks a
 popover with action buttons (the only one that takes pointer events) and `data-action` is the index
-of an action in the content it was rendered from.
+of an action in the content it was rendered from. `data-destructive` marks a destructive action,
+`data-context-menu` on the root says that a context menu is configured, and `data-side` of
+`button.gantt__back` is the side the tasks are on (`start` or `end`).
 
 ### States
 
@@ -1547,6 +1579,9 @@ On top of that:
   `pointer-events: stroke`; the other link paths should not take pointer events.
 - `.gantt__layer` (tooltips and popovers) covers the chart, above the scroller, and does not take
   pointer events itself.
+- The button of `display.backToTasks` (`button.gantt__back`) is placed the same way, with
+  `--gantt-back-button-x` (the edge of the view on the side of the tasks) and
+  `--gantt-back-button-y` (the middle of the rows in view), px from the root's top left.
 - A `.gantt__popover` is `position: absolute` at the top left of the layer, and the renderer
   places it with `--gantt-popover-x` and `--gantt-popover-y` (px, from the layer's top left): a
   stylesheet that replaces ours moves it with

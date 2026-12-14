@@ -56,6 +56,7 @@ const NOT_OPTIONS: ReadonlySet<string> = new Set([
   'dataMode',
   'renderTooltip',
   'renderLinkMenu',
+  'renderContextMenu',
   'renderBarLabel',
   'className',
   'style',

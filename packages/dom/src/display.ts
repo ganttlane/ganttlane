@@ -1,6 +1,7 @@
 import type { CalendarDay, DateInput, Task, TaskId } from '@ganttlane/core';
 
 import type {
+  ContextMenuOptions,
   HighlightTooltipOptions,
   LinkMenuOptions,
   TooltipOptions,
@@ -75,8 +76,8 @@ export type BarLabelRenderer<TData = unknown> = (
 /**
  * Display options of the renderer (`display` plus the visual extras).
  * `createGantt` takes the plain ones under `display` and lifts `highlightDays`, `tooltip`,
- * `linkMenu` and `highlightTooltip` to its top-level options (`highlights`, `tooltip`,
- * `linkMenu`, `highlightTooltip`).
+ * `linkMenu`, `contextMenu` and `highlightTooltip` to its top-level options (`highlights`,
+ * `tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip`).
  *
  * @typeParam TData - Type of `task.data`.
  */
@@ -180,6 +181,12 @@ export interface DisplayOptions<TData = unknown> {
    * (`strings.expectedProgress`). Milestones show none.
    */
   readonly expectedProgress?: boolean | undefined;
+  /**
+   * A button over the chart while no bar of the rows in view is in the visible range: it sits on
+   * the side the nearest of them is on, points there, and scrolls to it (`scroll.behavior`, at
+   * once under `prefers-reduced-motion`). Default `false`. Its text is `strings.backToTasks`.
+   */
+  readonly backToTasks?: boolean | undefined;
 
   // ---- popovers. Each is a group taken as a whole: `setDisplay` replaces it,
   // and the popover layer applies the defaults of its fields when it reads them. ----
@@ -188,12 +195,14 @@ export interface DisplayOptions<TData = unknown> {
   readonly tooltip?: TooltipOptions<TData> | undefined;
   /** The menu a click on a link opens. */
   readonly linkMenu?: LinkMenuOptions<TData> | undefined;
+  /** The menu of a task's bar: right click, long press, the ContextMenu key. */
+  readonly contextMenu?: ContextMenuOptions<TData> | undefined;
   /** The tooltip of highlighted and holiday days. */
   readonly highlightTooltip?: HighlightTooltipOptions | undefined;
 }
 
 /** The display options of the popover groups, which `createGantt` lifts to its top level. */
-export type GroupKey = 'tooltip' | 'linkMenu' | 'highlightTooltip';
+export type GroupKey = 'tooltip' | 'linkMenu' | 'contextMenu' | 'highlightTooltip';
 
 /** The display options that are plain values, which `createGantt` takes under `display`. */
 export type PlainDisplayKey = Exclude<
@@ -240,8 +249,10 @@ export interface ResolvedDisplay {
   readonly stickyBarLabels: boolean;
   readonly groupToggle: boolean;
   readonly expectedProgress: boolean;
+  readonly backToTasks: boolean;
   readonly tooltip: TooltipOptions;
   readonly linkMenu: LinkMenuOptions;
+  readonly contextMenu: ContextMenuOptions;
   readonly highlightTooltip: HighlightTooltipOptions;
 }
 
@@ -272,8 +283,10 @@ export const DISPLAY_DEFAULTS: ResolvedDisplay = Object.freeze({
   stickyBarLabels: false,
   groupToggle: true,
   expectedProgress: false,
+  backToTasks: false,
   tooltip: Object.freeze({}),
   linkMenu: Object.freeze({}),
+  contextMenu: Object.freeze({}),
   highlightTooltip: Object.freeze({}),
 });
 
@@ -319,6 +332,7 @@ export const DISPLAY_RULES: Readonly<Record<PlainDisplayKey, Rule>> = {
   stickyBarLabels: flag(D.stickyBarLabels),
   groupToggle: flag(D.groupToggle),
   expectedProgress: flag(D.expectedProgress),
+  backToTasks: flag(D.backToTasks),
 };
 
 /** The fields of the three popover groups, with the rule of each. */
@@ -332,6 +346,7 @@ export const GROUP_RULES: Readonly<Record<GroupKey, Readonly<Record<string, Rule
     placement: oneOf('top', 'bottom'),
   },
   linkMenu: { render: func, onRemove: func },
+  contextMenu: { render: func },
   highlightTooltip: { followCursor: flag(false) },
 };
 
@@ -353,6 +368,7 @@ const ALL_RULES: { readonly [K in keyof ResolvedDisplay]: Rule } = {
   markers: [Array.isArray],
   tooltip: object,
   linkMenu: object,
+  contextMenu: object,
   highlightTooltip: object,
 };
 

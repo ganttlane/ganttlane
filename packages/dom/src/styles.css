@@ -1449,6 +1449,164 @@
     outline-offset: 1px;
   }
 
+  * MENUS. What the context menu of a bar (`contextMenu`) adds to a popover,
+  and what any menu * draws for `disabled`,
+  `destructive` and `group`. The tokens take their values from the * popover's and the chart's,
+  so a theme of those is a theme of the menu. */ .gantt,
+  .gantt-scope {
+    --gantt-menu-min-width: 168px;
+    --gantt-menu-padding: 4px;
+    --gantt-menu-disabled-opacity: 0.45;
+  }
+
+  .gantt__popover[data-kind='context'] {
+    min-width: var(--gantt-menu-min-width);
+    padding: var(--gantt-menu-padding);
+  }
+
+  :where(.gantt__popover[data-kind='context'])
+    > :is(.gantt__popover-title, .gantt__popover-subtitle, .gantt__popover-details) {
+    padding-inline: 10px;
+  }
+
+  :where(.gantt__popover[data-kind='context']) > .gantt__popover-title {
+    padding-block-start: 4px;
+  }
+
+  :where(.gantt__popover[data-kind='context']) .gantt__popover-actions {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0;
+    margin-block-start: 0;
+  }
+
+  :where(.gantt__popover[data-kind='context']) > * + .gantt__popover-actions {
+    margin-block-start: var(--gantt-menu-padding);
+    padding-block-start: var(--gantt-menu-padding);
+    border-block-start: var(--gantt-border-width) solid
+      var(--gantt-menu-separator-color, var(--gantt-popover-border-color));
+  }
+
+  :where(.gantt__popover[data-kind='context']) .gantt__popover-action {
+    padding: var(--gantt-menu-item-padding, var(--gantt-control-padding, 5px 10px));
+    color: inherit;
+    border: 0;
+    border-radius: var(
+      --gantt-menu-item-radius,
+      var(--gantt-control-radius, calc(var(--gantt-popover-radius) / 2))
+    );
+  }
+
+  :where(.gantt__popover[data-kind='context']) .gantt__popover-action:is(:hover, :focus-visible) {
+    background: var(
+      --gantt-menu-item-hover-background-color,
+      var(--gantt-control-hover-background-color, var(--gantt-header-background-color))
+    );
+  }
+
+  .gantt__popover-action[data-destructive] {
+    color: var(
+      --gantt-menu-destructive-text-color,
+      color-mix(in srgb, var(--gantt-bar-conflict-color) 78%, var(--gantt-popover-foreground-color))
+    );
+  }
+
+  .gantt__popover-action[aria-disabled='true'] {
+    color: var(--gantt-popover-foreground-color);
+    opacity: var(--gantt-menu-disabled-opacity);
+    cursor: default;
+  }
+
+  .gantt__popover-action[aria-disabled='true']:hover {
+    background: transparent;
+  }
+
+  .gantt__popover-separator {
+    align-self: stretch;
+    margin-block: var(--gantt-menu-padding);
+    border-block-start: var(--gantt-border-width) solid
+      var(--gantt-menu-separator-color, var(--gantt-popover-border-color));
+  }
+
+  @media (pointer: coarse) {
+    :where(.gantt__popover[data-kind='context']) .gantt__popover-action {
+      min-height: 44px;
+    }
+  }
+
+  /* A long press on a bar opens the menu: no text selection and no callout of the system's. */
+  .gantt[data-context-menu] .gantt__body {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /*
+   * BACK TO TASKS (`display.backToTasks`): over the rows, under the popovers. The renderer gives
+   * `--gantt-back-button-x` (the edge of the view on the side of the tasks) and `-y` (the middle
+   * of the rows in view).
+   */
+  .gantt,
+  .gantt-scope {
+    --gantt-back-button-inset: 10px;
+  }
+
+  .gantt__back {
+    position: absolute;
+    top: var(--gantt-back-button-y, 50%);
+    left: var(--gantt-back-button-x, 0px);
+    z-index: 2;
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    padding: var(--gantt-back-button-padding, var(--gantt-control-padding, 5px 12px));
+    font: inherit;
+    font-family: var(--gantt-font-family);
+    font-size: var(--gantt-font-size);
+    white-space: nowrap;
+    color: var(
+      --gantt-back-button-text-color,
+      var(--gantt-control-text-color, var(--gantt-popover-foreground-color))
+    );
+    background: var(
+      --gantt-back-button-background-color,
+      var(--gantt-control-background-color, var(--gantt-popover-background-color))
+    );
+    border: var(--gantt-border-width) solid
+      var(
+        --gantt-back-button-border-color,
+        var(--gantt-control-border-color, var(--gantt-popover-border-color))
+      );
+    border-radius: var(--gantt-back-button-radius, var(--gantt-control-radius, 999px));
+    box-shadow: var(--gantt-back-button-shadow, 0 2px 8px var(--gantt-popover-shadow-color));
+    cursor: pointer;
+    transform: translate(var(--gantt-back-button-inset), -50%);
+  }
+
+  .gantt__back[hidden] {
+    display: none;
+  }
+
+  .gantt__back[data-side='end'] {
+    flex-direction: row-reverse;
+    transform: translate(calc(-100% - var(--gantt-back-button-inset)), -50%);
+  }
+
+  .gantt__back:hover {
+    background: var(--gantt-control-hover-background-color, var(--gantt-header-background-color));
+  }
+
+  .gantt__back:focus-visible {
+    outline: var(--gantt-focus-ring-width) solid var(--gantt-focus-ring-color);
+    outline-offset: 1px;
+  }
+
+  @media (pointer: coarse) {
+    .gantt__back {
+      min-height: 44px;
+    }
+  }
+
   /* MOTION: the last rule of the sheet, so it beats every transition above. */
   @media (prefers-reduced-motion: reduce) {
     .gantt *,

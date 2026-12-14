@@ -6,7 +6,7 @@ import type {
   TaskId,
   TaskRecord,
 } from '@ganttlane/core';
-import { fromDayKey, toDayKey } from '@ganttlane/core';
+import { fromDayKey, resolvePermissions, toDayKey } from '@ganttlane/core';
 
 import {
   intersectRects,
@@ -30,8 +30,11 @@ import {
 } from '../../shared';
 import type { LayerContext, LayerSlots, RendererLayer } from '../types';
 import { fillContent, isEmptyContent } from './content';
+import { type MenuRequest, mountContextTriggers } from './context-triggers';
+import { MENU_ITEMS } from './menu-keys';
 import { defaultTaskContent } from './task-content';
 import type {
+  ContextMenuContext,
   LinkMenuContext,
   TaskTooltipContext,
   TooltipAction,
@@ -39,7 +42,7 @@ import type {
   TooltipContent,
 } from './types';
 
-type Kind = 'task' | 'link' | 'day';
+type Kind = 'task' | 'link' | 'day' | 'context';
 
 interface Point {
   readonly x: number;
@@ -54,6 +57,8 @@ interface Request {
   /** Handed to the actions' `onSelect`. */
   readonly context: unknown;
   readonly menu: boolean;
+  /** A menu asked for with a pointer or a finger, not with a key. */
+  readonly pointed?: boolean;
   /** Opened by a click: hover logic leaves it alone and an outside press closes it. */
   readonly sticky: boolean;
   readonly side: Side;
@@ -61,7 +66,12 @@ interface Request {
   readonly anchor: (snapshot: GanttSnapshot) => Rect;
   /** The anchor follows the pointer, so every pointer move places the popover again. */
   readonly follow: boolean;
-  /** The task a task tooltip is about, and the scroller's page box its bar is placed against. */
+  /** The accessible name of the popover, when its content does not give one. */
+  readonly label?: string | undefined;
+  /**
+   * The task a task tooltip or a context menu is about, and the scroller's page box a tooltip's
+   * bar is placed against.
+   */
   readonly taskId?: TaskId | undefined;
   readonly origin?: Rect | undefined;
   /**
@@ -319,7 +329,7 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
    * is taken off.
    */
   const mark = (): void => {
-    if (shown?.taskId === undefined) return;
+    if (shown?.kind !== 'task' || shown.taskId === undefined) return;
     const { taskId, at, el } = shown;
     const now =
       at?.isConnected && at.getAttribute('data-task-id') === String(taskId)
@@ -356,6 +366,7 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
         'data-kind': request.kind,
       });
     }
+    setAttr(el, 'aria-label', request.label);
     const actions = fillContent(document, el, request.content, request.menu);
     // Content with a lifetime is drawn by its owner once it is in the document: judged below.
     if (hosted === undefined && isEmptyContent(el)) {
@@ -396,7 +407,11 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
     mark();
     place();
     if ((held || (request.menu && !remake)) && !belongs(shown, activeElement())) {
-      el.querySelector('button')?.focus({ preventScroll: true });
+      (el.querySelector<HTMLElement>(MENU_ITEMS) ?? el.querySelector('button'))?.focus({
+        preventScroll: true,
+        // A menu a pointer or a finger asked for marks no item until a key moves the focus.
+        ...(request.pointed === true && { focusVisible: false }),
+      });
     }
   };
 
@@ -633,6 +648,104 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
     openLink(link, pointer ? pointRect(pointer.x, pointer.y) : scroller.getBoundingClientRect());
   };
 
+  // ---- the context menu of a bar ----
+
+  /** The bar of a task that is in the document now. */
+  const barOf = (id: TaskId): SVGElement | undefined =>
+    [...scroller.querySelectorAll<SVGElement>('.gantt__bar')].find(
+      (bar) => bar.getAttribute('data-task-id') === String(id),
+    );
+
+  /** Where the menu goes: below the cursor, above the finger, under the start of the bar. */
+  const menuAnchor = (request: MenuRequest) => (): Rect => {
+    // Placed by its left edge: an anchor as wide as the popover, which is measured by now.
+    const width = shown?.size.width ?? 0;
+    if (request.from === 'keyboard') {
+      const { bar } = request;
+      const left = Math.max(bar.x, shown?.bounds.x ?? bar.x);
+      return { x: left, y: bar.y, width, height: bar.height };
+    }
+    const { x, y } = request;
+    return request.from === 'touch'
+      ? { x, y: y - 12, width: 0, height: 24 }
+      : { x, y: y - 6, width, height: 0 };
+  };
+
+  /** Opens the context menu of a task; `remake` is the same menu made again. */
+  const openMenu = (id: TaskId, request: MenuRequest, remake = false): boolean => {
+    const task = ctx.getTask(id);
+    const { render } = ctx.display.contextMenu;
+    if (snapshot === undefined || task === undefined || typeof render !== 'function') return false;
+    const snap = snapshot;
+    const { graph, model } = snap.state.derived;
+    const context: ContextMenuContext = {
+      task,
+      parent: task.parentId === undefined ? undefined : ctx.getTask(task.parentId),
+      predecessors: graph.predecessorsOf(id),
+      successors: graph.successorsOf(id),
+      permissions: resolvePermissions(model.taskById.get(id), snap.editing),
+      selection: snap.selection.tasks,
+      locale: snap.header.locale,
+      api,
+    };
+    const content = guard(() => render(context) as TooltipContent | null);
+    present(
+      {
+        kind: 'context',
+        content,
+        context,
+        menu: true,
+        pointed: request.from !== 'keyboard',
+        sticky: true,
+        side: request.from === 'touch' ? 'top' : 'bottom',
+        follow: false,
+        anchor: menuAnchor(request),
+        label: task.name,
+        taskId: id,
+        watch: (now) => {
+          const record = ctx.getTask(id);
+          // Gone, hidden in a collapsed group, or another selection than the one it was made for.
+          return record &&
+            now.layout.getBarRect(id) !== undefined &&
+            now.selection.tasks === context.selection
+            ? [
+                record,
+                context.parent && ctx.getTask(context.parent.id),
+                now.state.derived.graph,
+                now.editing,
+                now.header.locale,
+                ctx.strings,
+                ctx.display.contextMenu,
+              ]
+            : undefined;
+        },
+        again: () => {
+          openMenu(id, request, true);
+        },
+      },
+      remake,
+    );
+    return shown?.context === context;
+  };
+
+  const hasMenu = (): boolean => typeof ctx.display.contextMenu.render === 'function';
+  /** Whether the ways into the menu are listened to: not before there is one. */
+  let listening = false;
+  const listenForMenu = (): void => {
+    listening = true;
+    mountContextTriggers({
+      ctx,
+      snapshot: () => snapshot,
+      enabled: hasMenu,
+      open: (id, request) => openMenu(id, request),
+      isOpen: (id) => shown?.kind === 'context' && shown.taskId === id,
+      menu: () => (shown?.kind === 'context' ? shown.el : undefined),
+      dismiss: () => {
+        dismiss();
+      },
+    });
+  };
+
   // ---- highlighted and holiday days ----
 
   /** The label of the day under the pointer: highlight label and holiday name; `''` for none. */
@@ -696,7 +809,16 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
     if (popover) {
       const held = belongs(popover, activeElement());
       close();
-      if (popover.menu || held) (popover.restore as HTMLElement | null)?.focus();
+      if (popover.menu || held) {
+        const { restore, kind, taskId } = popover;
+        // A redraw may have given the node of the bar to another task, or dropped it.
+        const bar =
+          kind === 'context' && taskId !== undefined && restore?.matches('.gantt__bar')
+            ? barOf(taskId)
+            : undefined;
+        // Without a scroll: Firefox takes a chart to its start for a bar that is focused again.
+        ((bar ?? restore) as HTMLElement | null)?.focus({ preventScroll: true });
+      }
     }
     return popover;
   };
@@ -718,7 +840,7 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
         after(
           1,
           () => {
-            showDay(text);
+            if (!shown?.sticky) showDay(text);
           },
           shown?.kind === 'day' ? 0 : (ctx.display.tooltip.delay ?? 150),
         );
@@ -801,8 +923,10 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
     root,
     'click',
     (event) => {
-      const index = (event.target as Element).closest('[data-action]')?.getAttribute('data-action');
+      const action = (event.target as Element).closest('[data-action]');
+      const index = action?.getAttribute('data-action');
       if (index == null || shown === undefined) return;
+      if (action?.getAttribute('aria-disabled') === 'true') return;
       // The focus goes back before `onSelect` runs, so that an action that moves it (a dialog)
       // has the last word.
       const popover = dismiss();
@@ -822,6 +946,10 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
     hide: close,
     update(snap): void {
       snapshot = snap;
+      // The theme keeps a long press on a bar from selecting text or opening the system's callout.
+      const menu = hasMenu();
+      setAttr(chartRoot, 'data-context-menu', menu);
+      if (menu && !listening) listenForMenu();
       syncHover(snap);
       const now = shown?.watch?.(snap);
       if (shown?.watch && now === undefined) remove();

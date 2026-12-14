@@ -1,4 +1,11 @@
-import type { ActiveLinkRecord, GestureKind, LinkRecord, TaskRecord } from '@ganttlane/core';
+import type {
+  ActiveLinkRecord,
+  GestureKind,
+  LinkRecord,
+  TaskId,
+  TaskPermissions,
+  TaskRecord,
+} from '@ganttlane/core';
 
 import type { DisposableNode } from '../../shared';
 
@@ -16,6 +23,15 @@ export interface TooltipAction<TContext = unknown> {
   readonly label: string;
   /** Called when the button is chosen (click, Enter, Space). */
   readonly onSelect: (context: TContext) => void;
+  /** Shown, reachable with the arrow keys and announced as unavailable, but cannot be chosen. */
+  readonly disabled?: boolean | undefined;
+  /** Marks an action that destroys something (`data-destructive`): the theme draws it in red. */
+  readonly destructive?: boolean | undefined;
+  /**
+   * In a menu, a separator line is drawn between neighbouring actions whose `group` differs.
+   * Actions without one belong together.
+   */
+  readonly group?: string | undefined;
 }
 
 /** The structured content form: sections of text and action buttons. Every field is optional. */
@@ -190,6 +206,51 @@ export interface LinkMenuOptions<TData = unknown> {
    * no default: without it nothing can be removed from the menu.
    */
   readonly onRemove?: ((link: LinkRecord) => unknown) | undefined;
+}
+
+/**
+ * What a context menu's render function is told.
+ *
+ * @typeParam TData - Type of `task.data`.
+ */
+export interface ContextMenuContext<TData = unknown> {
+  /** The task whose bar the menu was opened on. */
+  readonly task: TaskRecord<TData>;
+  /** The task's parent. */
+  readonly parent: TaskRecord<TData> | undefined;
+  /** Links into the task: `source` is the predecessor, `lag` the gap. */
+  readonly predecessors: readonly ActiveLinkRecord[];
+  /** Links out of the task: `target` is the successor, `lag` the gap. */
+  readonly successors: readonly ActiveLinkRecord[];
+  /**
+   * What the chart would let the user do with this task (`editing`, the task's `editable`,
+   * `locked`, …): all `false` for a read-only chart. The menu opens either way; use these to
+   * disable or leave out the items that change the task.
+   */
+  readonly permissions: TaskPermissions;
+  /** The selected tasks. Opening the menu does not change them. */
+  readonly selection: readonly TaskId[];
+  /** The chart's locale (BCP 47, the core's `locale` option), for `Intl`. */
+  readonly locale: string;
+  /** Read helpers and `hide()`, which closes the menu. */
+  readonly api: TooltipApi<TData>;
+}
+
+/**
+ * The `contextMenu` option.
+ *
+ * @typeParam TData - Type of `task.data`.
+ */
+export interface ContextMenuOptions<TData = unknown> {
+  /**
+   * The menu of a task's bar, opened by a right click, a long press and, on a focused bar
+   * (`keyboard.barFocus`), the ContextMenu key and Shift + F10. Without it, or when it returns
+   * `null` or empty content, the browser's own menu opens. Usually the structured form:
+   * `{ title?, actions: [{ label, onSelect, disabled?, destructive?, group? }] }`.
+   */
+  readonly render?:
+    | ((context: ContextMenuContext<TData>) => TooltipContent<ContextMenuContext<TData>> | null)
+    | undefined;
 }
 
 /** The `highlightTooltip` option. */

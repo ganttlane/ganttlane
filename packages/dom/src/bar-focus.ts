@@ -9,7 +9,7 @@ import {
 import type { Announcer } from './announce';
 import { type Dispose, listen } from './dom-utils';
 import { modifiersOf } from './dom-utils/pointer';
-import { taskIdIn } from './input';
+import { taskIdIn } from './shared';
 
 /** What the bars' focus needs from a core. Every `GanttCore` has it. */
 export type BarFocusCore = Pick<

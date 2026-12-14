@@ -59,16 +59,31 @@ export function fillContent<TContext>(
   const actions = form.actions ?? NO_ACTIONS;
   if (actions.length > 0) {
     const role = menu ? 'menuitem' : undefined;
-    const button = ({ label }: TooltipAction<TContext>, index: number): HTMLElement =>
-      createHtml(
-        document,
-        'button',
-        { type: 'button', class: 'gantt__popover-action', role, 'data-action': index },
-        label,
+    const list = createHtml(document, 'div', { class: 'gantt__popover-actions' });
+    actions.forEach(({ label, disabled, destructive, group }, index) => {
+      if (menu && index > 0 && group !== actions[index - 1]?.group) {
+        list.append(
+          createHtml(document, 'div', { class: 'gantt__popover-separator', role: 'separator' }),
+        );
+      }
+      list.append(
+        createHtml(
+          document,
+          'button',
+          {
+            type: 'button',
+            class: 'gantt__popover-action',
+            role,
+            'data-action': index,
+            // Not `disabled`: the arrow keys still reach it, and a screen reader says what it is.
+            'aria-disabled': disabled === true ? 'true' : undefined,
+            'data-destructive': destructive === true,
+          },
+          label,
+        ),
       );
-    host.append(
-      createHtml(document, 'div', { class: 'gantt__popover-actions' }, ...actions.map(button)),
-    );
+    });
+    host.append(list);
   }
   return actions;
 }

@@ -1,5 +1,6 @@
 import type {
   BarLabelContext,
+  ContextMenuContext,
   Gantt as GanttApi,
   GanttOptions,
   GanttSnapshot,
@@ -118,6 +119,12 @@ export interface GanttSlotProps<TData = unknown> {
    * it; `context.remove()` and `context.api.hide()` are for its buttons.
    */
   readonly renderLinkMenu?: ((context: LinkMenuContext<TData>) => ReactNode) | undefined;
+  /**
+   * The menu of a task's bar (`contextMenu.render` for React): right click, long press, the
+   * ContextMenu key. Give its buttons `role="menuitem"`: the arrow keys move between those, and
+   * the first takes the focus. Nothing rendered leaves the browser's own menu.
+   */
+  readonly renderContextMenu?: ((context: ContextMenuContext<TData>) => ReactNode) | undefined;
   /**
    * The label of a bar (`display.renderBarLabel` for React), in a box the size of the bar when it
    * is inside it (`display.barLabel`) and one that does not clip when it is outside.

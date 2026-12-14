@@ -1,5 +1,6 @@
 import type {
   BarLabelContext,
+  ContextMenuContext,
   GanttCore,
   GanttEventMap,
   GanttEventName,
@@ -136,6 +137,7 @@ function rendersOf(props: Fields): SlotRenders {
   return {
     tooltip: pick(props.renderTooltip),
     linkMenu: pick(props.renderLinkMenu),
+    contextMenu: pick(props.renderContextMenu),
     barLabel: pick(props.renderBarLabel),
   };
 }
@@ -177,6 +179,7 @@ const editsTasks = (editing: unknown): boolean =>
 const SLOT_PROPS = {
   tooltip: 'renderTooltip',
   linkMenu: 'renderLinkMenu',
+  contextMenu: 'renderContextMenu',
   barLabel: 'renderBarLabel',
 } as const;
 
@@ -276,6 +279,8 @@ export function createController<TData>(
       slots.acquire('tooltip', context.task.id, context),
     linkMenu: (context: LinkMenuContext<TData>) =>
       slots.acquire('linkMenu', context.link.id, context),
+    contextMenu: (context: ContextMenuContext<TData>) =>
+      slots.acquire('contextMenu', context.task.id, context),
     barLabel: (context: BarLabelContext<TData>) => slots.acquire('barLabel', context.id, context),
   };
   let destroyed = false;
@@ -457,6 +462,7 @@ export function createController<TData>(
     };
     place('renderTooltip', 'tooltip', 'render', slotted.tooltip);
     place('renderLinkMenu', 'linkMenu', 'render', slotted.linkMenu);
+    place('renderContextMenu', 'contextMenu', 'render', slotted.contextMenu);
     place('renderBarLabel', 'display', 'renderBarLabel', slotted.barLabel);
     return out;
   };

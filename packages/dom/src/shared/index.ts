@@ -23,6 +23,7 @@ export type { ExpectedProgress } from './expected-progress';
 export { expectedProgressOf } from './expected-progress';
 export type { Reconciler, ReconcilerSpec } from './reconcile';
 export { createReconciler } from './reconcile';
+export { inLabelControl, TAP_SLOP, taskIdIn } from './targets';
 export type { SummaryPreview, SummaryStrings, TaskTexts } from './task-summary';
 export { previewOf, taskSummary, taskTexts } from './task-summary';
 export type { DrawnSpan } from './window';

@@ -191,6 +191,8 @@ const RENDERER_INPUTS = [
   '--gantt-bar-max-radius',
   '--gantt-popover-x',
   '--gantt-popover-y',
+  '--gantt-back-button-x',
+  '--gantt-back-button-y',
   '--gantt-task-list-width',
   '--gantt-task-list-columns',
   '--gantt-task-list-header-height',
@@ -263,6 +265,9 @@ const CONTRACT_CLASSES = [
   'gantt__popover-details',
   'gantt__popover-actions',
   'gantt__popover-action',
+  'gantt__popover-separator',
+  'gantt__back',
+  'gantt__back-arrow',
   'gantt__live',
   'gantt__row-hover',
   'gantt-scope',
@@ -295,6 +300,7 @@ const UNSTYLED_CLASSES = [
   'gantt__stripes',
   'gantt__highlights',
   'gantt__gridlines',
+  'gantt__back-arrow',
   'gantt-task-list__grid',
   'gantt__markers',
 ];
@@ -353,6 +359,8 @@ const CONTRACT_ATTRIBUTES = [
   'data-marker',
   'data-lane',
   'data-item',
+  'data-destructive',
+  'data-context-menu',
 ];
 /** Contract attributes that are hooks for the application (ids, kinds), not visual states. */
 const UNSTYLED_ATTRIBUTES = [
@@ -818,7 +826,9 @@ describe('styles.css: tokens', () => {
 
   it('FR-THEME-2: dark overrides only declared tokens, and every colour token has a dark value', () => {
     expect([...darkTokens.keys()].filter((name) => !lightTokens.has(name))).toEqual([]);
-    const colours = [...lightTokens.keys()].filter((name) => name.endsWith('-color'));
+    const colours = [...lightTokens]
+      .filter(([name]) => name.endsWith('-color'))
+      .map(([name]) => name);
     expect(colours.filter((name) => !darkTokens.has(name))).toEqual([]);
   });
 

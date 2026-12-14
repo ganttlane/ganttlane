@@ -22,4 +22,5 @@ export const UKRAINIAN: GanttStringsInput = {
   dateRange: (from, to) => `${from} — ${to}`,
   linkTitle: (source, target) => `${source} → ${target}`,
   removeLink: 'Видалити залежність',
+  backToTasks: 'До задач',
 };

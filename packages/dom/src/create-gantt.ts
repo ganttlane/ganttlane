@@ -123,7 +123,7 @@ export interface Gantt<TData = unknown> {
    * | `layout.height` | the renderer: `setHeight` |
    * | `theme` | the renderer: `setTheme`, the `data-theme` attribute only |
    * | `strings` | the renderer: `setStrings` |
-   * | `display`, `highlights`, `markers`, `tooltip`, `linkMenu`, `highlightTooltip` | the renderer: `setDisplay` |
+   * | `display`, `highlights`, `markers`, `tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip` | the renderer: `setDisplay` |
    * | `renderer` | ignored: it is for creation |
    *
    * An option object is merged field by field, one level deep, with the one set before: the
@@ -133,7 +133,7 @@ export interface Gantt<TData = unknown> {
    * Taken whole, so that a given value replaces the old one and a field it leaves out is back to
    * its default: the objects nested in a group (`scheduling.skipNonWorkingDays`,
    * `scheduling.snap`, `timeline.range`, `timeline.infinite`, `scroll.autoScroll`,
-   * `interaction.handles`), `tooltip`, `linkMenu`, `highlightTooltip`, `editing` and `history`
+   * `interaction.handles`), `tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip`, `editing` and `history`
    * as objects, `viewModes`, and every list (`tasks`, `links`, `highlights`,
    * `calendar.holidays`, …). `undefined` for a whole group puts all of its fields back.
    *
@@ -371,7 +371,7 @@ export interface GanttChart<TData = unknown> {
  *
  * **Options.** The core's options go to the core, the renderer's to the renderer: `theme` is
  * `data-theme`, `strings` the text the chart writes, `layout.height` the height, `display` the
- * plain display options and `highlights`, `tooltip`, `linkMenu` and `highlightTooltip` the
+ * plain display options and `highlights`, `tooltip`, `linkMenu`, `contextMenu` and `highlightTooltip` the
  * rest of the display (see {@link GanttOptions}). Defaults: `locale` `'en'` (not the browser's, so
  * that a server and a browser draw the same text), `theme` `'auto'`, `timeline.infinite` off.
  * `linkMenu.onRemove` is the chart's own `removeLink` unless you give yours. Keys nobody knows

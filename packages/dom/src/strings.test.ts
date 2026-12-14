@@ -31,6 +31,7 @@ describe('DEFAULT_STRINGS', () => {
         'hour',
         'quarterDay',
         'redone',
+        'backToTasks',
         'halfDay',
         'day',
         'week',

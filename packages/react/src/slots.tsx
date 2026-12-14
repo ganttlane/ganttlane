@@ -13,8 +13,8 @@ import { createPortal, flushSync } from 'react-dom';
 
 import { warn } from './dev';
 
-/** What a slot is for: the task tooltip, the link menu, a bar's label. */
-export type SlotKind = 'tooltip' | 'linkMenu' | 'barLabel';
+/** What a slot is for: the task tooltip, the link menu, a bar's menu, a bar's label. */
+export type SlotKind = 'tooltip' | 'linkMenu' | 'contextMenu' | 'barLabel';
 
 /**
  * What fills a slot: the context of its kind in, `ReactNode` out.
@@ -346,7 +346,7 @@ function Portals({ store }: { readonly store: Store }): ReactElement {
   );
 }
 
-const KINDS = ['tooltip', 'linkMenu', 'barLabel'] as const;
+const KINDS = ['tooltip', 'linkMenu', 'contextMenu', 'barLabel'] as const;
 
 /**
  * Makes the slots of a chart. The renderer (`@ganttlane/dom`) asks for a node for every tooltip,
@@ -386,7 +386,12 @@ export function createSlots(
 ): Slots {
   const entries = new Map<string, Entry>();
   const uses = new Map<string, number>();
-  const generations: Record<SlotKind, number> = { tooltip: 0, linkMenu: 0, barLabel: 0 };
+  const generations: Record<SlotKind, number> = {
+    tooltip: 0,
+    linkMenu: 0,
+    contextMenu: 0,
+    barLabel: 0,
+  };
   let renders: SlotRenders = {};
   let keys: readonly string[] = [];
   let keysChanged = false;
@@ -517,7 +522,8 @@ export function createSlots(
       if (popover && keyListeners.size === 0 && !warned) {
         warned = true;
         warn(
-          'A tooltip or a menu slot (`renderTooltip`, `renderLinkMenu`) was asked for, but ' +
+          'A tooltip or a menu slot (`renderTooltip`, `renderLinkMenu`, `renderContextMenu`) was ' +
+            'asked for, but ' +
             'nothing draws its portals. With `useGantt`, render `instance.slots` next to the ' +
             'container; `<Gantt>` does it for you.',
         );
