@@ -13,7 +13,7 @@
  * - `undo=1`: history is on and the undo keys work (`history`, `keyboard.undo`);
  * - `announce=1`: the selection is said in a live region (`keyboard.announce`);
  * - `cells=1`: the keys walk the cells of the list (`cellNavigation`);
- * - `links=1`: a few tasks are linked, and a link can be removed from its menu;
+ * - `links=1`: a few tasks are linked;
  * - `menu=1`: bars have a context menu (`contextMenu`, `renderContextMenu` in React); what is
  *   chosen in it is in `window.__chosen`.
  */
