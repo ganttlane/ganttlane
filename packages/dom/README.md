@@ -112,7 +112,7 @@ from 1.0) takes fixes and never a breaking change.
 - **`dist/styles.min.css`** is `styles.css` minified (5.3 kB gzipped).
 - **`dist/THIRD-PARTY-LICENSES.txt`** holds the licences of the code inside the scripts.
 - The files are not in `exports`: a bundler never picks them up, and `import '@ganttlane/dom'` is
-  unchanged. If you have a bundler, use the package: the script is about 300 kB (99 kB gzipped)
+  unchanged. If you have a bundler, use the package: the script is about 300 kB (101 kB gzipped)
   because it holds the whole library with its calendar, where frappe-gantt's file is 25.6 kB.
 - To load the package as a module instead, import it in a `<script type="module">` from
   `https://cdn.jsdelivr.net/npm/@ganttlane/dom@VERSION/+esm` (or `https://esm.sh/@ganttlane/dom@VERSION`).
@@ -2120,7 +2120,7 @@ input is tested in Chromium only, and iOS momentum scrolling is not tested autom
 
 ## Size
 
-Minified and gzipped, the JavaScript of this package is about 28 kB on top of
+Minified and gzipped, the JavaScript of this package is about 30 kB on top of
 [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 61 kB for the part `createGantt` uses.
 The [task list](#task-list), a subpath of its own, adds about 5.4 kB when you import it. The [toolbar](#toolbar) is a subpath of its own too.
 The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 49 kB, which is
