@@ -166,6 +166,8 @@ export function mountBackToTasks(options: BackToTasksOptions): BackToTasks {
   };
 
   function sync(): void {
+    // A draw under way when the application destroyed the chart still ends here.
+    if (signal.aborted) return;
     if (!enabled()) {
       hide();
       return;

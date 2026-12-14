@@ -17,3 +17,5 @@ A context menu of a bar, and a button back to the tasks.
   translated strings wants the new key.
 - **`onScroll`** reports `range: { start, end }`, the dates in view.
 - A hovered highlighted day no longer replaces a popover that stays open (a menu, a click tooltip).
+- A link menu drawn as a `Node` or `{ html }` takes clicks, and a menu that closes on its own (its
+  link goes, the chart scrolls) gives the focus back instead of losing it.

@@ -285,6 +285,27 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
     after(1);
     remove();
   };
+  /**
+   * Gives the focus of a menu that closed on its own (its task went, the chart scrolled) back:
+   * to the bar or to where it was before, else to the chart.
+   */
+  const refocus = ({ kind, taskId, restore }: Shown): void => {
+    // A redraw may have given the node of the bar to another task, or dropped it.
+    const back = (
+      kind === 'context' && taskId !== undefined && restore?.matches('.gantt__bar')
+        ? barOf(taskId)
+        : restore
+    ) as HTMLElement | null | undefined;
+    // Without a scroll: Firefox takes a chart to its start for a bar that is focused again.
+    (back?.isConnected ? back : scroller).focus({ preventScroll: true });
+  };
+  /** Removes a popover the user did not dismiss. */
+  const drop = (): void => {
+    const popover = shown;
+    const held = popover?.menu === true && belongs(popover, activeElement());
+    remove();
+    if (held) refocus(popover);
+  };
   const api: TooltipApi = {
     getTask: (id) => ctx.getTask(id),
     getLink: (id) => ctx.getLink(id),
@@ -376,10 +397,16 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
     // Content with a lifetime is drawn by its owner once it is in the document: judged below.
     if (hosted === undefined && isEmptyContent(el)) {
       close();
+      // A menu made again that has nothing left to show: its focus is not lost with it.
+      if (held && prior?.menu === true) refocus(prior);
       return;
     }
-    // A node with a lifetime is for something that is used (a menu) when the popover stays.
-    setAttr(el, 'data-interactive', actions.length > 0 || (hosted && request.sticky));
+    // A menu is for use whatever it holds; a node with a lifetime, when the popover stays.
+    setAttr(
+      el,
+      'data-interactive',
+      actions.length > 0 || request.menu || (hosted !== undefined && request.sticky),
+    );
     if (!prior) root.append(el);
     hosted?.attached?.();
     // What it drew shows nothing, or closed the popover that was being made again (`hide()` in an
@@ -735,12 +762,17 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
         taskId: id,
         watch: (now) => {
           const record = ctx.getTask(id);
-          // Gone, hidden in a collapsed group, or another selection than the one it was made for.
+          const held = now.selection.tasks;
+          // The menu's own selection, or the snapshot from before it was made: nothing changed.
+          const same = now.selection === snap.selection || sameIds(held, selection);
+          // Gone, hidden in a collapsed group, or a selection that left its task out. The one from
+          // before the menu does not count as that: a controlled `selectedKeys` that did not follow.
           return record &&
             now.layout.getBarRect(id) !== undefined &&
-            // The same tasks, or the snapshot from before this menu selected its own.
-            (now.selection === snap.selection || sameIds(now.selection.tasks, selection))
+            (same || held.includes(id) || sameIds(held, snap.selection.tasks))
             ? [
+                // Another selection makes the menu again, so that its context tells the truth.
+                same ? undefined : held,
                 record,
                 context.parent && ctx.getTask(context.parent.id),
                 now.state.derived.graph,
@@ -933,6 +965,14 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
    * other scroll, the page's included, moves the chart or the boxes the popover was placed from,
    * so the popover that is open closes. Waiting hovers are not touched: they measure when they open.
    */
+  /** Whether a scroll of `node` moves the chart: it is a part of it, or holds it. */
+  const movesChart = (node: Node): boolean => {
+    if (chartRoot.contains(node)) return true;
+    let up: Node | null = chartRoot;
+    // Out of a shadow root through its host: a shadow root has no parent.
+    while (up && up !== node) up = up.parentNode ?? (up as Partial<ShadowRoot>).host ?? null;
+    return up === node;
+  };
   const onScroll = (event: Event): void => {
     scrollerLeft = undefined;
     // The page scrolling has a document for a target, which has no class list.
@@ -945,7 +985,10 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
     // What the popover holds (a long list in it, or in a portal it owns) moves nothing it was
     // placed from.
     if (belongs(shown, event.target as Node | null)) return;
-    remove();
+    // A menu selects its task, and the application may scroll a list of its own to it: only a
+    // scroll that moves the chart closes the menu.
+    if (shown.kind === 'context' && !movesChart(event.target as Node)) return;
+    drop();
     // A drag preview is asked for again by the next update, while the drag lasts.
     if (snapshot?.feedback.phase === 'dragging') wanted = undefined;
   };
@@ -986,7 +1029,7 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
       if (menu && !listening) listenForMenu();
       syncHover(snap);
       const now = shown?.watch?.(snap);
-      if (shown?.watch && now === undefined) remove();
+      if (shown?.watch && now === undefined) drop();
       else if (now?.some((value, i) => value !== shown?.made?.[i])) shown?.again?.();
       mark();
       place();

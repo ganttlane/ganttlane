@@ -208,6 +208,19 @@ for (const renderer of RENDERERS) {
   });
 }
 
+test('FR-TIP-7: a menu that is a node of the application’s own takes a real click', async ({
+  page,
+}) => {
+  const errors = await open(page, RENDERERS[0], { menu: '0', menuNode: '1' });
+  await rightClick(page, track(page, 't1'));
+
+  await item(page, 'Own action').click();
+
+  await expect(menu(page)).toHaveCount(0);
+  expect(await chosen(page)).toEqual(['own t1']);
+  expect(errors).toEqual([]);
+});
+
 test.describe('context menu by real touch', () => {
   test.skip(
     ({ browserName }) => browserName !== 'chromium',

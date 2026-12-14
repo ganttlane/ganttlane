@@ -210,6 +210,8 @@ export function mountContextTriggers(options: ContextTriggerOptions): void {
     );
   }
   listen(document, 'scroll', forget, { signal, capture: true, passive: true });
+  // A scroll event does not leave a shadow root: the chart's own is heard on the scroller.
+  listen(scroller, 'scroll', forget, { signal, passive: true });
   // After a long press the release is not a click on what lies under the finger, and the browser
   // must not move the focus out of the menu with the mouse events it makes of a tap.
   listen(

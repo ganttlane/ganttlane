@@ -278,6 +278,93 @@ describe('the context menu of a bar: the selection', () => {
   });
 });
 
+describe('the context menu of a bar: a selection that moves under it', () => {
+  it('FR-TIP-7: a selection that did not follow, as a controlled one, leaves it open', () => {
+    const { gantt, frames, track, menu, contexts } = create();
+    gantt.on('selectionChange', (selectedKeys) => {
+      if (selectedKeys.length > 0) gantt.select([]);
+    });
+    rightClick(track('b'));
+    frames.step();
+
+    expect(menu()).not.toBeNull();
+    // Made again, so that its context says what is selected.
+    expect(contexts.at(-1)?.selection).toEqual([]);
+  });
+
+  it('FR-TIP-7: a selection that keeps its task makes it again, one without the task closes it', () => {
+    const { gantt, frames, track, menu, contexts } = create();
+    rightClick(track('b'));
+    frames.step();
+    expect(contexts).toHaveLength(1);
+
+    gantt.select(['a', 'b']);
+    frames.step();
+    expect(menu()).not.toBeNull();
+    expect(contexts.at(-1)?.selection).toEqual(['a', 'b']);
+
+    gantt.select(['c']);
+    frames.step();
+    expect(menu()).toBeNull();
+  });
+});
+
+describe('the context menu of a bar: closing on its own', () => {
+  it('FR-TIP-7, FR-A11Y-1: a task that goes leaves the focus on the chart, not on the page', () => {
+    const { gantt, frames, scroller, bar, menu } = create();
+    gantt.focusBar('b');
+    frames.step();
+    press(bar('b'), 'ContextMenu');
+
+    gantt.setTasks(TASKS.filter((task) => task.id !== 'b'));
+    frames.step();
+
+    expect(menu()).toBeNull();
+    expect(document.activeElement).toBe(scroller);
+  });
+
+  it('FR-TIP-7, FR-A11Y-1: a scroll of the chart gives the focus back to the bar', () => {
+    const { gantt, frames, scroller, bar, menu } = create();
+    gantt.focusBar('b');
+    frames.step();
+    press(bar('b'), 'ContextMenu');
+
+    scroller.dispatchEvent(new Event('scroll'));
+
+    expect(menu()).toBeNull();
+    expect(document.activeElement).toBe(bar('b'));
+  });
+
+  it('FR-TIP-7: a list of the application’s own that scrolls leaves it open', () => {
+    const { frames, track, menu } = create();
+    const list = document.body.appendChild(document.createElement('div'));
+    rightClick(track('b'));
+    frames.step();
+
+    list.dispatchEvent(new Event('scroll'));
+    expect(menu()).not.toBeNull();
+
+    document.dispatchEvent(new Event('scroll'));
+    expect(menu()).toBeNull();
+  });
+
+  it('FR-TIP-7: what a menu draws itself takes the pointer', () => {
+    const { track, menu } = create({
+      contextMenu: {
+        render: () => {
+          const button = document.createElement('button');
+          button.setAttribute('role', 'menuitem');
+          button.textContent = 'Own';
+          return button;
+        },
+      },
+    });
+    rightClick(track('b'));
+
+    expect(menu()?.hasAttribute('data-interactive')).toBe(true);
+  });
+});
+
 describe('the context menu of a bar: inside it', () => {
   it('FR-A11Y-1: the arrows go around the items, Home and End to the ends', () => {
     const { track, menu } = create();
@@ -368,6 +455,18 @@ describe('the context menu of a bar: a long press', () => {
     pointer(f.track(id), 'pointerdown');
     f.frames.step();
   };
+
+  it('FR-TIP-7: in a shadow root a scroll of the chart calls the press off too', () => {
+    const chart = create();
+    const host = document.body.appendChild(document.createElement('div'));
+    host.attachShadow({ mode: 'open' }).append(chart.chart);
+    touchDown(chart);
+
+    chart.scroller.dispatchEvent(new Event('scroll'));
+    rest(600);
+
+    expect(chart.menu()).toBeNull();
+  });
 
   it('FR-TIP-7: a finger that rests on a bar opens the menu, and the release is no click', () => {
     const chart = create();

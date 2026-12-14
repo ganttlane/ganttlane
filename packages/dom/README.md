@@ -1745,10 +1745,12 @@ const gantt = createGantt(container, {
 - **Keys.** The focus goes to the first item. Up and Down walk the items and wrap around, Home and
   End go to the first and last, Enter and Space choose, Escape closes and gives the focus back to
   the bar, Tab leaves.
-- **When it closes.** On a choice, Escape, a press outside, a scroll, a change of the selection, and
-  when the task is gone or hidden in a collapsed group. It is made again in place, keeping the
-  focused item, when the task, its parent or its links, what may be edited, the locale or the
-  strings change.
+- **When it closes.** On a choice, Escape, a press outside, a scroll that moves the chart (not of a
+  list of yours beside it), a selection that leaves its task out, and when the task is gone or
+  hidden in a collapsed group; the focus it had goes back to the bar, or to the chart when the bar
+  is gone. It is made again in place, keeping the focused item, when the task, its parent or its
+  links, the selection, what may be edited, the locale or the strings change. A controlled
+  `selectedKeys` that does not take the new selection leaves it open.
 
 ### Keyboard focus on the bars
 
@@ -2121,7 +2123,7 @@ input is tested in Chromium only, and iOS momentum scrolling is not tested autom
 
 ## Size
 
-Minified and gzipped, the JavaScript of this package is about 30 kB on top of
+Minified and gzipped, the JavaScript of this package is about 31 kB on top of
 [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 61 kB for the part `createGantt` uses.
 The [task list](#task-list), a subpath of its own, adds about 5.4 kB when you import it. The [toolbar](#toolbar) is a subpath of its own too.
 The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 49 kB, which is

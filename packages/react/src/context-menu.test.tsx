@@ -232,6 +232,22 @@ describe('renderContextMenu (FR-REACT-4, FR-TIP-7)', () => {
     await view.unmount();
   });
 
+  it('FR-TIP-7: a controlled `selectedKeys` that does not follow keeps the menu open', async () => {
+    const handle: Handle = createRef();
+    const view = await renderInto(
+      chart({ selectedKeys: [], renderContextMenu: renderMenu }, handle),
+    );
+    await draw();
+
+    await rightClick('b');
+    await draw();
+
+    expect(menu()).not.toBeNull();
+    // The chart went back to what the prop says, and the menu's context says so.
+    expect(items()[1]?.textContent).toBe('Selected: ');
+    await view.unmount();
+  });
+
   it('FR-TIP-7: the `contextMenu` option of the chart is a prop too', async () => {
     const chosen = vi.fn();
     const view = await renderInto(
