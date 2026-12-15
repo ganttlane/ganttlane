@@ -338,9 +338,9 @@ function checkOption(key: string, value: unknown, issues: OptionIssue[]): unknow
         ? value
         : fail(DEV ? "is not 0 (Sunday) … 6 (Saturday) or 'locale'" : '');
     case 'direction':
-      return value === undefined || value === 'ltr' || value === 'rtl'
+      return value === undefined || value === 'ltr' || value === 'rtl' || value === 'auto'
         ? value
-        : fail(DEV ? "is not 'ltr' or 'rtl'" : '');
+        : fail(DEV ? "is not 'ltr', 'rtl' or 'auto'" : '');
     case 'now':
       return value === undefined || typeof value === 'function'
         ? value

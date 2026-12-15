@@ -70,6 +70,7 @@ import {
   createTimeScale,
   MIN_BAR_WIDTH,
   type ResolvedSnap,
+  type ScaleDirection,
   type TimeRange,
   type TimeScale,
   type ViewMode,
@@ -101,6 +102,7 @@ import {
   type DateTimeMs,
   DAY,
   DEFAULT_GRANULARITY,
+  getLocaleDirection,
   getLocaleWeek,
   type Granularity,
   parseDateInput,
@@ -156,6 +158,7 @@ import type {
   GanttIssues,
   GanttRow,
   GanttSelection,
+  DirectionOption,
   GanttSnapshot,
   HistoryOption,
   LayoutMetrics,
@@ -393,6 +396,8 @@ export function createGanttCore<TData = unknown>(
   let current: Current<TData> = mergeOptions<Current<TData>>(Object.freeze({}), split.options);
 
   const localeWeekOf = memoize(getLocaleWeek);
+  const directionOf = (option: DirectionOption | undefined, locale = 'en'): ScaleDirection =>
+    option === 'auto' ? getLocaleDirection(locale) : (option ?? 'ltr');
   const adapterOf = memoize((weekStartsOn: Weekday): DateAdapter =>
     createFloatingAdapter({ weekStartsOn }),
   );
@@ -1135,7 +1140,7 @@ export function createGanttCore<TData = unknown>(
     const wanted = zoom?.pxPerDay ?? viewMode.pxPerDay;
     const pxPerDay = levelOf(wanted, 0, state.derived.snap.snap, current.zoom);
     const settings = timelineSettings(state);
-    const direction = current.direction ?? 'ltr';
+    const direction = directionOf(current.direction, current.locale);
     const now = current.now;
     const modelOptions = state.settings.model;
     const adapter = adapterNow();

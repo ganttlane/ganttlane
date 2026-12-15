@@ -70,6 +70,7 @@ export {
   parseGranularity,
 } from './granularity';
 export type { ParseOptions, TimeIssue, TimeIssueCode } from './issues';
+export { getLocaleDirection } from './locale-direction';
 export type { LocaleWeek } from './locale-week';
 export { getLocaleWeek } from './locale-week';
 export type { DateInput, DatePrecision, ParsedDate } from './parse';

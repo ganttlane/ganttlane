@@ -11,9 +11,11 @@ import { asDateTimeMs, type DateTimeMs, DAY } from '../time';
 /**
  * Writing direction of the timeline.
  *
- * `'rtl'` is accepted and stored so options can already carry it, but mirroring is not
- * available yet: until it lands, a `'rtl'` scale maps dates exactly like `'ltr'` (time grows to
- * the right).
+ * The scale's numbers do not depend on it: `x` is the distance from the inline-start edge of the
+ * chart (the left edge when it runs left to right, the right edge when it runs right to left) and
+ * grows with time either way, so a `'rtl'` scale maps dates exactly like an `'ltr'` one. The
+ * renderer does the mirroring (FR-I18N-3); the scale carries the direction so that everything
+ * built from it knows which way the chart runs.
  */
 export type ScaleDirection = 'ltr' | 'rtl';
 
@@ -24,7 +26,8 @@ export interface TimeScaleOptions {
   /** Zoom level: pixels per floating day (24 h). Finite and greater than `0`. */
   readonly pxPerDay: number;
   /**
-   * Writing direction, default `'ltr'`. `'rtl'` is stored only: mirroring is not available yet.
+   * Writing direction, default `'ltr'`. It does not change what the scale returns: `x` is
+   * measured from the inline-start edge whichever way the chart runs.
    */
   readonly direction?: ScaleDirection;
 }
@@ -51,7 +54,10 @@ export interface TimeScale {
   readonly origin: DateTimeMs;
   /** Pixels per floating day (24 h). */
   readonly pxPerDay: number;
-  /** Writing direction as configured. `'rtl'` currently behaves like `'ltr'`. */
+  /**
+   * Writing direction as configured. It does not change the mapping: `x` grows with time from the
+   * inline-start edge (the right edge of a right-to-left chart).
+   */
   readonly direction: ScaleDirection;
   /** Horizontal position of a date: `(t - origin) * pxPerDay / DAY`, may be negative. */
   readonly dateToX: (t: DateTimeMs) => number;

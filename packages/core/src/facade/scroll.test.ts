@@ -300,6 +300,55 @@ describe('createGanttCore: scroll requests', () => {
     expect(gantt.getSnapshot().timeline.scale.pxPerDay).toBe(40);
   });
 
+  it.each([
+    ['uk', undefined, 'ltr'],
+    ['ar', undefined, 'ltr'],
+    ['ar', 'auto', 'rtl'],
+    ['he-IL', 'auto', 'rtl'],
+    ['uk', 'auto', 'ltr'],
+    ['uk', 'rtl', 'rtl'],
+    ['ar', 'ltr', 'ltr'],
+  ] as const)(
+    'FR-I18N-3: locale %s with direction %s gives a %s scale',
+    (locale, direction, expected) => {
+      const gantt = chart({ locale, ...(direction !== undefined && { direction }) });
+      expect(gantt.getSnapshot().timeline.scale.direction).toBe(expected);
+      expect(gantt.getIssues().options).toEqual([]);
+    },
+  );
+
+  it("FR-I18N-3: direction 'auto' follows the locale when it is set later, and 'ltr' without one", () => {
+    const gantt = chart({ direction: 'auto' });
+    expect(gantt.getSnapshot().timeline.scale.direction).toBe('ltr');
+    gantt.setOptions({ locale: 'ar' });
+    expect(gantt.getSnapshot().timeline.scale.direction).toBe('rtl');
+    gantt.setOptions({ locale: 'en' });
+    expect(gantt.getSnapshot().timeline.scale.direction).toBe('ltr');
+  });
+
+  it("FR-I18N-3: a direction that is not 'ltr', 'rtl' or 'auto' is an invalid-option issue", () => {
+    const gantt = chart({ direction: 'up' as 'ltr' });
+    expect(gantt.getIssues().options.map((found) => [found.code, found.path])).toEqual([
+      ['invalid-option', 'direction'],
+    ]);
+    expect(gantt.getSnapshot().timeline.scale.direction).toBe('ltr');
+  });
+
+  it('FR-I18N-3: the numbers of the chart are the same whichever way it runs', () => {
+    const numbers = (direction: 'ltr' | 'rtl'): unknown => {
+      const gantt = chart({ direction, scroll: { initial: '2026-03-23' } });
+      const snapshot = gantt.getSnapshot();
+      return {
+        scrollLeft: snapshot.timeline.scrollLeft,
+        width: snapshot.contentWidth,
+        bars: ['design', 'build', 'phase'].map((id) => gantt.getBarRect(id)),
+        range: snapshot.timeline.range,
+        x: snapshot.timeline.scale.dateToX(at('2026-03-09')),
+      };
+    };
+    expect(numbers('rtl')).toEqual(numbers('ltr'));
+  });
+
   it('applies the direction and the locale to the scale and the header', () => {
     const gantt = chart({ direction: 'rtl', locale: 'uk' });
     expect(gantt.getSnapshot().timeline.scale.direction).toBe('rtl');

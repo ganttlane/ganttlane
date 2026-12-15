@@ -213,7 +213,7 @@ describe('scale/time-scale', () => {
       ).toThrow(RangeError);
     });
 
-    it('stores rtl (mirroring is P1) and keeps it through zoom; mapping stays ltr for now', () => {
+    it('FR-I18N-3: rtl is kept through zoom and the numbers stay logical (from the inline-start edge, as for ltr)', () => {
       const rtl: TimeScale = createTimeScale({ origin, pxPerDay: 40, direction: 'rtl' });
       expect(rtl.direction).toBe('rtl');
       expect(rtl.dateToX(at('2026-03-03'))).toBe(80);

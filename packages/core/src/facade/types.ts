@@ -43,6 +43,9 @@ import type {
 } from '../layout';
 import type { Link, Task, TaskDuration, TaskId, TaskType } from '../model';
 import type { HeaderContext, ScaleDirection, ViewMode, ViewModesInput } from '../scale';
+
+/** The `direction` option: a writing direction, or `'auto'` for the one of `locale`. */
+export type DirectionOption = ScaleDirection | 'auto';
 import type { ChangeSet, Conflict, LinkRecord, MoveChildren } from '../schedule';
 import type { Issue } from '../shared';
 import type {
@@ -417,9 +420,17 @@ export type GanttCoreOptions<TData = unknown> = GanttHandlers<TData> & {
    */
   readonly weekStartsOn?: WeekStartOption | undefined;
   /**
-   * Writing direction; default `'ltr'`. `'rtl'` is stored only: mirroring is not available yet.
+   * Writing direction, default `'ltr'`. `'rtl'` mirrors the chart: the timeline runs from the
+   * right edge to the left, so the earliest date is at the right, as are the start of a bar and
+   * the task list. `'auto'` takes it from `locale` (`getLocaleDirection`: `'rtl'` for Arabic,
+   * Hebrew, Persian, Urdu and the like, never from the page, so a server and a browser agree).
+   *
+   * The numbers of the chart do not mirror: `x` is the distance from the inline-start edge (the
+   * left edge of a left-to-right chart, the right edge of a right-to-left one) and grows with
+   * time in both, so `dateToX`, bar boxes, link routes, `scrollLeft` and `scrollTo` give the
+   * same numbers for either direction. A renderer turns them into what is on the screen.
    */
-  readonly direction?: ScaleDirection | undefined;
+  readonly direction?: DirectionOption | undefined;
   /** The source of "today"; default the system clock (`new Date()`). */
   readonly now?: (() => DateInput) | undefined;
   /** Date semantics: `endInclusive` (default `true`). */

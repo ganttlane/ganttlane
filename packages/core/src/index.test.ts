@@ -186,6 +186,7 @@ describe('@ganttlane/core', () => {
       'expandAll',
       'formatIsoWeek',
       'fromDayKey',
+      'getLocaleDirection',
       'getLocaleWeek',
       'gridLines',
       'headerCells',

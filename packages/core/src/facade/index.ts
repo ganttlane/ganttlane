@@ -51,6 +51,7 @@ export type {
   UpdateTaskOptions,
   UpdateTaskResult,
   ViewportSize,
+  DirectionOption,
   WeekStartOption,
   ZoomOptions,
   ZoomToFitOptions,
