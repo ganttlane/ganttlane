@@ -1,0 +1,16 @@
+/*
+ * The order of the layers, before anything else: the library's stylesheet is in `@layer gantt`, so
+ * here it is stronger than Tailwind's `base` (the reset) and weaker than its utilities. This file is
+ * imported before the library's stylesheet, so the order is known when that one loads.
+ */
+@layer theme, base, gantt, components, utilities;
+
+/*
+ * An application writes `@import 'tailwindcss';` here, which is these two and the reset. This page
+ * has a reset of its own. `source('.')`: look for class names in this folder only.
+ */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source('.');
+
+/* `dark:` follows the theme switch of the page. Without this line it follows the system. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));

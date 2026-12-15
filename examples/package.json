@@ -20,6 +20,7 @@
   "devDependencies": {
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "tailwindcss": "^4.3.5",
     "vite": "catalog:"
   }
 }
