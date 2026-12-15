@@ -311,7 +311,7 @@ chart over is the renderer's job (`@ganttlane/dom` mirrors what it draws and rea
 scroll back into these numbers). A renderer of your own does the same: put `x` at the right edge
 and count it leftwards when `scale.direction` is `'rtl'`.
 
-`getLocaleDirection(locale)` is exported for the cases that need the answer without a chart (a task list
+`DirectionOption` is the type of the option, and `getLocaleDirection(locale)` is exported for the cases that need the answer without a chart (a task list
 in your own markup, the `dir` of a page). It throws a `RangeError` for a tag that is not well formed.
 
 ### Hierarchy
