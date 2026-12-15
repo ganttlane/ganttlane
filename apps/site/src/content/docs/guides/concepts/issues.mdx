@@ -212,7 +212,7 @@ Records carry the issues of their own task, which is handy for a badge in a tool
 | Code                      | Severity         | When                                                                                                                                                                                                      | What the chart does                                                          |
 | ------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | `invalid-option`          | error            | An option has the wrong type or an unusable value: `dataMode: 'x'`, `locale: '!'`, a handler that is not a function, a missing `tasks`.                                                                   | The default is used; `suggested` holds it when it is a plain value.          |
-| `unsupported-option`      | error            | A value reserved for a later release (see below).                                                                                                                                                         | Accepted, behaves as the default, and has no other effect.                   |
+| `unsupported-option`      | error            | A value reserved for a later release (see below; none at the moment).                                                                                                                                     | Accepted, behaves as the default, and has no other effect.                   |
 | `unknown-option`          | warning          | A top-level key that is no option of the core. **Development build only**; the message names the new place of an option of frappe-gantt. Also a part of `classNames` that does not exist, in every build. | The key is ignored, as it is in the production build.                        |
 | `invalid-layout-option`   | error or warning | `layout.rowHeight`, `barHeight`, `barRadius` or `headerRowHeight` is not a usable size.                                                                                                                   | The default (an error), or a bar taller than its row is clamped (a warning). |
 | `invalid-timeline-option` | error            | `timeline.range`, `padding`, `includeToday` or `infinite` is unusable.                                                                                                                                    | The default is used.                                                         |
@@ -235,13 +235,9 @@ go to the console in development and are not issues.
 
 ### Reserved values
 
-These are accepted, reported as `unsupported-option` with the default in `suggested`, and drawn or
-scheduled as the default:
-
-| Option                     | Behaves as    |
-| -------------------------- | ------------- |
-| `direction: 'rtl'`         | `'ltr'`       |
-| `tooltip.trigger: 'focus'` | opens nothing |
+A value that is planned for a later release is accepted, reported as `unsupported-option` with the
+default in `suggested`, and drawn or scheduled as the default. No option is reserved at the moment:
+`direction: 'rtl'` and `tooltip.trigger: 'focus'` were, and both work now.
 
 ### Changes (source `'change-set'`)
 

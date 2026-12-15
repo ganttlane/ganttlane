@@ -19,7 +19,8 @@ The groups, in the order of the reference:
 - **Editing:** [Editing](#editing), [Interaction](#interaction), [History](#history),
   [Selection](#selection), [Keyboard](#keyboard)
 - **Look:** [Display](#display), [Highlights](#highlights), [Tooltip](#tooltip), [Theme](#theme),
-  [Markers](#markers), [Toolbar](#toolbar), [Locale and strings](#locale-and-strings)
+  [Markers](#markers), [Toolbar](#toolbar), [Locale and strings](#locale-and-strings),
+  [Right to left](#right-to-left)
 - **Events:** [Handlers](#handlers)
 - **Other:** [Mount options](#mount-options), [Not available yet](#not-available-yet)
 
@@ -167,7 +168,7 @@ created. The code tells which part found the problem:
 | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `invalid-option`                                                            | The type or value of a key, the enum and flag fields of `dates`, `scheduling`, `hierarchy`, `editing`, `history` and `interaction`, and the renderer's options (`theme`, `strings`, `classNames`, `display`, `highlights`, `tooltip`, `linkMenu`, `highlightTooltip`, `layout.height`, `onIssues`) |
 | `unknown-option`                                                            | A top-level key the core does not know (a warning, **development build only**; see above), and a part of `classNames` that does not exist (a warning, in every build)                                                                                                                              |
-| `unsupported-option`                                                        | A value that is accepted but not available yet: see [Not available yet](#not-available-yet)                                                                                                                                                                                                        |
+| `unsupported-option`                                                        | A value that is accepted but not available yet (reserved: none at the moment): see [Not available yet](#not-available-yet)                                                                                                                                                                         |
 | `invalid-weekend`, `invalid-holiday`, `invalid-working-day`, `invalid-rule` | `calendar` (errors); `time-ignored` and `no-working-days` are warnings                                                                                                                                                                                                                             |
 | `invalid-view-mode`                                                         | `viewModes` and every field of a view mode                                                                                                                                                                                                                                                         |
 | `unknown-view-mode`                                                         | `viewMode` is not among the view modes (warning)                                                                                                                                                                                                                                                   |
@@ -819,18 +820,17 @@ Examples: [layout and sizes](../../examples/time-scale/#layout-and-sizes).
 
 ## Clock and direction
 
-| Option      | Type              | Default          | What it does                                                                               |
-| ----------- | ----------------- | ---------------- | ------------------------------------------------------------------------------------------ |
-| `now`       | `() => DateInput` | the system clock | The source of "today": the today line, `scroll.initial: 'today'`, `timeline.includeToday`. |
-| `direction` | `'ltr' \| 'rtl'`  | `'ltr'`          | Writing direction. `'rtl'` is not available yet.                                           |
+| Option      | Type                       | Default          | What it does                                                                                                                                 |
+| ----------- | -------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `now`       | `() => DateInput`          | the system clock | The source of "today": the today line, `scroll.initial: 'today'`, `timeline.includeToday`.                                                   |
+| `direction` | `'ltr' \| 'rtl' \| 'auto'` | `'ltr'`          | The way time runs on the screen: left to right, right to left, or (`'auto'`) the direction of `locale`. See [Right to left](#right-to-left). |
 
 **Notes**
 
 - `now` is read when the chart starts, when you set it, and once a minute by the renderer. Give a
   fixed clock for a test or a server time. A `now` that throws or returns a date that cannot be
   read is an `invalid-option` issue at `now`, and the system clock is used.
-- A `direction` other than `'ltr'` or `'rtl'` is an `invalid-option` issue. See
-  [Not available yet](#not-available-yet) for `'rtl'`.
+- A `direction` other than `'ltr'`, `'rtl'` or `'auto'` is an `invalid-option` issue.
 
 ## Editing
 
@@ -1248,6 +1248,50 @@ createGantt(container, {
 The type of a `strings` object is [`GanttStringsInput`](../../api/ganttlane/dom/type-aliases/ganttstringsinput/).
 Example: [locale and strings](../../examples/customization/#locale-and-strings).
 
+## Right to left
+
+`direction` says which way time runs on the screen. `'ltr'` is the default; `'rtl'` puts the first
+date at the **right** edge, with later dates to the left; `'auto'` takes the direction from the
+`locale` option: right to left for a language written that way (Arabic, Hebrew, Persian, Urdu, …), left
+to right for the rest. It reads `locale` only, never the page's `dir` or the browser's language, so a
+server and a browser agree, and a chart in a right-to-left page stays left to right until you ask.
+
+```ts
+createGantt(container, { tasks, locale: 'ar', direction: 'auto' }); // runs right to left
+gantt.setOptions({ direction: 'ltr' }); // turns over; the date at the start edge stays there
+```
+
+`getLocaleDirection(locale)` of `@ganttlane/core` is the function `'auto'` applies, for the cases that need
+the answer without a chart. In React, `direction` is a prop, and `<TaskList>` and `<Toolbar>` follow the
+chart they belong to.
+
+- **What is mirrored:** the header and the markers, the grid, the today line and highlights, bars with
+  their progress, handles and grips, links and arrows, bar labels (the sticky ones too), the group toggle,
+  the "Back to tasks" button, the task list and the toolbar.
+- **Keys and pointer follow the screen.** `ArrowLeft` goes to a later date, on the scroller, on a focused bar with
+  `keyboard.edit`, in the toolbar and in the list (`ArrowRight` shuts a group and `ArrowLeft` opens it). A drag
+  to the left moves a bar to a later date; the wheel, the drag autoscroll and a zoom or a pinch work as usual.
+- **Data does not change.** Dates are ISO strings and a task that starts later has a later date, in
+  both directions. The numbers of the library are measured from the **inline-start** edge (the right edge
+  of a right-to-left chart, the left of the other) and grow with time in both: `getBarRect(id)`, the `x` of
+  a hook and `scrollLeft` of the snapshot are the same for either direction. A native scroller counts
+  `scrollLeft` from the right in a right-to-left chart, with negative numbers; use `inlineScrollOf` and
+  `scrollInlineTo` of `@ganttlane/dom/dom-utils` for it (`isInlineRtl` says which way a scroller runs, and
+  `inlineKey` turns an arrow key into the one a left-to-right chart would have).
+- **Placing something over the chart.** `getBarRect` is logical, and CSS `left` is physical, so `left: bar.x`
+  is wrong in a right-to-left chart. Give the overlay the chart's `dir` and use `inset-inline-start`, or
+  turn the number: `viewportWidth − x − width`. In React `useGanttBar(id).box.left` is the physical
+  distance (`left: box.left` works in both directions) and `box.inlineStart` the logical one
+  (`inset-inline-start: box.inlineStart`, in an element that has the chart's `dir`); they are equal in a chart
+  that runs left to right.
+- **The markup.** A right-to-left chart has `dir="rtl"` on `.gantt`, its scroller and its header pin; a chart
+  that runs left to right has no `dir` at all, as before. A custom stylesheet that replaces ours turns the
+  drawing over itself (see the unstyled contract in the
+  [`@ganttlane/dom` README](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#right-to-left)).
+
+A bad value is an `invalid-option` issue at `direction`, and `'ltr'` is used. Example: [right to
+left](../../examples/customization/#right-to-left).
+
 ## Handlers
 
 Every event has an option named `on<Event>`, and `gantt.on(name, handler)` adds more listeners. Each
@@ -1287,13 +1331,10 @@ See [custom renderers](../custom-renderers/) and
 
 ## Not available yet
 
-These are accepted, but they have no effect yet. A value that is reported is an
-`unsupported-option` issue at the path in the table; the last column says what the chart does
-instead.
-
-| Option             | Today                                                                           |
-| ------------------ | ------------------------------------------------------------------------------- |
-| `direction: 'rtl'` | An `unsupported-option` issue at `direction`. The chart is drawn left to right. |
+No option is reserved at the moment: every value the chart accepts does something. A value that
+is planned for a later release would be accepted, reported as an `unsupported-option` issue at its
+path, and drawn as the default; the code exists for that, and `direction: 'rtl'`, which was the
+last one, now runs a chart [right to left](#right-to-left).
 
 ## Related
 

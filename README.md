@@ -114,13 +114,14 @@ the [documentation site](https://ganttlane.github.io/ganttlane/).
   (three [example themes](examples/theming/README.md) to copy), classes of your own on every
   part ([Tailwind](examples/tailwind/README.md) included), an unstyled contract of stable
   classes and `data-*` attributes, tooltips, link menus and a context menu of bars with safe
-  content types, localisable strings, markers for deadlines and releases, a toolbar of its own entry,
+  content types, localisable strings, right-to-left charts with a mirrored time scale (`direction`,
+  [example](examples/right-to-left/README.md)), markers for deadlines and releases, a toolbar of its own entry,
   and `ReactNode` slots in React.
 - **Engineering.** Typed everywhere (`TData` flows from `task.data` to every handler), the caller's
   data is never mutated, bad data and options are issues (never a throw), every instance cleans up after
   itself, and React server rendering and StrictMode are supported.
 
-What is not there yet (right-to-left) is listed in each package's "Limits and roadmap".
+What is not there yet is listed in each package's "Limits and roadmap".
 
 ## Documentation
 

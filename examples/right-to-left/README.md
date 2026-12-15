@@ -52,9 +52,9 @@ same. Scroll the chart sideways: the header, the today line and the bars move to
   give it a right-to-left `locale`. The default is `'ltr'`.
 - **Data does not change.** Dates are ISO strings, a later task has a later date and a larger `x`
   in the numbers of the library, in both directions. `getBarRect` and the `x` of a hook are in
-  those numbers (from the **inline-start** edge: the right edge in a right-to-left chart). Where you
-  place something over the chart by CSS, use `inset-inline-start`; `box.left` of `useGanttBar` is the
-  physical left, `box.inlineStart` the logical one.
+  those numbers (from the **inline-start** edge: the right edge in a right-to-left chart). To place
+  something over the chart, give it the chart's `dir` and use `inset-inline-start`, or in React use
+  `box.left` (physical) or `box.inlineStart` (logical) of `useGanttBar`.
 - **The words are yours.** `direction` turns the chart over; it does not translate it. Use `strings`
   for the words and `locale` for dates and numbers, as in
   [Locale and strings](../locale-and-strings/README.md).

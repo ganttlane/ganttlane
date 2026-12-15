@@ -1,4 +1,4 @@
-/** Name of a gantt CSS custom property. All of them carry the `--gantt-` prefix. */
+/** Name of a gantt CSS custom property: `--gantt-*` for the public ones, `--_gantt-*` for the renderer's own. */
 export type CssVarName = `--gantt-${string}` | `--_gantt-${string}`;
 
 /**

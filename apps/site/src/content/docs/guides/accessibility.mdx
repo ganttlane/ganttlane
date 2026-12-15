@@ -27,6 +27,10 @@ library supports, and how that support is tested.
   the focus to its first item, Tab moves between the items (with `keyboard.barFocus` the arrows do
   too), and `Escape` closes it and gives the focus back to where it was.
 - **Motion respects the user.** Under `prefers-reduced-motion: reduce` every transition is off.
+- **A chart can run right to left.** With `direction: 'rtl'` (or `'auto'` and an Arabic, Hebrew, Persian
+  or Urdu `locale`) the scroller, the header, the task list and the toolbar carry `dir="rtl"`, and an
+  arrow key goes the way it points: `ArrowLeft` moves to a later date, on the scroller and on a focused
+  bar. See [Right to left](../options/#right-to-left).
 - **Colour comes from tokens, in a light and a dark theme.** With `theme: 'auto'` the chart
   follows `prefers-color-scheme`. Every colour is a `--gantt-*` custom property, so a
   high-contrast theme of your own is a matter of overriding tokens (see
@@ -296,8 +300,6 @@ tested automatically. The React bindings are run in a production build, in a dev
 
 ### Not supported
 
-- **Left to right only.** `.gantt` sets `direction: ltr` whatever the page says, and
-  `direction: 'rtl'` is reported as unsupported.
 - **A browser is needed for the chart.** `createGantt` draws into a DOM element: on a server, import
   types only, or use `@ganttlane/core`. There is no server-rendered markup of the vanilla chart.
   `@ganttlane/react` renders its container on the server and draws the chart after hydration.
