@@ -1,5 +1,49 @@
 # @ganttlane/react
 
+## 0.9.0
+
+### Minor Changes
+
+- 2c3aaf5: Classes of your own on every part of the chart, so that Tailwind and other utility frameworks can style
+  it without a stylesheet of rules.
+
+  - `classNames`, an option of `createGantt` and a prop of `<Gantt>`: a map from the name of a part to its
+    classes, `{ header: 'bg-white', barTrack: 'fill-teal-700' }`. The name is the library's class without
+    `gantt__`, in camelCase. Your classes are added to the library's. `setOptions` changes them part by
+    part, on the elements that are there. A part that does not exist is an `unknown-option` warning.
+  - `classNames` of the task list and of the toolbar, in vanilla and in React.
+  - `className` on a link, and on a column of the task list (its header cell and its cells).
+  - The header cells of the task list have a class of their own, `gantt-task-list__header-cell`, beside
+    `gantt-task-list__cell`.
+
+  With Tailwind, name the order of the layers on the first line of your stylesheet:
+  `@layer theme, base, gantt, components, utilities;`.
+
+- 7ff11b7: Right-to-left charts with a mirrored time scale.
+
+  - `direction: 'rtl'` runs time from the right edge to the left one: the header, grid, today line,
+    markers, highlights, bars with their progress, handles and grips, links and arrows, labels (sticky
+    ones too), the group toggle, the button back to tasks, `<TaskList>` and `<Toolbar>` are mirrored,
+    and an arrow key goes the way it points (`ArrowLeft` is a later date). `direction: 'auto'` takes the
+    direction from `locale` and never from the page; the default stays `'ltr'`. `setOptions({ direction })`
+    turns a chart over at run time and keeps the date at the start edge. `direction: 'rtl'` is no longer an
+    `unsupported-option` issue.
+  - `getLocaleDirection(locale)` in `@ganttlane/core` and the type `DirectionOption`.
+  - The numbers of the core do not mirror: `x` is measured from the inline-start edge and grows with time
+    in both directions, so `dateToX`, `getBarRect`, link routes and `scrollLeft` are the same for both.
+    `useGanttBar(id).box.left` stays the physical distance from the left edge (`left: box.left` works in
+    both directions); `box.inlineStart` is the logical one, for `inset-inline-start`.
+  - `inlineScrollOf`, `scrollInlineTo`, `isInlineRtl` and `inlineKey` in `@ganttlane/dom/dom-utils`:
+    a native scroller counts `scrollLeft` from the right, down to negative numbers.
+  - A chart that runs left to right is drawn exactly as before and has no `dir` attribute.
+
+### Patch Changes
+
+- Updated dependencies [2c3aaf5]
+- Updated dependencies [7ff11b7]
+  - @ganttlane/core@0.9.0
+  - @ganttlane/dom@0.9.0
+
 ## 0.8.0
 
 ### Minor Changes
