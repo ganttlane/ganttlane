@@ -19,7 +19,7 @@ import type { SizeLimitConfig } from 'size-limit';
  * `@ganttlane/dom` and `@ganttlane/react` are "on top of what they are built on": the packages
  * below them are marked external via `ignore` (core for dom; core, dom with all its subpaths
  * (`/facade`, `/dom-utils`) and React for react), so the number is what the package adds to an app
- * that already ships those. dom is 35.9 kB of 36; its subpath `task-list` is 5.43 kB of 6
+ * that already ships those. dom is 35.90 kB of 36; its subpath `task-list` is 5.43 kB of 6
  * (ADR-031, raised for the cell navigation of 7.11); react is 9.79 kB of 10 (an app that imports
  * only `<Gantt>` ships 6.91 of it, see the entry below); the stylesheet is 12.69 kB of 13. The
  * subpath `toolbar` has an entry of its own below.

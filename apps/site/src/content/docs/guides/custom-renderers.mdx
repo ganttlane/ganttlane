@@ -115,7 +115,8 @@ Drawing a frame from a snapshot takes a handful of building blocks, all pure fun
 - **Rows:** `snapshot.layout.rows` has `rows`, `rowHeight`, `headerRowHeights` and `bodyHeight`.
 - **Bars:** [`barsInWindow`](../../api/ganttlane/core/functions/barsinwindow/) takes the snapshot's
   `window` and `layout` and gives a `BarGeometry` for each bar in the window: `x`, `y`, `width`,
-  `height`, `radius`, `progressWidth`, `kind` (`'bar'` or `'milestone'`) and `widened` (the bar is
+  `height`, `radius`, `progressWidth`, `clearance` (the room left under the bar in its row), `kind`
+  (`'bar'` or `'milestone'`) and `widened` (the bar is
   drawn wider than its time, as [`zoom.minBarWidth`](../options/#narrow-bars) says; `barHandles`
   then gives no resize or progress handle).
 - **Links:** `snapshot.state.derived.graph.links` lists the links;

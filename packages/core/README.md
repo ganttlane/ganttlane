@@ -839,7 +839,8 @@ plain function over plain values, with no hidden state.
 | Input     | `createInteraction`, `hitTest`, `barHandles`, `resolvePermissions`, `INTERACTION_DEFAULTS`                                                                                                                                         |
 | State     | `createStore`, `createEmitter`, `createHooks`, `createChangeController`, `createEditSession`, `createChangeHistory`                                                                                                                |
 
-`barHandles(bar, options)` gives a bar's handles as boxes, all of them rectangles: the zones the
+`barHandles(bar, options)` gives a bar's handles as boxes, all of them rectangles, and keeps the
+progress handle within the row (`BarGeometry.clearance` is the room left under the bar): the zones the
 pointer finds (`resizeStart`, `resizeEnd`, `progress`, `linkStart`, `linkEnd`) and, in `grips`
 (`BarGrips`), the narrower marks a renderer draws in the first three. They are placed from the bar's
 start and end sides, with the sizes of `interaction.handles`.
