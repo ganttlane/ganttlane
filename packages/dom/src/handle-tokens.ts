@@ -28,8 +28,8 @@ const LINK_GAP = '--gantt-link-handle-gap';
 export const HANDLE_TOKENS: Readonly<Record<string, string>> = Object.freeze({
   ...Object.fromEntries(SIZES.map(([, token, unset]) => [token, unset])),
   [LINK_SIZE]: '12px',
-  [GAP]: '2px',
-  [LINK_GAP]: `var(${GAP}, 2px)`,
+  [GAP]: '3px',
+  [LINK_GAP]: `var(${GAP}, 3px)`,
 });
 
 /**
@@ -54,7 +54,7 @@ const LINE = 1.25;
 const TARGET = 8;
 
 /** The space of {@link GAP} while it is unset, in px. */
-const DEFAULT_GAP = 2;
+const DEFAULT_GAP = 3;
 
 const PX = /^(-?\d*\.?\d+)(?:px)?$/;
 

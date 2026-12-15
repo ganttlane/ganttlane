@@ -529,8 +529,8 @@ describe('@ganttlane/core', () => {
       clearance: 9,
     });
     expect(placeLabel(layout.getBarRect('design')!, 100, 'auto')).toEqual({
-      // The bar ends at 120: past the link handle (22 px) and the padding (5 px).
-      x: 147,
+      // The bar ends at 120: past the link handle (24 px) and the padding (5 px).
+      x: 149,
       y: 48 + 24,
       anchor: 'start',
       inside: false,

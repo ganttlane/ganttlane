@@ -195,6 +195,12 @@ parts apart from the rest: here the buttons are filled and the rows of the conte
 }
 ```
 
+An action marked `destructive`, such as "Remove dependency" in the menu of a link, is red, hovered or
+not: `--gantt-control-destructive-text-color`, and under the pointer
+`--gantt-control-destructive-hover-text-color` and `--gantt-control-destructive-hover-background-color`.
+When your buttons have a fill in the accent colour, take it off this one with
+`--gantt-control-destructive-background-color` and `--gantt-control-destructive-border-color`.
+
 ### A brand theme
 
 A theme of your own is a class plus one block per theme: the base values for every theme, then the
@@ -247,11 +253,11 @@ The [theming example](../../examples/customization/#theming) has three themes th
 type and line as well as colour, each in light and dark. None of them is part of a package: copy the
 one you want and change it.
 
-| Theme                                                                                    | What it is                                                                        |
-| ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| [Planner](https://github.com/ganttlane/ganttlane/blob/main/examples/theming/planner.css) | A dense working schedule: ruled cells, tight rows, colour that carries status     |
-| [Native](https://github.com/ganttlane/ganttlane/blob/main/examples/theming/native.css)   | A desktop application: the header is the page, bars are calendar events           |
-| [Signal](https://github.com/ganttlane/ganttlane/blob/main/examples/theming/signal.css)   | A game's interface: acid on black, flat blocks, wide capitals and monospaced text |
+| Theme                                                                                    | What it is                                                                          |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [Planner](https://github.com/ganttlane/ganttlane/blob/main/examples/theming/planner.css) | A dense working schedule: ruled cells, tight rows, colour that carries status       |
+| [Native](https://github.com/ganttlane/ganttlane/blob/main/examples/theming/native.css)   | A desktop application: the header is the page, bars are grey pills on a soft shadow |
+| [Signal](https://github.com/ganttlane/ganttlane/blob/main/examples/theming/signal.css)   | A game's interface: acid on black, flat blocks, wide capitals and monospaced text   |
 
 A theme is one stylesheet, a class on an element around the chart and the task list, and the sizes
 of its rows and bars, which are [options](#density-and-sizes) and not tokens:
@@ -404,6 +410,7 @@ value inherits the one of the theme.
 | `--gantt-bar-progress-color` | `.gantt__bar`              | `task.progressColor`: replaces the derived progress colour.                                                      |
 | `--gantt-bar-layout-radius`  | the rects of a bar         | `layout.barRadius`, which `--gantt-bar-radius` replaces. Not for overriding.                                     |
 | `--gantt-bar-max-radius`     | the rects of a bar         | The largest radius a rect can take. Not for overriding.                                                          |
+| `--gantt-bar-rest`           | the done and expected part | How much of the bar is past it: the sheet cuts the part to the shape of the bar with it. Not for overriding.     |
 | `--gantt-marker-color`       | line and label of a marker | The `color` of an entry of `markers`.                                                                            |
 | `--gantt-highlight-color`    | highlight node             | The `color` of an entry of `highlights`.                                                                         |
 | `--gantt-bar-label-shift`    | `.gantt__bar-label`        | Px of the bar scrolled out, on a label inside it (`display.stickyBarLabels`).                                    |
@@ -470,6 +477,11 @@ Other things that change the look of a bar:
   beside all of them. A focused [part of a bar](../accessibility/#the-parts-of-a-bar) (`.gantt__part`)
   has the same ring and is filled with `--gantt-focus-ring-color`; the knobs at rest take the
   link-handle tokens.
+- **The end of the done part** has the corners of the bar. `--gantt-bar-progress-end-radius: 0px` makes
+  it a straight edge, which suits pills; the start still follows the bar.
+- **The hovered bar's dates** are tinted in the last row of the header with
+  `--gantt-header-range-color`; `--gantt-header-range-radius` and `--gantt-header-range-inset` (the
+  space to the edges of the row) make a pill of it.
 - **Labels.** `--gantt-bar-label-color` is the label inside the bar and
   `--gantt-bar-label-outside-color` the one next to it. Where the label goes is `display.barLabel`
   (`'auto'`, `'inside'`, `'outside'`, `'none'`); see the [bar labels example](../../examples/customization/#bar-labels).
@@ -550,23 +562,23 @@ the pointer finds. Every part of that look is an optional token, so a square the
 and a thin one has thin handles. None is declared on `.gantt`: set what you change, on the chart or on
 any element around it.
 
-| Token                                                                           | Default                                                    | What it sets                                                                 |
-| ------------------------------------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `--gantt-handle-size`                                                           | `3px`                                                      | Width of the resize and progress handles                                     |
-| `--gantt-handle-gap`                                                            | `2px`                                                      | Space between the bar and its resize handle, from line to line               |
-| `--gantt-resize-handle-height`                                                  | the bar's height                                           | Height of the resize handles, centred on the bar                             |
-| `--gantt-progress-handle-height`                                                | `14px`                                                     | Height of the progress handle, centred on the bar's bottom edge              |
-| `--gantt-progress-handle-offset`                                                | off the label                                              | How far it is moved down; unset, just far enough not to cross the label      |
-| `--gantt-handle-radius`                                                         | half of `--gantt-handle-size`                              | Corners of those handles: `0` for squares                                    |
-| `--gantt-handle-color`                                                          | `--gantt-link-handle-color`                                | Their line                                                                   |
-| `--gantt-handle-background-color`                                               | `--gantt-link-handle-background-color`                     | Their fill                                                                   |
-| `--gantt-handle-width`                                                          | `--gantt-link-handle-width`                                | The width of the line                                                        |
-| `--gantt-handle-hover-background-color`, `--gantt-handle-hover-color`           | `--gantt-handle-color`                                     | Fill and line of the one under the pointer, or being dragged                 |
-| `--gantt-link-handle-size`                                                      | `12px`                                                     | Side of the link handles, which are circles unless the radius says otherwise |
-| `--gantt-link-handle-radius`                                                    | half of `--gantt-link-handle-size`                         | Their corners                                                                |
-| `--gantt-link-handle-gap`                                                       | `--gantt-handle-gap`                                       | Space between the resize handle and the link handle                          |
-| `--gantt-link-handle-color`, `-background-color`, `-width`                      | the selected link's colour, the page, the selected outline | Their look                                                                   |
-| `--gantt-link-handle-hover-background-color`, `--gantt-link-handle-hover-color` | `--gantt-link-handle-color`                                | Fill and line of the link handle under the pointer                           |
+| Token                                                                           | Default                                              | What it sets                                                                 |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `--gantt-handle-size`                                                           | `3px`                                                | Width of the resize and progress handles                                     |
+| `--gantt-handle-gap`                                                            | `3px`                                                | Space between the bar and its resize handle, from line to line               |
+| `--gantt-resize-handle-height`                                                  | the bar's height                                     | Height of the resize handles, centred on the bar                             |
+| `--gantt-progress-handle-height`                                                | `14px`                                               | Height of the progress handle, centred on the bar's bottom edge              |
+| `--gantt-progress-handle-offset`                                                | off the label                                        | How far it is moved down; unset, just far enough not to cross the label      |
+| `--gantt-handle-radius`                                                         | half of `--gantt-handle-size`                        | Corners of those handles: `0` for squares                                    |
+| `--gantt-handle-color`                                                          | `--gantt-link-handle-color`                          | Their line                                                                   |
+| `--gantt-handle-background-color`                                               | `--gantt-link-handle-background-color`               | Their fill                                                                   |
+| `--gantt-handle-width`                                                          | `--gantt-link-handle-width`                          | The width of the line                                                        |
+| `--gantt-handle-hover-background-color`, `--gantt-handle-hover-color`           | `--gantt-foreground-color`                           | Fill and line of the one under the pointer, or being dragged                 |
+| `--gantt-link-handle-size`                                                      | `12px`                                               | Side of the link handles, which are circles unless the radius says otherwise |
+| `--gantt-link-handle-radius`                                                    | half of `--gantt-link-handle-size`                   | Their corners                                                                |
+| `--gantt-link-handle-gap`                                                       | `--gantt-handle-gap`                                 | Space between the resize handle and the link handle                          |
+| `--gantt-link-handle-color`, `-background-color`, `-width`                      | `--gantt-link-color`, the page, the selected outline | Their look                                                                   |
+| `--gantt-link-handle-hover-background-color`, `--gantt-link-handle-hover-color` | `--gantt-foreground-color`                           | Fill and line of the link handle under the pointer                           |
 
 The sizes are also what the pointer finds, so they are read by the renderer and passed to the core as
 `interaction.handles`: when the chart is mounted and at every `setOptions`. A size you give in
@@ -776,7 +788,7 @@ On top of that, a replacement sheet must honour these rules:
   `--gantt-header-height` tall. The renderer places each header cell, the range and the today marker
   by `left` and `width` (or `transform`), so they need `position: absolute`.
 - **Header descendants clip with `overflow: clip`, never `hidden`** (nor `auto` or `scroll`). A label
-  with `data-sticky` sticks to the left edge of the viewport, which works only while no element
+  with `data-sticky` sticks to the edge of the viewport its cell goes past, which works only while no element
   between it and the scroller is a scroll container, and `overflow: hidden` makes its element one.
 - `.gantt__body` is `display: block`, `--gantt-content-width` wide and `--gantt-body-height` tall.
   Positions and sizes inside it are SVG attributes: do not override them with CSS, and never set

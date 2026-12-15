@@ -443,18 +443,18 @@ export interface InteractionContext {
 export interface HandleOptions {
   /**
    * Width of each resize zone, the part of the row the pointer finds beside a bar edge (outside
-   * the bar; the bar itself is body). Default 10, which reaches from the edge to the link handle.
+   * the bar; the bar itself is body). Default 12, which reaches from the edge to the link handle.
    */
   readonly resize?: number | undefined;
   /** Half-size of the progress handle's zone around the done part's bottom end. Default 7. */
   readonly progress?: number | undefined;
   /** Radius of the link handles. Default 6. */
   readonly link?: number | undefined;
-  /** Distance of the link handles' centres outside the bar edges. Default 16. */
+  /** Distance of the link handles' centres outside the bar edges. Default 18. */
   readonly linkOffset?: number | undefined;
   /** Width of the marks drawn for the resize and progress handles. Default 3. */
   readonly gripWidth?: number | undefined;
-  /** Space between a bar edge and the mark of its resize handle. Default 3. */
+  /** Space between a bar edge and the mark of its resize handle. Default 4. */
   readonly gripGap?: number | undefined;
   /**
    * Width of the line a renderer draws around a mark, half of it outside: what the progress handle

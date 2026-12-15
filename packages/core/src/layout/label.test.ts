@@ -20,23 +20,23 @@ describe('layout/label', () => {
   });
 
   it('FR-BAR-1: auto puts a label that does not fit to the right of the bar', () => {
-    // The bar ends at 140; the link handle reaches 22 px past it, the padding adds 5 more.
+    // The bar ends at 140; the link handle reaches 24 px past it, the padding adds 5 more.
     expect(placeLabel(bar, 91, 'auto')).toEqual({
-      x: 167,
+      x: 169,
       y: MIDDLE,
       anchor: 'start',
       inside: false,
     });
     const point: LabelBox = { x: 200, y: 57, width: 0, height: 30 };
     expect(placeLabel(point, 0, 'auto')).toEqual({
-      x: 227,
+      x: 229,
       y: MIDDLE,
       anchor: 'start',
       inside: false,
     });
     // A milestone diamond (30 × 30) only holds a tiny label.
     const diamond: LabelBox = { x: 105, y: 57, width: 30, height: 30 };
-    expect(placeLabel(diamond, 40, 'auto')).toMatchObject({ x: 162, inside: false });
+    expect(placeLabel(diamond, 40, 'auto')).toMatchObject({ x: 164, inside: false });
   });
 
   it('FR-BAR-1: inside keeps the label centred even on a too-narrow bar', () => {
@@ -51,7 +51,7 @@ describe('layout/label', () => {
 
   it('FR-BAR-1: outside always places the label after the bar', () => {
     expect(placeLabel(bar, 10, 'outside')).toEqual({
-      x: 167,
+      x: 169,
       y: MIDDLE,
       anchor: 'start',
       inside: false,
@@ -64,13 +64,13 @@ describe('layout/label', () => {
 
   it('FR-BAR-1: the padding is configurable', () => {
     expect(placeLabel(bar, 80, 'auto', { padding: 10 })?.inside).toBe(true);
-    expect(placeLabel(bar, 81, 'auto', { padding: 10 })).toMatchObject({ x: 172, inside: false });
+    expect(placeLabel(bar, 81, 'auto', { padding: 10 })).toMatchObject({ x: 174, inside: false });
     expect(placeLabel(bar, 100, 'auto', { padding: 0 })?.inside).toBe(true);
   });
 
   it('FR-BAR-1, FR-LINK-4: an outside label clears the link handle, whose reach is configurable', () => {
-    // 22 px: the default handle (centre 16 px out, radius 6) plus the 5 px padding is 27 px.
-    expect(placeLabel(bar, 200, 'auto')?.x).toBe(bar.x + bar.width + 22 + 5);
+    // 24 px: the default handle (centre 18 px out, radius 6) plus the 5 px padding is 29 px.
+    expect(placeLabel(bar, 200, 'auto')?.x).toBe(bar.x + bar.width + 24 + 5);
     // Bigger handles push the label out, no handles bring it back to the padding.
     expect(placeLabel(bar, 200, 'auto', { handleReach: 30 })?.x).toBe(bar.x + bar.width + 35);
     expect(placeLabel(bar, 200, 'auto', { handleReach: 0 })?.x).toBe(bar.x + bar.width + 5);

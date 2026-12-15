@@ -7,6 +7,8 @@ import { links, tasks } from './data';
 import { options } from './options';
 
 const VIEW_MODES = ['day', 'week', 'month'] as const;
+const HINT =
+  'This example imports no default stylesheet. Click a bar (data-selected), or hover one for its handles.';
 
 export function mount(container: HTMLElement): () => void {
   const root = document.createElement('div');
@@ -18,17 +20,16 @@ export function mount(container: HTMLElement): () => void {
   chart.className = 'plain';
   chart.style.height = '400px';
   const status = document.createElement('p');
-  status.textContent =
-    'This example imports no default stylesheet. Click a bar (data-selected), or hover one for its handles.';
+  status.textContent = HINT;
   root.append(toolbar, chart, status);
   container.append(root);
 
   const gantt = createGantt(chart, { tasks, links, ...options });
 
-  // Clicking a bar only reports it (`taskClick`); selecting it is the application's call.
-  gantt.on('taskClick', (record) => {
-    gantt.select([record.id]);
-    status.textContent = `${record.name} is selected: its bar has data-selected.`;
+  // The `selection` option selects the clicked bar; the event says what is selected now.
+  gantt.on('selectionChange', ([id]) => {
+    const task = id === undefined ? undefined : gantt.getTask(id);
+    status.textContent = task ? `${task.name} is selected: its bar has data-selected.` : HINT;
   });
 
   const controller = new AbortController();

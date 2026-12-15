@@ -8,14 +8,14 @@ import { links, tasks } from './data';
 import { options } from './options';
 
 const VIEW_MODES = ['day', 'week', 'month'];
+const HINT =
+  'This example imports no default stylesheet. Click a bar (data-selected), or hover one for its handles.';
 
 export default function Example() {
   const chart = useRef<GanttHandle>(null);
   // `viewMode` is controlled by its prop: the chart shows the one your state holds.
   const [viewMode, setViewMode] = useState<string>(options.viewMode);
-  const [status, setStatus] = useState(
-    'This example imports no default stylesheet. Click a bar (data-selected), or hover one for its handles.',
-  );
+  const [status, setStatus] = useState(HINT);
 
   return (
     <>
@@ -37,10 +37,10 @@ export default function Example() {
         defaultLinks={links}
         {...options}
         viewMode={viewMode}
-        // Clicking a bar only reports it; selecting it is the application's call.
-        onTaskClick={(record) => {
-          chart.current?.select([record.id]);
-          setStatus(`${record.name} is selected: its bar has data-selected.`);
+        // The `selection` option selects the clicked bar; the event says what is selected now.
+        onSelectionChange={([id]) => {
+          const task = id === undefined ? undefined : chart.current?.getTask(id);
+          setStatus(task ? `${task.name} is selected: its bar has data-selected.` : HINT);
         }}
       />
       <p>{status}</p>

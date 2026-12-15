@@ -32,22 +32,22 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Options
 
-| Option                                       | Value                               | What it does                                                                 |
-| -------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------- |
-| `display.barLabel`                           | `'outside'`                         | The names stand beside the bars, which are too thin to hold them             |
-| `display.gridLines`                          | `'vertical'`                        | Only the lines of time                                                       |
-| `display.linkCurveRadius`                    | `0`                                 | Square turns: the path of a link is the renderer's                           |
-| `layout.rowHeight`, `barHeight`, `barRadius` | `36`, `12`, `0`                     | Sizes are options: the renderer writes them into the SVG, the sheet does not |
-| `now`                                        | `() => '2026-03-18'`                | A fixed today, so the today line is on the plan. Leave it out in an app      |
-| `viewMode`                                   | `'week'` (the buttons change it)    | The scale of the timeline (React: a controlled prop)                         |
-| `scroll.initial`                             | `'first-task'`                      | Opens on the plan                                                            |
-| `onTaskClick`                                | `gantt.on('taskClick', …)` / a prop | Selects the clicked bar, so `[data-selected]` has something to draw          |
+| Option                                       | Value                            | What it does                                                                                           |
+| -------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `display.barLabel`                           | `'outside'`                      | The names stand beside the bars, which are too thin to hold them                                       |
+| `display.gridLines`                          | `'vertical'`                     | Only the lines of time                                                                                 |
+| `display.linkCurveRadius`                    | `0`                              | Square turns: the path of a link is the renderer's                                                     |
+| `layout.rowHeight`, `barHeight`, `barRadius` | `36`, `12`, `0`                  | Sizes are options: the renderer writes them into the SVG, the sheet does not                           |
+| `now`                                        | `() => '2026-03-18'`             | A fixed today, so the today line is on the plan. Leave it out in an app                                |
+| `viewMode`                                   | `'week'` (the buttons change it) | The scale of the timeline (React: a controlled prop)                                                   |
+| `scroll.initial`                             | `'first-task'`                   | Opens on the plan                                                                                      |
+| `selection`                                  | `{ onClick: true }`              | Selects the clicked bar, so `[data-selected]` has something to draw; a click beside the bars clears it |
 
 ## What to try
 
 Hover a bar: its handles appear (they are in the DOM always, at `opacity: 0`), and so does the range
 of the bar in the header. Drag a bar, the handles beside its ends or the one at its foot, or draw a link from the
-round handle. Click a bar to select it, which draws a thin line around it, and an arrow to open its menu; hover a bar for its tooltip.
+round handle. Click a bar to select it, which draws a thin line around it (a click on an empty place takes it away), and an arrow to open its menu; hover a bar for its tooltip.
 Docs starts on a Saturday, so its bar carries `data-conflict`; Design and its children are locked and
 are drawn in grey (`data-locked`). Switch the site's theme: the sheet has a dark variant,
 chosen by the `data-theme` attribute of the root.

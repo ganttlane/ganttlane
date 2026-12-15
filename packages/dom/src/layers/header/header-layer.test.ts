@@ -351,8 +351,11 @@ describe('header virtualization (NFR-PERF-3, FR-SCALE-4)', () => {
 
 describe('header sticky label (FR-SCALE-4)', () => {
   const stickyLabels = (root: Element): string[] =>
-    rowsOf(root).map(
-      (row) => cellsOf(row).find((cell) => cell.querySelector('[data-sticky]'))?.textContent ?? '',
+    rowsOf(root).map((row) =>
+      cellsOf(row)
+        .filter((cell) => cell.querySelector('[data-sticky]'))
+        .map((cell) => cell.textContent)
+        .join(' | '),
     );
 
   it('FR-SCALE-4: the label of the cell under the left edge is sticky, once per row', () => {
@@ -374,11 +377,25 @@ describe('header sticky label (FR-SCALE-4)', () => {
     core.scroll({ left: 500, top: 0 });
     redraw();
 
-    expect(stickyLabels(root)).toEqual(['February 2026', '28']);
+    expect(stickyLabels(root)).toEqual(['February 2026 | March 2026', '28']);
     const records = changes.take();
     expect(records.length).toBeGreaterThan(0);
     expect(records.every((record) => record.attributeName === 'data-sticky')).toBe(true);
     changes.stop();
+  });
+
+  it('FR-SCALE-4: a month that starts in view and ends past the right edge is held at that edge too, a day is not', () => {
+    const { core, root, redraw } = chart();
+
+    // The view is 400…1200: March starts at 520 in it, and its middle (1140) is near the edge.
+    core.scroll({ left: 400, top: 0 });
+    redraw();
+    expect(stickyLabels(root)).toEqual(['February 2026 | March 2026', '26']);
+
+    // March alone fills the view: one label again.
+    core.scroll({ left: 600, top: 0 });
+    redraw();
+    expect(stickyLabels(root)).toEqual(['March 2026', '3']);
   });
 
   it('FR-SCALE-4: a scroll within a cell leaves the flag where it is', () => {

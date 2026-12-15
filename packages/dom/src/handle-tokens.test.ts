@@ -58,8 +58,8 @@ describe('readHandleTokens (FR-EDIT-1, FR-THEME-7)', () => {
       return [gripGap - bar / 2 - line / 2, linkOffset - link - gripGap - gripWidth - line];
     };
     const lines = { '--gantt-border-width': '1px', '--gantt-bar-selected-width': '2px' };
-    expect(spaces({}, 0, 2)).toEqual([2, 2]);
-    expect(spaces(lines, 1, 2)).toEqual([2, 2]);
+    expect(spaces({}, 0, 2)).toEqual([3, 3]);
+    expect(spaces(lines, 1, 2)).toEqual([3, 3]);
     expect(
       spaces(
         {
@@ -88,7 +88,7 @@ describe('readHandleTokens (FR-EDIT-1, FR-THEME-7)', () => {
     }
     // A wider mark widens the zone the pointer finds: from the bar to the link handle.
     const wide = readHandleTokens(rootWith({ '--gantt-handle-size': '8px' }));
-    expect(wide.resize).toBe(15);
+    expect(wide.resize).toBe(17);
     expect(wide.resize).toBe(wide.linkOffset! - INTERACTION_DEFAULTS.handles.link);
     // A taller progress handle is a taller zone.
     expect(readHandleTokens(rootWith({ '--gantt-progress-handle-height': '24px' })).progress).toBe(

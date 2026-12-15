@@ -391,6 +391,7 @@
   .gantt__header-range {
     position: absolute;
     inset-block: 0;
+    margin-block: var(--gantt-header-range-inset, 0);
     background: var(--gantt-header-range-color);
     border-radius: var(--gantt-header-range-radius, 0);
     pointer-events: none;
@@ -539,11 +540,32 @@
    * height and width of the rect (`--gantt-bar-max-radius`), as the option is.
    */
   .gantt__bar-track,
-  .gantt__bar-expected,
-  .gantt__bar-progress,
   .gantt__bar-border {
     rx: min(var(--gantt-bar-radius, var(--gantt-bar-layout-radius)), var(--gantt-bar-max-radius));
     ry: min(var(--gantt-bar-radius, var(--gantt-bar-layout-radius)), var(--gantt-bar-max-radius));
+  }
+
+  /*
+   * The done and the expected part are cut to the shape of the bar, so their start follows its
+   * corners however short they are. Their end has corners of its own: those of a bar, unless
+   * `--gantt-bar-progress-end-radius` says otherwise. `--gantt-bar-rest` is how much of the bar is
+   * past the part.
+   */
+  .gantt__bar-expected,
+  .gantt__bar-progress {
+    rx: min(
+      var(--gantt-bar-progress-end-radius, var(--gantt-bar-radius, var(--gantt-bar-layout-radius))),
+      var(--gantt-bar-max-radius)
+    );
+    ry: min(
+      var(--gantt-bar-progress-end-radius, var(--gantt-bar-radius, var(--gantt-bar-layout-radius))),
+      var(--gantt-bar-max-radius)
+    );
+    clip-path: inset(
+        0 calc(-1 * var(--gantt-bar-rest, 0px)) 0 0 round
+          var(--gantt-bar-radius, var(--gantt-bar-layout-radius))
+      )
+      fill-box;
   }
 
   /*
@@ -848,10 +870,7 @@
       --gantt-handle-background-color,
       var(--gantt-link-handle-background-color, var(--gantt-background-color))
     );
-    stroke: var(
-      --gantt-handle-color,
-      var(--gantt-link-handle-color, var(--gantt-link-selected-color))
-    );
+    stroke: var(--gantt-handle-color, var(--gantt-link-handle-color, var(--gantt-link-color)));
     stroke-width: var(
       --gantt-handle-width,
       var(--gantt-link-handle-width, var(--gantt-bar-selected-width))
@@ -863,34 +882,23 @@
 
   .gantt__link-handle {
     fill: var(--gantt-link-handle-background-color, var(--gantt-background-color));
-    stroke: var(--gantt-link-handle-color, var(--gantt-link-selected-color));
+    stroke: var(--gantt-link-handle-color, var(--gantt-link-color));
     stroke-width: var(--gantt-link-handle-width, var(--gantt-bar-selected-width));
     rx: var(--gantt-link-handle-radius, calc(var(--gantt-link-handle-size, 12px) / 2));
     ry: var(--gantt-link-handle-radius, calc(var(--gantt-link-handle-size, 12px) / 2));
     cursor: crosshair;
   }
 
-  /* The handle under the pointer, or being dragged: filled, so it is plain which one it is. */
+  /* The handle under the pointer, or being dragged: filled, in the colour of
+     the text, so it is plain which one it is. */
   .gantt__grip[data-active] {
-    fill: var(
-      --gantt-handle-hover-background-color,
-      var(--gantt-handle-color, var(--gantt-link-handle-color, var(--gantt-link-selected-color)))
-    );
-    stroke: var(
-      --gantt-handle-hover-color,
-      var(--gantt-handle-color, var(--gantt-link-handle-color, var(--gantt-link-selected-color)))
-    );
+    fill: var(--gantt-handle-hover-background-color, var(--gantt-foreground-color));
+    stroke: var(--gantt-handle-hover-color, var(--gantt-foreground-color));
   }
 
   .gantt__link-handle[data-active] {
-    fill: var(
-      --gantt-link-handle-hover-background-color,
-      var(--gantt-link-handle-color, var(--gantt-link-selected-color))
-    );
-    stroke: var(
-      --gantt-link-handle-hover-color,
-      var(--gantt-link-handle-color, var(--gantt-link-selected-color))
-    );
+    fill: var(--gantt-link-handle-hover-background-color, var(--gantt-foreground-color));
+    stroke: var(--gantt-link-handle-hover-color, var(--gantt-foreground-color));
   }
 
   .gantt__bar:is([data-hovered], [data-selected], [data-dragging], [data-resizing], :hover)
@@ -1122,10 +1130,7 @@
       --gantt-handle-background-color,
       var(--gantt-link-handle-background-color, var(--gantt-background-color))
     );
-    stroke: var(
-      --gantt-handle-color,
-      var(--gantt-link-handle-color, var(--gantt-link-selected-color))
-    );
+    stroke: var(--gantt-handle-color, var(--gantt-link-handle-color, var(--gantt-link-color)));
     stroke-width: var(
       --gantt-handle-width,
       var(--gantt-link-handle-width, var(--gantt-bar-selected-width))
@@ -1136,7 +1141,7 @@
 
   .gantt__part[data-part='new'] {
     fill: var(--gantt-link-handle-background-color, var(--gantt-background-color));
-    stroke: var(--gantt-link-handle-color, var(--gantt-link-selected-color));
+    stroke: var(--gantt-link-handle-color, var(--gantt-link-color));
     stroke-width: var(--gantt-link-handle-width, var(--gantt-bar-selected-width));
     rx: var(--gantt-link-handle-radius, calc(var(--gantt-link-handle-size, 12px) / 2));
     ry: var(--gantt-link-handle-radius, calc(var(--gantt-link-handle-size, 12px) / 2));
@@ -1668,21 +1673,48 @@
     );
   }
 
-  /*
-   * On a button that stands alone the hover look wins over the red: the fill a theme gives a
-   * hovered button need not suit it. The rows of a context menu stay red.
-   */
-  .gantt__popover-action[data-destructive]:where(
-      :not(:hover, :focus-visible),
-      [aria-disabled='true']
-    ) {
+  /* An action that takes something away, "Remove dependency" first of all, is red, hovered or not. */
+  .gantt__popover-action[data-destructive] {
     color: var(
       --gantt-control-destructive-text-color,
       color-mix(in srgb, var(--gantt-bar-conflict-color) 78%, var(--gantt-popover-foreground-color))
     );
+    background: var(
+      --gantt-control-destructive-background-color,
+      var(--gantt-control-background-color, transparent)
+    );
+    border-color: var(
+      --gantt-control-destructive-border-color,
+      var(--gantt-control-border-color, var(--gantt-popover-border-color))
+    );
+  }
+
+  .gantt__popover-action[data-destructive]:where(:not([aria-disabled='true'])):is(
+      :hover,
+      :focus-visible
+    ) {
+    color: var(
+      --gantt-control-destructive-hover-text-color,
+      var(
+        --gantt-control-destructive-text-color,
+        color-mix(
+          in srgb,
+          var(--gantt-bar-conflict-color) 78%,
+          var(--gantt-popover-foreground-color)
+        )
+      )
+    );
+    background: var(
+      --gantt-control-destructive-hover-background-color,
+      color-mix(in srgb, var(--gantt-bar-conflict-color) 10%, var(--gantt-popover-background-color))
+    );
   }
 
   :where(.gantt__popover[data-kind='context']) .gantt__popover-action[data-destructive] {
+    background: var(
+      --gantt-menu-item-background-color,
+      var(--gantt-control-background-color, transparent)
+    );
     color: var(
       --gantt-menu-destructive-text-color,
       var(

@@ -666,7 +666,9 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
                 target?.name ?? String(link.target),
                 context.locale,
               ),
-              actions: [{ label: strings.removeLink, onSelect: () => context.remove() }],
+              actions: [
+                { label: strings.removeLink, destructive: true, onSelect: () => context.remove() },
+              ],
             }
           : null,
     );

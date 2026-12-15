@@ -13,10 +13,10 @@ import { DEV, isFiniteNumber, type Issue, shortMessage } from '../shared';
  *   extra padding. Header rows past the second default to 30 px;
  * - `labelPadding` 5: the margin a label inside needs, and the room an outside label keeps
  *   beyond the link handle;
- * - `labelHandleReach` 22: how far the default link handle reaches past a bar's edge (centre
- *   16 px out, radius 6: `INTERACTION_DEFAULTS.handles`, which `layout` cannot import; a test
+ * - `labelHandleReach` 24: how far the default link handle reaches past a bar's edge (centre
+ *   18 px out, radius 6: `INTERACTION_DEFAULTS.handles`, which `layout` cannot import; a test
  *   keeps the two equal), so that an outside label starts at `labelHandleReach + labelPadding`
- *   = 27 px and never sits on the handle;
+ *   = 29 px and never sits on the handle;
  * - `overscanRows` 5 and `overscanPx` 400: what the virtualization window renders beyond the
  *   viewport.
  */
@@ -35,7 +35,7 @@ export const LAYOUT_DEFAULTS: {
   barRadius: 3,
   headerRowHeights: /* @__PURE__ */ Object.freeze([45, 30]),
   labelPadding: 5,
-  labelHandleReach: 22,
+  labelHandleReach: 24,
   overscanRows: 5,
   overscanPx: 400,
 });

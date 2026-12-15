@@ -33,9 +33,9 @@ describe('group toggle geometry (FR-ROW-8)', () => {
   });
 
   it('FR-ROW-8: a bar narrower than that has it before the bar, clear of the link handle', () => {
-    // 16 + 6 outside the start edge is where the link handle ends: the toggle ends there.
-    expect(toggleHome(bar(100, 45), HANDLES)).toEqual({ x: 56, inside: false });
-    expect(toggleHome(bar(100, 38), HANDLES)).toEqual({ x: 56, inside: false });
+    // 18 + 6 outside the start edge is where the link handle ends: the toggle ends there.
+    expect(toggleHome(bar(100, 45), HANDLES)).toEqual({ x: 54, inside: false });
+    expect(toggleHome(bar(100, 38), HANDLES)).toEqual({ x: 54, inside: false });
   });
 
   it('FR-ROW-8: a milestone, whatever its box, has it before it', () => {
@@ -77,14 +77,14 @@ describe('group toggle geometry (FR-ROW-8)', () => {
 
   it('FR-ROW-8: a toggle before a narrow bar scrolls with it', () => {
     const narrow = bar(100, 40);
-    expect(toggleOf(narrow, HANDLES, 0, true).x).toBe(56);
+    expect(toggleOf(narrow, HANDLES, 0, true).x).toBe(54);
     expect(toggleOf(narrow, HANDLES, 120, true)).toEqual({
       open: true,
-      x: 56,
+      x: 54,
       inside: false,
       pinned: false,
       reach: 0,
-      home: 56,
+      home: 54,
     });
     expect(toggleFollows(narrow, HANDLES, 120)).toBe(false);
   });

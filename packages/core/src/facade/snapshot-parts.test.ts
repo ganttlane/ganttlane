@@ -110,12 +110,12 @@ describe('GanttSnapshot.editing and .handles: the options a renderer needs (plan
       'handles',
     ]);
     expect(gantt.getSnapshot().handles).toEqual({
-      resize: 10,
+      resize: 12,
       progress: 7,
       link: 9,
       linkOffset: 14,
       gripWidth: 3,
-      gripGap: 3,
+      gripGap: 4,
       gripLine: 2,
       resizeHeight: 0,
       progressHeight: 14,

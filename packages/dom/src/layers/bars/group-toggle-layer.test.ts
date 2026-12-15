@@ -155,7 +155,7 @@ describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
     const chart = setup();
     const { x } = chart.core.getBarRect('narrow')!;
     expect(chart.toggle('narrow')!.getAttribute('data-placement')).toBe('outside');
-    expect(hitOf(chart.toggle('narrow')!).x).toBe(x - 44);
+    expect(hitOf(chart.toggle('narrow')!).x).toBe(x - 46);
     expect(chart.toggle('wide')!.getAttribute('data-placement')).toBe('inside');
     // Still a child of the bar, which is how the pointer finds the task.
     expect(chart.toggle('narrow')!.closest('.gantt__bar')!.getAttribute('data-task-id')).toBe(
@@ -283,7 +283,7 @@ describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
       const chart = setup();
       const { x } = chart.core.getBarRect('narrow')!;
       chart.scrollTo(x + 20);
-      expect(hitOf(chart.toggle('narrow')!).x).toBe(x - 44);
+      expect(hitOf(chart.toggle('narrow')!).x).toBe(x - 46);
     });
   });
 

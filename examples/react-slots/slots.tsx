@@ -105,6 +105,7 @@ export function HandoffMenu({ context }: { context: LinkMenuContext<Meta> }) {
       <span className="slots-card__actions">
         <button
           type="button"
+          className="slots-card__remove"
           disabled={!canRemove}
           onClick={() => {
             context.remove();

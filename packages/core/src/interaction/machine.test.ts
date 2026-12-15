@@ -760,7 +760,7 @@ describe('createInteraction: links', () => {
     const h = new Harness({ tasks: [A, B] });
     h.down(h.on('a', 'link-end')).moveTo({ x: 300, y: 50 });
     const loose = h.interaction.feedback.link!;
-    expect(loose.from).toEqual({ x: 256, y: 24 });
+    expect(loose.from).toEqual({ x: 258, y: 24 });
     expect(loose.to).toEqual({ x: 300, y: 50 });
     expect(loose.link).toBeUndefined();
     h.moveTo(h.on('b'));

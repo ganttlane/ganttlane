@@ -163,28 +163,28 @@ describe('barHandles', () => {
   it('FR-EDIT-1: places the handles of a bar with the default sizes', () => {
     const bar = layout.getBarRect('a')!;
     expect(INTERACTION_DEFAULTS.handles).toEqual({
-      resize: 10,
+      resize: 12,
       progress: 7,
       link: 6,
-      linkOffset: 16,
+      linkOffset: 18,
       gripWidth: 3,
-      gripGap: 3,
+      gripGap: 4,
       gripLine: 2,
       resizeHeight: 0,
       progressHeight: 14,
       labelHeight: 0,
     });
     expect(barHandles(bar)).toEqual({
-      resizeStart: { x: 30, y: 9, width: 10, height: 30 },
-      resizeEnd: { x: 240, y: 9, width: 10, height: 30 },
+      resizeStart: { x: 28, y: 9, width: 12, height: 30 },
+      resizeEnd: { x: 240, y: 9, width: 12, height: 30 },
       progress: { x: 133, y: 32, width: 14, height: 14 },
       grips: {
-        resizeStart: { x: 34, y: 9, width: 3, height: 30 },
-        resizeEnd: { x: 243, y: 9, width: 3, height: 30 },
+        resizeStart: { x: 33, y: 9, width: 3, height: 30 },
+        resizeEnd: { x: 244, y: 9, width: 3, height: 30 },
         progress: { x: 138.5, y: 32, width: 3, height: 14 },
       },
-      linkStart: { x: 18, y: 18, width: 12, height: 12 },
-      linkEnd: { x: 250, y: 18, width: 12, height: 12 },
+      linkStart: { x: 16, y: 18, width: 12, height: 12 },
+      linkEnd: { x: 252, y: 18, width: 12, height: 12 },
     });
     expect(Object.isFrozen(barHandles(bar))).toBe(true);
   });
@@ -271,7 +271,7 @@ describe('barHandles', () => {
     expect(handles.resizeStart).toBeUndefined();
     expect(handles.resizeEnd).toBeUndefined();
     expect(handles.progress).toBeUndefined();
-    expect(handles.linkStart).toEqual({ x: 83, y: 66, width: 12, height: 12 });
+    expect(handles.linkStart).toEqual({ x: 81, y: 66, width: 12, height: 12 });
     expect(handles.grips).toEqual({
       resizeStart: undefined,
       resizeEnd: undefined,

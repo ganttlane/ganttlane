@@ -46,9 +46,9 @@ describe('createGantt: the handle tokens reach the core (FR-EDIT-1, FR-THEME-7)'
     const { gantt } = chartWith({});
     expect(gantt.core.getSnapshot().handles).toMatchObject({
       gripWidth: 3,
-      gripGap: 3,
+      gripGap: 4,
       progressHeight: 14,
-      linkOffset: 16,
+      linkOffset: 18,
       link: 6,
     });
   });

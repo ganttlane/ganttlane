@@ -11,7 +11,7 @@ The resize, progress and link handles of a bar are redrawn, and their whole look
   whole bar. The progress handle is the same width, 14 px tall, centred on the bar's bottom border
   at the end of the done part, drawn above the label and moved down off the label's line. It stays in its row: where
   there is little room under the bar, it is shorter. The link handles sit further out than before
-  (16 px, they were 10). All of them show on hover, selection and drag, as
+  (18 px, they were 10). All of them show on hover, selection and drag, as
   before, and the keyboard knobs of `F2` match them. A bar widened by `zoom.minBarWidth` still has
   no resize or progress handle.
 - **Two nodes per handle.** `rect.gantt__handle[data-handle]` is the zone the pointer finds
@@ -21,21 +21,23 @@ The resize, progress and link handles of a bar are redrawn, and their whole look
   `.gantt__grip`.
 - **Link handles and the progress knob are `rect`, not `circle`.** A circle is what the default
   radius makes of them; `--gantt-link-handle-radius: 0` makes squares.
-- **The handle in use is filled.** The one under the pointer, or being dragged, has `data-active` and
-  the colour of its line as its fill.
+- **Grey at rest, the colour of the text in use.** The handles are drawn in the colour of the links
+  (`--gantt-link-color`), no longer in the blue of a selected link. The one under the pointer, or
+  being dragged, has `data-active` and is filled with `--gantt-foreground-color`: near white on a
+  dark chart, near black on a light one.
 - **Tokens.** New optional tokens, none declared by the sheet: `--gantt-handle-size`,
   `--gantt-handle-gap`, `--gantt-resize-handle-height`, `--gantt-progress-handle-height`,
   `--gantt-progress-handle-offset`, `--gantt-handle-background-color`, `--gantt-handle-width`,
   `--gantt-link-handle-size`, `--gantt-link-handle-radius`, `--gantt-link-handle-gap`,
   `--gantt-handle-hover-color`, `--gantt-handle-hover-background-color`,
   `--gantt-link-handle-hover-color` and `--gantt-link-handle-hover-background-color`. The two gaps are
-  between what is seen, lines included: `--gantt-handle-gap` (2 px) is both of them, unless
+  between what is seen, lines included: `--gantt-handle-gap` (3 px) is both of them, unless
   `--gantt-link-handle-gap` gives the second one.
   `--gantt-handle-radius` now defaults to half the handle's width, and `0` makes square handles.
   The Planner and Signal example themes use them for square handles.
 - **`--gantt-handle-color` changes meaning.** It was the fill of the resize and progress handles
   (a translucent white); it is now their line, and the fill is `--gantt-handle-background-color`.
-  The sheet no longer declares it, so unset it falls back to the link-handle colour. A theme that
+  The sheet no longer declares it, so unset it falls back to the link-handle colour, which falls back to that of the links. A theme that
   set it to a fill colour sets `--gantt-handle-background-color` instead.
 - **The renderer reads the size tokens** (lengths in `px`, or numbers) from the chart's computed
   style, when it is mounted and at every `setOptions`, and gives them to the core as
@@ -44,10 +46,10 @@ The resize, progress and link handles of a bar are redrawn, and their whole look
   `gantt.setOptions({})`. A renderer made with `mountRenderer` alone, without `createGantt`, does
   not read them.
 - **Core.** `interaction.handles` takes `gripWidth`, `gripGap`, `gripLine`, `resizeHeight`, `progressHeight`,
-  `progressOffset` and `labelHeight`. The defaults of the old fields change: `resize` 10 (outside the
-  bar, it was 8 inside), `progress` 7 (was 6), `linkOffset` 16 (was 10). `BarGeometry` has
+  `progressOffset` and `labelHeight`. The defaults of the old fields change: `resize` 12 (outside the
+  bar, it was 8 inside), `progress` 7 (was 6), `linkOffset` 18 (was 10). `BarGeometry` has
   `clearance`, the room between a bar and the edge of its row. `barHandles` returns the
   boxes as before with a new `grips` (type `BarGrips`), all of them plain boxes, and the link
-  handles are found by their box. A label beside the bar starts 6 px further out. A group's toggle no longer yields to a resize zone inside the bar.
+  handles are found by their box. A label beside the bar starts 8 px further out. A group's toggle no longer yields to a resize zone inside the bar.
 - **Fewer pointer surprises.** A press on the edge of the bar body, which used to start a resize,
   now moves the bar; a resize starts only from the handle beside it.

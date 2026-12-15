@@ -12,11 +12,11 @@ The look of the chart and of the task list is a set of CSS custom properties, th
 **tokens**, and a theme is nothing but a set of values for them. This example has three themes that
 differ in shape, type and line as well as colour. Take one of them as the start of your own.
 
-| Theme                  | What it is                                                                        |
-| ---------------------- | --------------------------------------------------------------------------------- |
-| [Planner](planner.css) | A dense working schedule: ruled cells, tight rows, colour that carries status     |
-| [Native](native.css)   | A desktop application: the header is the page, bars are calendar events           |
-| [Signal](signal.css)   | A game's interface: acid on black, flat blocks, wide capitals and monospaced text |
+| Theme                  | What it is                                                                          |
+| ---------------------- | ----------------------------------------------------------------------------------- |
+| [Planner](planner.css) | A dense working schedule: ruled cells, tight rows, colour that carries status       |
+| [Native](native.css)   | A desktop application: the header is the page, bars are grey pills on a soft shadow |
+| [Signal](signal.css)   | A game's interface: acid on black, flat blocks, wide capitals and monospaced text   |
 
 A theme has three parts:
 
@@ -47,7 +47,7 @@ pnpm add @ganttlane/react react react-dom   # React
 | `theme`                                            | `'auto'`, then your choice                                       | `data-theme` of the chart's root: `'light'`, `'dark'`, or `'auto'` (the system) |
 | `layout.rowHeight`, `barHeight`, `headerRowHeight` | per theme: from `26`, `16`, `[22, 20]` to `40`, `24`, `[45, 30]` | Geometry is an option, not a token; `setOptions` merges it field by field       |
 | `layout.height`                                    | `450`                                                            | The height of the chart                                                         |
-| `selection`                                        | `{ onClick: true, clearOnEmptyClick: true }`                     | A click selects a bar, so that the selected look can be seen                    |
+| `selection`                                        | `{ onClick: true }`                                              | A click selects a bar, so that the selected look can be seen                    |
 | `now`                                              | `() => '2026-03-18'`                                             | A fixed today, so the today line is on the plan. Leave it out in an application |
 | `viewMode`                                         | `'day'`                                                          | The scale of the timeline (React: `defaultViewMode`)                            |
 | `scroll.initial`                                   | `'first-task'`                                                   | Opens on the plan                                                               |
@@ -81,8 +81,9 @@ and collapse a group in the list.
   imports from `@fontsource/unbounded` and `@fontsource/space-mono`. Without them the theme takes the
   heavy and the monospaced faces of the system.
 - **What to check if you change the colours.** Text needs a contrast of 4.5:1, a shape that carries
-  meaning 3:1. In the three themes the done part of a bar and the rest of it reach 3:1; in the
-  library's own look they are closer, and the percent is read in the list and in the tooltip.
+  meaning 3:1. In Planner and Signal the done part of a bar and the rest of it reach 3:1; in
+  Native, whose bars have no outline, and in the library's own look they are closer, and the percent
+  is read in the list and in the tooltip.
 - **This site and the theme switch.** The documentation site keeps every chart in its own theme: it
   writes `data-theme` on the chart's root when the chart appears and when you change the theme of
   the site. The example hands that value back to the chart as its `theme` option, so that the task

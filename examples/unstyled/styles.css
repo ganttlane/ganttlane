@@ -692,13 +692,11 @@
   outline: none;
 }
 
-/* What cannot be taken back: "Remove dependency" of a link, and any action marked `destructive`. */
-.plain .gantt__popover[data-kind='link'] .gantt__popover-action,
+/* What cannot be taken back, such as "Remove dependency": an action marked `destructive`. */
 .plain .gantt__popover .gantt__popover-action[data-destructive] {
   color: var(--alert);
 }
 
-.plain .gantt__popover[data-kind='link'] .gantt__popover-action:is(:hover, :focus-visible),
 .plain .gantt__popover .gantt__popover-action[data-destructive]:is(:hover, :focus-visible) {
   background: var(--alert);
   color: var(--page);

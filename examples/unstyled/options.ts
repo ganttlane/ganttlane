@@ -2,6 +2,8 @@ import type { GanttOptions } from '@ganttlane/dom';
 
 export const options = {
   viewMode: 'week',
+  // A click on a bar selects it, a click beside the bars clears that: `data-selected` is drawn.
+  selection: { onClick: true },
   scroll: { initial: 'first-task' },
   // A fixed "today", so that the today line is on the plan whenever you read this. An application
   // leaves `now` out.

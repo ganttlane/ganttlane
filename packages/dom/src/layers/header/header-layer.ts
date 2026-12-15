@@ -65,8 +65,8 @@ interface RowView {
   height: number;
   /** The cells drawn last, in order. */
   items: readonly CellItem[];
-  /** The cell whose label has `data-sticky`. */
-  sticky: CellView | undefined;
+  /** The cells whose labels have `data-sticky`: the ones under the two edges of the view. */
+  sticky: readonly CellView[];
   /** The cell that has `data-current`. */
   current: CellView | undefined;
 }
@@ -91,8 +91,15 @@ interface LabelInputs {
 /** What the sticky and current flags were last set for. */
 interface FlagInputs {
   readonly scrollLeft: number;
+  readonly width: number;
   readonly now: DateTimeMs | undefined;
 }
+
+/**
+ * A cell wider than this many px has its label held at the right edge of the viewport too. The
+ * middle of a narrower one is soon in view, and a row of days would change at every day scrolled.
+ */
+const WIDE = 100;
 
 const NO_MAJORS: ReadonlySet<number> = new Set<number>();
 
@@ -120,10 +127,10 @@ const NO_MAJORS: ReadonlySet<number> = new Set<number>();
  * **Flags.** `data-current` is the cell that contains `snapshot.now` (with `display.today`; the
  * core's `now` option, the clock reading the renderer refreshes once a minute), `data-major`
  * a cell that begins on a major grid line of the view mode (the lines the grid layer draws),
- * and `data-sticky` is on the label of the cell under the left edge of the viewport, once per
- * row. The label of that cell is meant to stay in view (`position: sticky; left: 0`, which
- * the theme may apply to every label: it only has an effect on a cell that begins left of the
- * viewport).
+ * and `data-sticky` is on the labels of the cells under the two edges of the viewport, one or two
+ * per row (at the right edge only a cell wider than 100 px). They are meant to stay in view (`position: sticky; left: 0; right: 0`): the one at the
+ * left edge when its cell begins before it, and the one at the right edge when the theme centres
+ * labels and the middle of its cell is past that edge.
  *
  * **Geometry.** HTML elements get their geometry through the CSSOM (`style.setProperty`: no
  * style attribute text, so a strict `style-src` is fine), in px, and only when it changed:
@@ -143,7 +150,7 @@ const NO_MAJORS: ReadonlySet<number> = new Set<number>();
  * **Work per update.** The cells are redrawn only when the view mode, the scale, the locale,
  * the row heights or the content width changed, or when the viewport has come within half an
  * overscan of the edge of what is drawn; a scroll inside it touches no node except `data-sticky`
- * when the left edge crosses a cell boundary. Cells are reconciled by their start date, so a
+ * when an edge of the viewport crosses a cell boundary. Cells are reconciled by their start date, so a
  * redraw keeps the nodes of the cells that stay. No layout is read.
  *
  * @returns A new layer, one per chart instance.
@@ -184,7 +191,7 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
         },
         node: (view) => view.cell,
       });
-      return { row, cells, height: Number.NaN, items: [], sticky: undefined, current: undefined };
+      return { row, cells, height: Number.NaN, items: [], sticky: [], current: undefined };
     },
     update: (view, item) => {
       setAttrs(view.row, { 'data-unit': item.spec.unit, 'data-row': item.index });
@@ -261,16 +268,23 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
   };
 
   /** Moves `data-sticky` and `data-current` to the cells that have them now. */
-  const drawFlags = (scrollLeft: number, now: DateTimeMs | undefined): void => {
+  const drawFlags = ({ scrollLeft, width, now }: FlagInputs): void => {
     for (const view of rows.views.values()) {
       const { items, cells } = view;
-      const stickyItem = stickyOf(items, scrollLeft);
-      const sticky = stickyItem === undefined ? undefined : cells.views.get(stickyItem.start);
-      if (sticky !== view.sticky) {
-        if (view.sticky) setAttr(view.sticky.label, 'data-sticky', false);
-        if (sticky) setAttr(sticky.label, 'data-sticky', true);
-        view.sticky = sticky;
+      const sticky: CellView[] = [];
+      const first = cellAt(items, scrollLeft);
+      const last = cellAt(items, scrollLeft + width - 1);
+      for (const item of [first, last !== undefined && last.width > WIDE ? last : undefined]) {
+        const cell = item === undefined ? undefined : cells.views.get(item.start);
+        if (cell !== undefined && !sticky.includes(cell)) sticky.push(cell);
       }
+      for (const cell of view.sticky) {
+        if (!sticky.includes(cell)) setAttr(cell.label, 'data-sticky', false);
+      }
+      for (const cell of sticky) {
+        if (!view.sticky.includes(cell)) setAttr(cell.label, 'data-sticky', true);
+      }
+      view.sticky = sticky;
       const currentItem = now === undefined ? undefined : currentOf(items, now);
       const current = currentItem === undefined ? undefined : cells.views.get(currentItem.start);
       if (current !== view.current) {
@@ -345,10 +359,14 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
         inputs = wanted;
         span = spanOf(snapshot);
       }
-      const { scrollLeft } = snapshot.timeline;
-      if (redraw || flags?.scrollLeft !== scrollLeft || flags.now !== now) {
-        drawFlags(scrollLeft, now);
-        flags = { scrollLeft, now };
+      const wantedFlags: FlagInputs = {
+        scrollLeft: snapshot.timeline.scrollLeft,
+        width: snapshot.timeline.viewportWidth,
+        now,
+      };
+      if (redraw || flags === undefined || !same(flags, wantedFlags)) {
+        drawFlags(wantedFlags);
+        flags = wantedFlags;
       }
       drawMarker(snapshot, now);
       drawRange(snapshot, display);
@@ -424,11 +442,11 @@ function majorStarts(
   return starts;
 }
 
-/** The cell under the left edge: the last one that starts at or before it. */
-function stickyOf(items: readonly CellItem[], scrollLeft: number): CellItem | undefined {
+/** The cell at an `x` of the content: the last one that starts at or before it. */
+function cellAt(items: readonly CellItem[], x: number): CellItem | undefined {
   let found = items[0];
   for (const item of items) {
-    if (item.x > scrollLeft) break;
+    if (item.x > x) break;
     found = item;
   }
   return found;

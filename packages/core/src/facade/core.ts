@@ -1498,8 +1498,10 @@ export function createGanttCore<TData = unknown>(
         );
       }
       queue(type === 'click' ? 'taskClick' : 'taskDoubleClick', { id: target.id, event });
-    } else if (type === 'click' && !toggling && current.selection?.clearOnEmptyClick === true) {
-      select([], undefined);
+    } else if (type === 'click' && !toggling) {
+      // Where a click selects, a click on nothing clears, unless it is told not to.
+      const { onClick, clearOnEmptyClick = onClick } = current.selection ?? {};
+      if (clearOnEmptyClick === true) select([], undefined);
     }
   };
 
