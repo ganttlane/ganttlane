@@ -540,11 +540,32 @@
    * height and width of the rect (`--gantt-bar-max-radius`), as the option is.
    */
   .gantt__bar-track,
-  .gantt__bar-expected,
-  .gantt__bar-progress,
   .gantt__bar-border {
     rx: min(var(--gantt-bar-radius, var(--gantt-bar-layout-radius)), var(--gantt-bar-max-radius));
     ry: min(var(--gantt-bar-radius, var(--gantt-bar-layout-radius)), var(--gantt-bar-max-radius));
+  }
+
+  /*
+   * The done and the expected part are cut to the shape of the bar, so their start follows its
+   * corners however short they are. Their end has corners of its own: those of a bar, unless
+   * `--gantt-bar-progress-end-radius` says otherwise. `--gantt-bar-rest` is how much of the bar is
+   * past the part.
+   */
+  .gantt__bar-expected,
+  .gantt__bar-progress {
+    rx: min(
+      var(--gantt-bar-progress-end-radius, var(--gantt-bar-radius, var(--gantt-bar-layout-radius))),
+      var(--gantt-bar-max-radius)
+    );
+    ry: min(
+      var(--gantt-bar-progress-end-radius, var(--gantt-bar-radius, var(--gantt-bar-layout-radius))),
+      var(--gantt-bar-max-radius)
+    );
+    clip-path: inset(
+        0 calc(-1 * var(--gantt-bar-rest, 0px)) 0 0 round
+          var(--gantt-bar-radius, var(--gantt-bar-layout-radius))
+      )
+      fill-box;
   }
 
   /*
@@ -1658,6 +1679,14 @@
       --gantt-control-destructive-text-color,
       color-mix(in srgb, var(--gantt-bar-conflict-color) 78%, var(--gantt-popover-foreground-color))
     );
+    background: var(
+      --gantt-control-destructive-background-color,
+      var(--gantt-control-background-color, transparent)
+    );
+    border-color: var(
+      --gantt-control-destructive-border-color,
+      var(--gantt-control-border-color, var(--gantt-popover-border-color))
+    );
   }
 
   .gantt__popover-action[data-destructive]:where(:not([aria-disabled='true'])):is(
@@ -1682,6 +1711,10 @@
   }
 
   :where(.gantt__popover[data-kind='context']) .gantt__popover-action[data-destructive] {
+    background: var(
+      --gantt-menu-item-background-color,
+      var(--gantt-control-background-color, transparent)
+    );
     color: var(
       --gantt-menu-destructive-text-color,
       var(

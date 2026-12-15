@@ -393,6 +393,32 @@ test('NFR-DX-1: the stylesheets of an example are on its page while its demo is 
   expect(await token(page, vanilla, '--gantt-bar-color')).not.toBe('');
 });
 
+for (const mode of ['vanilla', 'react'] as const) {
+  test(`FR-SEL-2: in the unstyled example a click beside the bars clears the selected one (${mode})`, async ({
+    page,
+  }) => {
+    const section = await openExample(page, 'unstyled');
+    if (mode === 'react') {
+      await section.getByRole('button', { name: 'React', exact: true }).click();
+    }
+    const pane = section.locator(`.demo__pane[data-pane="${mode}"]`);
+    const selected = pane.locator('.gantt__bar[data-selected]');
+    // By its place: the done part may lie over the track, and is the bar too.
+    await pane
+      .locator('.gantt__bar:not([data-group]) .gantt__bar-track')
+      .first()
+      .click({ force: true });
+    await expect(selected).toHaveCount(1);
+    await expect(pane.getByText('is selected: its bar has data-selected.')).toBeVisible();
+
+    // The foot of the rows, at the start of the view: no bar is there.
+    const view = (await pane.locator('.gantt__scroller').boundingBox())!;
+    await page.mouse.click(view.x + 12, view.y + view.height - 40);
+    await expect(selected).toHaveCount(0);
+    await expect(pane.getByText('Click a bar (data-selected)')).toBeVisible();
+  });
+}
+
 test('NFR-DX-1: the unstyled example has no default stylesheet, in either mode, beside one that has', async ({
   page,
 }) => {

@@ -191,6 +191,7 @@ const RENDERER_INPUTS = [
   '--gantt-bar-label-x',
   '--gantt-bar-layout-radius',
   '--gantt-bar-max-radius',
+  '--gantt-bar-rest',
   '--gantt-popover-x',
   '--gantt-popover-y',
   '--gantt-back-button-x',
@@ -777,11 +778,13 @@ describe('styles.css: popovers (plan step 4.8)', () => {
     const row =
       ":where(.gantt__popover[data-kind='context']) .gantt__popover-action[data-destructive]";
     expect(valueOf(button, 'color')).toContain('--gantt-control-destructive-text-color');
+    expect(valueOf(button, 'background')).toContain('--gantt-control-destructive-background-color');
     expect(valueOf(hovered, 'color')).toContain('--gantt-control-destructive-text-color');
     expect(valueOf(hovered, 'background')).toContain(
       '--gantt-control-destructive-hover-background-color',
     );
     expect(valueOf(row, 'color')).toContain('--gantt-menu-destructive-text-color');
+    expect(valueOf(row, 'background')).toContain('--gantt-menu-item-background-color');
   });
 
   it('FR-TIP-1: action buttons show keyboard focus with the focus ring tokens', () => {

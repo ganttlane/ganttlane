@@ -154,8 +154,10 @@
   --gantt-menu-item-hover-text-color: var(--sg-card-ink);
   --gantt-menu-separator-color: color-mix(in srgb, var(--sg-card-ink) 30%, var(--sg-card));
   --gantt-menu-destructive-text-color: var(--sg-card-alarm);
-  /* The buttons are acid in both themes, so their red does not change with them. */
-  --gantt-control-destructive-text-color: #8c001b;
+  /* Acid is for what to do next: a button that takes something away is red on the card. */
+  --gantt-control-destructive-background-color: transparent;
+  --gantt-control-destructive-border-color: var(--sg-card-alarm);
+  --gantt-control-destructive-text-color: var(--sg-card-alarm);
   --gantt-control-destructive-hover-text-color: #fff;
   --gantt-control-destructive-hover-background-color: #b00022;
   --gantt-marker-label-radius: 0px;

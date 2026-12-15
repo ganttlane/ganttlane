@@ -380,6 +380,7 @@ function drawShape(view: BarView, env: BarEnv, item: BarItem): void {
       createSvg(env.document, 'rect', { class: 'gantt__bar-expected' }),
     );
     setRect(rect, bar, expectedWidth, Math.min(bar.radius, expectedWidth / 2));
+    setRest(rect, width - expectedWidth);
   } else {
     vacate(view, EXPECTED_SLOT);
   }
@@ -387,6 +388,7 @@ function drawShape(view: BarView, env: BarEnv, item: BarItem): void {
     createSvg(env.document, 'rect', { class: 'gantt__bar-progress' }),
   );
   setRect(progress, bar, bar.progressWidth, Math.min(bar.radius, bar.progressWidth / 2));
+  setRest(progress, width - bar.progressWidth);
   // The stroke of the bar is centred on its edge, so it is drawn by a rect of its own, over the
   // parts above: on the track they would cover its inner half. The two attributes keep it unseen
   // where no stylesheet says so, since a rect is filled black by default.
@@ -402,14 +404,20 @@ function drawShape(view: BarView, env: BarEnv, item: BarItem): void {
 
 /**
  * Places one rect of a bar. The radius of the layout goes to the attributes and to a custom
- * property, with the largest radius the rect can take: the stylesheet reads both, so that
+ * property (there that of the whole bar, also for a part of it), with the largest radius the rect
+ * can take: the stylesheet reads both, so that
  * `--gantt-bar-radius` can replace the radius and is kept in bounds as `layout.barRadius` is.
  */
 function setRect(rect: SVGElement, bar: BarGeometry, width: number, radius: number): void {
   const { x, y, height } = bar;
   setAttrs(rect, { x, y, width, height, rx: radius, ry: radius });
-  setCssVar(rect, '--gantt-bar-layout-radius', px(radius));
+  setCssVar(rect, '--gantt-bar-layout-radius', px(bar.radius));
   setCssVar(rect, '--gantt-bar-max-radius', px(Math.max(Math.min(width, height) / 2, 0)));
+}
+
+/** How much of the bar is past one of its parts: the stylesheet cuts the part to the bar with it. */
+function setRest(rect: SVGElement, rest: number): void {
+  setCssVar(rect, '--gantt-bar-rest', px(Math.max(rest, 0)));
 }
 
 /** Whether `parent` shows one element, give or take the white space around it. */

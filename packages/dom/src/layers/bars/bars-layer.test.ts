@@ -1019,8 +1019,9 @@ describe('bars layer: class and colour', () => {
       ['--gantt-bar-progress-color', '#036'],
       ['--gantt-bar-layout-radius', '3px'],
       ['--gantt-bar-max-radius', '15px'],
-      ['--gantt-bar-layout-radius', '0px'],
+      ['--gantt-bar-layout-radius', '3px'],
       ['--gantt-bar-max-radius', '0px'],
+      ['--gantt-bar-rest', '200px'],
       ['--gantt-bar-layout-radius', '3px'],
       ['--gantt-bar-max-radius', '15px'],
     ]);

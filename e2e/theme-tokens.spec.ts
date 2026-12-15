@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-import { watchPage } from './edit-harness';
+import { bar, openEdit, watchPage } from './edit-harness';
 
 /**
  * The optional theme tokens (FR-THEME-7) where only the cascade of a real browser can tell: a
@@ -68,6 +68,38 @@ test.describe('theme tokens', () => {
     expect(bar.rx).toBe(`${String(bar.attribute)}px`);
     expect((await look(page, GROUP)).fill).toBe(bar.fill);
     expect(problems.list).toEqual([]);
+  });
+
+  test('FR-THEME-7: the done part of a pill starts as the bar does and ends in a straight edge', async ({
+    page,
+  }) => {
+    await openEdit(page, {
+      tasks: [
+        { id: 'a', name: 'A', start: '2026-03-03', end: '2026-03-13', progress: 50 },
+        { id: 'b', name: 'B', start: '2026-03-03', end: '2026-03-13', progress: 100 },
+      ],
+    });
+    await page.addStyleTag({
+      content: `.gantt { --gantt-bar-radius: 999px; --gantt-bar-progress-end-radius: 0px; }
+        .gantt__bar * { pointer-events: none !important; }
+        .gantt__bar .gantt__bar-progress { pointer-events: fill !important; }`,
+    });
+    /** Whether the done part is what is hit a pixel inside its box, at the start and at the end. */
+    const corners = (id: string): Promise<Record<string, boolean>> =>
+      bar(page, id)
+        .locator('.gantt__bar-progress')
+        .evaluate((done) => {
+          const box = done.getBoundingClientRect();
+          const hit = (x: number, y: number): boolean => document.elementFromPoint(x, y) === done;
+          return {
+            start: hit(box.left + 1, box.top + 1),
+            middle: hit(box.left + 1, box.top + box.height / 2),
+            end: hit(box.right - 1, box.top + 1) && hit(box.right - 1, box.bottom - 1),
+          };
+        });
+    expect(await corners('a')).toEqual({ start: false, middle: true, end: true });
+    // All done: the end is the end of the bar, and as round.
+    expect(await corners('b')).toEqual({ start: false, middle: true, end: false });
   });
 
   test('FR-THEME-7: tokens set above the chart reach its bars', async ({ page }) => {
