@@ -310,7 +310,8 @@ createTaskList(side, gantt, {
 
 The parts are `root`, `header`, `headerRow`, `headerCell`, `row`, `cell`, `toggle`, `text` and
 `splitter` (the types are `TaskListClassNames` and `TaskListPart`). A new map replaces the old one, and
-no row is made again. A task's `rowClassName` is on its row in the list too. For the order of the
+no row is made again. The header cells of the library have the class
+`gantt-task-list__header-cell` beside `gantt-task-list__cell`, so a stylesheet can tell them apart. A task's `rowClassName` is on its row in the list too. For the order of the
 layers with Tailwind see [Theming](../theming/#tailwind-css).
 
 ### The row hover
@@ -338,4 +339,5 @@ Everything the list uses is public, so you can draw your own markup on the same 
 
 `@ganttlane/dom/task-list` also exports the pieces that `createTaskList` and `<TaskList>` share:
 `mediateTaskList`, which wires the events and the scrolling to your elements, and the helpers
-`treeAction`, `rowsToDraw`, `rowAttributes`, `columnTracks` and `createTabStop`.
+`treeAction`, `rowsToDraw`, `rowAttributes`, `columnTracks`, `createTabStop` and `taskListClass`
+(the `class` of a part, your `classNames` included).

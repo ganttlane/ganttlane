@@ -1117,7 +1117,9 @@ the scroll and the focus stay. A name that is no part is an `unknown-option` war
 The types are `GanttClassNames` and `GanttPart`.
 
 The [task list](#task-list) and the [toolbar](#toolbar) have a `classNames` of their own
-(`TaskListClassNames`, `ToolbarClassNames`).
+(`TaskListClassNames`, `ToolbarClassNames`). For a list or a toolbar that you draw yourself,
+`taskListClass(part, classNames, className)` and `toolbarClass(part, classNames)`, exported by the two
+subpaths, give the `class` of a part as the library writes it.
 
 One item takes a class through its data, after those of the part:
 

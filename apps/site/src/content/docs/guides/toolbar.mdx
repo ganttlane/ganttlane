@@ -54,7 +54,8 @@ export function Plan() {
 - **Text** comes from the chart's `strings`: `today`, `viewMode`, `zoomIn`, `zoomOut`, `zoomToFit`,
   `toolbarLabel` and the names of the view modes. A view mode of yours shows its `label`.
 - **Classes:** `classNames: { button: 'btn' }` adds yours to the library's own (the types are
-  `ToolbarClassNames` and `ToolbarPart`). For Tailwind see [Theming](../theming/#tailwind-css).
+  `ToolbarClassNames` and `ToolbarPart`). A toolbar that you draw yourself gets the same `class` from
+  `toolbarClass(part, classNames)` of `@ganttlane/dom/toolbar`. For Tailwind see [Theming](../theming/#tailwind-css).
 - **Keyboard:** the toolbar (`role="toolbar"`) is one tab stop. Left and Right move between the
   controls, Home and End go to the first and the last; the switcher keeps Up, Down, Home and End.
 
