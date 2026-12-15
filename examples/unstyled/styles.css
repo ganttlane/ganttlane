@@ -14,6 +14,9 @@
  * (A chart with `layout.height: 'auto'` needs a few rules more: this one has a fixed height.)
  */
 
+/*
+ * No colour but in what is wrong or cannot be undone (`--alert`): the rest is ink and greys.
+ */
 /* ---- Palette: a theme is the `data-theme` attribute of the root (`light`, `dark`, `auto`) ---- */
 
 .plain .gantt {
@@ -22,7 +25,6 @@
   --ink-soft: #6b7079;
   --rule: #e6e8eb;
   --bar-fill: #c9cdd3;
-  --accent: #0b5fff;
   --alert: #d1242f;
   --wash: rgb(22 24 29 / 5%);
   color-scheme: light;
@@ -34,7 +36,6 @@
   --ink-soft: #9aa0aa;
   --rule: #2a2d33;
   --bar-fill: #4b515b;
-  --accent: #7aa7ff;
   --alert: #ff7b72;
   --wash: rgb(255 255 255 / 6%);
   color-scheme: dark;
@@ -47,7 +48,6 @@
     --ink-soft: #9aa0aa;
     --rule: #2a2d33;
     --bar-fill: #4b515b;
-    --accent: #7aa7ff;
     --alert: #ff7b72;
     --wash: rgb(255 255 255 / 6%);
     color-scheme: dark;
@@ -85,7 +85,7 @@
 }
 
 .plain .gantt__scroller:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ink);
   outline-offset: -2px;
 }
 
@@ -211,7 +211,7 @@
 }
 
 .plain .gantt__highlight {
-  fill: var(--accent);
+  fill: var(--ink);
   fill-opacity: 0.12;
 }
 
@@ -331,14 +331,14 @@
   stroke-width: 1px;
 }
 
-/* After conflict, which it must beat. */
-.plain .gantt__bar[data-selected] :is(.gantt__bar-progress, .gantt__bar-milestone) {
-  fill: var(--accent);
+/* A thin line around the whole bar, the part that is left included. A milestone, all ink, is hollow. */
+.plain .gantt__bar[data-selected] {
+  stroke: var(--ink);
+  stroke-width: 1px;
 }
 
-.plain .gantt__bar[data-selected] .gantt__bar-label {
-  fill: var(--accent);
-  color: var(--accent);
+.plain .gantt__bar[data-selected] .gantt__bar-milestone {
+  fill: var(--page);
 }
 
 .plain .gantt__bar:is([data-dragging], [data-resizing]) {
@@ -416,7 +416,7 @@
 }
 
 .plain .gantt__grip {
-  fill: var(--ink);
+  fill: var(--ink-soft);
   stroke: none;
   pointer-events: none;
 }
@@ -437,7 +437,7 @@
   touch-action: none;
   rx: 6px;
   fill: var(--page);
-  stroke: var(--ink);
+  stroke: var(--ink-soft);
   stroke-width: 1.5;
   cursor: crosshair;
 }
@@ -450,7 +450,11 @@
 
 /* The handle under the pointer, or being dragged. */
 .plain :is(.gantt__grip, .gantt__link-handle)[data-active] {
-  fill: var(--accent);
+  fill: var(--ink);
+}
+
+.plain .gantt__link-handle[data-active] {
+  stroke: var(--ink);
 }
 
 /* ---- Links (SVG): the group carries the colour and the width, the paths inherit them ---- */
@@ -460,13 +464,12 @@
   stroke-width: 1;
 }
 
-.plain .gantt__link:hover {
-  color: var(--accent);
+.plain .gantt__link:is(:hover, [data-selected]) {
+  color: var(--ink);
 }
 
 .plain .gantt__link[data-selected] {
-  color: var(--accent);
-  stroke-width: 2.5;
+  stroke-width: 2;
 }
 
 .plain .gantt__link:is([data-conflict], [data-cycle]) {
@@ -506,7 +509,7 @@
 
 .plain .gantt__link-preview {
   fill: none;
-  stroke: var(--accent);
+  stroke: var(--ink-soft);
   stroke-width: 2;
   stroke-dasharray: 5 4;
 }
@@ -553,14 +556,14 @@
 }
 
 .plain .gantt__part:is(rect, circle):focus-visible {
-  fill: var(--accent);
-  stroke: var(--accent);
-  outline: 2px solid var(--accent);
+  fill: var(--ink);
+  stroke: var(--ink);
+  outline: 2px solid var(--ink);
   outline-offset: 1px;
 }
 
 .plain .gantt__part[data-part='link']:focus-visible {
-  stroke: var(--accent);
+  stroke: var(--ink);
   outline: none;
 }
 
@@ -572,7 +575,7 @@
 }
 
 .plain .gantt__link-target[data-refused] {
-  stroke: var(--accent);
+  stroke: var(--alert);
   stroke-dasharray: 2 3;
 }
 
@@ -676,7 +679,7 @@
   padding: 0;
   font: inherit;
   text-align: start;
-  color: var(--accent);
+  color: var(--ink);
   background: none;
   border: 0;
   border-radius: 0;
@@ -684,7 +687,19 @@
 }
 
 .plain .gantt__popover-action:is(:hover, :focus-visible) {
-  background: var(--accent);
+  background: var(--ink);
   color: var(--page);
   outline: none;
+}
+
+/* What cannot be taken back: "Remove dependency" of a link, and any action marked `destructive`. */
+.plain .gantt__popover[data-kind='link'] .gantt__popover-action,
+.plain .gantt__popover .gantt__popover-action[data-destructive] {
+  color: var(--alert);
+}
+
+.plain .gantt__popover[data-kind='link'] .gantt__popover-action:is(:hover, :focus-visible),
+.plain .gantt__popover .gantt__popover-action[data-destructive]:is(:hover, :focus-visible) {
+  background: var(--alert);
+  color: var(--page);
 }
