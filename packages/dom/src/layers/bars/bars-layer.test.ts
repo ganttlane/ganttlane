@@ -331,8 +331,8 @@ describe('bars layer: label', () => {
     const outside = labelOf(chart, 'narrow')!;
     expect(outside.dataset.placement).toBe('outside');
     expect(outside.getAttribute('text-anchor')).toBe('start');
-    // Past the link handle (centre 16 px out, radius 6) and the 5 px padding.
-    expect(num(outside, 'x')).toBe(narrow.x + narrow.width + 27);
+    // Past the link handle (centre 18 px out, radius 6) and the 5 px padding.
+    expect(num(outside, 'x')).toBe(narrow.x + narrow.width + 29);
     expect(outside.textContent).toBe(LONG);
   });
 
@@ -342,7 +342,7 @@ describe('bars layer: label', () => {
     const handle = chart.bar('narrow')!.querySelector('[data-side="end"]')!;
 
     const right = num(handle, 'x') + num(handle, 'width');
-    expect(right).toBe(narrow.x + narrow.width + 22);
+    expect(right).toBe(narrow.x + narrow.width + 24);
     expect(num(labelOf(chart, 'narrow'), 'x')).toBeGreaterThan(right);
   });
 
@@ -366,7 +366,7 @@ describe('bars layer: label', () => {
     ]);
     const bar = open.core.getSnapshot().layout.getBarRect('narrow')!;
     const gap = num(labelOf(open, 'narrow'), 'x') - (bar.x + bar.width);
-    expect(gap).toBe(27);
+    expect(gap).toBe(29);
     expect(open.bar('plain')!.querySelectorAll('.gantt__link-handle')).toHaveLength(0);
     const plain = open.core.getSnapshot().layout.getBarRect('plain')!;
     expect(num(labelOf(open, 'plain'), 'x') - (plain.x + plain.width)).toBe(gap);
@@ -521,7 +521,7 @@ describe('bars layer: label', () => {
 
       expect(label.tagName).toBe('foreignObject');
       expect(label.dataset.placement).toBe('outside');
-      expect(num(label, 'x')).toBe(wide.x + wide.width + 27);
+      expect(num(label, 'x')).toBe(wide.x + wide.width + 29);
       expect(label.getAttribute('overflow')).toBe('visible');
       expect(num(label, 'width')).toBeGreaterThan(0);
       // A bare text node gets its HTML parent too.

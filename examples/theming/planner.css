@@ -26,8 +26,9 @@
   --pl-link: #5a5a5a;
   --pl-today: #c4161c;
   --pl-choose: #d97000;
-  --pl-pick: #cfe3fa;
-  --pl-lit: #eaf2fc;
+  --pl-press: #cfe3fa;
+  --pl-pick: rgb(0 0 0 / 11%);
+  --pl-lit: rgb(0 0 0 / 5%);
   --pl-focus: #1a66d9;
   --pl-menu-alarm: #a5121a;
 
@@ -91,7 +92,7 @@
 
   --gantt-link-color: var(--pl-link);
   --gantt-link-width: 1px;
-  --gantt-link-selected-color: var(--pl-focus);
+  --gantt-link-selected-color: var(--pl-choose);
   --gantt-link-selected-width: 2px;
   --gantt-link-line-cap: butt;
   --gantt-link-line-join: miter;
@@ -107,12 +108,12 @@
   --gantt-control-radius: 2px;
   --gantt-control-background-color: var(--pl-chrome);
   --gantt-control-text-color: var(--pl-ink);
-  --gantt-control-hover-background-color: var(--pl-pick);
+  --gantt-control-hover-background-color: var(--pl-press);
   /* In a menu the items are quiet rows: the fill is for buttons that stand alone. */
   --gantt-menu-padding: 2px;
   --gantt-menu-item-padding: 3px 8px;
   --gantt-menu-item-background-color: transparent;
-  --gantt-menu-destructive-text-color: var(--pl-menu-alarm);
+  --gantt-control-destructive-text-color: var(--pl-menu-alarm);
   --gantt-marker-label-radius: 0px;
 
   --gantt-task-list-line-height: 1.25;
@@ -147,8 +148,9 @@
   --pl-link: #a6a6a6;
   --pl-today: #ff6a6a;
   --pl-choose: #ffa02e;
-  --pl-pick: #1f3a5c;
-  --pl-lit: #24303f;
+  --pl-press: #1f3a5c;
+  --pl-pick: rgb(255 255 255 / 12%);
+  --pl-lit: rgb(255 255 255 / 6%);
   --pl-focus: #6aa5ff;
   --pl-menu-alarm: #ff8f8f;
 }
@@ -173,8 +175,9 @@
     --pl-link: #a6a6a6;
     --pl-today: #ff6a6a;
     --pl-choose: #ffa02e;
-    --pl-pick: #1f3a5c;
-    --pl-lit: #24303f;
+    --pl-press: #1f3a5c;
+    --pl-pick: rgb(255 255 255 / 12%);
+    --pl-lit: rgb(255 255 255 / 6%);
     --pl-focus: #6aa5ff;
     --pl-menu-alarm: #ff8f8f;
   }

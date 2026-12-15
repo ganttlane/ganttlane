@@ -12,7 +12,8 @@ Every visible part of the default look can be changed with a token. The default 
   its default where it is used, so it can be set on the chart or on any element above it, and no
   existing token changes its name or its value.
 - **A centred header label stays in view.** With `--gantt-header-cell-justify: center` the name of a
-  long month holds on to both edges of the chart, not only to the leading one.
+  long month holds on to both edges of the chart, not only to the leading one, also while the start of
+  the month is in view and its middle is not: up to two labels of a header row have `data-sticky` now.
 - **`data-group` on the bar of a task with children**, so a stylesheet can give groups their own
   look (`--gantt-group-bar-color` does it without one).
 - **The radius of a bar can be set in CSS** with `--gantt-bar-radius`. It replaces the

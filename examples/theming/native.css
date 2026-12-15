@@ -1,6 +1,6 @@
 /*
  * Native: the chart as part of a desktop application. The header is the page itself, bars are
- * tinted blocks with an outline as calendar events are, the list is a sidebar, and colour is kept
+ * tinted pills with an outline as calendar events are, the list is a sidebar, and colour is kept
  * for what is done, for the accent and for today.
  *
  * To use it, copy this file, put `class="theme-native"` on an element around the chart and the
@@ -49,15 +49,16 @@
   --gantt-header-current-color: transparent;
   --gantt-header-current-text-color: var(--nv-ink);
   --gantt-header-current-font-weight: 700;
-  --gantt-header-range-color: color-mix(in srgb, var(--nv-ink) 6%, transparent);
-  --gantt-header-range-radius: 5px;
+  --gantt-header-range-color: color-mix(in srgb, var(--nv-ink) 9%, transparent);
+  --gantt-header-range-radius: 999px;
+  --gantt-header-range-inset: 2px;
 
   --gantt-grid-vertical-line-color: transparent;
   --gantt-grid-horizontal-line-color: var(--nv-rule);
   --gantt-grid-major-line-color: var(--nv-major);
   --gantt-grid-minor-line-color: transparent;
   --gantt-nonworking-color: var(--nv-off);
-  --gantt-row-highlight-color: color-mix(in srgb, var(--nv-accent) 6%, transparent);
+  --gantt-row-highlight-color: color-mix(in srgb, var(--nv-ink) 5%, transparent);
   --gantt-row-selected-color: color-mix(in srgb, var(--nv-accent) 14%, transparent);
 
   --gantt-today-color: var(--nv-today);
@@ -66,7 +67,9 @@
   --gantt-today-marker-height: 5px;
   --gantt-today-marker-offset: 0;
 
-  --gantt-bar-radius: 5px;
+  /* A pill: the corners are never more than half the bar. The toggle of a group is as round. */
+  --gantt-bar-radius: 999px;
+  --gantt-toggle-radius: 11px;
   --gantt-bar-color: var(--nv-event);
   --gantt-bar-border-color: var(--nv-keyline);
   --gantt-bar-border-width: 1px;
@@ -79,12 +82,12 @@
   --gantt-milestone-color: var(--nv-mark);
   --gantt-bar-selected-color: var(--nv-accent);
   --gantt-bar-selected-width: 2.5px;
-  --gantt-bar-hover-color: var(--nv-accent);
+  --gantt-bar-hover-color: var(--nv-ink);
   --gantt-bar-hover-width: 1.5px;
   --gantt-handle-size: 4px;
   --gantt-handle-gap: 2px;
   --gantt-handle-radius: 3px;
-  --gantt-handle-color: var(--nv-accent);
+  --gantt-handle-color: var(--nv-link);
 
   --gantt-link-color: var(--nv-link);
   --gantt-link-width: 1.25px;
@@ -107,7 +110,7 @@
   /* In a menu the items are quiet rows: the fill is for buttons that stand alone. */
   --gantt-menu-padding: 5px;
   --gantt-menu-item-background-color: transparent;
-  --gantt-menu-destructive-text-color: var(--nv-menu-alarm);
+  --gantt-control-destructive-text-color: var(--nv-menu-alarm);
 
   --gantt-task-list-background-color: var(--nv-side);
   --gantt-task-list-header-font-weight: 500;

@@ -107,6 +107,32 @@ test.describe('theme tokens', () => {
     }
   });
 
+  test('FR-THEME-7: with centred header cells the name of a month that has just come into view is seen', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 420, height: 720 });
+    await open(page);
+    await page.locator('#gantt .gantt').evaluate((root) => {
+      root.style.setProperty('--gantt-header-cell-justify', 'center');
+    });
+    const months = page.locator('#gantt .gantt__header-row[data-row="0"] .gantt__header-cell');
+    const scroller = page.locator('#gantt .gantt__scroller');
+    // The first of a month a third of the way into the view: its middle is far past the right edge.
+    const name = await months.nth(1).evaluate((cell) => {
+      const view = cell.closest('.gantt__scroller')!;
+      view.scrollLeft = Number.parseFloat((cell as HTMLElement).style.left) - view.clientWidth / 3;
+      return cell.textContent;
+    });
+    const view = (await scroller.boundingBox())!;
+    const label = months.filter({ hasText: name }).locator('.gantt__header-label');
+    await expect
+      .poll(async () => {
+        const box = (await label.boundingBox())!;
+        return box.x >= view.x && box.x + box.width <= view.x + view.width;
+      })
+      .toBe(true);
+  });
+
   test('FR-THEME-7: a thick border is whole over the done part of a bar', async ({ page }) => {
     const problems = watchPage(page);
     await open(page);

@@ -816,7 +816,7 @@ describe('popover layer: dragging', () => {
   it('FR-LINK-4: no tooltip while a link is being created', () => {
     const c = mount({ tooltip: { delay: 0 } });
     const bar = c.core.getSnapshot().layout.getBarRect('design')!;
-    const end = { x: bar.x + bar.width + 10, y: bar.y + bar.height / 2 };
+    const end = { x: bar.x + bar.width + 18, y: bar.y + bar.height / 2 };
     c.core.send({ type: 'down', pointerId: 1, ...end, time: 0 });
     c.core.send({ type: 'move', pointerId: 1, x: end.x + 60, y: end.y, time: 10 });
     c.render();

@@ -16,6 +16,15 @@
   margin-top: 0.25rem;
 }
 
+/* What takes something away is red, as in the chart's own menu. */
+.slots-card__remove {
+  color: color-mix(
+    in srgb,
+    var(--gantt-bar-conflict-color) 78%,
+    var(--gantt-popover-foreground-color)
+  );
+}
+
 /* The label is drawn on the bar, which has its own colour: the chip is a lighter patch of it. */
 .slots-label {
   display: inline-flex;

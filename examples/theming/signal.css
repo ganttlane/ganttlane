@@ -110,6 +110,11 @@
   --gantt-link-handle-color: var(--sg-frame);
   --gantt-link-handle-background-color: var(--sg-bg);
   --gantt-link-handle-width: 2px;
+  /* Under the pointer a handle is in the colour of a link under the pointer. */
+  --gantt-handle-hover-color: var(--sg-choose);
+  --gantt-handle-hover-background-color: var(--sg-choose);
+  --gantt-link-handle-hover-color: var(--sg-choose);
+  --gantt-link-handle-hover-background-color: var(--sg-choose);
 
   --gantt-link-color: var(--sg-link);
   --gantt-link-width: 1.5px;
@@ -151,6 +156,8 @@
   --gantt-menu-destructive-text-color: var(--sg-card-alarm);
   /* The buttons are acid in both themes, so their red does not change with them. */
   --gantt-control-destructive-text-color: #8c001b;
+  --gantt-control-destructive-hover-text-color: #fff;
+  --gantt-control-destructive-hover-background-color: #b00022;
   --gantt-marker-label-radius: 0px;
 
   --gantt-task-list-background-color: var(--sg-panel);

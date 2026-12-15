@@ -116,9 +116,9 @@ test.describe('header and grid layers (plan step 4.2)', () => {
     });
     const before = await readHeader(page);
     expect(before.rows).toHaveLength(2);
-    // Each row has exactly one sticky label, in the cell under the left edge.
+    // Each row has a sticky label in the cell under the left edge, and one at most at the right one.
     for (const row of before.rows) {
-      expect(row.sticky).toHaveLength(1);
+      expect([1, 2]).toContain(row.sticky.length);
       expect(row.sticky[0]!.x).toBeLessThanOrEqual(before.scrollLeft);
       expect(row.sticky[0]!.x + row.sticky[0]!.width).toBeGreaterThan(before.scrollLeft);
     }
@@ -147,7 +147,7 @@ test.describe('header and grid layers (plan step 4.2)', () => {
     const after = await readHeader(page);
     for (const row of after.rows) {
       expect(row.cells).toBeLessThan(100);
-      expect(row.sticky).toHaveLength(1);
+      expect([1, 2]).toContain(row.sticky.length);
       expect(row.sticky[0]!.x).toBeLessThanOrEqual(after.scrollLeft);
       expect(row.sticky[0]!.x + row.sticky[0]!.width).toBeGreaterThan(after.scrollLeft);
     }
