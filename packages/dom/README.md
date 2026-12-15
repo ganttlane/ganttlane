@@ -113,7 +113,7 @@ from 1.0) takes fixes and never a breaking change.
 - **`dist/styles.min.css`** is `styles.css` minified (6.1 kB gzipped).
 - **`dist/THIRD-PARTY-LICENSES.txt`** holds the licences of the code inside the scripts.
 - The files are not in `exports`: a bundler never picks them up, and `import '@ganttlane/dom'` is
-  unchanged. If you have a bundler, use the package: the script is about 320 kB (108 kB gzipped)
+  unchanged. If you have a bundler, use the package: the script is about 320 kB (109 kB gzipped)
   because it holds the whole library with its calendar, where frappe-gantt's file is 25.6 kB.
 - To load the package as a module instead, import it in a `<script type="module">` from
   `https://cdn.jsdelivr.net/npm/@ganttlane/dom@VERSION/+esm` (or `https://esm.sh/@ganttlane/dom@VERSION`).
@@ -265,6 +265,7 @@ the details are in [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/bl
 | `onIssues`                                                                                   | the chart    | Problems with the data and the options, the renderer's included (see [Issues](#issues)); a function |
 | `theme`                                                                                      | the renderer | `'auto'` (default), `'light'` or `'dark'` (see [Themes](#themes))                                   |
 | `strings`                                                                                    | the renderer | The words of the chart (see [Locale and strings](#locale-and-strings))                              |
+| `classNames`                                                                                 | the renderer | Classes of yours on the parts of the chart (see [Classes of your own](#classes-of-your-own))        |
 | `layout.height`                                                                              | the renderer | `'auto'`, a number of px, or the container's (see [Height](#height))                                |
 | `display`, `highlights`, `markers`, `tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip` | the renderer | Grid lines, today line, non-working days, bar labels, markers, … and popovers (see below)           |
 | `direction: 'rtl'`                                                                           | nobody yet   | Planned: accepted and reported as `unsupported-option`                                              |
@@ -309,6 +310,7 @@ type argument it is inferred from `tasks`.
 | `zoom.pinch`                   | `boolean`                                                                | `false`                                                                                                                       |
 | `theme`                        | `'auto'` \| `'light'` \| `'dark'`                                        | `'auto'`                                                                                                                      | The `data-theme` of the chart; changes at runtime without a redraw                                                     |
 | `strings`                      | partial `GanttStrings`                                                   | English                                                                                                                       | Every text the chart writes itself: [Locale and strings](#locale-and-strings)                                          |
+| `classNames`                   | `{ [part]: string }`                                                     | none                                                                                                                          | Classes of yours on the parts of the chart, beside the library's: [Classes of your own](#classes-of-your-own)          |
 | `layout.height`                | `number` \| `'auto'`                                                     | the container's                                                                                                               | [Height](#height): a number of px, or as tall as the rows with the page scrolling                                      |
 | `display.gridLines`            | `'both'` \| `'vertical'` \| `'horizontal'` \| `'none'`                   | `'both'`                                                                                                                      | Which grid lines the body draws                                                                                        |
 | `display.today`                | `boolean`                                                                | `true`                                                                                                                        | The today line, and its marker and highlighted cell in the header                                                      |
@@ -345,8 +347,8 @@ and they may be combined; `label` (text, or a function of the day) shows when th
 `className` is added to the highlight's nodes and `color` sets `--gantt-highlight-color` on them. A
 holiday of the work calendar shows its name the same way.
 
-`display` is merged field by field with what was set before, and `undefined` puts a field back to
-its default; the popover groups `tooltip`, `linkMenu`, `contextMenu` and `highlightTooltip` and the list
+`display` and `classNames` are merged field by field with what was set before, and `undefined` puts a
+field back to its default; the popover groups `tooltip`, `linkMenu`, `contextMenu` and `highlightTooltip` and the list
 `highlights` are taken whole (see `setOptions` under [Methods](#methods)).
 
 ## Events
@@ -528,10 +530,10 @@ behind.
 - **`setOptions(patch)`** changes the chart without recreating it. A key left out keeps its value,
   one set to `undefined` goes back to its default, and each key is routed to what depends on it
   and nothing else: core options to the core (which recomputes only what they invalidate),
-  `theme`, `strings`, `layout.height` and the display options to the renderer's own setters.
+  `theme`, `strings`, `classNames`, `layout.height` and the display options to the renderer's own setters.
   Swapping an `on<Event>` handler is O(1) and redraws nothing. The groups the core and the
   renderer know (`calendar`, `dates`, `scheduling`, `hierarchy`, `layout`, `timeline`, `scroll`,
-  `zoom`, `interaction`, `display`, `strings`) are merged **one level deep** with what was set before: a
+  `zoom`, `interaction`, `display`, `strings`, `classNames`) are merged **one level deep** with what was set before: a
   field of the group is replaced, and a field that is itself an object or a list
   (`scheduling.skipNonWorkingDays`, `scheduling.snap`, `timeline.range`, `timeline.infinite`,
   `scroll.autoScroll`, `interaction.handles`, `calendar.holidays`, …) is replaced **whole**, so the
@@ -777,21 +779,23 @@ thread and tells the page afterwards. Choose `'auto'` when even that matters to 
 
 **Options** (`list.setOptions(patch)` changes them later):
 
-| Option                            | Type                              | Default             | What it does                                                                                         |
-| --------------------------------- | --------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------- |
-| `columns`                         | `TaskListColumn[]`                | the task's name     | See below                                                                                            |
-| `width`, `minWidth`, `maxWidth`   | `number` (px)                     | `280`, `120`, `640` | Its width and what the splitter may do                                                               |
-| `splitter`                        | `boolean`                         | `true`              | The splitter on its end edge                                                                         |
-| `indent`                          | `number` (px)                     | `16`                | How far each level of the tree is indented                                                           |
-| `cellNavigation`                  | `boolean`                         | `false`             | The keys walk the cells of a row (see below); each cell gets an `aria-colindex`                      |
-| `theme`                           | `'auto'` \| `'light'` \| `'dark'` | the chart's         | Its `data-theme`; without one it follows the chart                                                   |
-| `strings`                         | `{ label, name, resize }`         | English             | Its accessible name, the default header, the splitter's name                                         |
-| `onRowClick(record, event)`       | function                          |                     | A click, Enter or Space; `event.preventDefault()` keeps the task from being selected and scrolled to |
-| `onRowDoubleClick(record, event)` | function                          |                     | A double click                                                                                       |
-| `onWidthChange(width)`            | function                          |                     | The splitter moved, or `setWidth` was called                                                         |
+| Option                            | Type                              | Default             | What it does                                                                                                                                                             |
+| --------------------------------- | --------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `columns`                         | `TaskListColumn[]`                | the task's name     | See below                                                                                                                                                                |
+| `width`, `minWidth`, `maxWidth`   | `number` (px)                     | `280`, `120`, `640` | Its width and what the splitter may do                                                                                                                                   |
+| `splitter`                        | `boolean`                         | `true`              | The splitter on its end edge                                                                                                                                             |
+| `indent`                          | `number` (px)                     | `16`                | How far each level of the tree is indented                                                                                                                               |
+| `cellNavigation`                  | `boolean`                         | `false`             | The keys walk the cells of a row (see below); each cell gets an `aria-colindex`                                                                                          |
+| `theme`                           | `'auto'` \| `'light'` \| `'dark'` | the chart's         | Its `data-theme`; without one it follows the chart                                                                                                                       |
+| `strings`                         | `{ label, name, resize }`         | English             | Its accessible name, the default header, the splitter's name                                                                                                             |
+| `classNames`                      | `{ [part]: string }`              | none                | Classes of yours on its parts: `root`, `header`, `headerRow`, `headerCell`, `row`, `cell`, `toggle`, `text`, `splitter` (`TaskListPart`). A new map replaces the old one |
+| `onRowClick(record, event)`       | function                          |                     | A click, Enter or Space; `event.preventDefault()` keeps the task from being selected and scrolled to                                                                     |
+| `onRowDoubleClick(record, event)` | function                          |                     | A double click                                                                                                                                                           |
+| `onWidthChange(width)`            | function                          |                     | The splitter moved, or `setWidth` was called                                                                                                                             |
 
-A **column** is `{ id, header, width, align, tree, value, render }`: `width` is px or `'fill'`
-(default `'fill'` for the tree column, `96` for the others), `tree` marks the column with the indent
+A **column** is `{ id, header, width, align, className, tree, value, render }`: `width` is px or `'fill'`
+(default `'fill'` for the tree column, `96` for the others), `className` is on its header cell and on
+its cell in every row, `tree` marks the column with the indent
 and the toggle (default the first), `value(row)` returns the text of a cell (default the name in
 the tree column), and `render(row)` returns a node or text instead, or `null` to fall back to
 `value`. Both are called again only when the row changes. What is drawn in a cell keeps its own
@@ -825,7 +829,8 @@ your own panels too, to use them there.
 
 **Its markup** is part of the contract, the same in vanilla and React: `div.gantt-task-list` (with
 `data-theme`, and `data-height="auto"`) holds `div.gantt-task-list__grid`, which holds
-`div.gantt-task-list__header` (`div.gantt-task-list__header-row`, then the `columnheader` cells) and
+`div.gantt-task-list__header` (`div.gantt-task-list__header-row`, then the `columnheader` cells,
+`div.gantt-task-list__cell.gantt-task-list__header-cell`) and
 `div.gantt-task-list__body` (`div.gantt-task-list__rows`, then the rows), and
 `div.gantt-task-list__splitter` (`data-resizing` while it is dragged). A
 `div.gantt-task-list__row` has `data-row`, `data-task-id`, and when they apply `data-group`,
@@ -890,11 +895,12 @@ const toolbar = createToolbar(bar, gantt, { viewModes: ['day', 'week', 'month'] 
 
 The options (`ToolbarOptions`):
 
-| Option      | Default                                                   | Meaning                                       |
-| ----------- | --------------------------------------------------------- | --------------------------------------------- |
-| `items`     | `['today', 'viewMode', 'zoomOut', 'zoomIn', 'zoomToFit']` | The controls, in this order                   |
-| `viewModes` | all of the chart's                                        | The ids of the view modes the switcher offers |
-| `theme`     | the chart's                                               | `'light'`, `'dark'` or `'auto'`               |
+| Option       | Default                                                   | Meaning                                                                                                            |
+| ------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `items`      | `['today', 'viewMode', 'zoomOut', 'zoomIn', 'zoomToFit']` | The controls, in this order                                                                                        |
+| `viewModes`  | all of the chart's                                        | The ids of the view modes the switcher offers                                                                      |
+| `theme`      | the chart's                                               | `'light'`, `'dark'` or `'auto'`                                                                                    |
+| `classNames` | none                                                      | Classes of yours on its parts: `root`, `group`, `button`, `select` (`ToolbarPart`). A new map replaces the old one |
 
 - **Zoom steps** go to scales about 1.5 times apart, so that a step out and a step in come back to
   the same scale. The ends are `zoom.min` and `zoom.max`, else a tenth and ten times the view
@@ -1066,11 +1072,100 @@ the tokens. This holds for the tokens the stylesheet declares; an [optional
 token](#optional-tokens) is declared nowhere and can be set on any ancestor.
 
 If your own styles live in cascade layers, declare the order once, `@layer gantt, app;`, so that
-yours come later.
+yours come later. With Tailwind it takes [one more layer](#tailwind-css).
 
 The [theming example](https://github.com/ganttlane/ganttlane/tree/main/examples/theming) has three
 themes to copy, made of tokens alone, each in light and dark: a dense working schedule, a desktop
 application and a game's interface.
+
+### Classes of your own
+
+Every part of the chart takes classes of yours, one or several separated by spaces. They are added to
+the library's own, which stay, so a part you leave out looks as the theme has it.
+
+```ts
+const gantt = createGantt(container, {
+  tasks,
+  links,
+  classNames: {
+    root: 'plan',
+    header: 'plan-header',
+    barTrack: 'plan-bar shadowed',
+  },
+});
+
+gantt.setOptions({ classNames: { header: undefined } }); // this part only; the others stay
+```
+
+**The name of a part is the library's class without `gantt__`, in camelCase:** `gantt__bar-progress` is
+`barProgress`. The [tree of the DOM](#unstyled-contract) shows where each one is.
+
+| Where         | Parts                                                                                                                                                                       |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The chart     | `root` (`div.gantt`), `scroller`                                                                                                                                            |
+| The header    | `header`, `headerRow`, `headerCell`, `headerLabel`, `headerRange`, `todayMarker`, `markerFlag`, `markerLabel`                                                               |
+| The grid      | `row`, `rowHover`, `nonworkingDay`, `stripesLine`, `highlight`, `gridline`, `marker`, `today`                                                                               |
+| Links         | `link` (the group of one), `linkPath`, `linkArrow`, `linkPreview`, `linkTarget`, `linkLabel`                                                                                |
+| Bars          | `bar` (the group of one), `barTrack`, `barExpected`, `barProgress`, `barBorder`, `barMilestone`, `barLabel`, `toggle`, `toggleIcon`, `handle`, `grip`, `linkHandle`, `part` |
+| Popovers      | `popover`, `popoverTitle`, `popoverSubtitle`, `popoverDetails`, `popoverActions`, `popoverAction`, `popoverSeparator`                                                       |
+| Back to tasks | `back`, `backArrow`                                                                                                                                                         |
+
+What only holds others (`gantt__grid`, `gantt__bars`, …) and what only takes the pointer
+(`gantt__link-hit`, `gantt__toggle-hit`) is no part. `setOptions` merges the map part by part, and
+writes the new classes on the elements that are there: nothing is drawn again, and an open tooltip,
+the scroll and the focus stay. A name that is no part is an `unknown-option` warning, in every build.
+The types are `GanttClassNames` and `GanttPart`.
+
+The [task list](#task-list) and the [toolbar](#toolbar) have a `classNames` of their own
+(`TaskListClassNames`, `ToolbarClassNames`).
+
+One item takes a class through its data, after those of the part:
+
+| Field                                  | On                                                                  |
+| -------------------------------------- | ------------------------------------------------------------------- |
+| `task.className`                       | The bar, `g.gantt__bar`                                             |
+| `task.rowClassName`                    | The row of the task, in the chart and in the list                   |
+| `link.className`                       | The link, `g.gantt__link`: its line and its arrow are inside        |
+| `className` of a marker or a highlight | Its line and its label; its days                                    |
+| `className` of a column                | Its header cell and its cell in every row of the [list](#task-list) |
+
+With **CSS Modules** give the generated name: `classNames: { barTrack: styles.track }`.
+
+#### Tailwind CSS
+
+The library's stylesheet is in `@layer gantt`, so the order of the layers decides. It belongs between
+the reset of Tailwind (`base`) and its `utilities`:
+
+```css
+/* The first lines of your stylesheet, before anything that names a layer. */
+@layer theme, base, gantt, components, utilities;
+
+@import 'tailwindcss';
+@import '@ganttlane/dom/styles.css';
+```
+
+Now `classNames: { header: 'bg-white', barTrack: 'fill-teal-700' }` wins over the theme, and the reset
+does not. With `gantt` before `base`, which is also what a stylesheet imported first gives, the reset
+takes the borders and the padding off the library's buttons; with `gantt` last, the utilities lose.
+Checked with Tailwind 4.3.
+
+- **A bar, a row, a line of the grid and a link are SVG:** `fill-*` and `stroke-*`, not `bg-*` and
+  `border-*`.
+- **The radius of a bar and its colours are tokens.** `[--gantt-bar-radius:2px]` on `root`, and
+  `[--gantt-bar-color:var(--color-teal-700)]` on a task: the done part is mixed from it, and the
+  outlines of hover and selection stay the theme's. A plain utility is stronger than every rule of the
+  theme for its property, the ones for the states too.
+- **The sizes of rows and bars are options** (`layout.rowHeight`, `layout.barHeight`): the layout is
+  computed from them. The size tokens of the [handles](#handles-and-the-group-toggle) count on `root`
+  only.
+- **A state is a `data-*` attribute** of the part (see [States](#states)), so `data-current:bg-stone-100`
+  on `headerCell` works as it is. Inside a bar, name the group: `bar: 'group/bar'` and
+  `barTrack: 'group-data-selected/bar:fill-teal-900'`.
+- **The reset sets a `line-height` that the chart inherits,** so a tooltip is a few px taller than
+  without Tailwind. `leading-[normal]` on `root` is the way back.
+
+The [Tailwind example](https://github.com/ganttlane/ganttlane/tree/main/examples/tailwind) styles a
+chart and its list with utilities only.
 
 ### Per-element colours
 
@@ -1518,6 +1613,9 @@ div.gantt-toolbar.gantt-scope[data-theme][role=toolbar]    (createToolbar, a sub
   div.gantt-toolbar__group                                  (the zoom buttons, side by side)
     button.gantt-toolbar__button[data-item=zoomOut|zoomIn]
 ```
+
+Classes of your own go on these elements through [`classNames`](#classes-of-your-own), after the ones
+above.
 
 The tokens of the markers and the toolbar are in [Optional tokens](#optional-tokens). The renderer
 writes `--gantt-marker-color` per element for a marker's `color`, and `--gantt-marker-base` and
@@ -2191,9 +2289,9 @@ input is tested in Chromium only, and iOS momentum scrolling is not tested autom
 
 ## Size
 
-Minified and gzipped, the JavaScript of this package is about 36 kB on top of
+Minified and gzipped, the JavaScript of this package is about 37 kB on top of
 [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 62 kB for the part `createGantt` uses.
-The [task list](#task-list), a subpath of its own, adds about 5.4 kB when you import it. The [toolbar](#toolbar) is a subpath of its own too.
+The [task list](#task-list), a subpath of its own, adds about 5.7 kB when you import it. The [toolbar](#toolbar) is a subpath of its own too.
 The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 62 kB, which is
 13 kB gzipped. A build that minifies your CSS brings it to about 39 kB, 6 kB gzipped.
 `pnpm size` in the repository checks the budgets, `pnpm size:report --package dom` breaks the

@@ -111,7 +111,8 @@ the [documentation site](https://ganttlane.github.io/ganttlane/).
   date, today or a task, a button back to the tasks when none is in view, and automatic or fixed
   height with a sticky header.
 - **Presentation.** Light and dark themes through `--gantt-*` custom properties in `@layer gantt`
-  (three [example themes](examples/theming/README.md) to copy), an unstyled contract of stable
+  (three [example themes](examples/theming/README.md) to copy), classes of your own on every
+  part ([Tailwind](examples/tailwind/README.md) included), an unstyled contract of stable
   classes and `data-*` attributes, tooltips, link menus and a context menu of bars with safe
   content types, localisable strings, markers for deadlines and releases, a toolbar of its own entry,
   and `ReactNode` slots in React.
@@ -157,8 +158,8 @@ page: `/vanilla/`, `/edit/`, `/scroll/`, `/bench/`, `/task-list/`, `/toolbar/`, 
 
 The last two versions of Chrome, Edge, Firefox and Safari, and iOS Safari 16.4 or newer. Node 20 or
 newer for `@ganttlane/core`. React 18.3 and 19. ESM only. The sizes (minified and gzipped) are about
-62 kB for the core, 36 kB on top of it for the renderer and 10 kB more for the React bindings; the
-task list adds about 5.4 kB where it is used. The stylesheet is shipped as written, 62 kB or 13 kB
+62 kB for the core, 37 kB on top of it for the renderer and 10 kB more for the React bindings; the
+task list adds about 5.7 kB where it is used. The stylesheet is shipped as written, 62 kB or 13 kB
 gzipped; a build that minifies CSS brings it to about 39 kB, 6 kB gzipped. `pnpm size` has the
 current numbers.
 

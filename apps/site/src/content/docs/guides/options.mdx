@@ -92,13 +92,13 @@ except `renderer` ([mount options](#mount-options)), which is read when the char
 Nothing is recomputed that the keys you give do not affect: a new `locale` only re-labels the
 header (unless the week follows it, see [Locale and strings](#locale-and-strings)), a new handler is swapped in without a redraw, a new `calendar` rebuilds the model.
 
-| Kind of option | Options                                                                                                                                              | What `setOptions` does                                                                            |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Groups         | `calendar`, `dates`, `scheduling`, `hierarchy`, `layout`, `timeline`, `scroll`, `zoom`, `selection`, `interaction`, `display`, `strings`, `keyboard` | Merges the fields you give into the group, one level deep. Fields you leave out keep their value. |
-| Taken whole    | `tasks`, `links`, `viewModes`, `editing`, `history`, `highlights`, `tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip`, `markers`               | Replaces the value. A field the new object leaves out is back to its default.                     |
-| Plain values   | `dataMode`, `viewMode`, `locale`, `weekStartsOn`, `direction`, `now`, `theme`                                                                        | Replaces the value.                                                                               |
-| Handlers       | `on<Event>`, `onBeforeTaskChange`, `onBeforeLinkCreate`                                                                                              | Swaps the handler; `undefined` removes it.                                                        |
-| Creation only  | `renderer`                                                                                                                                           | Ignored.                                                                                          |
+| Kind of option | Options                                                                                                                                                            | What `setOptions` does                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| Groups         | `calendar`, `dates`, `scheduling`, `hierarchy`, `layout`, `timeline`, `scroll`, `zoom`, `selection`, `interaction`, `display`, `strings`, `classNames`, `keyboard` | Merges the fields you give into the group, one level deep. Fields you leave out keep their value. |
+| Taken whole    | `tasks`, `links`, `viewModes`, `editing`, `history`, `highlights`, `tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip`, `markers`                             | Replaces the value. A field the new object leaves out is back to its default.                     |
+| Plain values   | `dataMode`, `viewMode`, `locale`, `weekStartsOn`, `direction`, `now`, `theme`                                                                                      | Replaces the value.                                                                               |
+| Handlers       | `on<Event>`, `onBeforeTaskChange`, `onBeforeLinkCreate`                                                                                                            | Swaps the handler; `undefined` removes it.                                                        |
+| Creation only  | `renderer`                                                                                                                                                         | Ignored.                                                                                          |
 
 ```ts
 gantt.setOptions({ theme: 'dark' }); // one key
@@ -136,9 +136,10 @@ gantt.setOptions({ editing: { resize: false } }); // taken whole: move, progress
 The development build (the `development` export condition, which Vite and webpack pick in dev mode)
 reports a top-level key that is no option as an `unknown-option` warning, and when the key is a name
 from frappe-gantt it says where the option lives now (`bar_height: is an option of frappe-gantt;
-here it is layout.barHeight`). Unknown fields inside a group are ignored in both builds. The one
-exception is `viewModes`, where an unknown field of a view mode, of a header row or of `majorLine`
-is reported as an `invalid-view-mode` warning. Moving options over from frappe-gantt?
+here it is layout.barHeight`). Unknown fields inside a group are ignored in both builds, with two
+exceptions: an unknown field of a view mode, of a header row or of `majorLine` in `viewModes` is an
+`invalid-view-mode` warning, and an unknown part in `classNames` an `unknown-option` warning, in every
+build. Moving options over from frappe-gantt?
 [`fromFrappeGanttOptions`](../migration/#convert-an-options-object-with-code) converts a whole
 object.
 
@@ -162,23 +163,23 @@ The issues of the options are also in `gantt.getIssues().options` and in the `is
 (`onIssues`, `source: 'options'`), which fires when the list changes, also when the chart is
 created. The code tells which part found the problem:
 
-| Code                                                                        | Found in                                                                                                                                                                                                                                                                             |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `invalid-option`                                                            | The type or value of a key, the enum and flag fields of `dates`, `scheduling`, `hierarchy`, `editing`, `history` and `interaction`, and the renderer's options (`theme`, `strings`, `display`, `highlights`, `tooltip`, `linkMenu`, `highlightTooltip`, `layout.height`, `onIssues`) |
-| `unknown-option`                                                            | A top-level key the core does not know (a warning, **development build only**; see above)                                                                                                                                                                                            |
-| `unsupported-option`                                                        | A value that is accepted but not available yet: see [Not available yet](#not-available-yet)                                                                                                                                                                                          |
-| `invalid-weekend`, `invalid-holiday`, `invalid-working-day`, `invalid-rule` | `calendar` (errors); `time-ignored` and `no-working-days` are warnings                                                                                                                                                                                                               |
-| `invalid-view-mode`                                                         | `viewModes` and every field of a view mode                                                                                                                                                                                                                                           |
-| `unknown-view-mode`                                                         | `viewMode` is not among the view modes (warning)                                                                                                                                                                                                                                     |
-| `invalid-snap`, `snap-below-granularity`, `snap-not-multiple`               | `scheduling.snap` and the `snap` of a view mode                                                                                                                                                                                                                                      |
-| `invalid-layout-option`, `invalid-timeline-option`, `invalid-scroll-option` | `layout`, `timeline`, `scroll`                                                                                                                                                                                                                                                       |
+| Code                                                                        | Found in                                                                                                                                                                                                                                                                                           |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `invalid-option`                                                            | The type or value of a key, the enum and flag fields of `dates`, `scheduling`, `hierarchy`, `editing`, `history` and `interaction`, and the renderer's options (`theme`, `strings`, `classNames`, `display`, `highlights`, `tooltip`, `linkMenu`, `highlightTooltip`, `layout.height`, `onIssues`) |
+| `unknown-option`                                                            | A top-level key the core does not know (a warning, **development build only**; see above), and a part of `classNames` that does not exist (a warning, in every build)                                                                                                                              |
+| `unsupported-option`                                                        | A value that is accepted but not available yet: see [Not available yet](#not-available-yet)                                                                                                                                                                                                        |
+| `invalid-weekend`, `invalid-holiday`, `invalid-working-day`, `invalid-rule` | `calendar` (errors); `time-ignored` and `no-working-days` are warnings                                                                                                                                                                                                                             |
+| `invalid-view-mode`                                                         | `viewModes` and every field of a view mode                                                                                                                                                                                                                                                         |
+| `unknown-view-mode`                                                         | `viewMode` is not among the view modes (warning)                                                                                                                                                                                                                                                   |
+| `invalid-snap`, `snap-below-granularity`, `snap-not-multiple`               | `scheduling.snap` and the `snap` of a view mode                                                                                                                                                                                                                                                    |
+| `invalid-layout-option`, `invalid-timeline-option`, `invalid-scroll-option` | `layout`, `timeline`, `scroll`                                                                                                                                                                                                                                                                     |
 
 Two options are checked with the data, so their issues are in `getIssues().data`:
 `scheduling.granularity` (`invalid-duration` or `invalid-granularity`) and `hierarchy.childAnchor`
 (`invalid-parent-anchor`, a warning).
 
-`code`, `path`, `value` and `suggested` are the same in every build (`unknown-option` is the one
-issue that only the development build gives). The `message` is short in
+`code`, `path`, `value` and `suggested` are the same in every build (the `unknown-option` of a top-level key
+is the one issue that only the development build gives). The `message` is short in
 the renderer's own issues (`'<path>: <code>'`) and in the production build of the core; the
 development build of the core spells it out. Never parse it.
 
@@ -1138,6 +1139,20 @@ The label of a highlighted day or a holiday.
 It changes at runtime without a redraw. Any other value is an `invalid-option` issue, suggested
 `'auto'`. The colours, sizes and tokens are in [Theming](../theming/); the stylesheet is
 `@ganttlane/dom/styles.css`. Example: [theming](../../examples/customization/#theming).
+
+## Classes
+
+| Option       | Type                 | Default | What it does                                                               |
+| ------------ | -------------------- | ------- | -------------------------------------------------------------------------- |
+| `classNames` | `{ [part]: string }` | none    | Classes of yours on the parts of the chart, added to the library's classes |
+
+`classNames: { header: 'bg-white', barTrack: 'fill-teal-700' }`. The names of the parts, and the order
+of the layers for Tailwind, are in [Theming](../theming/#classes-of-your-own). A patch changes the
+parts it names, and `undefined` takes the classes of a part away. Example:
+[Tailwind CSS](../../examples/customization/#tailwind).
+
+One item has a class of its own in the data: `task.className`, `task.rowClassName`, `link.className`,
+and `className` of a highlight and of a marker.
 
 ## Markers
 
