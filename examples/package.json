@@ -9,6 +9,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/space-mono": "^5.3.1",
+    "@fontsource/unbounded": "^5.3.1",
     "@ganttlane/core": "workspace:*",
     "@ganttlane/dom": "workspace:*",
     "@ganttlane/react": "workspace:*",

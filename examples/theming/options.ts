@@ -26,7 +26,8 @@ export const columns = [
   {
     id: 'progress',
     header: 'Done',
-    width: 64,
+    // Wide enough for the header in the widest face of the themes.
+    width: 72,
     align: 'end',
     value: ({ record }: GanttRow) =>
       record.task.type === 'milestone' ? '' : `${Math.round(record.progress)}%`,

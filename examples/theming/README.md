@@ -74,11 +74,12 @@ and collapse a group in the list.
   `@media (prefers-color-scheme: dark)`. Each of these themes keeps its palette in a few variables of
   its own (`--pl-*`, `--nv-*`, `--sg-*`) and derives the tokens from them once, so dark only gives
   those variables new values.
-- **Fonts are yours.** A theme names faces and ships none. Planner and Native ask for faces of the
-  system. Signal asks first for [Unbounded](https://fonts.google.com/specimen/Unbounded) and
-  [Space Mono](https://fonts.google.com/specimen/Space+Mono) and, without them, takes the heavy and
-  the monospaced faces of the system. Load the two in your application (self-hosted, or from the
-  packages `@fontsource/unbounded` and `@fontsource/space-mono`) to have the look of the theme.
+- **Fonts are yours.** A theme names faces and holds none, and the library's packages ship none.
+  Planner and Native ask for faces of the system. Signal asks first for
+  [Unbounded](https://fonts.google.com/specimen/Unbounded) and
+  [Space Mono](https://fonts.google.com/specimen/Space+Mono) (both OFL-1.1), which this example
+  imports from `@fontsource/unbounded` and `@fontsource/space-mono`. Without them the theme takes the
+  heavy and the monospaced faces of the system.
 - **What to check if you change the colours.** Text needs a contrast of 4.5:1, a shape that carries
   meaning 3:1. In the three themes the done part of a bar and the rest of it reach 3:1; in the
   library's own look they are closer, and the percent is read in the list and in the tooltip.
