@@ -43,7 +43,7 @@ pnpm add @ganttlane/react react react-dom   # React
 ## What to try
 
 Hover a bar: its handles appear (they are in the DOM always, at `opacity: 0`), and so does the range
-of the bar in the header. Drag a bar, its edges or the handle at its foot, or draw a link from the
+of the bar in the header. Drag a bar, the handles beside its ends or the one at its foot, or draw a link from the
 round handle. Click a bar to select it, and an arrow to open its menu; hover a bar for its tooltip.
 Docs starts on a Saturday, so its bar carries `data-conflict`; Design and its children are locked and
 their outline is dashed (`data-locked`). Switch the site's theme: the sheet has a dark variant,

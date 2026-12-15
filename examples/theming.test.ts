@@ -11,8 +11,12 @@ import { themes } from './theming/options';
 const read = (path: string): string =>
   readFileSync(`${import.meta.dirname}/${path}`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-/** Every custom property the library's stylesheet declares or reads. */
-const TOKENS = new Set(read('../packages/dom/src/styles.css').match(/--gantt-[a-z0-9-]+/g) ?? []);
+/** Every custom property the library's stylesheet declares or reads, or its renderer reads. */
+const TOKENS = new Set(
+  [read('../packages/dom/src/styles.css'), read('../packages/dom/src/handle-tokens.ts')].flatMap(
+    (text) => text.match(/--gantt-[a-z0-9-]+/g) ?? [],
+  ),
+);
 
 interface Rule {
   readonly selector: string;

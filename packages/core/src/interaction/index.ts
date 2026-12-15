@@ -13,7 +13,7 @@
  */
 
 export { INTERACTION_DEFAULTS } from './defaults';
-export type { BarHandles, HandleRect, HitTestInput } from './hit-test';
+export type { BarGrips, BarHandles, HandleRect, HitTestInput } from './hit-test';
 export { barHandles, hitTest, resolveHandles } from './hit-test';
 export { createInteraction } from './machine';
 export { linkRefusal } from './machine';

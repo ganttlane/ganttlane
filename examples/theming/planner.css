@@ -78,7 +78,18 @@
   --gantt-bar-selected-color: var(--pl-choose);
   --gantt-bar-selected-width: 2px;
   --gantt-bar-hover-color: var(--pl-ink);
+  --gantt-handle-size: 4px;
+  --gantt-handle-gap: 2px;
   --gantt-handle-radius: 0;
+  --gantt-handle-width: 1px;
+  --gantt-handle-color: var(--pl-mark);
+  --gantt-handle-background-color: var(--pl-bg);
+  --gantt-progress-handle-height: 8px;
+  --gantt-link-handle-size: 8px;
+  --gantt-link-handle-radius: 0;
+  --gantt-link-handle-offset: 13px;
+  --gantt-link-handle-color: var(--pl-mark);
+  --gantt-link-handle-width: 1px;
 
   --gantt-link-color: var(--pl-link);
   --gantt-link-width: 1px;
@@ -115,7 +126,6 @@
   --gantt-task-list-tree-padding: 2px;
   --gantt-task-list-toggle-size: 11px;
   --gantt-task-list-toggle-line-width: 1.5px;
-  --gantt-handle-color: var(--pl-mark);
   --gantt-header-cell-justify: center;
   --gantt-focus-ring-color: var(--pl-focus);
 }

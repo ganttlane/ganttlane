@@ -18,27 +18,23 @@ export interface GroupToggle {
   readonly open: boolean;
   /** Left edge of the hit area. */
   readonly x: number;
-  /** It stands in the bar, past the resize zone; else just before the bar. */
+  /** It stands in the bar, at its start; else just before the bar. */
   readonly inside: boolean;
   /** The start of the bar is scrolled out of view and the toggle is held at the edge instead. */
   readonly pinned: boolean;
 }
 
-/** The resize zone of a bar as the interaction hit-tests it: at most a third of the bar. */
-const zoneOf = (bar: BarGeometry, handles: ResolvedHandles): number =>
-  Math.min(handles.resize, bar.width / 3);
-
 /**
- * Whether the toggle stands in the bar: a bar (not a milestone) that is wide enough for its two
- * resize zones, the toggle and {@link BODY} px to drag by.
+ * Whether the toggle stands in the bar: a bar (not a milestone) that is wide enough for the
+ * toggle and {@link BODY} px to drag by. The resize zones lie beside the bar, not in it.
  */
-function fitsIn(bar: BarGeometry, handles: ResolvedHandles): boolean {
-  return bar.kind === 'bar' && bar.width >= 2 * handles.resize + TOGGLE_WIDTH + BODY;
+function fitsIn(bar: BarGeometry): boolean {
+  return bar.kind === 'bar' && bar.width >= TOGGLE_WIDTH + BODY;
 }
 
 /**
- * Where the toggle stands while nothing is scrolled: past the start resize zone inside the bar, or
- * where a bar too narrow for it leaves room, clear of the link handle before the bar.
+ * Where the toggle stands while nothing is scrolled: at the start of the bar, or where a bar too
+ * narrow for it leaves room, clear of the link handle before the bar.
  *
  * @param bar - The bar's geometry.
  * @param handles - `snapshot.handles`: the sizes the pointer hit-tests with.
@@ -48,8 +44,8 @@ export function toggleHome(
   bar: BarGeometry,
   handles: ResolvedHandles,
 ): { readonly x: number; readonly inside: boolean } {
-  return fitsIn(bar, handles)
-    ? { x: bar.x + zoneOf(bar, handles), inside: true }
+  return fitsIn(bar)
+    ? { x: bar.x, inside: true }
     : { x: bar.x - handles.linkOffset - handles.link - TOGGLE_WIDTH, inside: false };
 }
 
@@ -97,17 +93,16 @@ export function toggleOf(
  *
  * @param bar - The bar's geometry.
  * @param toggle - Its toggle, if it has one.
- * @param handles - `snapshot.handles`.
  * @returns The box the label is centred in.
  */
-export function labelRoomOf(
-  bar: BarGeometry,
-  toggle: GroupToggle | undefined,
-  handles: ResolvedHandles,
-): LabelBox {
+export function labelRoomOf(bar: BarGeometry, toggle: GroupToggle | undefined): LabelBox {
   if (toggle?.inside !== true) return bar;
-  const taken = zoneOf(bar, handles) + TOGGLE_WIDTH;
-  return { x: bar.x + taken, y: bar.y, width: bar.width - taken, height: bar.height };
+  return {
+    x: bar.x + TOGGLE_WIDTH,
+    y: bar.y,
+    width: bar.width - TOGGLE_WIDTH,
+    height: bar.height,
+  };
 }
 
 /**

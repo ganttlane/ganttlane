@@ -104,7 +104,7 @@ describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
     expect(chart.toggle('wide-1')).toBeNull();
     expect(chart.toggle('leaf')).toBeNull();
     const { x, y, height } = chart.core.getBarRect('wide')!;
-    expect(hitOf(chart.toggle('wide')!)).toEqual({ x: x + 8, y, width: 22, height });
+    expect(hitOf(chart.toggle('wide')!)).toEqual({ x, y, width: 22, height });
     // Not a part of the bar for a screen reader: the bar says whether it is open.
     expect(chart.toggle('wide')!.getAttribute('aria-hidden')).toBe('true');
   });
@@ -144,7 +144,7 @@ describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
     const chart = setup();
     const { x } = chart.core.getBarRect('narrow')!;
     expect(chart.toggle('narrow')!.getAttribute('data-placement')).toBe('outside');
-    expect(hitOf(chart.toggle('narrow')!).x).toBe(x - 38);
+    expect(hitOf(chart.toggle('narrow')!).x).toBe(x - 44);
     expect(chart.toggle('wide')!.getAttribute('data-placement')).toBe('inside');
     // Still a child of the bar, which is how the pointer finds the task.
     expect(chart.toggle('narrow')!.closest('.gantt__bar')!.getAttribute('data-task-id')).toBe(
@@ -183,8 +183,8 @@ describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
     const chart = setup();
     const wide = chart.core.getBarRect('wide')!;
     expect(chart.label('wide').getAttribute('data-placement')).toBe('inside');
-    expect(Number(chart.label('wide').getAttribute('x'))).toBe(wide.x + 30 + (wide.width - 30) / 2);
-    // 120 px: the label (100 + 2 × 5) fits the bar, but not the 90 px past the toggle.
+    expect(Number(chart.label('wide').getAttribute('x'))).toBe(wide.x + 22 + (wide.width - 22) / 2);
+    // 120 px: the label (100 + 2 × 5) fits the bar, but not the 98 px past the toggle.
     const mid = chart.core.getBarRect('mid')!;
     expect(mid.width).toBe(120);
     expect(LABEL + 2 * PAD).toBeLessThanOrEqual(mid.width);
@@ -226,8 +226,8 @@ describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
       );
       // Without `stickyBarLabels` the label scrolls with the bar.
       expect(label.hasAttribute('data-stuck')).toBe(false);
-      chart.scrollTo(x);
-      expect(hitOf(chart.toggle('wide')!).x).toBe(x + 8);
+      chart.scrollTo(x - 10);
+      expect(hitOf(chart.toggle('wide')!).x).toBe(x);
       expect(chart.label('wide').hasAttribute('data-clipped')).toBe(false);
       expect(chart.label('wide').style.getPropertyValue('--gantt-bar-label-clip')).toBe('');
       expect(chart.label('wide').style.getPropertyValue('--gantt-bar-label-x')).toBe('');
@@ -256,12 +256,12 @@ describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
       expect(label.style.getPropertyValue('--gantt-bar-label-x')).toBe(
         `${String(label.getAttribute('x'))}px`,
       );
-      // The room starts 30 px into the bar: the toggle's place at the edge pushes it by the rest.
+      // The room starts 22 px into the bar: the toggle's place at the edge pushes it by the rest.
       expect(label.style.getPropertyValue('--gantt-bar-label-shift')).toBe(
-        `${String(300 + 3 + 22 - 30)}px`,
+        `${String(300 + 3 + 22 - 22)}px`,
       );
       expect(label.style.getPropertyValue('--gantt-bar-label-room')).toBe(
-        `${String(width - 30 - 2 * PAD)}px`,
+        `${String(width - 22 - 2 * PAD)}px`,
       );
     });
 
@@ -269,7 +269,7 @@ describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
       const chart = setup();
       const { x } = chart.core.getBarRect('narrow')!;
       chart.scrollTo(x + 20);
-      expect(hitOf(chart.toggle('narrow')!).x).toBe(x - 38);
+      expect(hitOf(chart.toggle('narrow')!).x).toBe(x - 44);
     });
   });
 
@@ -279,7 +279,7 @@ describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
       const { x } = chart.core.getBarRect('wide')!;
       chart.scrollTo(x - 10);
       const records = chart.watch(() => {
-        chart.scrollTo(x);
+        chart.scrollTo(x - 4);
         chart.scrollTo(x - 10);
       });
       expect(records).toEqual([]);

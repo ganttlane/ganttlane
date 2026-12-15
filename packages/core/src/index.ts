@@ -186,6 +186,7 @@ export {
 } from './hierarchy';
 export type {
   AutoScrollEffect,
+  BarGrips,
   BarHandles,
   CancelInput,
   CancelPreviewEffect,

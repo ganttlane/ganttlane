@@ -866,19 +866,26 @@ Examples: [read-only](../../examples/editing/#read-only), [link editing](../../e
 Thresholds and sizes of the pointer gestures. All are finite numbers, `0` or more; a bad one is an
 `invalid-option` issue (`interaction.dragThreshold`) and takes its default.
 
-| Option                            | Type          | Default | What it does                                                                          |
-| --------------------------------- | ------------- | ------- | ------------------------------------------------------------------------------------- |
-| `interaction.dragThreshold`       | `number` (px) | `3`     | How far a mouse or pen press travels before it is a drag. Shorter presses are clicks. |
-| `interaction.touchDragThreshold`  | `number` (px) | `8`     | The same for touch.                                                                   |
-| `interaction.doubleClickTime`     | `number` (ms) | `500`   | The longest time between the two clicks of a double click.                            |
-| `interaction.doubleClickDistance` | `number` (px) | `6`     | The farthest distance between them.                                                   |
-| `interaction.handles.resize`      | `number` (px) | `8`     | Width of each resize zone inside a bar edge (at most a third of the bar).             |
-| `interaction.handles.progress`    | `number` (px) | `6`     | Half-size of the progress handle.                                                     |
-| `interaction.handles.link`        | `number` (px) | `6`     | Radius of the link handles.                                                           |
-| `interaction.handles.linkOffset`  | `number` (px) | `10`    | How far the link handles' centres sit outside the bar edges.                          |
+| Option                               | Type          | Default | What it does                                                                                   |
+| ------------------------------------ | ------------- | ------- | ---------------------------------------------------------------------------------------------- |
+| `interaction.dragThreshold`          | `number` (px) | `3`     | How far a mouse or pen press travels before it is a drag. Shorter presses are clicks.          |
+| `interaction.touchDragThreshold`     | `number` (px) | `8`     | The same for touch.                                                                            |
+| `interaction.doubleClickTime`        | `number` (ms) | `500`   | The longest time between the two clicks of a double click.                                     |
+| `interaction.doubleClickDistance`    | `number` (px) | `6`     | The farthest distance between them.                                                            |
+| `interaction.handles.resize`         | `number` (px) | `10`    | Width of each resize zone beside a bar edge, outside the bar (the bar itself is its body).     |
+| `interaction.handles.progress`       | `number` (px) | `7`     | Half-size of the progress handle's zone.                                                       |
+| `interaction.handles.link`           | `number` (px) | `6`     | Radius of the link handles.                                                                    |
+| `interaction.handles.linkOffset`     | `number` (px) | `16`    | How far the link handles' centres sit outside the bar edges.                                   |
+| `interaction.handles.gripWidth`      | `number` (px) | `3`     | Width of the marks of the resize and progress handles.                                         |
+| `interaction.handles.gripGap`        | `number` (px) | `3`     | Space between a bar edge and its resize mark.                                                  |
+| `interaction.handles.resizeHeight`   | `number` (px) | `0`     | Height of the resize marks; `0` is the bar's height.                                           |
+| `interaction.handles.progressHeight` | `number` (px) | `14`    | Height of the progress handle.                                                                 |
+| `interaction.handles.progressOffset` | `number` (px) | `auto`  | How far the progress handle is moved down; unset, just far enough to clear the label.          |
+| `interaction.handles.labelHeight`    | `number` (px) | `0`     | Height of a label's line, for that default. `createGantt` fills it from the label's font size. |
 
 The hit test and the renderer share the handle sizes. `handles` is one object: setting it replaces the
-sizes you gave before. Changing `interaction` cancels a drag in progress.
+sizes you gave before. With `createGantt` the sizes come from the theme's [handle tokens](../theming/#the-handles)
+unless you give them here: a number given here wins, field by field. Changing `interaction` cancels a drag in progress.
 
 ## History
 

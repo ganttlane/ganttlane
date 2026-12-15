@@ -7,6 +7,7 @@ import {
   type GanttEventMap,
   type GanttEventName,
   type GanttIssues,
+  type HandleOptions,
   type Issue,
   type IssuesPayload,
   type Listener,
@@ -490,6 +491,30 @@ export function createChart<TData = unknown>(
   let display: ResolvedDisplay = resolveDisplay(displayOf(given, true, removeLink));
   let strings: GanttStrings = resolveStrings(given.strings as GanttStringsInput | undefined);
   let renderer: MountedRenderer<GanttCore<TData>> | undefined;
+  // The handle sizes the core hit-tests with: what the stylesheet's tokens say, under what
+  // `interaction.handles` gives (a size is the theme's unless the application says otherwise).
+  const handlesIn = (interaction: unknown): HandleOptions | undefined =>
+    isRecord(interaction) && isRecord(interaction.handles) ? interaction.handles : undefined;
+  let givenHandles = handlesIn(given.interaction);
+  let tokenHandles: HandleOptions = {};
+  let sentHandles: HandleOptions | undefined = givenHandles ?? {};
+  const handlesNow = (): HandleOptions => ({ ...tokenHandles, ...givenHandles });
+  const sameHandles = (a: HandleOptions | undefined, b: HandleOptions): boolean => {
+    if (a === undefined) return false;
+    const left = Object.entries(a);
+    return (
+      left.length === Object.keys(b).length &&
+      left.every(([name, value]) => (b as Record<string, number | undefined>)[name] === value)
+    );
+  };
+  /** Reads the tokens again, and gives the core the sizes if they are not the ones it has. */
+  const refreshHandles = (): void => {
+    if (renderer !== undefined) tokenHandles = renderer.handleTokens();
+    const next = handlesNow();
+    if (sameHandles(sentHandles, next)) return;
+    sentHandles = next;
+    core.setOptions({ interaction: { handles: next } });
+  };
   const appearanceNow = (): GanttAppearance =>
     Object.freeze({
       theme: resolveTheme(theme),
@@ -529,6 +554,7 @@ export function createChart<TData = unknown>(
       height,
       display,
     });
+    refreshHandles();
   };
   try {
     if (container !== undefined) mount(container);
@@ -576,9 +602,19 @@ export function createChart<TData = unknown>(
     }
     if ('onIssues' in source) onIssues = handlerOf(source.onIssues);
     const forCore = coreOf(source);
+    const interaction = forCore.interaction;
+    if (isRecord(interaction) && 'handles' in interaction) {
+      // The sizes given here keep the theme's behind them; what is not a record is the core's to report.
+      givenHandles = handlesIn(interaction);
+      if (givenHandles !== undefined || interaction.handles === undefined) {
+        sentHandles = handlesNow();
+        forCore.interaction = { ...interaction, handles: sentHandles };
+      } else sentHandles = undefined;
+    }
     try {
       if (!isRecord(patch)) core.setOptions(patch);
       else if (Object.keys(forCore).length > 0) core.setOptions(forCore);
+      refreshHandles();
     } finally {
       // Also when a listener of the core threw: the renderer's issues are news all the same.
       sync();

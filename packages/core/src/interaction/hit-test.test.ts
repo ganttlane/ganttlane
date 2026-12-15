@@ -23,7 +23,7 @@ const { calendar } = createWorkCalendar();
  * bars 9 px below the row top):
  * - `a` 03-02 … 03-06 at 50 %: x 40 … 240, done part 100 px;
  * - `m` milestone 03-04: a 30 px diamond box, x 105 … 135;
- * - `n` 03-02 00:00 … 06:00: x 40 … 50, resize zones of 10 / 3 px;
+ * - `n` 03-02 00:00 … 06:00: x 40 … 50, all of it body (the resize zones lie beside the bar);
  * - `p` placeholder: no bar.
  */
 const TASKS: readonly Task[] = deepFreeze([
@@ -84,24 +84,27 @@ describe('widened bars', () => {
 describe('hitTest', () => {
   const cases: readonly (readonly [string, number, number, string])[] = [
     ['the body', 140, 24, 'a:body'],
-    ['the start resize zone', 42, 24, 'a:resize-start'],
-    ['the end resize zone', 238, 24, 'a:resize-end'],
+    ['the first pixel of the body', 40.5, 24, 'a:body'],
+    ['the start resize zone, beside the bar', 35, 24, 'a:resize-start'],
+    ['the end resize zone, beside the bar', 245, 24, 'a:resize-end'],
     ['the progress handle below the bar', 140, 42, 'a:progress'],
     ['the progress handle inside the bar', 144, 36, 'a:progress'],
-    ['the start link handle', 30, 24, 'a:link-start'],
-    ['the end link handle', 250, 24, 'a:link-end'],
-    ['the edge of a link handle', 256, 24, 'a:link-end'],
-    ['outside a link handle (a circle)', 255, 29, 'empty:a'],
-    ['empty space left of the bar', 18, 24, 'empty:a'],
+    ['the start link handle', 24, 24, 'a:link-start'],
+    ['the end link handle', 256, 24, 'a:link-end'],
+    ['the edge of a link handle', 262, 24, 'a:link-end'],
+    ['the corner of a link handle (a square box)', 261, 29, 'a:link-end'],
+    ['outside a link handle', 266, 24, 'empty:a'],
+    ['empty space left of the bar', 10, 24, 'empty:a'],
     ['the row above the bar', 140, 5, 'empty:a'],
     ['above the rows', 140, -1, 'empty'],
     ['below the rows', 140, 400, 'empty'],
     ['a milestone body (no resize zones)', 106, 72, 'm:body'],
     ['a milestone bottom (no progress)', 120, 86, 'm:body'],
-    ['a milestone link handle', 95, 72, 'm:link-start'],
-    ['a narrow bar: start zone', 41, 120, 'n:resize-start'],
-    ['a narrow bar: the middle third moves', 45, 120, 'n:body'],
-    ['a narrow bar: end zone', 49, 120, 'n:resize-end'],
+    ['beside a milestone (no resize zones)', 100, 72, 'empty:m'],
+    ['a milestone link handle', 89, 72, 'm:link-start'],
+    ['a narrow bar: its start zone', 35, 120, 'n:resize-start'],
+    ['a narrow bar: all of it moves', 41, 120, 'n:body'],
+    ['a narrow bar: its end zone', 55, 120, 'n:resize-end'],
     ['a row without a bar', 45, 168, 'empty:p'],
   ];
 
@@ -109,29 +112,49 @@ describe('hitTest', () => {
     expect(text(hitTest({ x, y }, { layout }))).toBe(expected);
   });
 
+  it('FR-EDIT-1: no pixel between the link handle and the bar answers to nothing', () => {
+    for (let x = 18; x < 40; x += 0.5) {
+      expect(text(hitTest({ x, y: 24 }, { layout })), `${x}`).toMatch(/^a:(link|resize)-start$/);
+    }
+    for (let x = 240.5; x <= 262; x += 0.5) {
+      expect(text(hitTest({ x, y: 24 }, { layout })), `${x}`).toMatch(/^a:(link|resize)-end$/);
+    }
+  });
+
+  it('FR-EDIT-1: the pointer finds a zone at least 8 px wide, however thin the mark is', () => {
+    const bar = layout.getBarRect('a')!;
+    const handles = barHandles(bar);
+    expect(handles.resizeStart!.width).toBeGreaterThanOrEqual(8);
+    expect(handles.grips.resizeStart!.width).toBeLessThan(handles.resizeStart!.width);
+    expect(handles.progress!.width).toBeGreaterThanOrEqual(8);
+    expect(handles.grips.progress!.width).toBeLessThan(handles.progress!.width);
+  });
+
   it('FR-EDIT-7: skips the handles of what is not allowed', () => {
     const allowed: TaskPermissions = { move: true, resize: false, progress: false, link: false };
     const input: HitTestInput = { layout, permissions: () => allowed };
     const hits = [
-      [42, 24],
-      [238, 24],
+      [35, 24],
+      [245, 24],
       [144, 36],
       [140, 42],
-      [30, 24],
-      [250, 24],
+      [24, 24],
+      [256, 24],
     ].map(([x, y]) => text(hitTest({ x: x!, y: y! }, input)));
-    expect(hits).toEqual(['a:body', 'a:body', 'a:body', 'empty:a', 'empty:a', 'empty:a']);
-    expect(text(hitTest({ x: 42, y: 24 }, { layout, permissions: () => undefined }))).toBe(
+    expect(hits).toEqual(['empty:a', 'empty:a', 'a:body', 'empty:a', 'empty:a', 'empty:a']);
+    expect(text(hitTest({ x: 35, y: 24 }, { layout, permissions: () => undefined }))).toBe(
       'a:resize-start',
     );
   });
 
   it('honours custom handle sizes', () => {
     const handles = { resize: 20, link: 3, linkOffset: 4, progress: 2 };
-    expect(text(hitTest({ x: 58, y: 24 }, { layout, handles }))).toBe('a:resize-start');
-    expect(text(hitTest({ x: 30, y: 24 }, { layout, handles }))).toBe('empty:a');
-    expect(text(hitTest({ x: 37, y: 24 }, { layout, handles }))).toBe('a:link-start');
+    expect(text(hitTest({ x: 25, y: 24 }, { layout, handles }))).toBe('a:resize-start');
+    expect(text(hitTest({ x: 15, y: 24 }, { layout, handles }))).toBe('empty:a');
+    expect(text(hitTest({ x: 36, y: 24 }, { layout, handles }))).toBe('a:link-start');
     expect(text(hitTest({ x: 124, y: 36 }, { layout, handles }))).toBe('a:body');
+    expect(text(hitTest({ x: 140, y: 40 }, { layout, handles }))).toBe('a:progress');
+    expect(text(hitTest({ x: 130, y: 38 }, { layout, handles }))).toBe('a:body');
   });
 });
 
@@ -139,19 +162,76 @@ describe('barHandles', () => {
   it('FR-EDIT-1: places the handles of a bar with the default sizes', () => {
     const bar = layout.getBarRect('a')!;
     expect(INTERACTION_DEFAULTS.handles).toEqual({
-      resize: 8,
-      progress: 6,
+      resize: 10,
+      progress: 7,
       link: 6,
-      linkOffset: 10,
+      linkOffset: 16,
+      gripWidth: 3,
+      gripGap: 3,
+      resizeHeight: 0,
+      progressHeight: 14,
+      labelHeight: 0,
     });
     expect(barHandles(bar)).toEqual({
-      resizeStart: { x: 40, y: 9, width: 8, height: 30 },
-      resizeEnd: { x: 232, y: 9, width: 8, height: 30 },
-      progress: { x: 134, y: 33, width: 12, height: 12 },
-      linkStart: { x: 24, y: 18, width: 12, height: 12 },
-      linkEnd: { x: 244, y: 18, width: 12, height: 12 },
+      resizeStart: { x: 30, y: 9, width: 10, height: 30 },
+      resizeEnd: { x: 240, y: 9, width: 10, height: 30 },
+      progress: { x: 133, y: 32, width: 14, height: 14 },
+      grips: {
+        resizeStart: { x: 34, y: 9, width: 3, height: 30 },
+        resizeEnd: { x: 243, y: 9, width: 3, height: 30 },
+        progress: { x: 138.5, y: 32, width: 3, height: 14 },
+      },
+      linkStart: { x: 18, y: 18, width: 12, height: 12 },
+      linkEnd: { x: 250, y: 18, width: 12, height: 12 },
     });
     expect(Object.isFrozen(barHandles(bar))).toBe(true);
+  });
+
+  it('FR-EDIT-1: the marks follow their sizes, centred on the bar', () => {
+    const bar = layout.getBarRect('a')!;
+    const handles = barHandles(bar, {
+      gripWidth: 5,
+      gripGap: 2,
+      resizeHeight: 20,
+      progressHeight: 10,
+      link: 4,
+      linkOffset: 12,
+    });
+    expect(handles.grips.resizeStart).toEqual({ x: 33, y: 14, width: 5, height: 20 });
+    expect(handles.grips.resizeEnd).toEqual({ x: 242, y: 14, width: 5, height: 20 });
+    // Taller than the bar: the zone covers the mark.
+    expect(barHandles(bar, { resizeHeight: 40 }).resizeStart).toMatchObject({ y: 4, height: 40 });
+    expect(handles.grips.progress).toEqual({ x: 137.5, y: 34, width: 5, height: 10 });
+    expect(handles.linkStart).toEqual({ x: 24, y: 20, width: 8, height: 8 });
+  });
+
+  it('FR-EDIT-1: the progress handle keeps off the label: moved down by what the line takes', () => {
+    const bar = layout.getBarRect('a')!;
+    // A 30 px bar, a 15 px line: 7.5 px free above the border, the handle is 7 px high above it.
+    expect(barHandles(bar, { labelHeight: 15 }).grips.progress).toMatchObject({ y: 32 });
+    // A 24 px line leaves 3 px: the handle moves down by 4.
+    expect(barHandles(bar, { labelHeight: 24 }).grips.progress).toMatchObject({ y: 36 });
+    // The offset given wins over what is worked out.
+    expect(barHandles(bar, { labelHeight: 24, progressOffset: 1 }).grips.progress).toMatchObject({
+      y: 33,
+    });
+    expect(barHandles(bar, { progressOffset: 0, labelHeight: 24 }).grips.progress).toMatchObject({
+      y: 32,
+    });
+  });
+
+  it('FR-EDIT-1: the same handles on the other side: the start and the end are mirrored', () => {
+    const bar = layout.getBarRect('a')!;
+    const handles = barHandles(bar);
+    const left = bar.x - handles.resizeStart!.x - handles.resizeStart!.width;
+    const right = handles.resizeEnd!.x - (bar.x + bar.width);
+    expect(left).toBe(right);
+    expect(bar.x - handles.grips.resizeStart!.x - handles.grips.resizeStart!.width).toBe(
+      handles.grips.resizeEnd!.x - (bar.x + bar.width),
+    );
+    expect(bar.x - handles.linkStart.x - handles.linkStart.width).toBe(
+      handles.linkEnd.x - (bar.x + bar.width),
+    );
   });
 
   it('FR-BAR-6: a milestone has link handles only', () => {
@@ -159,7 +239,12 @@ describe('barHandles', () => {
     expect(handles.resizeStart).toBeUndefined();
     expect(handles.resizeEnd).toBeUndefined();
     expect(handles.progress).toBeUndefined();
-    expect(handles.linkStart).toEqual({ x: 89, y: 66, width: 12, height: 12 });
+    expect(handles.linkStart).toEqual({ x: 83, y: 66, width: 12, height: 12 });
+    expect(handles.grips).toEqual({
+      resizeStart: undefined,
+      resizeEnd: undefined,
+      progress: undefined,
+    });
   });
 
   it('a zero-width bar has no resize zones', () => {

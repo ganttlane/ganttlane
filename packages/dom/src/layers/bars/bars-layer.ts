@@ -92,8 +92,9 @@ function sameList<T>(a: readonly T[], b: readonly T[]): boolean {
  *   `rect.gantt__bar-progress`, or
  *   `polygon.gantt__bar-milestone`; the label `.gantt__bar-label[data-placement]` (a `text`, or
  *   a `foreignObject` for a custom node); and, only where the task's permissions allow the
- *   gesture, `rect.gantt__handle[data-handle="resize-start|resize-end|progress"]` and
- *   `circle.gantt__link-handle[data-side="start|end"]`.
+ *   gesture, `rect.gantt__handle[data-handle="resize-start|resize-end|progress"]` (the zone the
+ *   pointer finds, transparent), `rect.gantt__grip[data-grip="resize-start|resize-end|progress"]`
+ *   (its mark, which takes no pointer) and `rect.gantt__link-handle[data-side="start|end"]`.
  * - **Label placement** is core's `placeLabel`, by the label's width: a text is estimated (see
  *   {@link BarsLayerOptions.measureText}); a custom node is read from the document after it is
  *   drawn, and again when what is in it changes size (a `ResizeObserver`, so a framework that
@@ -103,8 +104,9 @@ function sameList<T>(a: readonly T[], b: readonly T[]): boolean {
  *   dragged bar is drawn at its preview position.
  * - **Handles** follow the snapshot: which of them a bar gets comes from `snapshot.editing` (the
  *   `editing` option) and the task's own permissions, and their sizes, which the core's hit test
- *   uses too, from `snapshot.handles` (`interaction.handles`): the circle's `r` is `link`, and
- *   nothing in the theme can change it. An outside label starts beyond the link handle
+ *   uses too, from `snapshot.handles` (`interaction.handles`, which `createGantt` fills from the
+ *   handle tokens of the theme): a handle's `x`, `y`, `width` and `height` are `barHandles`'s boxes,
+ *   and nothing in the sheet can change them; the corners (`rx`) are the sheet's. An outside label starts beyond the link handle
  *   (`linkOffset + link` of those sizes, then the label padding) on every bar, also on one that
  *   has no handle (a read-only chart, `linkable: false`): the gap belongs to the chart.
  * - **Expected progress** (`display.expectedProgress`) is the share of the task's time that has
@@ -296,7 +298,7 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
           hidden:
             left !== undefined && bar.kind === 'bar' && left > bar.x && left < bar.x + bar.width
               ? toggle?.inside === true
-                ? stickShift(labelRoomOf(bar, toggle, handles), left)
+                ? stickShift(labelRoomOf(bar, toggle), left)
                 : left - bar.x
               : 0,
         });

@@ -696,3 +696,43 @@ test('NFR-DX-1: the API pages cite no private reference', async ({ request }) =>
 
   expect(dirty).toEqual([]);
 });
+
+test('FR-THEME-8, FR-EDIT-1: the square example themes have square handles, Native and the default round ones', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  const theming = await openExample(page, 'theming');
+  const chart = theming.locator(vanilla);
+  await expect(chart.locator('.gantt__bar').first()).toBeVisible();
+
+  /** The corners the browser draws on the first handle mark and the first link handle. */
+  const corners = async (): Promise<{ grip: number; link: number; gripWidth: number }> =>
+    chart
+      .locator('.gantt__bar')
+      .first()
+      .evaluate((bar) => {
+        const radius = (selector: string): number =>
+          Number.parseFloat(getComputedStyle(bar.querySelector(selector)!).getPropertyValue('rx'));
+        return {
+          grip: radius('.gantt__grip'),
+          link: radius('.gantt__link-handle'),
+          gripWidth: Number(bar.querySelector('.gantt__grip')!.getAttribute('width')),
+        };
+      });
+
+  for (const [theme, square] of [
+    ['default', false],
+    ['planner', true],
+    ['native', false],
+    ['signal', true],
+  ] as const) {
+    await chart.getByRole('combobox', { name: 'Style' }).selectOption(theme);
+    await expect(chart.locator('.plan')).toHaveClass(new RegExp(`theme-${theme}`));
+    // The chart reads the tokens again when its layout changes, which the select does.
+    await expect.poll(async () => (await corners()).grip === 0, { message: theme }).toBe(square);
+    expect((await corners()).link === 0, `${theme}: link handles`).toBe(square);
+  }
+  // The widths are the tokens' too: Signal's marks are wider than the default 3 px.
+  expect((await corners()).gripWidth).toBe(5);
+  expect(errors).toEqual([]);
+});

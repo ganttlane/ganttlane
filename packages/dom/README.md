@@ -110,10 +110,10 @@ from 1.0) takes fixes and never a breaking change.
   give no file.
 - **`dist/ganttlane.global.js`** is the readable build, with the full issue messages and the hints
   for old option names. Use it while you write the page or move from frappe-gantt.
-- **`dist/styles.min.css`** is `styles.css` minified (5.9 kB gzipped).
+- **`dist/styles.min.css`** is `styles.css` minified (6.0 kB gzipped).
 - **`dist/THIRD-PARTY-LICENSES.txt`** holds the licences of the code inside the scripts.
 - The files are not in `exports`: a bundler never picks them up, and `import '@ganttlane/dom'` is
-  unchanged. If you have a bundler, use the package: the script is about 320 kB (106 kB gzipped)
+  unchanged. If you have a bundler, use the package: the script is about 320 kB (107 kB gzipped)
   because it holds the whole library with its calendar, where frappe-gantt's file is 25.6 kB.
 - To load the package as a module instead, import it in a `<script type="module">` from
   `https://cdn.jsdelivr.net/npm/@ganttlane/dom@VERSION/+esm` (or `https://esm.sh/@ganttlane/dom@VERSION`).
@@ -1152,7 +1152,6 @@ theme keeps the light value (sizes and widths).
 | `--gantt-bar-selected-width`       | `2px`                                                      | —                         | Outline of a selected, conflicting or invalid bar                                                            |
 | `--gantt-bar-conflict-color`       | `#e5484d`                                                  | `#ff6369`                 | The outline of a bar in conflict                                                                             |
 | `--gantt-bar-invalid-color`        | `#d97706`                                                  | `#f0a43a`                 | The (dashed) outline of an invalid bar                                                                       |
-| `--gantt-handle-color`             | `rgb(255 255 255 / 55%)`                                   | `rgb(255 255 255 / 50%)`  | Resize and progress handles                                                                                  |
 | `--gantt-link-color`               | `#7a8699`                                                  | `#8794a8`                 | Link arrows                                                                                                  |
 | `--gantt-link-width`               | `1.5px`                                                    | —                         | Link arrows                                                                                                  |
 | `--gantt-link-selected-color`      | `#2563eb`                                                  | `#6ea0ff`                 | A selected or hovered link, a valid link preview                                                             |
@@ -1167,11 +1166,14 @@ the header row heights and every coordinate come from the chart's options and ar
 renderer (`layout.rowHeight`, `layout.barHeight`, …). CSS only decides how they look. The corners
 of a bar are `layout.barRadius` until `--gantt-bar-radius` replaces them.
 
-That includes the size of the round link handles. It is `interaction.handles.link` (the radius
-in px, default 6), the same number the hit test uses, and the renderer writes it as the `r` of
-each circle. The sheet sets no `r` (there is no `--gantt-handle-size` token), so the renderer's
-radius is the one drawn, and a click lands exactly where the circle is; to make the handles
-bigger or smaller, set that option.
+The handles are the exception: their whole look is tokens, sizes included, because a theme of
+square or thin handles is a look. A handle's size is also where the pointer finds it, so the
+renderer reads the size tokens (a length in px, or a number) from the chart's computed style when
+the chart is mounted and on every `setOptions`, and hands them to the core as
+`interaction.handles`, which the hit test and the drawing then share. A size you give in
+`interaction.handles` wins over the token for that field. The tokens are not watched: after you
+change a class or a variable by hand, call `gantt.setOptions({})` and the chart reads them again.
+See [Handles and the group toggle](#handles-and-the-group-toggle).
 
 ### Optional tokens
 
@@ -1263,16 +1265,27 @@ as it would without the token.
 
 #### Handles and the group toggle
 
-| Token                                  | Default                                                                | Used for                                                         |
-| -------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `--gantt-handle-radius`                | `auto`                                                                 | Corners of the resize and progress handles                       |
-| `--gantt-link-handle-background-color` | `var(--gantt-background-color)`                                        | Fill of the round link handles                                   |
-| `--gantt-link-handle-color`            | `var(--gantt-link-selected-color)`                                     | Their line                                                       |
-| `--gantt-link-handle-width`            | `var(--gantt-bar-selected-width)`                                      | Its width                                                        |
-| `--gantt-toggle-color`                 | `var(--gantt-bar-label-color)`, `var(--gantt-bar-label-outside-color)` | The chevron of a group; unset, the colour of the label beside it |
-| `--gantt-toggle-line-width`            | `2`                                                                    | Its stroke                                                       |
-| `--gantt-toggle-radius`                | `auto`                                                                 | Corners of its hover area                                        |
-| `--gantt-toggle-hover-opacity`         | `0.18`                                                                 | How strong that area is                                          |
+| Token                                  | Default                                                                    | Used for                                                            |
+| -------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `--gantt-handle-size`                  | `3px`                                                                      | Width of the resize and progress handles                            |
+| `--gantt-handle-gap`                   | `3px`                                                                      | Space between a bar and its resize handle                           |
+| `--gantt-resize-handle-height`         | `the bar's height`                                                         | Height of the resize handles, centred on the bar                    |
+| `--gantt-progress-handle-height`       | `14px`                                                                     | Height of the progress handle, centred on the bar's bottom edge     |
+| `--gantt-progress-handle-offset`       | `off the label`                                                            | How far it is moved down; unset, just far enough to clear the label |
+| `--gantt-handle-radius`                | `calc(var(--gantt-handle-size, 3px) / 2)`                                  | Corners of the resize and progress handles                          |
+| `--gantt-handle-background-color`      | `var(--gantt-link-handle-background-color, var(--gantt-background-color))` | Their fill                                                          |
+| `--gantt-handle-color`                 | `var(--gantt-link-handle-color, var(--gantt-link-selected-color))`         | Their line                                                          |
+| `--gantt-handle-width`                 | `var(--gantt-link-handle-width, var(--gantt-bar-selected-width))`          | The width of that line                                              |
+| `--gantt-link-handle-size`             | `12px`                                                                     | Side of the link handles (their diameter, when round)               |
+| `--gantt-link-handle-radius`           | `calc(var(--gantt-link-handle-size, 12px) / 2)`                            | Their corners: a circle unset, `0` for squares                      |
+| `--gantt-link-handle-offset`           | `16px`                                                                     | How far their centres are from the bar's edges                      |
+| `--gantt-link-handle-background-color` | `var(--gantt-background-color)`                                            | Fill of the link handles                                            |
+| `--gantt-link-handle-color`            | `var(--gantt-link-selected-color)`                                         | Their line                                                          |
+| `--gantt-link-handle-width`            | `var(--gantt-bar-selected-width)`                                          | Its width                                                           |
+| `--gantt-toggle-color`                 | `var(--gantt-bar-label-color)`, `var(--gantt-bar-label-outside-color)`     | The chevron of a group; unset, the colour of the label beside it    |
+| `--gantt-toggle-line-width`            | `2`                                                                        | Its stroke                                                          |
+| `--gantt-toggle-radius`                | `auto`                                                                     | Corners of its hover area                                           |
+| `--gantt-toggle-hover-opacity`         | `0.18`                                                                     | How strong that area is                                             |
 
 #### Links
 
@@ -1462,10 +1475,11 @@ div.gantt[data-theme][data-height]
           g.gantt__toggle[data-open][data-placement][aria-hidden]    (a group's bar, with display.groupToggle)
             rect.gantt__toggle-hit
             path.gantt__toggle-icon
-          rect.gantt__handle[data-handle]
-          circle.gantt__link-handle[data-side]
+          rect.gantt__handle[data-handle]             (the zone the pointer finds: transparent, wider than its mark)
+          rect.gantt__grip[data-grip]                 (its mark: narrow, takes no pointer)
+          rect.gantt__link-handle[data-side]
       g.gantt__parts[role=group][data-task-id]        (only after F2, with keyboard.barFocus)
-        rect|circle|path.gantt__part[data-part][data-key][role=slider|button]
+        rect|path.gantt__part[data-part][data-key][role=slider|button]
       g.gantt__overlay
         path.gantt__link-preview[data-valid]
         rect.gantt__link-target[data-refused]         (a new link made from the keyboard)
@@ -1495,7 +1509,7 @@ writes `--gantt-marker-color` per element for a marker's `color`, and `--gantt-m
 
 Attributes marked optional appear only while they are true (`data-selected`, `data-current`, …).
 `data-theme` is `light`, `dark` or `auto`; `data-height` is `auto` while the chart's height follows its rows (the header is then in `div.gantt__pin`, in front of the scroller, instead of in the scroller) and absent otherwise; `data-unit` is a time scale unit (`day`, `week`, …);
-`data-handle` is `resize-start`, `resize-end` or `progress`; `data-side` is `start` or `end`;
+`data-handle` and `data-grip` are `resize-start`, `resize-end` or `progress`; `data-side` is `start` or `end`;
 `data-orientation` is `vertical` or `horizontal`; `data-mode` is `fill` or `stripes`;
 `data-placement` is `inside` or `outside`; `data-type` is the task type on a bar and the link type
 (`FS`, `SS`, `FF`, `SF`) on a link; `data-day` is a day key (days since 1970-01-01, an integer) and
@@ -1837,7 +1851,7 @@ Editing is driven by Pointer Events (mouse, touch and pen) heard on `div.gantt__
 keyboard while a gesture runs:
 
 - **Gestures.** Drag a bar's body to move it, an edge handle to resize it, the progress handle to
-  change the progress; drag from a link handle (the circles beside a bar) onto another bar, or
+  change the progress; drag from a link handle (the round or square handles beside a bar) onto another bar, or
   click the handle and then the target bar, to create a link. The core decides what the pointer
   does (`createInteraction`): the drag threshold (3 px, 8 px for touch), the snap, the preview
   of the tasks that follow, the permissions, the commit. `Escape` cancels, and holding `Alt`
@@ -2152,11 +2166,11 @@ input is tested in Chromium only, and iOS momentum scrolling is not tested autom
 
 ## Size
 
-Minified and gzipped, the JavaScript of this package is about 35 kB on top of
+Minified and gzipped, the JavaScript of this package is about 36 kB on top of
 [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 61 kB for the part `createGantt` uses.
 The [task list](#task-list), a subpath of its own, adds about 5.4 kB when you import it. The [toolbar](#toolbar) is a subpath of its own too.
-The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 57 kB, which is
-12 kB gzipped. A build that minifies your CSS brings it to about 35 kB, under 6 kB gzipped.
+The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 59 kB, which is
+13 kB gzipped. A build that minifies your CSS brings it to about 37 kB, under 6 kB gzipped.
 `pnpm size` in the repository checks the budgets, `pnpm size:report --package dom` breaks the
 package down by layer, and `pnpm bench` measures the performance numbers.
 
