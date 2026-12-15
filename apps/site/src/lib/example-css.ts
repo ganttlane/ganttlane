@@ -23,15 +23,25 @@ import type { Mode } from './demo-mode';
 /** Whether the browser has `@scope`: without it the wrapped text would be dropped whole. */
 const SCOPE = typeof CSSScopeRule !== 'undefined';
 
+/** An `@property` rule (its block holds no other block). */
+const PROPERTY_RULE = /@property\s+--[\w-]+\s*\{[^{}]*\}/g;
+
 /**
  * The text of a stylesheet, for the demo of one example only.
+ *
+ * Two things a stylesheet may hold mean nothing inside `@scope`, and what Tailwind writes has both:
+ * `@property`, which must be at the top, so it is taken out of the block (it only registers a name),
+ * and the variables on `:root`, which is outside the scope, so they go on the demo itself.
  *
  * @param text - The stylesheet.
  * @param slug - The folder of the example: `[a-z0-9-]`, safe in a selector.
  * @returns The text.
  */
 function scoped(text: string, slug: string): string {
-  return SCOPE ? `@scope ([data-demo][data-slug="${slug}"]) {\n${text}\n}` : text;
+  if (!SCOPE) return text;
+  const registered = (text.match(PROPERTY_RULE) ?? []).join('\n');
+  const rules = text.replace(PROPERTY_RULE, '').replace(/:root\b/g, ':scope');
+  return `${registered}\n@scope ([data-demo][data-slug="${slug}"]) {\n${rules}\n}`;
 }
 
 /**

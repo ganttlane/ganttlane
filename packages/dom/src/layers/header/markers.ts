@@ -1,6 +1,14 @@
 import type { HeaderContext } from '@ganttlane/core';
 
-import { createHtml, createReconciler, px, setAttrs, setCssVar, withClass } from '../../shared';
+import {
+  createHtml,
+  createReconciler,
+  type GanttClassNames,
+  partClass,
+  px,
+  setAttrs,
+  setCssVar,
+} from '../../shared';
 import { type MarkerInput, type PlacedMarker, placeMarkers } from '../../shared/markers';
 
 /** A label closer than this to the one after it goes up a lane, so that both can be read. */
@@ -79,9 +87,14 @@ export interface MarkerLabels {
  *
  * @param document - Document that owns the nodes.
  * @param root - The header; the flags go after its rows.
+ * @param classNames - `display.classNames` now.
  * @returns The labels.
  */
-export function createMarkerLabels(document: Document, root: HTMLElement): MarkerLabels {
+export function createMarkerLabels(
+  document: Document,
+  root: HTMLElement,
+  classNames: () => GanttClassNames,
+): MarkerLabels {
   // A box of its own, so that the flags stay together and after the rows.
   let box: HTMLDivElement | undefined;
   let flags: ReturnType<typeof createReconciler<LabelItem, string, HTMLDivElement>> | undefined;
@@ -113,13 +126,13 @@ export function createMarkerLabels(document: Document, root: HTMLElement): Marke
             createHtml(
               document,
               'div',
-              { class: 'gantt__marker-flag' },
-              createHtml(document, 'span', { class: 'gantt__marker-label' }),
+              undefined,
+              createHtml(document, 'span', { class: partClass(classNames(), 'markerLabel') }),
             ),
           update: (flag, item) => {
             const { input, x, lane, side, width, label } = item;
             setAttrs(flag, {
-              class: withClass('gantt__marker-flag', input.className),
+              class: partClass(classNames(), 'markerFlag', input.className),
               'data-marker': input.id,
               'data-lane': lane,
               'data-side': side,

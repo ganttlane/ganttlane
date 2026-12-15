@@ -1,6 +1,6 @@
 import type { LinkPreview } from '@ganttlane/core';
 
-import { createSvg, setAttrs } from '../../shared';
+import { createSvg, partClass, setAttrs } from '../../shared';
 import type { LayerSlots, RendererLayer } from '../types';
 
 /**
@@ -42,7 +42,9 @@ export function createOverlayLayer(): RendererLayer<LayerSlots['overlay']> {
         return;
       }
       if (line === undefined) {
-        line = createSvg(context.document, 'path', { class: 'gantt__link-preview' });
+        line = createSvg(context.document, 'path', {
+          class: partClass(context.display.classNames, 'linkPreview'),
+        });
         context.root.append(line);
       }
       const { from, to } = preview;

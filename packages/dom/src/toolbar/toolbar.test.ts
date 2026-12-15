@@ -293,3 +293,36 @@ describe('createToolbar', () => {
     expect(() => createToolbar(null as never, gantt)).toThrow(TypeError);
   });
 });
+
+describe('createToolbar: classNames (FR-THEME-5)', () => {
+  it('FR-THEME-5: every part takes its classes, and setOptions changes them in place', () => {
+    const { toolbar, element } = create({
+      classNames: { root: 'flex gap-2', group: 'joined', button: 'btn btn-sm', select: 'picker' },
+    });
+    const classes = (): (string | null)[] =>
+      [element, ...element.querySelectorAll('[class]')].map((node) => node.getAttribute('class'));
+    expect(classes()).toEqual([
+      'gantt-toolbar gantt-scope flex gap-2',
+      'gantt-toolbar__button btn btn-sm',
+      'gantt-toolbar__select picker',
+      'gantt-toolbar__group joined',
+      'gantt-toolbar__button btn btn-sm',
+      'gantt-toolbar__button btn btn-sm',
+      'gantt-toolbar__button btn btn-sm',
+    ]);
+    const before = [...element.querySelectorAll('*')];
+
+    toolbar.setOptions({ classNames: { button: 'other' } });
+
+    expect([...element.querySelectorAll('*')].every((node, i) => node === before[i])).toBe(true);
+    expect(classes()).toEqual([
+      'gantt-toolbar gantt-scope',
+      'gantt-toolbar__button other',
+      'gantt-toolbar__select',
+      'gantt-toolbar__group',
+      'gantt-toolbar__button other',
+      'gantt-toolbar__button other',
+      'gantt-toolbar__button other',
+    ]);
+  });
+});

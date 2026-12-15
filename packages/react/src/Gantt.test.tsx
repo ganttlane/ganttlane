@@ -333,3 +333,33 @@ describe('<Gantt>', () => {
     expect(element).toBeDefined();
   });
 });
+
+describe('<Gantt classNames> (FR-THEME-5)', () => {
+  it('FR-THEME-5, FR-REACT-1: an inline map goes to the chart once, and a change by part', async () => {
+    const chart = (bar: string, row?: string) => (
+      <Gantt
+        defaultTasks={TASKS}
+        now={NOW}
+        renderer={{ frames }}
+        classNames={{ bar, ...(row === undefined ? {} : { row }) }}
+      />
+    );
+    const view = await renderInto(chart('one', 'line'));
+    frames.step();
+    const node = view.container.querySelector('.gantt__bar')!;
+    expect(node.getAttribute('class')).toBe('gantt__bar one');
+
+    await view.render(chart('one', 'line'));
+    expect(charts[0]?.setOptions).not.toHaveBeenCalled();
+
+    await view.render(chart('two'));
+    expect(charts[0]?.setOptions).toHaveBeenCalledTimes(1);
+    expect(charts[0]?.setOptions).toHaveBeenCalledWith({
+      classNames: { bar: 'two', row: undefined },
+    });
+    expect(view.container.querySelector('.gantt__bar')).toBe(node);
+    expect(node.getAttribute('class')).toBe('gantt__bar two');
+    expect(view.container.querySelector('.gantt__row')?.getAttribute('class')).toBe('gantt__row');
+    await view.unmount();
+  });
+});

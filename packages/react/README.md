@@ -154,7 +154,7 @@ The data model, the scheduling rules and the edit flow are the core's; the short
 
 Every other option of [`createGantt`](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#options) is a prop with the same name, type and
 default: `calendar`, `scheduling`, `dates`, `layout` (with `height`), `timeline`, `scroll`, `locale`,
-`strings`, `theme`, `display`, `highlights`, `markers`, `tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip`,
+`strings`, `classNames`, `theme`, `display`, `highlights`, `markers`, `tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip`,
 `editing`, `history`, `interaction`, `viewModes`, `now`, `direction`, and the `on<Event>` handlers.
 
 There is no `dataMode` prop: `tasks` makes the chart controlled and `defaultTasks` leaves it
@@ -179,7 +179,7 @@ changes costs what the same `setOptions` costs on the vanilla chart.
   render unless the function is memoized (`useCallback`, or defined outside the component).
 - **Groups go field by field, the way `setOptions` merges them** (`calendar`, `dates`,
   `scheduling`, `hierarchy`, `layout`, `timeline`, `scroll`, `zoom`, `interaction`, `display`,
-  `strings`). `scheduling={{ snap: '1h' }}` after `{ snap: '1h', propagation: 'none' }` sends
+  `strings`, `classNames`). `scheduling={{ snap: '1h' }}` after `{ snap: '1h', propagation: 'none' }` sends
   `{ scheduling: { propagation: undefined } }`: `setOptions` alone would keep the old field,
   props do not. A group you drop altogether is reset the same way, field by field (not as one
   `undefined`, which would also reset what is the chart's own, such as the expanded parents an
@@ -841,16 +841,17 @@ function Plan() {
 }
 ```
 
-| Prop                                     | What it does                                                                                                                        |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `gantt`                                  | The chart                                                                                                                           |
-| `columns`                                | `{ id, header, width, align, tree, value, render }[]`; `render` returns a `ReactNode`. Memoize them if your component renders often |
-| `width`, `defaultWidth`, `onWidthChange` | The width, controlled or uncontrolled (default `280`)                                                                               |
-| `minWidth`, `maxWidth`                   | What the splitter may do (default `120`, `640`)                                                                                     |
-| `splitter`, `indent`, `theme`, `strings` | The splitter, the indent of a level, its own theme (default the chart's), text                                                      |
-| `cellNavigation`                         | The keys walk the cells of a row, as in the ARIA treegrid pattern; each cell gets an `aria-colindex` (default `false`)              |
-| `onRowClick`, `onRowDoubleClick`         | `(record, event)`, always the latest. `preventDefault()` keeps a click from selecting and scrolling                                 |
-| `id`, `className`, `style`               | Of its root                                                                                                                         |
+| Prop                                     | What it does                                                                                                                                                                                                      |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gantt`                                  | The chart                                                                                                                                                                                                         |
+| `columns`                                | `{ id, header, width, align, className, tree, value, render }[]`; `className` is on the header cell and on every cell of the column; `render` returns a `ReactNode`. Memoize them if your component renders often |
+| `width`, `defaultWidth`, `onWidthChange` | The width, controlled or uncontrolled (default `280`)                                                                                                                                                             |
+| `minWidth`, `maxWidth`                   | What the splitter may do (default `120`, `640`)                                                                                                                                                                   |
+| `splitter`, `indent`, `theme`, `strings` | The splitter, the indent of a level, its own theme (default the chart's), text                                                                                                                                    |
+| `cellNavigation`                         | The keys walk the cells of a row, as in the ARIA treegrid pattern; each cell gets an `aria-colindex` (default `false`)                                                                                            |
+| `classNames`                             | Classes of yours on its parts: `root`, `header`, `headerRow`, `headerCell`, `row`, `cell`, `toggle`, `text`, `splitter`                                                                                           |
+| `onRowClick`, `onRowDoubleClick`         | `(record, event)`, always the latest. `preventDefault()` keeps a click from selecting and scrolling                                                                                                               |
+| `id`, `className`, `style`               | Of its root                                                                                                                                                                                                       |
 
 It keeps in sync what is expanded and selected, the row under the pointer or with the keyboard
 focus, the vertical position, the theme, the stripes and the sizes. With `layout.height: 'auto'`,
@@ -889,6 +890,7 @@ export function Plan() {
 | `items`                    | The controls, in this order (default `['today', 'viewMode', 'zoomOut', 'zoomIn', 'zoomToFit']`) |
 | `viewModes`                | The ids of the view modes the switcher offers (default all of the chart's)                      |
 | `theme`                    | Its own theme (default the chart's)                                                             |
+| `classNames`               | Classes of yours on its parts: `root`, `group`, `button`, `select`                              |
 | `id`, `className`, `style` | Of its root                                                                                     |
 
 The text is the chart's `strings`. The zoom steps, the keyboard and the markup are those of the
@@ -961,8 +963,20 @@ attributes) in the `@ganttlane/dom` README. In short:
   }
   ```
 
-- `task.className` is added to the bar's `g.gantt__bar`, and `task.color` / `task.progressColor` set
-  the bar's colours, so status colours are one class each.
+- **`classNames` puts classes of yours on the parts of the chart**, beside the library's:
+  `classNames={{ header: 'bg-white', barTrack: 'fill-teal-700' }}`. Write it inline if you like: it is
+  compared by its content, and a change is written on the elements that are there. `className` is one
+  class for the container; `classNames` is for what is inside. `<TaskList>` and `<Toolbar>` have one too.
+  The [names of the parts](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#classes-of-your-own)
+  are in the README of `@ganttlane/dom`, and the types are `GanttClassNames`, `GanttPart`,
+  `TaskListClassNames`, `TaskListPart`, `ToolbarClassNames` and `ToolbarPart`.
+- **Tailwind:** put the layer of the library between the reset and the utilities, on the first line of
+  your stylesheet, before `@import 'tailwindcss'` and the import of `@ganttlane/react/styles.css`:
+  `@layer theme, base, gantt, components, utilities;`
+  ([why, and what to know](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#tailwind-css)).
+- `task.className` is added to the bar's `g.gantt__bar`, `link.className` to the link's
+  `g.gantt__link`, and `task.color` / `task.progressColor` set the bar's colours, so status colours are
+  one class each.
 - Text the chart writes itself (the tooltip's lines, the link menu, the region's label) is the
   `strings` prop; dates and numbers follow the `locale` prop. See
   [Locale and strings](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#locale-and-strings).

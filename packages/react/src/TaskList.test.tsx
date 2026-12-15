@@ -816,3 +816,65 @@ describe('<TaskList>: React', () => {
     expect(gantt?.getAppearance().rowHover).toBe(true);
   });
 });
+
+describe('<TaskList>: classNames and column.className (FR-THEME-5)', () => {
+  const classOf = (node: Element | null | undefined): string | null | undefined =>
+    node?.getAttribute('class');
+
+  it('FR-THEME-5: the same classes as createTaskList puts, on every part', async () => {
+    await plan({
+      list: {
+        className: 'beside',
+        columns: [
+          { id: 'name', header: 'Task', className: 'wide' },
+          { id: 'progress', header: '%', className: 'tabular-nums text-right' },
+        ],
+        classNames: {
+          root: 'u-root',
+          header: 'u-header',
+          headerRow: 'u-headerRow',
+          headerCell: 'u-headerCell',
+          row: 'u-row',
+          cell: 'u-cell',
+          toggle: 'u-toggle',
+          text: 'u-text',
+          splitter: 'u-splitter',
+        },
+      },
+    });
+    const part = (name: string): string | null | undefined =>
+      classOf(document.querySelector(`.gantt-task-list__${name}`));
+
+    expect(classOf(root())).toBe('gantt-task-list gantt-scope u-root beside');
+    expect(part('header')).toBe('gantt-task-list__header u-header');
+    expect(part('header-row')).toBe('gantt-task-list__header-row u-headerRow');
+    expect([...document.querySelectorAll('[role="columnheader"]')].map(classOf)).toEqual([
+      'gantt-task-list__cell gantt-task-list__header-cell u-headerCell wide',
+      'gantt-task-list__cell gantt-task-list__header-cell u-headerCell tabular-nums text-right',
+    ]);
+    expect(classOf(row('a'))).toBe('gantt-task-list__row u-row');
+    expect([...row('a')!.children].map(classOf)).toEqual([
+      'gantt-task-list__cell u-cell wide',
+      'gantt-task-list__cell u-cell tabular-nums text-right',
+    ]);
+    expect(part('toggle')).toBe('gantt-task-list__toggle u-toggle');
+    expect(part('text')).toBe('gantt-task-list__text u-text');
+    expect(part('splitter')).toBe('gantt-task-list__splitter u-splitter');
+  });
+
+  it('FR-THEME-5, NFR-PERF-3: a map written inline draws no row again, new classes do', async () => {
+    const cell = vi.fn(() => 'x');
+    const columns = [{ id: 'name', header: 'Task', cell }];
+    const withClass = (name: string) => ({ list: { columns, classNames: { row: name } } });
+    const { view } = await plan(withClass('one'));
+    const node = row('a');
+    cell.mockClear();
+
+    await view.render(<Plan {...withClass('one')} />);
+    expect(cell).not.toHaveBeenCalled();
+
+    await view.render(<Plan {...withClass('two')} />);
+    expect(classOf(row('a'))).toBe('gantt-task-list__row two');
+    expect(row('a')).toBe(node);
+  });
+});

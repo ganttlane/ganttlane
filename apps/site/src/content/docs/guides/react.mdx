@@ -141,7 +141,8 @@ same `setOptions` costs on the vanilla chart.
   ```
 
 - **Groups go field by field,** the way `setOptions` merges them (`calendar`, `dates`,
-  `scheduling`, `hierarchy`, `layout`, `timeline`, `scroll`, `zoom`, `interaction`, `display`, `strings`).
+  `scheduling`, `hierarchy`, `layout`, `timeline`, `scroll`, `zoom`, `interaction`, `display`, `strings`,
+  `classNames`).
   `scheduling={{ snap: '1h' }}` after `{ snap: '1h', propagation: 'none' }` sends
   `{ scheduling: { propagation: undefined } }`: `setOptions` alone would keep the old field, props do
   not. `tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip`, `editing`, `history`, `viewModes` and every list are
@@ -859,7 +860,8 @@ takes the instance of `useGantt`. See [Task list](../task-list/).
 The theme, the tokens and the unstyled contract are those of the vanilla chart, because the DOM and
 the stylesheet are the same: see [Theming](../theming/). `theme` is a prop, and changing it costs no
 redraw. A class on `<Gantt className>` is the parent of `div.gantt`, so `.roadmap .gantt { ... }` is
-the selector for one chart. The `strings` prop holds the text the chart writes itself, and dates and
+the selector for one chart, and [`classNames`](../theming/#classes-of-your-own) puts classes of yours on the
+parts inside it, as it does on `<TaskList>` and `<Toolbar>`. The `strings` prop holds the text the chart writes itself, and dates and
 numbers follow the `locale` prop.
 
 The chart is the vanilla chart, so its [accessibility](../accessibility/) is that of

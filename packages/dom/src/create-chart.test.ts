@@ -214,6 +214,7 @@ describe('createChart', () => {
     // the first instead of replacing the group.
     expect([...MERGED_OPTION_GROUPS].sort()).toEqual([
       'calendar',
+      'classNames',
       'dates',
       'display',
       'hierarchy',

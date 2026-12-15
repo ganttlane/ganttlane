@@ -1,5 +1,6 @@
 import {
   pressToolbarItem,
+  toolbarClass,
   toolbarGroups,
   type ToolbarItem,
   toolbarItems,
@@ -59,6 +60,7 @@ export interface ToolbarProps<TData = unknown> extends ToolbarSharedOptions {
  */
 export function Toolbar<TData = unknown>(props: ToolbarProps<TData>): ReactElement {
   const gantt = useChartOr<GanttInstance<TData>>(props.gantt, 'Toolbar');
+  const { classNames } = props;
   const items = toolbarItems(props.items);
 
   const listenTo = useCallback(
@@ -107,7 +109,7 @@ export function Toolbar<TData = unknown>(props: ToolbarProps<TData>): ReactEleme
         <select
           {...common}
           key={item}
-          className="gantt-toolbar__select"
+          className={toolbarClass('select', classNames)}
           aria-label={strings.viewMode}
           value={viewMode.id}
           onChange={(event) => {
@@ -129,7 +131,7 @@ export function Toolbar<TData = unknown>(props: ToolbarProps<TData>): ReactEleme
         {...common}
         key={item}
         type="button"
-        className="gantt-toolbar__button"
+        className={toolbarClass('button', classNames)}
         aria-label={zoom ? strings[item] : undefined}
         title={zoom ? strings[item] : undefined}
         aria-disabled={zoom && !can ? true : undefined}
@@ -147,7 +149,7 @@ export function Toolbar<TData = unknown>(props: ToolbarProps<TData>): ReactEleme
 
     <div
       id={props.id}
-      className={`gantt-toolbar gantt-scope${props.className === undefined ? '' : ` ${props.className}`}`}
+      className={`${toolbarClass('root', classNames)}${props.className === undefined ? '' : ` ${props.className}`}`}
       role="toolbar"
       aria-label={strings.toolbarLabel}
       data-theme={props.theme ?? appearance.theme}
@@ -158,7 +160,7 @@ export function Toolbar<TData = unknown>(props: ToolbarProps<TData>): ReactEleme
         group.length === 1 ? (
           group.map(control)
         ) : (
-          <div key="zoom" className="gantt-toolbar__group">
+          <div key="zoom" className={toolbarClass('group', classNames)}>
             {group.map(control)}
           </div>
         ),

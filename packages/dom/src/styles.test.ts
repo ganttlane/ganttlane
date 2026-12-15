@@ -283,6 +283,7 @@ const CONTRACT_CLASSES = [
   'gantt-task-list__grid',
   'gantt-task-list__header',
   'gantt-task-list__header-row',
+  'gantt-task-list__header-cell',
   'gantt-task-list__body',
   'gantt-task-list__rows',
   'gantt-task-list__row',
@@ -311,6 +312,7 @@ const UNSTYLED_CLASSES = [
   'gantt__link-label',
   'gantt__back-arrow',
   'gantt-task-list__grid',
+  'gantt-task-list__header-cell',
   'gantt__markers',
 ];
 

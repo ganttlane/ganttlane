@@ -75,6 +75,7 @@ each one shows).
 | ------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------- |
 | [Theming](theming/README.md)                                  | both    | Three example themes made of `--gantt-*` tokens, Planner, Native and Signal, each in light and dark                     |
 | [Unstyled](unstyled/README.md)                                | both    | No default stylesheet: a chart styled from scratch with the documented classes, `data-*` attributes and properties      |
+| [Tailwind CSS](tailwind/README.md)                            | both    | `classNames` of the chart and the list, `className` of links and columns, the order of the layers                       |
 | [Task colours and classes](task-colors-and-classes/README.md) | both    | `task.className`, `task.rowClassName`, `task.color`, `task.progressColor` and `display.rowStripes`                      |
 | [Bar labels](bar-labels/README.md)                            | both    | `display.barLabel` (inside, outside, auto, none) and `display.renderBarLabel`: text, a node, a disposable node          |
 | [Custom tooltip](custom-tooltip/README.md)                    | both    | `tooltip.render` (text sections, a DOM node) and `renderTooltip` (React)                                                |

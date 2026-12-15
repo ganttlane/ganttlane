@@ -1,6 +1,14 @@
 import { prefixedId } from './dom-utils';
 import type { LayerSlots } from './layers/types';
-import { createHtml, createSvg, px, setAttr, setCssVar } from './shared';
+import {
+  createHtml,
+  createSvg,
+  type GanttClassNames,
+  partClass,
+  px,
+  setAttr,
+  setCssVar,
+} from './shared';
 import { DEFAULT_STRINGS } from './strings';
 
 /** The `theme` option: `'auto'` follows `prefers-color-scheme`, the others force a theme. */
@@ -47,6 +55,8 @@ export interface SkeletonOptions {
    * is also the default (`'Gantt chart'`).
    */
   readonly label?: string | undefined;
+  /** `classNames`: the classes of the parts made here. */
+  readonly classNames?: GanttClassNames | undefined;
 }
 
 /**
@@ -129,7 +139,12 @@ export interface Skeleton extends LayerSlots {
 export function createSkeleton(document: Document, options: SkeletonOptions): Skeleton {
   const id = (name: string): string => prefixedId(options.idPrefix, name);
 
-  const header = createHtml(document, 'div', { id: id('header'), class: 'gantt__header' });
+  const { classNames = {} } = options;
+
+  const header = createHtml(document, 'div', {
+    id: id('header'),
+    class: partClass(classNames, 'header'),
+  });
   const grid = createSvg(document, 'g', { class: 'gantt__grid' });
   const links = createSvg(document, 'g', { class: 'gantt__links' });
   const bars = createSvg(document, 'g', { class: 'gantt__bars' });
@@ -144,7 +159,7 @@ export function createSkeleton(document: Document, options: SkeletonOptions): Sk
     'div',
     {
       id: id('scroller'),
-      class: 'gantt__scroller',
+      class: partClass(classNames, 'scroller'),
       tabindex: 0,
       role: 'region',
       'aria-label': options.label ?? DEFAULT_STRINGS.chartLabel,
@@ -157,7 +172,7 @@ export function createSkeleton(document: Document, options: SkeletonOptions): Sk
   const root = createHtml(
     document,
     'div',
-    { id: options.idPrefix, class: 'gantt' },
+    { id: options.idPrefix, class: partClass(classNames, 'root') },
     scroller,
     popover,
   );

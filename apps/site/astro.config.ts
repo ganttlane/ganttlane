@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 
 import react from '@astrojs/react';
 import starlight from '@astrojs/starlight';
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import starlightTypeDoc, { typeDocSidebarGroup } from 'starlight-typedoc';
 import { defaultClientConditions, defaultServerConditions, searchForWorkspaceRoot } from 'vite';
@@ -180,6 +181,8 @@ export default defineConfig({
     react(),
   ],
   vite: {
+    // For the `tailwind` example alone: it leaves a stylesheet that has no rule of Tailwind as it is.
+    plugins: [tailwindcss()],
     resolve: {
       // The packages from source, as the playground has them: no build step, and the examples
       // (which the site imports) are exactly what the tests run.

@@ -224,3 +224,25 @@ describe('Gantt: markers', () => {
     expect(lines()).toEqual([]);
   });
 });
+
+describe('Toolbar: classNames (FR-THEME-5)', () => {
+  it('FR-THEME-5: the same classes as createToolbar puts, on every part', async () => {
+    const bar = {
+      className: 'mine',
+      classNames: { root: 'flex gap-2', group: 'joined', button: 'btn btn-sm', select: 'picker' },
+    };
+    await renderInto(<Plan bar={bar} />);
+
+    expect(
+      [root(), ...root().querySelectorAll('[class]')].map((node) => node.getAttribute('class')),
+    ).toEqual([
+      'gantt-toolbar gantt-scope flex gap-2 mine',
+      'gantt-toolbar__button btn btn-sm',
+      'gantt-toolbar__select picker',
+      'gantt-toolbar__group joined',
+      'gantt-toolbar__button btn btn-sm',
+      'gantt-toolbar__button btn btn-sm',
+      'gantt-toolbar__button btn btn-sm',
+    ]);
+  });
+});

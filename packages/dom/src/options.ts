@@ -25,6 +25,7 @@ import type {
   TooltipOptions,
 } from './layers/popover/types';
 import type { RendererOptions } from './renderer';
+import { type GanttClassNames, PART_CLASSES } from './shared';
 import { type HeightOption, resolveHeight, resolveTheme, type ThemeOption } from './skeleton';
 import { DEFAULT_STRINGS, type GanttStringsInput } from './strings';
 
@@ -136,6 +137,14 @@ export interface GanttVisualOptions<TData = unknown> {
   readonly contextMenu?: ContextMenuOptions<TData> | undefined;
   /** The tooltip of highlighted and holiday days. Taken whole, like `tooltip`. */
   readonly highlightTooltip?: HighlightTooltipOptions | undefined;
+  /**
+   * Classes of yours for the parts of the chart, by part: `{ barTrack: 'fill-sky-500', headerCell:
+   * 'font-semibold' }`. They are added to the library's own. The name of a part is the library's
+   * class without `gantt__`, in camelCase. Merged part by part with the ones set before; a part
+   * set to `undefined` loses its class. A change makes no node again. A part that does not exist
+   * is an `unknown-option` warning, in every build.
+   */
+  readonly classNames?: GanttClassNames | undefined;
   /** What the keyboard does in the chart. */
   readonly keyboard?: KeyboardOptions | undefined;
   /**
@@ -163,7 +172,7 @@ export type GanttOptions<TData = unknown> = GanttCoreOptions<TData> & GanttVisua
  * A partial update of {@link GanttOptions} (`setOptions`): a key left out keeps its value; a key
  * given with `undefined` returns to its default (`tasks` has none and the types do not allow
  * `undefined` for it: untyped code gets an `invalid-option` issue and an emptied chart). The
- * core's groups, `display` and `strings`
+ * core's groups, `display`, `strings` and `classNames`
  * are merged one level deep; objects nested in them (`scheduling.skipNonWorkingDays`,
  * `scheduling.snap`, `timeline.range`, `timeline.infinite`, `scroll.autoScroll`,
  * `interaction.handles`) and lists are replaced whole. See {@link createGantt} for how each key
@@ -193,6 +202,7 @@ const OWN: ReadonlySet<string> = new Set([
   'linkMenu',
   'contextMenu',
   'highlightTooltip',
+  'classNames',
   'keyboard',
   'renderer',
   'onIssues',
@@ -202,8 +212,8 @@ const OWN: ReadonlySet<string> = new Set([
  * The option groups `setOptions` merges field by field with the group set before: a field left
  * out keeps its value and a field given as `undefined` returns to its default. They are the
  * core's groups (`calendar`, `dates`, `scheduling`, `hierarchy`, `layout`, `timeline`, `scroll`,
- * `selection`, `interaction`, `zoom`) and the renderer's `display`, `strings` and `keyboard`. Every other
- * option is taken whole.
+ * `selection`, `interaction`, `zoom`) and the renderer's `display`, `strings`, `classNames` and
+ * `keyboard`. Every other option is taken whole.
  * A binding that works out *what changed* between two sets of options (React) needs this to say
  * "a field was removed" the way `setOptions` understands it.
  */
@@ -220,6 +230,7 @@ export const MERGED_OPTION_GROUPS: ReadonlySet<string> = new Set([
   'zoom',
   'display',
   'strings',
+  'classNames',
   'keyboard',
 ]);
 
@@ -240,6 +251,7 @@ const BORROWED = [
 /** The display options that are lifted to the top level, and so are not read from `display`. */
 const LIFTED: ReadonlySet<string> = new Set([
   ...BORROWED.map(([, , key]) => key),
+  'classNames',
   'highlightDays',
   'markers',
   'tooltip',
@@ -385,6 +397,7 @@ export function displayOf(
     'linkMenu',
     'contextMenu',
     'highlightTooltip',
+    'classNames',
     'keyboard',
     'selection',
     'zoom',
@@ -408,6 +421,7 @@ export function displayOf(
   if ('highlights' in source) {
     patch.highlightDays = listOf(source.highlights, HIGHLIGHTS);
   }
+  if ('classNames' in source) patch.classNames = source.classNames;
   if ('markers' in source) patch.markers = listOf(source.markers, MARKERS);
   if ('tooltip' in source) patch.tooltip = groupOf('tooltip', source.tooltip);
   if ('contextMenu' in source) patch.contextMenu = groupOf('contextMenu', source.contextMenu);
@@ -435,7 +449,7 @@ function issue(
 ): OptionIssue {
   return Object.freeze({
     code,
-    severity: 'error',
+    severity: code === 'unknown-option' ? 'warning' : 'error',
     message: `${path}: ${code}`,
     path,
     value,
@@ -474,6 +488,11 @@ const STRING_RULES: Readonly<Record<string, Rule>> = Object.fromEntries(
   ]),
 );
 
+/** The class names: each part takes a string. */
+const CLASS_RULES: Readonly<Record<string, Rule>> = Object.fromEntries(
+  Object.keys(PART_CLASSES).map((part) => [part, kind('string')]),
+);
+
 const THEME: Rule = [(value) => resolveTheme(value) === value, 'auto'];
 const HEIGHT: Rule = [(value) => resolveHeight(value) === value];
 
@@ -481,6 +500,7 @@ const HEIGHT: Rule = [(value) => resolveHeight(value) === value];
 const GROUPS: Readonly<Record<string, Readonly<Record<string, Rule>>>> = {
   display: DISPLAY_RULES,
   strings: STRING_RULES,
+  classNames: CLASS_RULES,
   keyboard: { barFocus: flag(false), edit: flag(false), announce: flag(false), undo: flag(false) },
   ...GROUP_RULES,
 };
@@ -497,6 +517,7 @@ const CHECKED = [
   'linkMenu',
   'contextMenu',
   'highlightTooltip',
+  'classNames',
   'keyboard',
   'direction',
   'onIssues',
@@ -515,6 +536,9 @@ export const ISSUE_KEYS: readonly string[] = CHECKED.map((key) =>
  * the key that holds them (`layout` holds `layout.height`), an empty list for a key that is
  * fine. A key `source` does not have is not in the result, so a patch replaces the issues of the
  * keys it gives and leaves the others. The core checks its own options.
+ *
+ * A part of `classNames` that does not exist is an `unknown-option`, a warning: in both builds,
+ * as this package has one.
  *
  * Also reported as `unsupported-option` (reserved for a later release): `direction: 'rtl'`
  * (accepted, and drawn as `'ltr'`).
@@ -543,6 +567,12 @@ export function checkVisual(source: Fields): ReadonlyMap<string, readonly Option
       if (value === 'rtl') issues.push(unsupported(key, value));
     } else {
       testGroup(key, value, GROUPS[key] ?? {}, issues);
+      if (key === 'classNames' && isRecord(value)) {
+        for (const [part, names] of Object.entries(value)) {
+          if (names === undefined || Object.hasOwn(CLASS_RULES, part)) continue;
+          issues.push(issue(`${key}.${part}`, names, undefined, 'unknown-option'));
+        }
+      }
     }
     found.set(ISSUE_KEYS[index] ?? key, issues);
   });

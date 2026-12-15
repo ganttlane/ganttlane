@@ -1,6 +1,13 @@
 import type { GanttSnapshot, LinkRoute, LinkType } from '@ganttlane/core';
 
-import { createReconciler, createSvg, type Reconciler, setAttr, setAttrs } from '../../shared';
+import {
+  createReconciler,
+  createSvg,
+  partClass,
+  type Reconciler,
+  setAttr,
+  setAttrs,
+} from '../../shared';
 import type { LayerContext, LayerSlots, RendererLayer } from '../types';
 import { createLinkIndex, type LinkEntry, routeOf } from './link-index';
 
@@ -15,6 +22,8 @@ interface LinkView {
   /** The type and flags `node` carries: `undefined` before the first write. */
   type: LinkType | undefined;
   flags: number;
+  /** `Link.className` as given. */
+  className: string | undefined;
 }
 
 const SELECTED = 1;
@@ -80,22 +89,28 @@ export function createLinksLayer(): RendererLayer<LayerSlots['links']> {
         create(entry): LinkView {
           // The route is an open path: `fill="none"` keeps it (and its hit copy) from being
           // filled with the default black when there is no stylesheet.
-          const line = createSvg(document, 'path', { class: 'gantt__link-path', fill: 'none' });
-          const arrow = createSvg(document, 'path', { class: 'gantt__link-arrow' });
+          const { classNames } = ctx.display;
+          const line = createSvg(document, 'path', {
+            class: partClass(classNames, 'linkPath'),
+            fill: 'none',
+          });
+          const arrow = createSvg(document, 'path', { class: partClass(classNames, 'linkArrow') });
           const hit = createSvg(document, 'path', {
             class: 'gantt__link-hit',
             fill: 'none',
             'data-link-id': entry.id,
           });
-          const node = createSvg(
-            document,
-            'g',
-            { class: 'gantt__link', 'data-link-id': entry.id },
+          const node = createSvg(document, 'g', { 'data-link-id': entry.id }, line, arrow, hit);
+          return {
+            node,
             line,
             arrow,
             hit,
-          );
-          return { node, line, arrow, hit, route: undefined, type: undefined, flags: -1 };
+            route: undefined,
+            type: undefined,
+            flags: -1,
+            className: undefined,
+          };
         },
         update(view, entry): void {
           const route = routeOf(entry);
@@ -109,8 +124,14 @@ export function createLinksLayer(): RendererLayer<LayerSlots['links']> {
             (entry.selected ? SELECTED : 0) |
             (entry.conflict ? CONFLICT : 0) |
             (entry.cycle ? CYCLE : 0);
-          if (view.type !== entry.type || view.flags !== flags) {
+          // A change of `classNames` alone is the renderer's to write (`restyle`).
+          if (
+            view.type !== entry.type ||
+            view.flags !== flags ||
+            view.className !== entry.className
+          ) {
             setAttrs(view.node, {
+              class: partClass(ctx.display.classNames, 'link', entry.className),
               'data-type': entry.type,
               'data-selected': (flags & SELECTED) !== 0,
               'data-conflict': (flags & CONFLICT) !== 0,
@@ -118,6 +139,7 @@ export function createLinksLayer(): RendererLayer<LayerSlots['links']> {
             });
             view.type = entry.type;
             view.flags = flags;
+            view.className = entry.className;
           }
         },
         node: (view) => view.node,

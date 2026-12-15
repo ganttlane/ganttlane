@@ -170,4 +170,6 @@ export interface Link {
    * `removeLink()` deletes the link whatever it says.
    */
   readonly editable?: boolean | undefined;
+  /** CSS class of the link: one name or several, separated by spaces. */
+  readonly className?: string | undefined;
 }

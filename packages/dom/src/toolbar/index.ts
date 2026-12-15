@@ -6,9 +6,17 @@
  * @packageDocumentation
  */
 
-export type { ToolbarHost, ToolbarItem, ToolbarSharedOptions, ToolbarViewMode } from './model';
+export type {
+  ToolbarClassNames,
+  ToolbarHost,
+  ToolbarItem,
+  ToolbarPart,
+  ToolbarSharedOptions,
+  ToolbarViewMode,
+} from './model';
 export {
   pressToolbarItem,
+  toolbarClass,
   toolbarGroups,
   toolbarItems,
   toolbarMove,

@@ -144,14 +144,15 @@ canonical form is a separate `links` array; `task.dependencies` (a list of ids, 
 | `dependencies`                 | The links-into-this-task shorthand                                                                           |
 | `data`                         | Your payload, typed by the `TData` type argument and never read by the library                               |
 
-| `Link` field | Meaning                                                                                                                            |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `source`     | The predecessor                                                                                                                    |
-| `target`     | The successor                                                                                                                      |
-| `type`       | `'FS'` finish-to-start (default, `scheduling.defaultLinkType`), `'SS'`, `'FF'` or `'SF'`                                           |
-| `lag`        | The gap between the linked edges: a number of days, or a duration (`'4h'`); negative for a lead. Left out, the current gap is kept |
-| `id`         | Defaults to `` `${source}:${type}:${target}` ``                                                                                    |
-| `editable`   | `false` keeps the link out of reach of the UI                                                                                      |
+| `Link` field | Meaning                                                                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `source`     | The predecessor                                                                                                                      |
+| `target`     | The successor                                                                                                                        |
+| `type`       | `'FS'` finish-to-start (default, `scheduling.defaultLinkType`), `'SS'`, `'FF'` or `'SF'`                                             |
+| `lag`        | The gap between the linked edges: a number of days, or a duration (`'4h'`); negative for a lead. Left out, the current gap is kept   |
+| `id`         | Defaults to `` `${source}:${type}:${target}` ``                                                                                      |
+| `editable`   | `false` keeps the link out of reach of the UI                                                                                        |
+| `className`  | CSS classes of the link, one or several separated by spaces: on its group, so a rule or a token there reaches the line and the arrow |
 
 Two links of different types between the same pair tie both edges of the successor. An `SS` and an
 `FF` link make it stretch when the predecessor is resized. An `FS` and an `FF` link both hang from
@@ -437,20 +438,20 @@ row without a bar, a bad link is dropped.
   `setOptions` returns the issues of the options now in use; a `TaskRecord` carries its own
   `issues`.
 - **`code`, `path`, `value` and `suggested` are stable and identical in every build** (the one
-  warning that only the development build gives is `unknown-option`, below). `message`
+  warning that only the development build of the core gives is `unknown-option`, below). `message`
   is for people: the [development build](#development-and-production-builds) spells it out; the
   production build says only `'<path>: <code>'`. Never parse it.
 
-| Group    | Codes                                                                                                                                                                        |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dates    | `invalid-date`, `unsupported-offset`, `invalid-duration`, `invalid-granularity`, `misaligned`                                                                                |
-| Tasks    | `invalid-shape`, `duplicate-id`, `no-dates`, `incomplete-dates`, `end-before-start`, `too-long`, `no-working-time`, `progress-out-of-range`                                  |
-| Tree     | `unknown-parent`, `parent-cycle`, `invalid-parent-anchor`                                                                                                                    |
-| Links    | `unknown-link-task`, `self-link`, `duplicate-link`, `inactive-link`, `cycle`                                                                                                 |
-| Calendar | `invalid-weekend`, `invalid-holiday`, `invalid-working-day`, `invalid-rule`, `time-ignored`, `no-working-days`                                                               |
-| Scale    | `invalid-view-mode`, `unknown-view-mode`, `invalid-snap`, `snap-below-granularity`, `snap-not-multiple`                                                                      |
-| Options  | `invalid-option`, `unsupported-option`, `unknown-option` (development build only), `invalid-layout-option`, `invalid-timeline-option`, `invalid-scroll-option`               |
-| Changes  | `too-short`, `invalid-change`, `unknown-task`, `locked-task`, `duplicate-change`, plus `misaligned`, `end-before-start` and `progress-out-of-range` (`source: 'change-set'`) |
+| Group    | Codes                                                                                                                                                                               |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dates    | `invalid-date`, `unsupported-offset`, `invalid-duration`, `invalid-granularity`, `misaligned`                                                                                       |
+| Tasks    | `invalid-shape`, `duplicate-id`, `no-dates`, `incomplete-dates`, `end-before-start`, `too-long`, `no-working-time`, `progress-out-of-range`                                         |
+| Tree     | `unknown-parent`, `parent-cycle`, `invalid-parent-anchor`                                                                                                                           |
+| Links    | `unknown-link-task`, `self-link`, `duplicate-link`, `inactive-link`, `cycle`                                                                                                        |
+| Calendar | `invalid-weekend`, `invalid-holiday`, `invalid-working-day`, `invalid-rule`, `time-ignored`, `no-working-days`                                                                      |
+| Scale    | `invalid-view-mode`, `unknown-view-mode`, `invalid-snap`, `snap-below-granularity`, `snap-not-multiple`                                                                             |
+| Options  | `invalid-option`, `unsupported-option`, `unknown-option` (from the core in the development build only), `invalid-layout-option`, `invalid-timeline-option`, `invalid-scroll-option` |
+| Changes  | `too-short`, `invalid-change`, `unknown-task`, `locked-task`, `duplicate-change`, plus `misaligned`, `end-before-start` and `progress-out-of-range` (`source: 'change-set'`)        |
 
 A top-level key the core does not know is ignored. The [development build](#development-and-production-builds)
 also reports it, as an `unknown-option` warning (the production build does not look for it), and

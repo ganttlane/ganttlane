@@ -21,6 +21,8 @@ export {
 } from './elements';
 export type { ExpectedProgress } from './expected-progress';
 export { expectedProgressOf } from './expected-progress';
+export type { GanttClassNames, GanttPart } from './part-classes';
+export { PART_CLASSES, partClass, PARTS, resolveClassNames, restyle } from './part-classes';
 export type { Reconciler, ReconcilerSpec } from './reconcile';
 export { createReconciler } from './reconcile';
 export { inLabelControl, TAP_SLOP, taskIdIn } from './targets';

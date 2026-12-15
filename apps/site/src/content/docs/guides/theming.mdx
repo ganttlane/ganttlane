@@ -155,7 +155,8 @@ all of it without `!important`:
 
 In React, `className` on `<Gantt>` goes to the container `div`, which is the parent of `div.gantt`,
 so `.roadmap .gantt` is the selector for that component too. If your own styles live in cascade
-layers, declare the order once, `@layer gantt, app;`, so that yours come later.
+layers, declare the order once, `@layer gantt, app;`, so that yours come later. With Tailwind the
+order has [one more layer](#tailwind-css).
 
 <Aside type="caution" title="Set tokens on .gantt, not on the container">
   The stylesheet declares the tokens listed below on `.gantt` itself, so one of them set on the
@@ -487,6 +488,112 @@ Other things that change the look of a bar:
   (`'auto'`, `'inside'`, `'outside'`, `'none'`); see the [bar labels example](../../examples/customization/#bar-labels).
 - **Milestones** are drawn with `--gantt-bar-color` too (`.gantt__bar-milestone`).
 - **Highlights** take a `className` and a `color` of their own per entry of `highlights`.
+
+## Classes of your own
+
+Every part of the chart takes classes of yours through the `classNames` option: one name or several,
+separated by spaces. They are added to the library's own, which stay, so a part you leave out looks as
+the theme has it.
+
+<Tabs syncKey="package">
+<TabItem label="Vanilla">
+
+```ts
+const gantt = createGantt(container, {
+  tasks,
+  links,
+  classNames: {
+    header: 'plan-header',
+    barTrack: 'plan-bar shadowed',
+  },
+});
+
+// This part only; the others keep theirs. `undefined` takes the class away.
+gantt.setOptions({ classNames: { header: undefined } });
+```
+
+</TabItem>
+<TabItem label="React">
+
+```tsx
+<Gantt
+  defaultTasks={tasks}
+  defaultLinks={links}
+  classNames={{ header: 'plan-header', barTrack: 'plan-bar shadowed' }}
+/>
+```
+
+`className` is one class for the container; `classNames` is for what is inside.
+
+</TabItem>
+</Tabs>
+
+The name of a part is the library's class without `gantt__`, in camelCase: `gantt__bar-progress` is
+`barProgress`. The [tree of the contract](#the-unstyled-contract) shows where each one is.
+
+| Where         | Parts                                                                                                                                                                       |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The chart     | `root` (`div.gantt`), `scroller`                                                                                                                                            |
+| The header    | `header`, `headerRow`, `headerCell`, `headerLabel`, `headerRange`, `todayMarker`, `markerFlag`, `markerLabel`                                                               |
+| The grid      | `row`, `rowHover`, `nonworkingDay`, `stripesLine`, `highlight`, `gridline`, `marker`, `today`                                                                               |
+| Links         | `link` (the group of one), `linkPath`, `linkArrow`, `linkPreview`, `linkTarget`, `linkLabel`                                                                                |
+| Bars          | `bar` (the group of one), `barTrack`, `barExpected`, `barProgress`, `barBorder`, `barMilestone`, `barLabel`, `toggle`, `toggleIcon`, `handle`, `grip`, `linkHandle`, `part` |
+| Popovers      | `popover`, `popoverTitle`, `popoverSubtitle`, `popoverDetails`, `popoverActions`, `popoverAction`, `popoverSeparator`                                                       |
+| Back to tasks | `back`, `backArrow`                                                                                                                                                         |
+
+What only holds others (`gantt__grid`, `gantt__bars`, …) and what only takes the pointer
+(`gantt__link-hit`, `gantt__toggle-hit`) is no part. A change writes the new classes on the elements
+that are there: nothing is drawn again, and an open tooltip, the scroll and the focus stay. A name
+that is no part is an `unknown-option` warning, in every build. The types are
+[`GanttClassNames`](../../api/ganttlane/dom/type-aliases/ganttclassnames/) and
+[`GanttPart`](../../api/ganttlane/dom/type-aliases/ganttpart/). The
+[task list](../task-list/#classes-of-your-own) and the [toolbar](../toolbar/#toolbar) have a
+`classNames` of their own.
+
+One item takes a class through its data, after those of its part:
+
+| Field                                  | On                                                         |
+| -------------------------------------- | ---------------------------------------------------------- |
+| `task.className`                       | The bar                                                    |
+| `task.rowClassName`                    | The row of the task, in the chart and in the list          |
+| `link.className`                       | The group of the link, with its line and its arrow         |
+| `className` of a marker or a highlight | Its line and its label; its days                           |
+| `className` of a column                | Its header cell and its cell in every row of the task list |
+
+With CSS Modules give the generated name: `classNames: { barTrack: styles.track }`.
+
+### Tailwind CSS
+
+The stylesheet of the library is in `@layer gantt`, so the order of the layers decides. It belongs
+between the reset of Tailwind (`base`) and its `utilities`:
+
+```css
+/* The first lines of your stylesheet, before anything that names a layer. */
+@layer theme, base, gantt, components, utilities;
+
+@import 'tailwindcss';
+@import '@ganttlane/dom/styles.css';
+```
+
+Now `classNames: { header: 'bg-white', barTrack: 'fill-teal-700' }` wins over the theme, and the reset
+does not. With `gantt` before `base`, which is also what a stylesheet imported first gives, the reset
+takes the borders and the padding off the library's buttons; with `gantt` last, the utilities lose.
+Checked with Tailwind 4.3. The [Tailwind example](../../examples/customization/#tailwind) styles a
+chart and its list with utilities only.
+
+- **A bar, a row, a line of the grid and a link are SVG:** `fill-*` and `stroke-*`, not `bg-*` and
+  `border-*`.
+- **The radius of a bar and its colours are tokens.** `[--gantt-bar-radius:2px]` on `root`, and
+  `[--gantt-bar-color:var(--color-teal-700)]` on a task: the done part is mixed from it, and the
+  outlines of hover and selection stay the theme's. A plain utility is stronger than every rule of the
+  theme for its property, the ones for the states too.
+- **The sizes of rows and bars are options,** `layout.rowHeight` and `layout.barHeight`: the layout is
+  computed from them. The size tokens of the [handles](#the-handles) count on `root` only.
+- **A state is a `data-*` attribute** of the part (see [States](#states)), so
+  `data-current:bg-stone-100` on `headerCell` works as it is. Inside a bar, name the group:
+  `bar: 'group/bar'` and `barTrack: 'group-data-selected/bar:fill-teal-900'`.
+- **The reset sets a `line-height` that the chart inherits,** so a tooltip is a few px taller than
+  without Tailwind. `leading-[normal]` on `root` is the way back.
 
 ## Dark mode
 
@@ -850,7 +957,7 @@ invalid and conflict outlines, which beat the hover outline.
 
 ## Related
 
-- Examples: [theming](../../examples/customization/#theming), [unstyled](../../examples/customization/#unstyled), [task colours
+- Examples: [theming](../../examples/customization/#theming), [Tailwind CSS](../../examples/customization/#tailwind), [unstyled](../../examples/customization/#unstyled), [task colours
   and classes](../../examples/customization/#task-colors-and-classes), [bar labels](../../examples/customization/#bar-labels),
   [grid and today](../../examples/customization/#grid-and-today), [release plan](../../examples/plans/#release-plan).
 - [Options](../options/) for the `layout`, `display` and `interaction` groups, and

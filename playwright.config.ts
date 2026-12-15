@@ -43,7 +43,7 @@ const reuseExistingServer = !isCI && process.env.GANTTLANE_E2E_NO_REUSE !== '1';
  * | `bar-focus` | `createGantt` and `useGantt` with and without a list, production build | the keyboard focus of the bars and Ctrl or Cmd selection: one spec on two renderers |
  * | `bar-parts` | the parts of a bar (F2) on `createGantt` and `useGantt` with `<TaskList>`, production build | sliders, new links, links, the focus tooltip, axe: one spec on two renderers |
  * | `context-menu`, `back-to-tasks` | vanilla renderer and `<Gantt>`, production build | the menu of a bar and the button back to the tasks: each spec on two renderers |
- * | the rest (`edit-*`, `scroll-*`, `popover-*`, `header-grid`, `i18n`, `facade`, `vanilla-page`, `playground`, `bench`) | vanilla renderer, production build | renderer internals: React only wraps the renderer, so they gain nothing from a second run |
+ * | the rest (`class-names`, `edit-*`, `scroll-*`, `popover-*`, `header-grid`, `i18n`, `facade`, `vanilla-page`, `playground`, `bench`) | vanilla renderer, production build | renderer internals: React only wraps the renderer, so they gain nothing from a second run |
  *
  * The journeys are written once and run on both renderers through a driver (`e2e/journeys/driver.ts`);
  * the `renderer` ones (gestures, scrolling, popovers) are the vanilla renderer's, which React only

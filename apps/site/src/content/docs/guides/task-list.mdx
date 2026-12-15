@@ -154,17 +154,18 @@ sideways wheel and touch work anywhere over the chart.
 
 ## Columns
 
-A column is `{ id, header, width, align, tree, value, render }`:
+A column is `{ id, header, width, align, className, tree, value, render }`:
 
-| Field    | Type                               | Default                                 | What it does                                                                      |
-| -------- | ---------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------- |
-| `id`     | `string`                           | required                                | Its identity; `data-column` of its cells                                          |
-| `header` | `string`                           | none                                    | The text of its header                                                            |
-| `width`  | `number` (px) \| `'fill'`          | `'fill'` for the tree column, else `96` | `'fill'` shares what the other columns leave                                      |
-| `align`  | `'start'` \| `'center'` \| `'end'` | `'start'`                               | How its cells are aligned                                                         |
-| `tree`   | `boolean`                          | the first column                        | Whether it has the indent and the toggle                                          |
-| `value`  | `(row) => string`                  | the name in the tree column             | The text of a cell                                                                |
-| `render` | `(row) => Node \| string \| null`  | none                                    | A cell's content; `null` falls back to `value`. In React it returns a `ReactNode` |
+| Field       | Type                               | Default                                 | What it does                                                                      |
+| ----------- | ---------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------- |
+| `id`        | `string`                           | required                                | Its identity; `data-column` of its cells                                          |
+| `header`    | `string`                           | none                                    | The text of its header                                                            |
+| `width`     | `number` (px) \| `'fill'`          | `'fill'` for the tree column, else `96` | `'fill'` shares what the other columns leave                                      |
+| `align`     | `'start'` \| `'center'` \| `'end'` | `'start'`                               | How its cells are aligned                                                         |
+| `className` | `string`                           | none                                    | Classes of yours on its header cell and on its cell in every row                  |
+| `tree`      | `boolean`                          | the first column                        | Whether it has the indent and the toggle                                          |
+| `value`     | `(row) => string`                  | the name in the tree column             | The text of a cell                                                                |
+| `render`    | `(row) => Node \| string \| null`  | none                                    | A cell's content; `null` falls back to `value`. In React it returns a `ReactNode` |
 
 `row` is a `GanttRow`: `id`, `index`, `name`, `depth`, `hasChildren`, `isExpanded`, `setSize`,
 `position` and `record`, the task's [`TaskRecord`](../concepts/tasks-and-records/). A column's
@@ -204,6 +205,7 @@ const column = {
 | `cellNavigation`                  | `boolean`                 | `false`             | The keys walk the cells of a row, see [the keyboard](#the-keyboard-and-assistive-technology) |
 | `theme`                           | `ThemeOption`             | the chart's         | Its `data-theme`; without one it follows the chart                                           |
 | `strings`                         | `{ label, name, resize }` | English             | Its name, the default header, the splitter's name                                            |
+| `classNames`                      | `TaskListClassNames`      | none                | Classes of yours on its parts, see [below](#classes-of-your-own)                             |
 | `onRowClick(record, event)`       | function                  |                     | A click, Enter or Space. `preventDefault()` keeps the default                                |
 | `onRowDoubleClick(record, event)` | function                  |                     | A double click                                                                               |
 | `onWidthChange(width)`            | function                  |                     | The splitter moved, or `setWidth` was called                                                 |
@@ -217,13 +219,13 @@ The result has `element`, `setOptions(patch)`, `getWidth()`, `setWidth(px)` and 
 out, and the list takes the root's chart. The same options as props, with the width as a controlled or
 uncontrolled pair, and `id`, `className` and `style` for its root:
 
-| Prop                                                                                                    | What it does                          |
-| ------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `gantt`                                                                                                 | The chart, from `useGantt`            |
-| `width`, `defaultWidth`, `onWidthChange`                                                                | The width, controlled or uncontrolled |
-| `minWidth`, `maxWidth`                                                                                  | What the splitter may do              |
-| `columns`, `splitter`, `indent`, `cellNavigation`, `theme`, `strings`, `onRowClick`, `onRowDoubleClick` | As in the vanilla list                |
-| `id`, `className`, `style`                                                                              | Of its root                           |
+| Prop                                                                                                                  | What it does                          |
+| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `gantt`                                                                                                               | The chart, from `useGantt`            |
+| `width`, `defaultWidth`, `onWidthChange`                                                                              | The width, controlled or uncontrolled |
+| `minWidth`, `maxWidth`                                                                                                | What the splitter may do              |
+| `columns`, `splitter`, `indent`, `cellNavigation`, `theme`, `strings`, `classNames`, `onRowClick`, `onRowDoubleClick` | As in the vanilla list                |
+| `id`, `className`, `style`                                                                                            | Of its root                           |
 
 </TabItem>
 </Tabs>
@@ -291,6 +293,27 @@ them there:
 Three tokens are for rows: `--gantt-row-hover-color`, `--gantt-row-highlight-color` and
 `--gantt-row-selected-color` (see [Theming](../theming/#grid-and-rows)).
 
+### Classes of your own
+
+`classNames` puts classes of yours on the parts of the list, added to the library's own, and
+`className` of a column puts them on one column: on its header cell and on its cell in every row.
+
+```ts
+createTaskList(side, gantt, {
+  columns: [
+    { id: 'name', header: 'Task' },
+    { id: 'done', header: 'Done', align: 'end', className: 'tabular-nums', value: doneOf },
+  ],
+  classNames: { root: 'text-sm', headerCell: 'font-normal', row: 'data-hovered:bg-stone-100' },
+});
+```
+
+The parts are `root`, `header`, `headerRow`, `headerCell`, `row`, `cell`, `toggle`, `text` and
+`splitter` (the types are `TaskListClassNames` and `TaskListPart`). A new map replaces the old one, and
+no row is made again. The header cells of the library have the class
+`gantt-task-list__header-cell` beside `gantt-task-list__cell`, so a stylesheet can tell them apart. A task's `rowClassName` is on its row in the list too. For the order of the
+layers with Tailwind see [Theming](../theming/#tailwind-css).
+
 ### The row hover
 
 A chart on its own lights no row: `--gantt-row-hover-color` is `transparent`, so a chart without a
@@ -316,4 +339,5 @@ Everything the list uses is public, so you can draw your own markup on the same 
 
 `@ganttlane/dom/task-list` also exports the pieces that `createTaskList` and `<TaskList>` share:
 `mediateTaskList`, which wires the events and the scrolling to your elements, and the helpers
-`treeAction`, `rowsToDraw`, `rowAttributes`, `columnTracks` and `createTabStop`.
+`treeAction`, `rowsToDraw`, `rowAttributes`, `columnTracks`, `createTabStop` and `taskListClass`
+(the `class` of a part, your `classNames` included).

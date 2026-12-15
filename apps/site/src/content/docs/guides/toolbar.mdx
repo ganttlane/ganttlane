@@ -38,11 +38,12 @@ export function Plan() {
 }
 ```
 
-| Option      | Default                                                   | What it does                                  |
-| ----------- | --------------------------------------------------------- | --------------------------------------------- |
-| `items`     | `['today', 'viewMode', 'zoomOut', 'zoomIn', 'zoomToFit']` | The controls, in this order                   |
-| `viewModes` | all of the chart's                                        | The ids of the view modes the switcher offers |
-| `theme`     | the chart's                                               | `'light'`, `'dark'` or `'auto'`               |
+| Option       | Default                                                   | What it does                                                          |
+| ------------ | --------------------------------------------------------- | --------------------------------------------------------------------- |
+| `items`      | `['today', 'viewMode', 'zoomOut', 'zoomIn', 'zoomToFit']` | The controls, in this order                                           |
+| `viewModes`  | all of the chart's                                        | The ids of the view modes the switcher offers                         |
+| `theme`      | the chart's                                               | `'light'`, `'dark'` or `'auto'`                                       |
+| `classNames` | none                                                      | Classes of yours on its parts: `root`, `group`, `button` and `select` |
 
 - **Zoom steps** go to scales about 1.5 times apart, so that a step out and a step in come back to
   the same one. The ends are `zoom.min` and `zoom.max`, else a tenth and ten times the view mode's
@@ -52,6 +53,9 @@ export function Plan() {
   (see [Methods](../methods/)).
 - **Text** comes from the chart's `strings`: `today`, `viewMode`, `zoomIn`, `zoomOut`, `zoomToFit`,
   `toolbarLabel` and the names of the view modes. A view mode of yours shows its `label`.
+- **Classes:** `classNames: { button: 'btn' }` adds yours to the library's own (the types are
+  `ToolbarClassNames` and `ToolbarPart`). A toolbar that you draw yourself gets the same `class` from
+  `toolbarClass(part, classNames)` of `@ganttlane/dom/toolbar`. For Tailwind see [Theming](../theming/#tailwind-css).
 - **Keyboard:** the toolbar (`role="toolbar"`) is one tab stop. Left and Right move between the
   controls, Home and End go to the first and the last; the switcher keeps Up, Down, Home and End.
 

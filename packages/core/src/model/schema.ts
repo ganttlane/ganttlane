@@ -173,6 +173,7 @@ export const LinkSchema: v.ObjectSchema<
     readonly type: Optional<LinkTypeS>;
     readonly lag: Optional<DaysOrDurationS>;
     readonly editable: Optional<BooleanS>;
+    readonly className: Optional<StringS>;
   },
   undefined
 > = v.object({
@@ -182,4 +183,5 @@ export const LinkSchema: v.ObjectSchema<
   type: v.optional(linkType),
   lag: v.optional(daysOrDuration),
   editable: optionalBoolean,
+  className: optionalString,
 });

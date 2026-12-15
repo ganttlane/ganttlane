@@ -37,7 +37,7 @@ import {
   type LayerScheduler,
 } from './scheduler';
 import { createScrollSync } from './scroll';
-import { setAttr } from './shared';
+import { type GanttClassNames, restyle, setAttr } from './shared';
 import { createSkeleton, type HeightOption, resolveHeight, type ThemeOption } from './skeleton';
 import { type GanttStrings, type GanttStringsInput, resolveStrings } from './strings';
 import { mountZoomInput } from './zoom-input';
@@ -235,6 +235,7 @@ export function mountRenderer<TCore extends RendererCore>(
   let strings = resolveStrings(options.strings);
   let schedule = (): void => undefined;
   let setHeight = (_height: HeightOption | undefined): void => undefined;
+  let setClassNames = (_last: GanttClassNames): void => undefined;
   let setTheme = (_theme: ThemeOption): void => undefined;
   let hideTooltip = (): void => undefined;
   let focusBar = (_id: TaskId): void => undefined;
@@ -254,6 +255,7 @@ export function mountRenderer<TCore extends RendererCore>(
       idPrefix,
       theme: options.theme ?? 'auto',
       label: strings.chartLabel,
+      classNames: display.classNames,
     });
     container.append(skeleton.root);
     handleTokens = () => readHandleTokens(skeleton.root);
@@ -419,6 +421,7 @@ export function mountRenderer<TCore extends RendererCore>(
       signal: abort.signal,
       enabled: () => display.backToTasks,
       label: () => strings.backToTasks,
+      classNames: () => display.classNames,
     });
     disposables.add(backToTasks.dispose);
     const armZoom = mountZoomInput({
@@ -554,6 +557,9 @@ export function mountRenderer<TCore extends RendererCore>(
       applyHeight(height);
       report(measureSize(skeleton.scroller));
     };
+    setClassNames = (last) => {
+      restyle(skeleton.root, last, display.classNames);
+    };
     setTheme = (theme) => {
       skeleton.setTheme(theme);
     };
@@ -587,7 +593,10 @@ export function mountRenderer<TCore extends RendererCore>(
       if (destroyed) return;
       const next = resolveDisplay(patch, display);
       if (next === display) return;
+      const { classNames } = display;
       display = next;
+      // At once, not with the frame: the root's class may set the tokens `handleTokens` reads.
+      if (classNames !== next.classNames) setClassNames(classNames);
       schedule();
     },
     setStrings: (patch) => {

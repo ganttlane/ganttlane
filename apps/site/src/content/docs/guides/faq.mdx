@@ -130,7 +130,9 @@ module, or put the `<link>` in the document head.
 **Your own CSS looks overridden, or does not apply.** The stylesheet is in `@layer gantt`, and
 declarations that are not in a layer beat layered ones whatever their specificity. Your plain CSS
 wins over the chart's without `!important`; CSS you put in a layer of your own competes by the
-order in which the layers are declared. See [Theming](../theming/).
+order in which the layers are declared. With Tailwind that is one line,
+`@layer theme, base, gantt, components, utilities;`, before anything else: see
+[Theming](../theming/#tailwind-css).
 
 ## TypeScript 6 and CSS imports
 

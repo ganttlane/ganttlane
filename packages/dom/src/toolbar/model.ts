@@ -6,10 +6,36 @@
 import { VIEW_MODE_PRESETS, type ViewMode } from '@ganttlane/core';
 
 import type { Gantt, GanttAppearance } from '../create-gantt';
+import { withClass } from '../shared/class-name';
 import type { ThemeOption } from '../skeleton';
 
 /** A control of the toolbar. */
 export type ToolbarItem = 'today' | 'viewMode' | 'zoomOut' | 'zoomIn' | 'zoomToFit';
+
+/**
+ * A part of a toolbar: the library's class of its element without `gantt-toolbar__`. `root` is the
+ * toolbar itself, `group` the box of the two zoom buttons.
+ */
+export type ToolbarPart = 'root' | 'group' | 'button' | 'select';
+
+/**
+ * Classes of yours for the parts of a toolbar, by part: one name or several, separated by spaces.
+ * They are added to the library's own.
+ */
+export type ToolbarClassNames = Readonly<Partial<Record<ToolbarPart, string | undefined>>>;
+
+/**
+ * The class of a part of a toolbar, the same in both renderers: the library's, then yours.
+ *
+ * @param part - The part.
+ * @param names - The `classNames` option.
+ * @returns The class attribute.
+ */
+export const toolbarClass = (part: ToolbarPart, names: ToolbarClassNames | undefined): string =>
+  withClass(
+    part === 'root' ? 'gantt-toolbar gantt-scope' : `gantt-toolbar__${part}`,
+    names?.[part],
+  );
 
 /** The options both toolbars take. */
 export interface ToolbarSharedOptions {
@@ -22,6 +48,8 @@ export interface ToolbarSharedOptions {
   readonly viewModes?: readonly string[] | undefined;
   /** `data-theme` of the toolbar; default the chart's. */
   readonly theme?: ThemeOption | undefined;
+  /** Classes of yours for its parts, see {@link ToolbarClassNames}; a map replaces the one before. */
+  readonly classNames?: ToolbarClassNames | undefined;
 }
 
 /**

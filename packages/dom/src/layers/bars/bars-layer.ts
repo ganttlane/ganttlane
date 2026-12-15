@@ -24,6 +24,7 @@ import {
   labelMeasured,
   meteredBox,
   releaseBarView,
+  restyleParts,
   updateBarView,
 } from './bar-view';
 import { createHoldAtEdge } from './edge-hold';
@@ -185,6 +186,9 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
         meter: labels,
         document: next.document,
         display: next.display,
+        get classNames() {
+          return next.display.classNames;
+        },
         editing: undefined,
         handles: undefined,
         labelOptions: {},
@@ -225,6 +229,11 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
       ) {
         if (env.handles !== handles) {
           env.labelOptions = { handleReach: handles.linkOffset + handles.link };
+        }
+        if (env.display.classNames !== display.classNames) {
+          for (const view of views.views.values()) {
+            restyleParts(view, env.display.classNames, display.classNames);
+          }
         }
         env.display = display;
         env.editing = editing;

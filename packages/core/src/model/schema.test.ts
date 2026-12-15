@@ -69,6 +69,7 @@ describe('model/schema runtime (FR-DATA-11)', () => {
     expect(v.is(TaskSchema, { id: 'a', name: 'A', start: undefined, end: undefined })).toBe(true);
     expect(v.is(TaskSchema, { id: 'a', name: 'A', custom_class: 'x' })).toBe(true);
     expect(v.is(LinkSchema, { source: 0, target: 'b', lag: -1.5 })).toBe(true);
+    expect(v.is(LinkSchema, { source: 'a', target: 'b', className: 'critical late' })).toBe(true);
   });
 
   it('accepts every form of dates, durations, anchors, editing flags and dependencies', () => {
@@ -143,13 +144,9 @@ describe('model/schema runtime (FR-DATA-11)', () => {
       'dependencies[2]',
     ]);
     expect(issuePaths(TaskSchema, null)).toEqual(['']);
-    expect(issuePaths(LinkSchema, { id: 1, source: null, type: 'XX', editable: 1 })).toEqual([
-      'id',
-      'source',
-      'target',
-      'type',
-      'editable',
-    ]);
+    expect(
+      issuePaths(LinkSchema, { id: 1, source: null, type: 'XX', editable: 1, className: 2 }),
+    ).toEqual(['id', 'source', 'target', 'type', 'editable', 'className']);
   });
 
   it('rejects an explicit undefined inside a duration object (exact optional fields)', () => {

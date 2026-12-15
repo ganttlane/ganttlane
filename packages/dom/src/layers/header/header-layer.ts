@@ -10,11 +10,12 @@ import type {
 } from '@ganttlane/core';
 import { gridLines, headerRows } from '@ganttlane/core';
 
-import type { DrawnSpan, Reconciler } from '../../shared';
+import type { DrawnSpan, GanttClassNames, Reconciler } from '../../shared';
 import {
   covers,
   createHtml,
   createReconciler,
+  partClass,
   px,
   same,
   setAttr,
@@ -182,10 +183,12 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
   const rows = createReconciler<RowItem, number, RowView>(root, {
     key: (item) => item.index,
     create: () => {
-      const row = createHtml(document, 'div', { class: 'gantt__header-row' });
+      const row = createHtml(document, 'div', {
+        class: partClass(context.display.classNames, 'headerRow'),
+      });
       const cells = createReconciler<CellItem, DateTimeMs, CellView>(row, {
         key: (cell) => cell.start,
-        create: (cell) => createCell(document, cell),
+        create: (cell) => createCell(document, cell, context.display.classNames),
         update: (view, cell) => {
           updateCell(view, cell);
         },
@@ -216,7 +219,7 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
   let inputs: CellInputs | undefined;
   let span: DrawnSpan | undefined;
   let flags: FlagInputs | undefined;
-  const labels = createMarkerLabels(document, root);
+  const labels = createMarkerLabels(document, root, () => context.display.classNames);
   let labelInputs: LabelInputs | undefined;
 
   const removeRange = (): void => {
@@ -302,7 +305,9 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
       return;
     }
     if (marker === undefined) {
-      marker = createHtml(document, 'div', { class: 'gantt__today-marker' });
+      marker = createHtml(document, 'div', {
+        class: partClass(context.display.classNames, 'todayMarker'),
+      });
       markerLeft = Number.NaN;
       root.append(marker);
     }
@@ -320,7 +325,7 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
       return;
     }
     if (range === undefined) {
-      range = createHtml(document, 'div', { class: 'gantt__header-range' });
+      range = createHtml(document, 'div', { class: partClass(display.classNames, 'headerRange') });
       rangeLeft = Number.NaN;
       rangeWidth = Number.NaN;
       rangeTop = Number.NaN;
@@ -396,10 +401,10 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
 }
 
 /** Builds a cell's nodes: structure only, `updateCell` writes the rest. */
-function createCell(document: Document, item: CellItem): CellView {
+function createCell(document: Document, item: CellItem, names: GanttClassNames): CellView {
   const text = document.createTextNode(item.label);
-  const label = createHtml(document, 'span', { class: 'gantt__header-label' }, text);
-  const cell = createHtml(document, 'div', { class: 'gantt__header-cell' }, label);
+  const label = createHtml(document, 'span', { class: partClass(names, 'headerLabel') }, text);
+  const cell = createHtml(document, 'div', { class: partClass(names, 'headerCell') }, label);
   return { cell, label, text, left: Number.NaN, width: Number.NaN };
 }
 

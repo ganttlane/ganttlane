@@ -19,12 +19,15 @@ import {
 import {
   createHtml,
   createSvg,
+  type GanttClassNames,
+  type GanttPart,
+  partClass,
   px,
+  restyle,
   setAttrs,
   setCssVar,
   type SummaryStrings,
   taskSummary,
-  withClass,
 } from '../../shared';
 import type { ResolvedDisplay } from '../types';
 import type { EdgeHold, HoldAtEdge } from './edge-hold';
@@ -76,6 +79,11 @@ export interface BarEnv {
   readonly document: Document;
   /** The display options being drawn. */
   display: ResolvedDisplay;
+  /**
+   * `display.classNames` now, not as last drawn: a part can be made between two draws (a label that
+   * was read), after the renderer restyled what was there.
+   */
+  readonly classNames: GanttClassNames;
   /** `snapshot.editing`, for the handles; `undefined` before the first update. */
   editing: ResolvedEditing | undefined;
   /** `snapshot.handles`; `undefined` before the first update. */
@@ -157,6 +165,8 @@ const SLOT_COUNT = 14;
  */
 interface HandleSpec {
   readonly part: HandlePart;
+  /** Its name in `classNames`, which its class comes from. */
+  readonly name: GanttPart;
   /** The handle this is the mark of; `undefined` for a zone, which is not seen. */
   readonly marks?: HandleName;
   readonly attrs: Readonly<Record<string, string>>;
@@ -167,54 +177,62 @@ interface HandleSpec {
 const HANDLES: readonly HandleSpec[] = [
   {
     part: 'resize-start',
-    attrs: { class: 'gantt__handle', 'data-handle': 'resize-start' },
+    name: 'handle',
+    attrs: { 'data-handle': 'resize-start' },
     box: (handles) => handles.resizeStart,
     allowed: (can) => can.resize,
   },
   {
     part: 'resize-end',
-    attrs: { class: 'gantt__handle', 'data-handle': 'resize-end' },
+    name: 'handle',
+    attrs: { 'data-handle': 'resize-end' },
     box: (handles) => handles.resizeEnd,
     allowed: (can) => can.resize,
   },
   {
     part: 'progress-handle',
-    attrs: { class: 'gantt__handle', 'data-handle': 'progress' },
+    name: 'handle',
+    attrs: { 'data-handle': 'progress' },
     box: (handles) => handles.progress,
     allowed: (can) => can.progress,
   },
   {
     part: 'grip-start',
+    name: 'grip',
     marks: 'resize-start',
-    attrs: { class: 'gantt__grip', 'data-grip': 'resize-start' },
+    attrs: { 'data-grip': 'resize-start' },
     box: (handles) => handles.grips.resizeStart,
     allowed: (can) => can.resize,
   },
   {
     part: 'grip-end',
+    name: 'grip',
     marks: 'resize-end',
-    attrs: { class: 'gantt__grip', 'data-grip': 'resize-end' },
+    attrs: { 'data-grip': 'resize-end' },
     box: (handles) => handles.grips.resizeEnd,
     allowed: (can) => can.resize,
   },
   {
     part: 'grip-progress',
+    name: 'grip',
     marks: 'progress',
-    attrs: { class: 'gantt__grip', 'data-grip': 'progress' },
+    attrs: { 'data-grip': 'progress' },
     box: (handles) => handles.grips.progress,
     allowed: (can) => can.progress,
   },
   {
     part: 'link-start',
+    name: 'linkHandle',
     marks: 'link-start',
-    attrs: { class: 'gantt__link-handle', 'data-side': 'start' },
+    attrs: { 'data-side': 'start' },
     box: (handles) => handles.linkStart,
     allowed: (can) => can.link,
   },
   {
     part: 'link-end',
+    name: 'linkHandle',
     marks: 'link-end',
-    attrs: { class: 'gantt__link-handle', 'data-side': 'end' },
+    attrs: { 'data-side': 'end' },
     box: (handles) => handles.linkEnd,
     allowed: (can) => can.link,
   },
@@ -258,7 +276,7 @@ export interface BarView {
  */
 export function createBarView(document: Document): BarView {
   return {
-    node: createSvg(document, 'g', { class: 'gantt__bar' }),
+    node: createSvg(document, 'g'),
     parts: {},
     hold: undefined,
     slots: Array.from<SVGElement | undefined>({ length: SLOT_COUNT }),
@@ -286,6 +304,21 @@ export function releaseBarView(view: BarView, env: BarEnv): void {
   const { content } = view;
   view.content = undefined;
   content?.dispose?.();
+}
+
+/**
+ * Gives the parts of a view that are out of its group (a label that gave way to another kind, a
+ * handle the task has no more) the classes of `next`: they come back as they are, and the renderer
+ * changes only what is in the chart.
+ *
+ * @param view - The view.
+ * @param last - The class names they carry.
+ * @param next - The class names they should.
+ */
+export function restyleParts(view: BarView, last: GanttClassNames, next: GanttClassNames): void {
+  for (const part of Object.values(view.parts)) {
+    if (part.parentNode === null) restyle(part, last, next);
+  }
 }
 
 /** Whether two geometries are the same bar: a layout rebuilt for a draft holds equal objects. */
@@ -361,7 +394,7 @@ function drawShape(view: BarView, env: BarEnv, item: BarItem): void {
     vacate(view, PROGRESS_SLOT);
     vacate(view, BORDER_SLOT);
     const diamond = place(view, 'milestone', () =>
-      createSvg(env.document, 'polygon', { class: 'gantt__bar-milestone' }),
+      createSvg(env.document, 'polygon', { class: partClass(env.classNames, 'barMilestone') }),
     );
     const middle = x + width / 2;
     const center = y + height / 2;
@@ -371,13 +404,13 @@ function drawShape(view: BarView, env: BarEnv, item: BarItem): void {
     return;
   }
   const track = place(view, 'track', () =>
-    createSvg(env.document, 'rect', { class: 'gantt__bar-track' }),
+    createSvg(env.document, 'rect', { class: partClass(env.classNames, 'barTrack') }),
   );
   setRect(track, bar, width, bar.radius);
   // Under the done part: what shows past it is what is late.
   if (expectedWidth > 0) {
     const rect = place(view, 'expected', () =>
-      createSvg(env.document, 'rect', { class: 'gantt__bar-expected' }),
+      createSvg(env.document, 'rect', { class: partClass(env.classNames, 'barExpected') }),
     );
     setRect(rect, bar, expectedWidth, Math.min(bar.radius, expectedWidth / 2));
     setRest(rect, width - expectedWidth);
@@ -385,7 +418,7 @@ function drawShape(view: BarView, env: BarEnv, item: BarItem): void {
     vacate(view, EXPECTED_SLOT);
   }
   const progress = place(view, 'progress', () =>
-    createSvg(env.document, 'rect', { class: 'gantt__bar-progress' }),
+    createSvg(env.document, 'rect', { class: partClass(env.classNames, 'barProgress') }),
   );
   setRect(progress, bar, bar.progressWidth, Math.min(bar.radius, bar.progressWidth / 2));
   setRest(progress, width - bar.progressWidth);
@@ -394,7 +427,7 @@ function drawShape(view: BarView, env: BarEnv, item: BarItem): void {
   // where no stylesheet says so, since a rect is filled black by default.
   const border = place(view, 'border', () =>
     createSvg(env.document, 'rect', {
-      class: 'gantt__bar-border',
+      class: partClass(env.classNames, 'barBorder'),
       fill: 'none',
       'pointer-events': 'none',
     }),
@@ -462,7 +495,7 @@ function showLabel(view: BarView, env: BarEnv, item: BarItem, content: LabelCont
   let label: SVGElement;
   if (node === undefined) {
     const element = place(view, 'text', () =>
-      createSvg(env.document, 'text', { class: 'gantt__bar-label' }),
+      createSvg(env.document, 'text', { class: partClass(env.classNames, 'barLabel') }),
     );
     // The node that gave way to its text stays in the label that is out of the document, for
     // when it is markup again; any other is of an older content and goes.
@@ -485,7 +518,12 @@ function showLabel(view: BarView, env: BarEnv, item: BarItem, content: LabelCont
     // not fit; outside, it is as wide as the node, so that all of it takes the pointer.
     const box = place(view, 'object', () => {
       view.wrapper = createHtml(env.document, 'div', { class: 'gantt__bar-label-content' });
-      return createSvg(env.document, 'foreignObject', { class: 'gantt__bar-label' }, view.wrapper);
+      return createSvg(
+        env.document,
+        'foreignObject',
+        { class: partClass(env.classNames, 'barLabel') },
+        view.wrapper,
+      );
     });
     // The node a new content shares with the old (a framework's host) stays where it is: taking
     // it out and putting it back loses the focus in it.
@@ -644,7 +682,7 @@ function drawToggle(view: BarView, env: BarEnv, item: BarItem): void {
       'pointer-events': 'all',
     });
     const icon = createSvg(env.document, 'path', {
-      class: 'gantt__toggle-icon',
+      class: partClass(env.classNames, 'toggleIcon'),
       fill: 'none',
       stroke: 'currentColor',
       'stroke-width': 2,
@@ -660,7 +698,11 @@ function drawToggle(view: BarView, env: BarEnv, item: BarItem): void {
     return createSvg(
       env.document,
       'g',
-      { class: 'gantt__toggle', 'aria-hidden': 'true', stroke: 'none' },
+      {
+        class: partClass(env.classNames, 'toggle'),
+        'aria-hidden': 'true',
+        stroke: 'none',
+      },
       createSvg(env.document, 'foreignObject', { 'pointer-events': 'none' }, holder),
     );
   });
@@ -714,7 +756,12 @@ function drawHandles(view: BarView, env: BarEnv, item: BarItem, can: TaskPermiss
       vacate(view, SLOT[spec.part]);
       continue;
     }
-    const element = place(view, spec.part, () => createSvg(env.document, 'rect', spec.attrs));
+    const element = place(view, spec.part, () =>
+      createSvg(env.document, 'rect', {
+        class: partClass(env.classNames, spec.name),
+        ...spec.attrs,
+      }),
+    );
     setAttrs(element, {
       x: box.x,
       y: box.y,
@@ -785,7 +832,7 @@ export function updateBarView(view: BarView, item: BarItem, env: BarEnv): void {
   const can = resolvePermissions(model, env.editing);
   const { barFocus, clickSelects } = env.display;
   setAttrs(view.node, {
-    class: withClass('gantt__bar', task.className),
+    class: partClass(env.classNames, 'bar', task.className),
     'data-task-id': String(bar.id),
     'data-type': model.type,
     'data-group': item.group,

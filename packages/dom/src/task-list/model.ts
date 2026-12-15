@@ -46,6 +46,11 @@ export interface TaskListColumnBase<TData = unknown> {
   /** How its cells are aligned; default `'start'`. */
   readonly align?: 'start' | 'center' | 'end' | undefined;
   /**
+   * A class of yours on its header cell and on its cell in every row: one name or several, separated
+   * by spaces.
+   */
+  readonly className?: string | undefined;
+  /**
    * Whether this is the tree column, with the indent and the expand toggle. Default: the first
    * column; if several say so, the first of them.
    */
@@ -66,6 +71,19 @@ export interface TaskListStrings {
   /** The accessible name of the splitter. Default `'Resize the task list'`. */
   readonly resize: string;
 }
+
+/**
+ * A part of a task list: the library's class of its element without `gantt-task-list__`, in
+ * camelCase. `root` is the list itself, `cell` a cell of a row and `headerCell` one of the header.
+ */
+export type TaskListPart =
+  'root' | 'header' | 'headerRow' | 'headerCell' | 'row' | 'cell' | 'toggle' | 'text' | 'splitter';
+
+/**
+ * Classes of yours for the parts of a task list, by part: one name or several, separated by spaces.
+ * They are added to the library's own.
+ */
+export type TaskListClassNames = Readonly<Partial<Record<TaskListPart, string | undefined>>>;
 
 /** The options a task list has in both renderers. */
 export interface TaskListSharedOptions {
@@ -89,6 +107,8 @@ export interface TaskListSharedOptions {
   readonly cellNavigation?: boolean | undefined;
   /** Its `data-theme`; default the theme of the chart, which it follows. */
   readonly theme?: ThemeOption | undefined;
+  /** Classes of yours for its parts, see {@link TaskListClassNames}; a map replaces the one before. */
+  readonly classNames?: TaskListClassNames | undefined;
   /** Any of the text it writes on its own. */
   readonly strings?: Partial<TaskListStrings> | undefined;
 }
@@ -271,14 +291,44 @@ export function rowAttributes<TData>(
   };
 }
 
+/** The library's class of every part of a list, by part. */
+const BASES: Readonly<Record<TaskListPart, string>> = {
+  root: 'gantt-task-list gantt-scope',
+  header: 'gantt-task-list__header',
+  headerRow: 'gantt-task-list__header-row',
+  headerCell: 'gantt-task-list__cell gantt-task-list__header-cell',
+  row: 'gantt-task-list__row',
+  cell: 'gantt-task-list__cell',
+  toggle: 'gantt-task-list__toggle',
+  text: 'gantt-task-list__text',
+  splitter: 'gantt-task-list__splitter',
+};
+
 /**
- * The class of a list's row: its own, and the task's `rowClassName`, as on the chart's row.
+ * The class of a part of a list, the same in both renderers: the library's, then yours for the part
+ * (`classNames`), then that of the column or the task it shows.
  *
- * @param record - The task's record.
+ * @param part - The part.
+ * @param names - The `classNames` option.
+ * @param item - The `className` of the column, or the `rowClassName` of the task.
  * @returns The class attribute.
  */
-export function rowClass<TData>(record: TaskRecord<TData>): string {
-  return withClass('gantt-task-list__row', record.task.rowClassName);
+export const taskListClass = (
+  part: TaskListPart,
+  names: TaskListClassNames | undefined,
+  item?: string,
+): string => withClass(withClass(BASES[part], names?.[part]), item);
+
+/**
+ * The class of a list's row: its own, yours for the part, and the task's `rowClassName`, as on the
+ * chart's row.
+ *
+ * @param record - The task's record.
+ * @param names - The `classNames` option.
+ * @returns The class attribute.
+ */
+export function rowClass<TData>(record: TaskRecord<TData>, names?: TaskListClassNames): string {
+  return taskListClass('row', names, record.task.rowClassName);
 }
 
 /**
