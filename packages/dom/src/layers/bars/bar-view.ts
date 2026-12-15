@@ -101,6 +101,12 @@ export interface BarEnv {
   /** The strings and the locale that name a bar; the layer updates them with the epoch. */
   strings: SummaryStrings;
   locale: string;
+  /**
+   * Whether the chart runs right to left: the drawing is turned over, so the text of a label is
+   * turned back, which the stylesheet does from the text's own box (placed by the variables
+   * `--_gantt-label-at` and `--_gantt-label-k`).
+   */
+  rtl: boolean;
   /** Grows when anything a view reads but does not get with its item changed. */
   epoch: number;
   /** Errors of user callbacks, thrown by the layer once the whole sync is done. */
@@ -504,13 +510,21 @@ function showLabel(view: BarView, env: BarEnv, item: BarItem, content: LabelCont
     }
     if (element.textContent !== text) element.textContent = text;
     setAttrs(element, {
-      x: placement.x,
+      x: env.rtl ? 0 : placement.x,
       y: placement.y,
-      'text-anchor': placement.anchor,
+      // In a chart that runs right to left the text starts at zero and the stylesheet turns it
+      // back and puts it where it belongs, by its own width (see `--_gantt-label-at`).
+      'text-anchor': env.rtl ? null : placement.anchor,
       // Centres the line on `y` without reading the font metrics.
       dy: '0.35em',
       'data-placement': where,
     });
+    setCssVar(element, '--_gantt-label-at', env.rtl ? px(placement.x) : undefined);
+    setCssVar(
+      element,
+      '--_gantt-label-k',
+      env.rtl ? (placement.anchor === 'middle' ? '0.5' : '1') : undefined,
+    );
     label = element;
   } else {
     // HTML inside SVG needs a foreignObject, and an HTML element in it to hold the node (a bare

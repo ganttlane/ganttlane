@@ -424,6 +424,10 @@ function mount(): void {
     locale: localeSelect.value,
     strings: stringsFor(localeSelect.value),
     theme: themeOf(themeSelect.value),
+    // `?direction=rtl|auto`: a chart that runs right to left (FR-I18N-3).
+    ...(['rtl', 'auto'].includes(params.get('direction') ?? '') && {
+      direction: params.get('direction') as 'rtl' | 'auto',
+    }),
     // View mode: `editing: false`, no drag, no session; edit mode: drag, and sessions on demand.
     editing: modeSelect.value === 'edit',
     // Ctrl + wheel and a pinch zoom; `?strict` keeps one data step at whole px (FR-SCALE-12).

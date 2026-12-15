@@ -693,12 +693,24 @@
    * the bar. `100%` is the label's own width, so one wider than its bar does not move: the upper
    * bound is then below zero, and `clamp` takes the lower.
    */
-  text.gantt__bar-label[data-stuck],
-  .gantt__bar-label[data-stuck] .gantt__bar-label-content > * {
-    translate: clamp(
+  text.gantt__bar-label[data-stuck] {
+    --_gantt-label-hold: clamp(
       0px,
       var(--gantt-bar-label-shift, 0px) - (var(--gantt-bar-label-room, 0px) - 100%) / 2,
       (var(--gantt-bar-label-room, 0px) - 100%) / 2
+    );
+    translate: var(--_gantt-label-hold);
+  }
+
+  /* A node is in a box that is turned back in a chart that runs right to left: it moves the other way. */
+  .gantt__bar-label[data-stuck] .gantt__bar-label-content > * {
+    translate: calc(
+      clamp(
+          0px,
+          var(--gantt-bar-label-shift, 0px) - (var(--gantt-bar-label-room, 0px) - 100%) / 2,
+          (var(--gantt-bar-label-room, 0px) - 100%) / 2
+        ) *
+        (1 - 2 * var(--_gantt-rtl, 0))
     );
   }
 
@@ -718,18 +730,19 @@
   }
 
   text.gantt__bar-label[data-clipped] {
-    --_gantt-label-cut: calc(
+    /* The cut from the left of the box of a text that runs left to right ... */
+    --_gantt-label-cut-left: calc(
       var(--gantt-bar-label-clip, 0px) - var(--gantt-bar-label-x, 0px) + 50% -
-        clamp(
-          0px,
-          var(--gantt-bar-label-shift, 0px) - (var(--gantt-bar-label-room, 0px) - 100%) / 2,
-          (var(--gantt-bar-label-room, 0px) - 100%) / 2
-        )
+        var(--_gantt-label-hold, 0px)
     );
-    /* From the left of the box; from the right when the text is turned over (RIGHT TO LEFT). */
+    /* ... and from the right of one that is turned over (RIGHT TO LEFT), which is placed by `at`. */
+    --_gantt-label-cut-right: calc(
+      100% - var(--_gantt-label-at, 0px) - var(--_gantt-label-k, 1) * 100% -
+        var(--_gantt-label-hold, 0px) + var(--gantt-bar-label-clip, 0px)
+    );
     clip-path: inset(
-        0 calc(var(--_gantt-label-cut) * var(--_gantt-rtl, 0)) 0
-          calc(var(--_gantt-label-cut) * (1 - var(--_gantt-rtl, 0)))
+        0 calc(var(--_gantt-label-cut-right) * var(--_gantt-rtl, 0)) 0
+          calc(var(--_gantt-label-cut-left) * (1 - var(--_gantt-rtl, 0)))
       )
       fill-box;
   }
@@ -1849,9 +1862,8 @@
    * header and the markers are HTML and follow `direction`; the drawing is one SVG and is turned
    * over as a whole, so that a clip, a grip or the done part of a bar, all of which are cut from
    * the start, follow it. What is writing is turned back, each on its own box: the text of a
-   * label and the HTML node of a custom one. A plain SVG text is `direction: ltr` (an anchor means
-   * the same in both), `unicode-bidi: plaintext` lets a label in Arabic or Hebrew run the way it
-   * reads.
+   * label and the HTML node of a custom one. A plain SVG text is `direction: ltr` (an anchor means the same in both),
+   * `unicode-bidi: plaintext` lets a label in Arabic or Hebrew run the way it reads.
    */
   .gantt[dir='rtl'] {
     --_gantt-rtl: 1;
@@ -1864,10 +1876,16 @@
   }
 
   .gantt[dir='rtl'] text.gantt__bar-label {
+    unicode-bidi: plaintext;
+    /* The text starts at x = 0 (a browser puts the origin of a turn at the text's own corner, not
+       always where it is on the drawing), is turned about that corner and moved to where its
+       anchor is: `at`, less the text's width for one that ends there (`k` of it). */
     transform: scaleX(-1);
     transform-box: fill-box;
-    transform-origin: center;
-    unicode-bidi: plaintext;
+    transform-origin: 0 0;
+    translate: calc(
+      var(--_gantt-label-at, 0px) + var(--_gantt-label-k, 1) * 100% + var(--_gantt-label-hold, 0px)
+    );
   }
 
   .gantt[dir='rtl'] .gantt__bar-label-content {

@@ -4,6 +4,7 @@
  * to the left moves a bar later, the start handle is on the right, the progress grows to the left.
  * The data and the numbers the chart reports are the same as for a left-to-right chart.
  */
+import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { boxOf, centre, changeOf, DAY, drag, expectX, press, settled } from '../edit-harness';
@@ -68,7 +69,7 @@ export const drawsRightToLeft: Journey = {
   },
 };
 
-async function expectOrder(page: import('@playwright/test').Page, way: 'ltr' | 'rtl'): Promise<void> {
+async function expectOrder(page: Page, way: 'ltr' | 'rtl'): Promise<void> {
   await expect
     .poll(async () => {
       const a = await boxOf(track(page, 'a'));
