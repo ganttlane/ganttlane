@@ -62,7 +62,7 @@ const config: SizeLimitConfig = [
   // `src/pure-annotations.test.ts`, which reads the sources and fails on every call or `new` that
   // runs at import time without the mark. `src/tree-shaking.test.ts` repeats the byte check in
   // minified bytes and names the subsystem that leaked. The numbers (kB gzip):
-  // parseDuration 1.20, createWorkCalendar 7.06, createTimeScale 0.43, normalizeModel 10.90,
+  // parseDuration 1.20, createWorkCalendar 7.06, createTimeScale 0.43, normalizeModel 10.91,
   // patchTasks 7.08. What is left in them is what the function needs: the date library (about
   // 3.4 kB of the 7) and the core modules it calls.
   {
