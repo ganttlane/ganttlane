@@ -53,8 +53,8 @@ interface Sample {
 }
 
 /** Starts recording a `Sample` on every frame (until `stopSampling`). */
-const startSampling = (page: Page): Promise<void> =>
-  page.evaluate(() => {
+const startSampling = (page: Page, rtl: boolean): Promise<void> =>
+  page.evaluate((inverted) => {
     interface Core {
       getSnapshot(): {
         timeline: {
@@ -74,7 +74,8 @@ const startSampling = (page: Page): Promise<void> =>
       const { timeline } = hook.core.getSnapshot();
       const bar = document.querySelector('#gantt .gantt__bar[data-task-id="t"] .gantt__bar-track');
       samples.push({
-        scrollLeft: surface.scrollLeft,
+        // The native offset of a right-to-left scroller counts back from zero; the core's does not.
+        scrollLeft: inverted ? -surface.scrollLeft : surface.scrollLeft,
         coreLeft: timeline.scrollLeft,
         leftEdge: timeline.scale.xToDate(timeline.scrollLeft),
         barLeft: bar?.getBoundingClientRect().left ?? Number.NaN,
@@ -84,7 +85,7 @@ const startSampling = (page: Page): Promise<void> =>
       if (target.__sampling) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
-  });
+  }, rtl);
 
 /** Stops recording and returns the samples. */
 const stopSampling = (page: Page): Promise<Sample[]> =>
@@ -144,9 +145,12 @@ async function idle(page: Page): Promise<void> {
  * The drag of a bar to an edge of the viewport and, once the timeline has grown there, back to
  * the middle and a release: the frame-by-frame checks and the final date.
  */
-async function dragToEdge(page: Page, edge: 'right' | 'left'): Promise<void> {
+async function dragToEdge(page: Page, edge: 'right' | 'left', rtl = false): Promise<void> {
   const errors = trackErrors(page);
-  await openEdit(page, CHART);
+  await openEdit(page, rtl ? { ...CHART, direction: 'rtl' } : CHART);
+  // The edge of the viewport the pointer goes to, as a side of time: in a chart that runs right
+  // to left the left edge is the later one.
+  const later = (edge === 'right') !== rtl;
   const view = await boxOf(scroller(page));
   const bar = await boxOf(track(page, 't'));
   const from = centre(bar);
@@ -158,12 +162,12 @@ async function dragToEdge(page: Page, edge: 'right' | 'left'): Promise<void> {
   // Down on the bar, and to the edge: the pointer stays there, and the chart scrolls under it.
   await press(page, from, { x: parked, y: from.y }, 20);
   await expect(root(page)).toHaveAttribute('data-cursor', 'grabbing');
-  await startSampling(page);
+  await startSampling(page, rtl);
   await expect
     .poll(
       async () => {
         const now = await timelineOf(page);
-        return edge === 'right' ? now.rangeEnd > start.rangeEnd : now.rangeStart < start.rangeStart;
+        return later ? now.rangeEnd > start.rangeEnd : now.rangeStart < start.rangeStart;
       },
       { timeout: 25_000 },
     )
@@ -174,7 +178,7 @@ async function dragToEdge(page: Page, edge: 'right' | 'left'): Promise<void> {
 
   // The range grew where the pointer was, and the chart really scrolled to get there.
   const grown = await timelineOf(page);
-  if (edge === 'right') expect(grown.rangeEnd).toBeGreaterThan(start.rangeEnd);
+  if (later) expect(grown.rangeEnd).toBeGreaterThan(start.rangeEnd);
   else expect(grown.rangeStart).toBeLessThan(start.rangeStart);
   expect(samples.length).toBeGreaterThan(20);
 
@@ -187,7 +191,7 @@ async function dragToEdge(page: Page, edge: 'right' | 'left'): Promise<void> {
   // (2) The date under the left edge never jumps: it moves by what the scroll moved, a few
   //     frames' worth at most, and only the way the autoscroll goes.
   const frame = 20 / PX_PER_MS; // the autoscroll's fastest step, in ms
-  const direction = edge === 'right' ? 1 : -1;
+  const direction = later ? 1 : -1;
   for (let i = 1; i < samples.length; i++) {
     const step = (samples[i]!.leftEdge - samples[i - 1]!.leftEdge) * direction;
     expect(step, `frame ${String(i)}`).toBeGreaterThanOrEqual(0);
@@ -205,7 +209,7 @@ async function dragToEdge(page: Page, edge: 'right' | 'left'): Promise<void> {
   const changeSet = await committed(page);
   const change = changeOf(changeSet, 't');
   const scrolled = before.leftEdge - start.leftEdge;
-  const travelled = (middle - from.x) / PX_PER_MS;
+  const travelled = ((rtl ? -1 : 1) * (middle - from.x)) / PX_PER_MS;
   expect(
     Math.abs(change.after.start - change.before.start - (scrolled + travelled)),
   ).toBeLessThanOrEqual(MINUTE);
@@ -234,6 +238,18 @@ test.describe('drag to the edge of an infinite timeline (FR-EDIT-6, FR-TL-5)', (
     page,
   }) => {
     await dragToEdge(page, 'left');
+  });
+
+  test('FR-I18N-3, FR-TL-5: right to left, to the left edge (later): scrolls and extends the end, the bar stays under the pointer, no jump', async ({
+    page,
+  }) => {
+    await dragToEdge(page, 'left', true);
+  });
+
+  test('FR-I18N-3, FR-TL-5: right to left, to the right edge (earlier): the start is extended and compensated, the date at the start edge does not jump', async ({
+    page,
+  }) => {
+    await dragToEdge(page, 'right', true);
   });
 
   test('FR-EDIT-1: releasing past the edge, outside the chart, still commits and ends the autoscroll', async ({
