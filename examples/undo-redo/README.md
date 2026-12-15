@@ -3,7 +3,6 @@ title: Undo and redo
 description: Turn the history on, wire Undo and Redo buttons and the Ctrl or Cmd + Z keys (keyboard.undo) to undo() and redo(), and watch canUndo, canRedo, the limit and onHistoryChange.
 category: Editing
 order: 450
-height: 480
 ---
 
 # Undo and redo

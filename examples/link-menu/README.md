@@ -3,7 +3,6 @@ title: Link menu
 description: The menu a click on an arrow opens, with your own actions to change the type, change the lag or remove, and your own handler for the remove action.
 category: Customization
 order: 550
-height: 470
 ---
 
 # Link menu

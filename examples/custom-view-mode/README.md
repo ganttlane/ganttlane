@@ -3,7 +3,6 @@ title: Custom view modes
 description: A fortnight sprint view and a quarter view of your own, and overrides of the day and week presets, all from the viewModes option.
 category: Time scale
 order: 110
-height: 550
 ---
 
 # Custom view modes

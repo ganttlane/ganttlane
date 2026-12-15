@@ -3,7 +3,6 @@ title: Tailwind CSS
 description: The chart and the task list styled with Tailwind utilities only, through classNames for the parts, className for the tasks, links and columns, and one line that puts the layers in order.
 category: Customization
 order: 515
-height: 400
 ---
 
 # Tailwind CSS

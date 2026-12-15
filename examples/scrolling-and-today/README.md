@@ -3,7 +3,6 @@ title: Scrolling and today
 description: Where the chart opens, how code scrolls it to today, a date or a task, the today marker, and the visible range reported as you scroll.
 category: Time scale
 order: 120
-height: 560
 ---
 
 # Scrolling and today

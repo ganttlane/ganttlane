@@ -3,7 +3,6 @@ title: Read-only and partial editing
 description: Turn editing off for the whole chart or one kind of edit at a time, lock a task, forbid links to another, and read what the chart refuses from onEditRefused.
 category: Editing
 order: 400
-height: 480
 ---
 
 # Read-only and partial editing

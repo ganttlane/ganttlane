@@ -3,7 +3,6 @@ title: Progress
 description: Dragging the progress handle, what a resize does to the progress (progressAnchor), a colour of its own, and a boundary that skips the days off; with the progress events in the status line.
 category: Scheduling
 order: 270
-height: 510
 ---
 
 # Progress

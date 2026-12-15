@@ -3,7 +3,6 @@ title: Markers
 description: Vertical lines at dates, each with a label, for deadlines, releases and freezes.
 category: Time scale
 order: 145
-height: 440
 ---
 
 # Markers

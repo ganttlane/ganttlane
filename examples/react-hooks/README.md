@@ -3,7 +3,6 @@ title: useGantt and useGanttState
 description: A chart made with useGantt and a toolbar outside it, driven by useGanttState - the view mode, undo and redo, the dates in view and the edit session.
 category: React
 order: 620
-height: 560
 ---
 
 # useGantt and useGanttState

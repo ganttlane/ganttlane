@@ -3,7 +3,6 @@ title: Grid and today
 description: Grid lines, days off, the today line and the major lines of each view mode, with hover and selection styles set from tokens.
 category: Customization
 order: 570
-height: 500
 ---
 
 # Grid and today

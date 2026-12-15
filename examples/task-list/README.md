@@ -3,7 +3,6 @@ title: Task list
 description: The built-in list of tasks beside the chart, with columns, toggles, a splitter, selection, hover, the keyboard and scrolling kept in sync.
 category: Customization
 order: 585
-height: 570
 ---
 
 # Task list

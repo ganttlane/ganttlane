@@ -76,7 +76,7 @@
 /* The height is fixed, so the page does not jump while the chart loads. */
 .demo__stage {
   box-sizing: border-box;
-  height: var(--demo-height, 480px);
+  height: var(--demo-height, 600px);
   padding: 0.75rem;
   overflow: auto;
 }

@@ -11,6 +11,7 @@
 import AnchorHeading from '@astrojs/starlight/components/AnchorHeading.astro';
 import type { CollectionEntry } from 'astro:content';
 
+import { DEFAULT_HEIGHT } from '../../../../examples/meta';
 import { sameInstall } from '../lib/example-groups';
 import { nestReadme, readmeHtml, splitInstall, splitIntro } from '../lib/readme';
 import Demo from './Demo.astro';
@@ -44,7 +45,12 @@ const ownInstall =
   <Fragment set:html={nestReadme(before, slug)} />
   {ownInstall !== undefined && <Install code={ownInstall} />}
   <Fragment set:html={nestReadme(after, slug)} />
-  <Demo slug={slug} title={entry.data.title} height={entry.data.height ?? 480} fold={FOLD_LINES} />
+  <Demo
+    slug={slug}
+    title={entry.data.title}
+    height={entry.data.height ?? DEFAULT_HEIGHT}
+    fold={FOLD_LINES}
+  />
   {
     rest !== '' && (
       <details class="example__more">

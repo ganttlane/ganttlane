@@ -3,7 +3,6 @@ title: View modes
 description: The seven zoom presets of the timeline, from hours to years, switched with a select and refined with zoomTo.
 category: Time scale
 order: 100
-height: 570
 ---
 
 # View modes

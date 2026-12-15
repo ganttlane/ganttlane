@@ -3,7 +3,6 @@ title: Toolbar
 description: The built-in toolbar above a chart, with Today, the view mode, zoom and fit, from createToolbar and <Toolbar>.
 category: Time scale
 order: 105
-height: 440
 ---
 
 # Toolbar

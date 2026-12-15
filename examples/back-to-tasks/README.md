@@ -3,7 +3,6 @@ title: Back to tasks
 description: The button the chart shows once no task is in view, pointing to where the tasks are and scrolling there.
 category: Time scale
 order: 125
-height: 420
 ---
 
 # Back to tasks

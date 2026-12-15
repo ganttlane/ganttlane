@@ -3,7 +3,6 @@ title: Unstyled
 description: A chart styled from scratch, without the default stylesheet, using only the documented classes, data attributes and custom properties.
 category: Customization
 order: 510
-height: 520
 ---
 
 # Unstyled

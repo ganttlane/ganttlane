@@ -3,7 +3,6 @@ title: GanttRoot, GanttChart and useGanttBar
 description: A chart, a task list, a toolbar and a panel that follows the selected bar, as separate components that share one chart through GanttRoot, with no prop to hand it down.
 category: React
 order: 625
-height: 480
 ---
 
 # GanttRoot, GanttChart and useGanttBar

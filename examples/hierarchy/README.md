@@ -3,7 +3,6 @@ title: Groups and children
 description: Phases with children that you expand and collapse, and what moves the children when a phase moves (moveChildren, followParent, parentAnchor), with the outside-parent conflict.
 category: Scheduling
 order: 220
-height: 590
 ---
 
 # Groups and children

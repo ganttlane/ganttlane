@@ -3,7 +3,6 @@ title: Task colours and classes
 description: Style bars and rows by status with task.className and task.rowClassName and your own stylesheet, or with task.color and task.progressColor from the data, and stripe the rows.
 category: Customization
 order: 520
-height: 550
 ---
 
 # Task colours and classes

@@ -3,7 +3,6 @@ title: Issues
 description: Deliberately bad data and options, and the list of issues the chart reports for them, drawn beside it from getIssues() and kept up to date by onIssues.
 category: Scheduling
 order: 280
-height: 580
 showsIssues: true
 ---
 

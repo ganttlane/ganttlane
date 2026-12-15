@@ -3,7 +3,6 @@ title: Before-hooks
 description: Veto, rewrite or delay a change with onBeforeTaskChange, refuse a link with onBeforeLinkCreate, and see the chart stay busy while a hook has not answered.
 category: Editing
 order: 440
-height: 580
 ---
 
 # Before-hooks

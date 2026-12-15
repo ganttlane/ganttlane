@@ -3,7 +3,6 @@ title: Right to left
 description: A chart that runs right to left with an Arabic or Hebrew locale — the time scale is mirrored, and a select switches `direction` between 'auto', 'rtl' and 'ltr' at run time.
 category: Customization
 order: 565
-height: 540
 ---
 
 # Right to left

@@ -3,7 +3,6 @@ title: Theming
 description: Three example themes made only of --gantt-* tokens, a dense working schedule, a desktop application and a game interface, each in light and dark, with the task list beside the chart.
 category: Customization
 order: 500
-height: 560
 ---
 
 # Theming

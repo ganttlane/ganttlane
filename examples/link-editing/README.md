@@ -3,7 +3,6 @@ title: Link editing
 description: Draw dependencies by dragging or by click-click, remove them from the menu of a link, turn it all off with editing.links, and hear about each with onLinkCreate and onLinkDelete.
 category: Editing
 order: 410
-height: 500
 ---
 
 # Link editing

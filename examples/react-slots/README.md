@@ -3,7 +3,6 @@ title: Slots as React
 description: The tooltip, the link menu and the label of a bar as React components that read your context, with a slotKey for functions that differ and errors reported to onError.
 category: React
 order: 640
-height: 500
 ---
 
 # Slots as React

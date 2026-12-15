@@ -3,7 +3,6 @@ title: Task list beside the chart
 description: A list of your own on the left of the chart, drawn by hand from the public API, with rows that line up with the bars, toggles, selection, hover and the keyboard.
 category: Customization
 order: 590
-height: 570
 ---
 
 # Task list beside the chart

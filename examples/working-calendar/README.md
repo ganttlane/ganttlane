@@ -3,7 +3,6 @@ title: Working calendar
 description: Weekends, a named holiday, a worked Saturday and a custom rule, durations counted in working or in calendar days, and drags that skip the days off.
 category: Scheduling
 order: 230
-height: 580
 ---
 
 # Working calendar

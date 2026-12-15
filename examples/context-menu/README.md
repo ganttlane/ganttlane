@@ -3,7 +3,6 @@ title: Context menu
 description: The menu of a bar, opened by a right click, a long press or the keyboard, with your own actions, groups, disabled and destructive items.
 category: Customization
 order: 547
-height: 440
 ---
 
 # Context menu

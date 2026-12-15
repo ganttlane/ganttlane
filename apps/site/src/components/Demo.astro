@@ -23,7 +23,7 @@
  */
 import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
 
-import { sortFiles } from '../../../../examples/meta';
+import { DEFAULT_HEIGHT, sortFiles } from '../../../../examples/meta';
 import ReactDemo from './ReactDemo';
 
 interface Props {
@@ -34,7 +34,7 @@ interface Props {
   fold?: number;
 }
 
-const { slug, title, height = 480, code = true, fold } = Astro.props;
+const { slug, title, height = DEFAULT_HEIGHT, code = true, fold } = Astro.props;
 
 /** A file at most this many lines longer than the fold is shown whole: never "Show 2 more lines". */
 const FOLD_SLACK = 4;

@@ -3,7 +3,6 @@ title: Milestones and placeholders
 description: Milestones that are points in time, drawn as diamonds and linked like tasks, and placeholder rows that have no bar, as headings and as work that is not scheduled yet.
 category: Scheduling
 order: 260
-height: 650
 ---
 
 # Milestones and placeholders

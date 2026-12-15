@@ -150,7 +150,7 @@ only").
 | `description` | One sentence: what it shows (its card in the gallery)                                                                                  |
 | `category`    | The group: a page of the site (`/examples/<group>/`), a group of the sidebar and of the gallery (`Basics`, `Data`, `Customization`, …) |
 | `order`       | A number: the place in its category; the lowest `order` of a category places the category (the ones here use tens: 10, 20, 21, 30, …)  |
-| `height`      | Optional: the height in px of the live demo on the site (default 480)                                                                  |
+| `height`      | Optional: the height in px of the window of the live demo (default 600). Set it only when the demo does not fit that                   |
 | `showsIssues` | Optional: `true` when the example reports issues on purpose (the test then does not expect none)                                       |
 
 **The front matter is real YAML.** The site reads it with a YAML parser (Astro's content

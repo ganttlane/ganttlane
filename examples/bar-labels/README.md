@@ -3,7 +3,6 @@ title: Bar labels
 description: Where a bar's label goes (inside, outside, automatic or none) and what it says, as text, a DOM node, a disposable node or a React element, for example an avatar and a name.
 category: Customization
 order: 530
-height: 520
 ---
 
 # Bar labels

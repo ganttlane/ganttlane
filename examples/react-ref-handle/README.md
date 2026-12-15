@@ -3,7 +3,6 @@ title: The ref handle
 description: Every method of a chart from buttons, through the ref of the Gantt component - view mode, scrolling, selection, updates, undo and redo, and an edit session.
 category: React
 order: 610
-height: 520
 ---
 
 # The ref handle

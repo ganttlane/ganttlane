@@ -3,7 +3,6 @@ title: Granularity and snapping
 description: The data step (granularity), the step a drag snaps to in each view mode, what happens to a value that is not a multiple of the step (alignInput), and Alt to snap to the data step.
 category: Scheduling
 order: 250
-height: 610
 showsIssues: true
 ---
 

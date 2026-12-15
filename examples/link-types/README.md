@@ -3,7 +3,6 @@ title: Link types and lags
 description: Finish-to-start, start-to-start, finish-to-finish and start-to-finish links, each with a lag and a lead; drag the source and watch every type follow.
 category: Scheduling
 order: 200
-height: 560
 ---
 
 # Link types and lags

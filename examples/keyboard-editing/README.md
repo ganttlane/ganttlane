@@ -3,7 +3,6 @@ title: Keyboard editing
 description: Move and resize tasks with the arrow keys, hear the result in a live region, and see what a keyboard change reports to onTasksChange.
 category: Editing
 order: 425
-height: 560
 ---
 
 # Keyboard editing

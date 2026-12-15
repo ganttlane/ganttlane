@@ -3,7 +3,6 @@ title: Data formats
 description: Every way to write the dates, durations, precision and links of a task, side by side, and how the chart reads each of them.
 category: Data
 order: 320
-height: 620
 ---
 
 # Data formats

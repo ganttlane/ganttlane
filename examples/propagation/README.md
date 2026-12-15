@@ -3,7 +3,6 @@ title: Propagation and conflicts
 description: What an edit does to the tasks linked to it under each propagation policy, and the conflict a link reports when its successor starts too early.
 category: Scheduling
 order: 210
-height: 520
 ---
 
 # Propagation and conflicts

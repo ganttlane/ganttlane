@@ -3,7 +3,6 @@ title: Infinite timeline
 description: A timeline that grows as you scroll past its ends, with its threshold, step, longest span and bounds, and every change of its range reported by onRangeChange.
 category: Time scale
 order: 130
-height: 580
 ---
 
 # Infinite timeline
