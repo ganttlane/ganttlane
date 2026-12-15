@@ -1110,8 +1110,10 @@ click opens the browser's menu.
 | `contextMenu.render` | `(context) => TooltipContent \| null` | none    | The menu's content. `null` or empty content leaves the browser's menu. |
 
 It opens on a right click, on a long press by touch and, on a focused bar
-([`keyboard.barFocus`](#keyboard)), on the ContextMenu key and Shift + F10. Opening it selects the
-task, unless the selection already holds it. The context has `task`, `parent`, `predecessors`,
+([`keyboard.barFocus`](#keyboard)), on the ContextMenu key and Shift + F10. With
+[`selection.onClick`](#selection) opening it also selects the task, unless the selection already
+holds it; without it the selection stays as it is. Either way the bar is outlined while its menu is
+open. The context has `task`, `parent`, `predecessors`,
 `successors`, `permissions` (`move`, `resize`, `progress`, `link`), `selection`, `locale` and `api`.
 The usual content is `{ title, actions }`, each action
 `{ label, onSelect, disabled?, destructive?, group? }`: neighbours of different `group` are divided

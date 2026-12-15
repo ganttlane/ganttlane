@@ -773,7 +773,23 @@
     stroke-width: var(--gantt-bar-conflict-width, var(--gantt-bar-selected-width));
   }
 
-  /* After invalid and conflict, which it must beat. */
+  /* The bar whose context menu is open: the hover outline, held and wider. */
+  .gantt__bar[data-menu-open] {
+    stroke: var(
+      --gantt-bar-menu-color,
+      var(
+        --gantt-bar-hover-color,
+        color-mix(
+          in srgb,
+          var(--gantt-bar-color),
+          var(--gantt-bar-progress-shade-color) var(--gantt-bar-hover-shade, 45%)
+        )
+      )
+    );
+    stroke-width: var(--gantt-bar-menu-width, var(--gantt-bar-selected-width));
+  }
+
+  /* After invalid, conflict and the open menu, which it must beat. */
   .gantt__bar[data-selected] {
     stroke: var(--gantt-bar-selected-color);
     stroke-width: var(--gantt-bar-selected-width);

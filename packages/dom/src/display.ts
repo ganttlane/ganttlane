@@ -123,7 +123,8 @@ export interface DisplayOptions<TData = unknown> {
    */
   readonly keyUndo?: boolean | undefined;
   /**
-   * Whether a click on a bar selects it, so that a bar can say it is pressed. Default `false`.
+   * Whether a click on a bar selects it, so that a bar can say it is pressed and the context menu
+   * selects its task. Default `false`.
    * `createGantt` takes it from `selection.onClick`.
    */
   readonly clickSelects?: boolean | undefined;

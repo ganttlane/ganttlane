@@ -1238,30 +1238,32 @@ as it would without the token.
 
 #### Bars
 
-| Token                              | Default                                                                                                               | Used for                                                                                       |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `--gantt-bar-radius`               | `var(--gantt-bar-layout-radius)`                                                                                      | Corners of a bar, a length; kept within half its height and width. Replaces `layout.barRadius` |
-| `--gantt-bar-border-color`         | `none`                                                                                                                | A border on a bar and a milestone                                                              |
-| `--gantt-bar-border-width`         | `1px`; `var(--gantt-border-width)` on hover                                                                           | Its width                                                                                      |
-| `--gantt-bar-filter`               | `none`                                                                                                                | A CSS `filter` on the body of a bar, such as `drop-shadow(…)`                                  |
-| `--gantt-bar-hover-color`          | `color-mix(in srgb, var(--gantt-bar-color), var(--gantt-bar-progress-shade-color) var(--gantt-bar-hover-shade, 45%))` | The outline of a hovered bar                                                                   |
-| `--gantt-bar-hover-shade`          | `45%`                                                                                                                 | How much of the progress shade that outline has, while the colour above is unset               |
-| `--gantt-bar-hover-width`          | `var(--gantt-bar-border-width, var(--gantt-border-width))`                                                            | Its width                                                                                      |
-| `--gantt-bar-conflict-width`       | `var(--gantt-bar-selected-width)`                                                                                     | Outline of a bar in conflict                                                                   |
-| `--gantt-bar-invalid-width`        | `var(--gantt-bar-selected-width)`                                                                                     | Outline of an invalid bar                                                                      |
-| `--gantt-bar-invalid-dash`         | `4 3`                                                                                                                 | Its dashes, as `stroke-dasharray`                                                              |
-| `--gantt-bar-invalid-opacity`      | `0.7`                                                                                                                 | How faded an invalid bar is                                                                    |
-| `--gantt-bar-dragging-opacity`     | `0.85`                                                                                                                | How faded a bar is while it is dragged or resized                                              |
-| `--gantt-bar-expected-shade`       | `14%`                                                                                                                 | How much of the shade the [expected part](#expected-progress) has                              |
-| `--gantt-bar-label-font-family`    | inherited                                                                                                             | Labels of bars; see the note on label widths below                                             |
-| `--gantt-bar-label-font-size`      | inherited                                                                                                             | The same                                                                                       |
-| `--gantt-bar-label-font-weight`    | inherited                                                                                                             | The same                                                                                       |
-| `--gantt-bar-label-letter-spacing` | inherited                                                                                                             | The same                                                                                       |
-| `--gantt-bar-label-text-transform` | inherited                                                                                                             | The same                                                                                       |
-| `--gantt-group-bar-color`          | `var(--gantt-bar-color)`                                                                                              | Bars of groups (tasks with children) without their own colour                                  |
-| `--gantt-group-bar-label-color`    | `var(--gantt-bar-label-color)`                                                                                        | Labels inside them                                                                             |
-| `--gantt-group-bar-radius`         | `var(--gantt-bar-radius)`                                                                                             | Their corners                                                                                  |
-| `--gantt-milestone-color`          | `var(--gantt-bar-color)`                                                                                              | Milestones without their own colour                                                            |
+| Token                              | Default                                                                                                                                             | Used for                                                                                       |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `--gantt-bar-radius`               | `var(--gantt-bar-layout-radius)`                                                                                                                    | Corners of a bar, a length; kept within half its height and width. Replaces `layout.barRadius` |
+| `--gantt-bar-border-color`         | `none`                                                                                                                                              | A border on a bar and a milestone                                                              |
+| `--gantt-bar-border-width`         | `1px`; `var(--gantt-border-width)` on hover                                                                                                         | Its width                                                                                      |
+| `--gantt-bar-filter`               | `none`                                                                                                                                              | A CSS `filter` on the body of a bar, such as `drop-shadow(…)`                                  |
+| `--gantt-bar-hover-color`          | `color-mix(in srgb, var(--gantt-bar-color), var(--gantt-bar-progress-shade-color) var(--gantt-bar-hover-shade, 45%))`                               | The outline of a hovered bar                                                                   |
+| `--gantt-bar-hover-shade`          | `45%`                                                                                                                                               | How much of the progress shade that outline has, while the colour above is unset               |
+| `--gantt-bar-hover-width`          | `var(--gantt-bar-border-width, var(--gantt-border-width))`                                                                                          | Its width                                                                                      |
+| `--gantt-bar-menu-color`           | `var(--gantt-bar-hover-color, color-mix(in srgb, var(--gantt-bar-color), var(--gantt-bar-progress-shade-color) var(--gantt-bar-hover-shade, 45%)))` | The outline of the bar whose context menu is open                                              |
+| `--gantt-bar-menu-width`           | `var(--gantt-bar-selected-width)`                                                                                                                   | Its width                                                                                      |
+| `--gantt-bar-conflict-width`       | `var(--gantt-bar-selected-width)`                                                                                                                   | Outline of a bar in conflict                                                                   |
+| `--gantt-bar-invalid-width`        | `var(--gantt-bar-selected-width)`                                                                                                                   | Outline of an invalid bar                                                                      |
+| `--gantt-bar-invalid-dash`         | `4 3`                                                                                                                                               | Its dashes, as `stroke-dasharray`                                                              |
+| `--gantt-bar-invalid-opacity`      | `0.7`                                                                                                                                               | How faded an invalid bar is                                                                    |
+| `--gantt-bar-dragging-opacity`     | `0.85`                                                                                                                                              | How faded a bar is while it is dragged or resized                                              |
+| `--gantt-bar-expected-shade`       | `14%`                                                                                                                                               | How much of the shade the [expected part](#expected-progress) has                              |
+| `--gantt-bar-label-font-family`    | inherited                                                                                                                                           | Labels of bars; see the note on label widths below                                             |
+| `--gantt-bar-label-font-size`      | inherited                                                                                                                                           | The same                                                                                       |
+| `--gantt-bar-label-font-weight`    | inherited                                                                                                                                           | The same                                                                                       |
+| `--gantt-bar-label-letter-spacing` | inherited                                                                                                                                           | The same                                                                                       |
+| `--gantt-bar-label-text-transform` | inherited                                                                                                                                           | The same                                                                                       |
+| `--gantt-group-bar-color`          | `var(--gantt-bar-color)`                                                                                                                            | Bars of groups (tasks with children) without their own colour                                  |
+| `--gantt-group-bar-label-color`    | `var(--gantt-bar-label-color)`                                                                                                                      | Labels inside them                                                                             |
+| `--gantt-group-bar-radius`         | `var(--gantt-bar-radius)`                                                                                                                           | Their corners                                                                                  |
+| `--gantt-milestone-color`          | `var(--gantt-bar-color)`                                                                                                                            | Milestones without their own colour                                                            |
 
 #### Handles and the group toggle
 
@@ -1468,6 +1470,7 @@ div.gantt[data-theme][data-height]
         g.gantt__bar[data-task-id][data-type][data-selected][data-hovered][data-dragging]
                     [data-resizing][data-locked][data-readonly][data-movable][data-invalid]
                     [data-conflict][data-widened][data-group][data-parts]
+                    [data-menu-open]
           rect.gantt__bar-track
           rect.gantt__bar-expected                    (with display.expectedProgress)
           rect.gantt__bar-progress
@@ -1536,6 +1539,7 @@ a new link may not be made to.
 | -------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `data-selected`                  | bar, link         | Selected                                                                                                              |
 | `data-hovered`                   | bar               | The pointer is over it (the sheet also uses `:hover`)                                                                 |
+| `data-menu-open`                 | bar               | Its context menu is open                                                                                              |
 | `data-dragging`, `data-resizing` | bar               | A drag or a resize of it is in progress                                                                               |
 | `data-locked`                    | bar               | The task is locked                                                                                                    |
 | `data-readonly`                  | bar               | The task cannot be edited                                                                                             |
@@ -1770,9 +1774,13 @@ const gantt = createGantt(container, {
   of half a second by touch, and the ContextMenu key or Shift + F10 on a focused bar
   (`keyboard.barFocus`). A long press takes the press over: the bar is not dragged, and the release
   is no click. A finger that moves first scrolls or drags as before.
-- **It selects the task,** as a file manager does, before the menu shows: a selection that already
-  holds the task stays as it is, another one is replaced by it, with `onSelectionChange`. This does
-  not depend on `selection.onClick`. A menu that does not open (no content) changes nothing.
+- **The selection follows `selection.onClick`.** With it the menu selects its task before it shows,
+  as a file manager does: a selection that already holds the task stays as it is, another one is
+  replaced by it, with `onSelectionChange`. Without it the menu leaves the selection alone, so
+  `context.selection` may not hold the task. A menu that does not open (no content) changes nothing.
+- **The bar is marked while the menu is open,** either way: it has `data-menu-open`, which the sheet
+  outlines with `--gantt-bar-menu-color` and `--gantt-bar-menu-width`. A selected bar keeps the
+  outline of a selected one.
 - **The context** is `{ task, parent, predecessors, successors, permissions, selection, locale, api }`.
   `permissions` is what the chart would let the user do with the task (`move`, `resize`,
   `progress`, `link`), all off on a read-only chart or a `locked` task: the menu opens there too.
