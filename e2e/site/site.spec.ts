@@ -419,6 +419,26 @@ for (const mode of ['vanilla', 'react'] as const) {
   });
 }
 
+for (const example of ['selection', 'keyboard-editing']) {
+  test(`FR-SEL-2: in the ${example} example a click beside the bars clears the selection`, async ({
+    page,
+  }) => {
+    const section = await openExample(page, example);
+    const pane = section.locator('.demo__pane[data-pane="vanilla"]');
+    const selected = pane.locator('.gantt__bar[data-selected]');
+    await pane
+      .locator('.gantt__bar:not([data-group]) .gantt__bar-track')
+      .first()
+      .click({ force: true });
+    await expect(selected).toHaveCount(1);
+
+    // A pixel inside the row of the bar, above the bar itself.
+    const track = (await selected.locator('.gantt__bar-track').boundingBox())!;
+    await page.mouse.click(track.x + track.width / 2, track.y - 4);
+    await expect(selected).toHaveCount(0);
+  });
+}
+
 test('NFR-DX-1: the unstyled example has no default stylesheet, in either mode, beside one that has', async ({
   page,
 }) => {

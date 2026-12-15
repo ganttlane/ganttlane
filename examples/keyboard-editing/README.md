@@ -36,15 +36,16 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Options
 
-| Option              | Value                    | What it does                                                       |
-| ------------------- | ------------------------ | ------------------------------------------------------------------ |
-| `keyboard.barFocus` | `true`                   | The bars take the keyboard focus and are named with their dates    |
-| `keyboard.edit`     | `true`                   | Arrows edit the focused bar; `F2` gives sliders and new links      |
-| `keyboard.announce` | `true`                   | Selection changes are said too (editing always says its result)    |
-| `selection.onClick` | `true`                   | Enter, Space and a click select the bar, and it says it is pressed |
-| `calendar.weekends` | `[0, 6]`                 | Saturday and Sunday are skipped by a move, as they are by a drag   |
-| `scheduling.snap`   | `'1d'` (the view mode's) | One press is one day                                               |
-| `onTasksChange`     | a function               | Every press arrives here, with `changeSet.reason`                  |
+| Option                        | Value                    | What it does                                                       |
+| ----------------------------- | ------------------------ | ------------------------------------------------------------------ |
+| `keyboard.barFocus`           | `true`                   | The bars take the keyboard focus and are named with their dates    |
+| `keyboard.edit`               | `true`                   | Arrows edit the focused bar; `F2` gives sliders and new links      |
+| `keyboard.announce`           | `true`                   | Selection changes are said too (editing always says its result)    |
+| `selection.onClick`           | `true`                   | Enter, Space and a click select the bar, and it says it is pressed |
+| `selection.clearOnEmptyClick` | `true`                   | A click on an empty part of the chart clears the selected tasks    |
+| `calendar.weekends`           | `[0, 6]`                 | Saturday and Sunday are skipped by a move, as they are by a drag   |
+| `scheduling.snap`             | `'1d'` (the view mode's) | One press is one day                                               |
+| `onTasksChange`               | a function               | Every press arrives here, with `changeSet.reason`                  |
 
 ## What to try
 

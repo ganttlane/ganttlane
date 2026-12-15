@@ -35,6 +35,7 @@ pnpm add @ganttlane/react react react-dom   # React
 | Option                           | Value                       | What it does                                                                  |
 | -------------------------------- | --------------------------- | ----------------------------------------------------------------------------- |
 | `selection.onClick`              | `true`                      | A click on a bar selects that task                                            |
+| `selection.clearOnEmptyClick`    | `true`                      | A click on an empty part of the chart clears the selected tasks               |
 | `selection.multiple`             | `true`                      | With Ctrl or Cmd, a click adds the task or takes it out                       |
 | `keyboard.barFocus`              | `true`                      | The bars take the keyboard focus, with one tab stop for all of them           |
 | `onSelectionChange`              | a function (in the example) | `(selectedKeys, selectedLink)`: the whole selection, after every change       |
