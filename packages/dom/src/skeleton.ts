@@ -1,4 +1,4 @@
-import { prefixedId } from './dom-utils';
+import { inlineScrollOf, prefixedId, scrollInlineTo } from './dom-utils';
 import type { LayerSlots } from './layers/types';
 import {
   createHtml,
@@ -101,6 +101,13 @@ export interface Skeleton extends LayerSlots {
    * also inside a scroll handler, right before `scrollLeft` is compensated.
    */
   setExtent(extent: Readonly<Partial<ContentExtent>>): void;
+  /**
+   * Sets the writing direction of the chart: `dir="rtl"` on the root, the scroller and the pin
+   * (the stylesheet and the scroll code go by it), no `dir` for a chart that runs left to right. The scroller stays where it is on the inline
+   * axis, so that a change of direction keeps the date in view. The same direction twice does
+   * nothing.
+   */
+  setDirection(direction: 'ltr' | 'rtl'): void;
   /**
    * Gives the scroller another accessible name (`strings.chartLabel`); a no-op when
    * it is the same.
@@ -215,6 +222,20 @@ export function createSkeleton(document: Document, options: SkeletonOptions): Sk
       }
       if (extent.bodyHeight !== undefined) {
         setCssVar(root, '--gantt-body-height', px(extent.bodyHeight));
+      }
+    },
+    setDirection(direction): void {
+      if ((root.getAttribute('dir') === 'rtl') === (direction === 'rtl')) return;
+      const at = inlineScrollOf(scroller);
+      // Only `rtl` is written: a chart that runs left to right has no `dir` of its own, and the
+      // stylesheet makes it `direction: ltr` whatever the page says.
+      for (const element of [root, scroller, pin]) {
+        if (direction === 'rtl') element.setAttribute('dir', 'rtl');
+        else element.removeAttribute('dir');
+      }
+      if (at !== 0) {
+        scrollInlineTo(scroller, at);
+        scrollInlineTo(pin, at);
       }
     },
     setLabel(label): void {

@@ -74,6 +74,8 @@ function Plan(): ReactElement {
     defaultViewMode: viewMode,
     defaultTasks: tasks,
     theme: settings.theme,
+    direction: settings.direction,
+    locale: settings.locale,
     layout: planLayout(settings.height),
     ...(settings.links && { defaultLinks: planLinks }),
     ...(settings.menu && {
@@ -88,6 +90,11 @@ function Plan(): ReactElement {
     <div
       className="plan"
       data-height={settings.height}
+      dir={
+        settings.direction === 'rtl' || (settings.direction === 'auto' && settings.locale === 'ar')
+          ? 'rtl'
+          : undefined
+      }
       style={{ '--plan-height': `${String(PLAN_HEIGHT)}px` } as CSSProperties}
     >
       {settings.list ? (

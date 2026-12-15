@@ -295,6 +295,8 @@ export function createTaskList<TData = unknown>(
       class: taskListClass('root', classNames),
       'data-theme': current.theme ?? appearance.theme,
       'data-height': appearance.height === 'auto' ? 'auto' : undefined,
+      // Only `rtl` is written: a list of a chart that runs left to right reads as its page does.
+      dir: snapshot.timeline.scale.direction === 'rtl' ? 'rtl' : undefined,
     });
     setAttrs(grid, {
       'aria-label': strings.label,

@@ -8,6 +8,8 @@ import {
   px,
   setAttrs,
   setCssVar,
+  type StartEdge,
+  startEdgeOf,
 } from '../../shared';
 import { type MarkerInput, type PlacedMarker, placeMarkers } from '../../shared/markers';
 
@@ -97,6 +99,7 @@ export function createMarkerLabels(
 ): MarkerLabels {
   // A box of its own, so that the flags stay together and after the rows.
   let box: HTMLDivElement | undefined;
+  let edge: StartEdge = 'left';
   let flags: ReturnType<typeof createReconciler<LabelItem, string, HTMLDivElement>> | undefined;
   const clear = (): void => {
     flags?.clear();
@@ -106,6 +109,7 @@ export function createMarkerLabels(
   };
   return {
     sync(markers, header, contentWidth, rows): void {
+      edge = startEdgeOf(header.scale.direction);
       const bottom = rows.at(-1) ?? 0;
       const above = rows.reduce((sum, height) => sum + height, 0) - bottom;
       const items = placeLabels(
@@ -139,7 +143,8 @@ export function createMarkerLabels(
               'data-clipped': width < MIN_LABEL,
             });
             setCssVar(flag, '--gantt-marker-color', input.color);
-            flag.style.setProperty('left', px(x));
+            flag.style.removeProperty(edge === 'left' ? 'right' : 'left');
+            flag.style.setProperty(edge, px(x));
             flag.style.setProperty('--gantt-marker-room', px(Math.max(width, 0)));
             const text = flag.firstElementChild as HTMLElement;
             if (text.textContent !== label) text.textContent = label;

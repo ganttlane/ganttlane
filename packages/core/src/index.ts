@@ -120,6 +120,7 @@ export {
 export type {
   ConnectResult,
   DateRange,
+  DirectionOption,
   GanttCalendarOptions,
   GanttCore,
   GanttCoreOptions,
@@ -160,7 +161,6 @@ export type {
   UpdateTaskOptions,
   UpdateTaskResult,
   ViewportSize,
-  DirectionOption,
   WeekStartOption,
   ZoomOptions,
   ZoomToFitOptions,

@@ -128,6 +128,7 @@ export type {
   DayExplanation,
   DayKey,
   DayReason,
+  DirectionOption,
   DirtyChangePayload,
   Draft,
   DraftLayer,

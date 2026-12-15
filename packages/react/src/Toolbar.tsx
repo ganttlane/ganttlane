@@ -1,3 +1,4 @@
+import { inlineKey } from '@ganttlane/dom/dom-utils';
 import {
   pressToolbarItem,
   toolbarClass,
@@ -78,6 +79,7 @@ export function Toolbar<TData = unknown>(props: ToolbarProps<TData>): ReactEleme
   const appearance = useSyncExternalStore(listenTo, gantt.getAppearance, gantt.getAppearance);
   const modes = useGanttState(gantt, (snapshot) => snapshot.state.settings.viewModes.modes);
   const viewMode = useGanttState(gantt, (snapshot) => snapshot.viewMode);
+  const direction = useGanttState(gantt, (snapshot) => snapshot.timeline.scale.direction);
   const canZoomIn = useGanttState(gantt, () => gantt.canZoomIn);
   const canZoomOut = useGanttState(gantt, () => gantt.canZoomOut);
   const { strings } = appearance;
@@ -90,7 +92,9 @@ export function Toolbar<TData = unknown>(props: ToolbarProps<TData>): ReactEleme
     const list = [...event.currentTarget.querySelectorAll<HTMLElement>('[data-item]')];
     const from = list.indexOf(event.target as HTMLElement);
     if (from < 0) return;
-    const to = toolbarMove(event.key, from, list.length, event.target instanceof HTMLSelectElement);
+    // The arrows point the way they are drawn: the controls run right to left in a chart that does.
+    const key = inlineKey(event.key, direction);
+    const to = toolbarMove(key, from, list.length, event.target instanceof HTMLSelectElement);
     if (to === undefined) return;
     event.preventDefault();
     list[to]?.focus();
@@ -153,6 +157,7 @@ export function Toolbar<TData = unknown>(props: ToolbarProps<TData>): ReactEleme
       role="toolbar"
       aria-label={strings.toolbarLabel}
       data-theme={props.theme ?? appearance.theme}
+      dir={direction === 'rtl' ? 'rtl' : undefined}
       style={props.style}
       onKeyDown={move}
     >

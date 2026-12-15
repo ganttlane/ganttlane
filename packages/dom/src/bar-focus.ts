@@ -7,7 +7,7 @@ import {
 
 import type { Announcer } from './announce';
 import { isPartsKey } from './bar-parts';
-import { type Dispose, listen } from './dom-utils';
+import { type Dispose, inlineKey, listen } from './dom-utils';
 import { modifiersOf } from './dom-utils/pointer';
 import { taskIdIn } from './shared';
 
@@ -71,9 +71,14 @@ export interface BarFocus {
  * not edit (`edit`), like the arrows of a tree. Ctrl, Cmd and Alt keys belong to the browser and
  * the system.
  */
-function groupKey(event: KeyboardEvent, edit: boolean): 'open' | 'shut' | undefined {
+function groupKey(
+  event: KeyboardEvent,
+  edit: boolean,
+  direction: 'ltr' | 'rtl',
+): 'open' | 'shut' | undefined {
   if (event.ctrlKey || event.metaKey || event.altKey) return undefined;
-  switch (event.key) {
+  // Right to left, the left arrow opens: a tree opens toward the side it reads on.
+  switch (inlineKey(event.key, direction)) {
     case '+':
     case '=':
       return 'open';
@@ -248,8 +253,9 @@ export function mountBarFocus(options: BarFocusOptions): BarFocus {
       const { feedback, layout } = snapshot;
       // Keys typed into something drawn in a label are that thing's.
       if (event.target !== bar || feedback.phase !== 'idle') return;
-      const { key } = event;
-      const group = groupToggle() ? groupKey(event, edit()) : undefined;
+      const direction = snapshot.timeline.scale.direction;
+      const key = inlineKey(event.key, direction);
+      const group = groupToggle() ? groupKey(event, edit(), direction) : undefined;
       if (group !== undefined) {
         const row = layout.rows.rowOf(id);
         const open = row === undefined ? undefined : snapshot.state.derived.rows[row.index];

@@ -14,11 +14,13 @@ export { createAutoScroller } from './autoscroll';
 export type { Disposables, Dispose } from './disposables';
 export { createDisposables } from './disposables';
 export { allocateIdPrefix, DEFAULT_ID_BASE, prefixedId } from './ids';
+export { inlineKey, inlineScrollOf, isInlineRtl, scrollInlineTo } from './inline-scroll';
 export type { ListenOptions } from './listen';
 export { listen } from './listen';
 export type { PointerFrame, PointerScroll } from './pointer';
 export {
   hitTargetOf,
+  inlineX,
   keyInput,
   measureFrame,
   pointerInput,

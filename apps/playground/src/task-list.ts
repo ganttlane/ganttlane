@@ -26,6 +26,9 @@ const settings = planSettings(location.search);
 const plan = document.createElement('div');
 plan.className = 'plan';
 plan.dataset.height = settings.height;
+if (settings.direction === 'rtl' || (settings.direction === 'auto' && settings.locale === 'ar')) {
+  plan.dir = 'rtl';
+}
 plan.style.setProperty('--plan-height', `${String(PLAN_HEIGHT)}px`);
 const side = document.createElement('div');
 const chart = document.createElement('div');
@@ -52,6 +55,8 @@ const gantt = createGantt(chart, {
   tasks: planTasks(settings.count),
   ...(settings.links && { links: planLinks }),
   theme: settings.theme,
+  direction: settings.direction,
+  locale: settings.locale,
   layout: planLayout(settings.height),
   ...(settings.menu && {
     contextMenu: {

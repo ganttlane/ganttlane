@@ -14,7 +14,7 @@ import { asDateTimeMs, type DateTimeMs, DAY } from '../time';
  * The scale's numbers do not depend on it: `x` is the distance from the inline-start edge of the
  * chart (the left edge when it runs left to right, the right edge when it runs right to left) and
  * grows with time either way, so a `'rtl'` scale maps dates exactly like an `'ltr'` one. The
- * renderer does the mirroring (FR-I18N-3); the scale carries the direction so that everything
+ * renderer does the mirroring; the scale carries the direction so that everything
  * built from it knows which way the chart runs.
  */
 export type ScaleDirection = 'ltr' | 'rtl';

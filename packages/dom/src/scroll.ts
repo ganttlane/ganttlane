@@ -3,11 +3,13 @@ import type { GanttSnapshot, ScrollRequest, ViewportChange } from '@ganttlane/co
 import {
   type ElementSize,
   forwardScroll,
+  inlineScrollOf,
   listen,
   measureHost,
   observeHostSize,
   type ScrollHost,
   scrollHostOf,
+  scrollInlineTo,
 } from './dom-utils';
 
 /**
@@ -246,8 +248,8 @@ export function createScrollSync(options: ScrollSyncOptions): ScrollSync {
     reported = undefined;
     // A member that is `undefined` is a member that is left out (WebIDL), which the type of
     // `ScrollToOptions` (`exactOptionalPropertyTypes`) does not say.
-    scroller.scrollTo({ left, top, behavior: 'instant' } as ScrollToOptions);
-    wanted = Math.abs(scroller.scrollLeft - left) > 1 ? left : undefined;
+    scrollInlineTo(scroller, left, { top });
+    wanted = Math.abs(inlineScrollOf(scroller) - left) > 1 ? left : undefined;
   };
 
   /**
@@ -259,7 +261,7 @@ export function createScrollSync(options: ScrollSyncOptions): ScrollSync {
   const report = (): void => {
     if (pending() && (flush(), pending())) return;
     wanted = undefined;
-    let left = scroller.scrollLeft;
+    let left = inlineScrollOf(scroller);
     const top = host === undefined ? scroller.scrollTop : pageTop;
     let compensated = false;
     try {
@@ -276,11 +278,11 @@ export function createScrollSync(options: ScrollSyncOptions): ScrollSync {
       // Also when the core threw after a change it had adopted: that change is in the snapshot,
       // so the offset has to follow it. `scrollTo`, not the `scrollLeft` setter: the setter
       // follows the page's CSS `scroll-behavior`, and a smooth compensation is a visible jump.
-      if (compensated) scroller.scrollTo({ left, behavior: 'instant' });
-      if (host !== undefined) pin.scrollTo({ left, behavior: 'instant' });
+      if (compensated) scrollInlineTo(scroller, left);
+      if (host !== undefined) scrollInlineTo(pin, left);
       // The scroller after the write (the browser clamps it), which is what the core has now.
       reported = {
-        left: compensated ? scroller.scrollLeft : left,
+        left: compensated ? inlineScrollOf(scroller) : left,
         top: host === undefined ? top : undefined,
       };
       if (compensated) flush();
@@ -320,12 +322,12 @@ export function createScrollSync(options: ScrollSyncOptions): ScrollSync {
     apply({ from, left, top, behavior }): void {
       wanted = undefined;
       reported = undefined;
-      if (from !== undefined) scroller.scrollTo({ left: from, behavior: 'instant' });
+      if (from !== undefined) scrollInlineTo(scroller, from);
       // The scroller scrolls both ways, or, with an automatic height, sideways only.
       const own = host === undefined ? top : undefined;
       if (left !== undefined || own !== undefined) {
         if (behavior === 'instant' && left !== undefined) goTo(left, own);
-        else scroller.scrollTo({ left, top: own, behavior } as ScrollToOptions);
+        else scrollInlineTo(scroller, left, { top: own, behavior });
       }
       if (host === undefined) return;
       if (top !== undefined) {
@@ -338,14 +340,14 @@ export function createScrollSync(options: ScrollSyncOptions): ScrollSync {
           behavior,
         });
       }
-      pin.scrollTo({ left: scroller.scrollLeft, behavior: 'instant' });
+      scrollInlineTo(pin, inlineScrollOf(scroller));
     },
     place(snapshot): void {
       const left = snapshot.timeline.scrollLeft;
       const top = host === undefined ? snapshot.scrollTop : undefined;
       if (left === 0 && !top) return;
       goTo(left, top);
-      if (host !== undefined) pin.scrollTo({ left, behavior: 'instant' });
+      if (host !== undefined) scrollInlineTo(pin, left);
     },
     setPaged(paged): void {
       if (paged === (host !== undefined)) return;
@@ -373,7 +375,7 @@ export function createScrollSync(options: ScrollSyncOptions): ScrollSync {
     catchUp(): void {
       if (reported === undefined) return;
       if (
-        scroller.scrollLeft !== reported.left ||
+        inlineScrollOf(scroller) !== reported.left ||
         (host === undefined && scroller.scrollTop !== reported.top)
       ) {
         report();

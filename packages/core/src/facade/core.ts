@@ -149,6 +149,7 @@ import { buildRows, createRecordCache, dateRange, type RecordSource, taskDates }
 import type {
   ConnectResult,
   DateRange,
+  DirectionOption,
   GanttCalendarOptions,
   GanttCore,
   GanttCoreOptions,
@@ -158,7 +159,6 @@ import type {
   GanttIssues,
   GanttRow,
   GanttSelection,
-  DirectionOption,
   GanttSnapshot,
   HistoryOption,
   LayoutMetrics,

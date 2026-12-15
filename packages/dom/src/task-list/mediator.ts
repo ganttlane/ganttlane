@@ -1,6 +1,6 @@
 import type { GanttRow, GanttSnapshot, TaskRecord } from '@ganttlane/core';
 
-import { listen } from '../dom-utils';
+import { inlineKey, listen } from '../dom-utils';
 import { CONTROLS } from '../shared';
 import { cellAction, type TaskListHost, treeAction } from './model';
 
@@ -100,6 +100,7 @@ export function mediateTaskList<TData>(options: TaskListMediatorOptions<TData>):
   const abort = new AbortController();
   const { signal } = abort;
   const snapshot = (): GanttSnapshot<TData> => gantt.core.getSnapshot();
+  const direction = (): 'ltr' | 'rtl' => snapshot().timeline.scale.direction;
   const paged = (): boolean => gantt.getAppearance().height === 'auto';
   const activeElement = (): Element | null | undefined =>
     (body.getRootNode() as Partial<DocumentOrShadowRoot>).activeElement;
@@ -227,9 +228,12 @@ export function mediateTaskList<TData>(options: TaskListMediatorOptions<TData>):
         columns: cells.length,
         tree: cells.findIndex((cell) => cell.hasAttribute('data-tree')),
       };
+      // The arrows point the way they are drawn: Right opens a group and steps to the next
+      // column in a list that reads left to right, Left in one that reads right to left.
+      const key = inlineKey(event.key, direction());
       const action =
-        (cells.length > 0 ? cellAction(event.key, ctrl, rows, id, place, page) : undefined) ??
-        treeAction(event.key, rows, id, page);
+        (cells.length > 0 ? cellAction(key, ctrl, rows, id, place, page) : undefined) ??
+        treeAction(key, rows, id, page);
       if (action === undefined) return;
       if (action.type === 'focus') {
         aim = action.column ?? -1;
@@ -327,7 +331,11 @@ export function mediateTaskList<TData>(options: TaskListMediatorOptions<TData>):
     splitter,
     'pointermove',
     (event) => {
-      if (press !== undefined) resize(press.width + event.clientX - press.x);
+      // The list is on the right in a chart that runs right to left, so the splitter grows it
+      // by going left.
+      if (press !== undefined) {
+        resize(press.width + (event.clientX - press.x) * (direction() === 'rtl' ? -1 : 1));
+      }
     },
     { signal, passive: true },
   );
@@ -353,7 +361,7 @@ export function mediateTaskList<TData>(options: TaskListMediatorOptions<TData>):
         Home: now.min,
         End: now.max,
       };
-      const to = next[event.key];
+      const to = next[inlineKey(event.key, direction())];
       if (to === undefined) return;
       resize(to);
       event.preventDefault();

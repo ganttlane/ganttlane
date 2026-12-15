@@ -133,7 +133,10 @@ export function mountBackToTasks(options: BackToTasksOptions): BackToTasks {
     setCssVar(button, '--gantt-back-button-x', px(at === 'start' ? 0 : timeline.viewportWidth));
     setAttr(button, 'data-side', at);
     // Written only when it changes: this runs on every draw while the button is shown.
-    const glyph = at === 'start' ? '←' : '→';
+    // The arrow points where the tasks are, on the screen: the start side is the right one in a
+    // chart that runs right to left.
+    const toLeft = (at === 'start') === (timeline.scale.direction === 'ltr');
+    const glyph = toLeft ? '←' : '→';
     if (arrow.textContent !== glyph) arrow.textContent = glyph;
     if (text.textContent !== label()) text.textContent = label();
   };

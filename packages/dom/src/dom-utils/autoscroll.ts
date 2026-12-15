@@ -1,3 +1,5 @@
+import { inlineScrollOf, scrollInlineTo } from './inline-scroll';
+
 /**
  * Where animation frames come from: a window's `requestAnimationFrame` in the browser, a manual
  * queue in tests. The renderer's frame scheduler and the autoscroll loop both take one; it lives
@@ -100,7 +102,7 @@ export function createAutoScroller(options: AutoScrollerOptions): AutoScroller {
       moving = false;
       return;
     }
-    const actual = scroller.scrollLeft;
+    const actual = inlineScrollOf(scroller);
     if (!moving || Math.abs(actual - written) > 1) position = actual;
     const time = now();
     const frames60 = moving ? Math.min(time - last, MAX_FRAME_MS) / FRAME_MS : 1;
@@ -108,9 +110,9 @@ export function createAutoScroller(options: AutoScrollerOptions): AutoScroller {
     moving = true;
     position += speed * frames60;
     written = position;
-    scroller.scrollTo({ left: position, behavior: 'instant' });
+    scrollInlineTo(scroller, position);
     try {
-      if (scrolled !== undefined && scroller.scrollLeft !== actual) scrolled();
+      if (scrolled !== undefined && inlineScrollOf(scroller) !== actual) scrolled();
     } finally {
       // A failure of the host surfaces as it is, and must not end the drag's autoscroll.
       if (!ended()) request();

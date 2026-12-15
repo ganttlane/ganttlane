@@ -222,6 +222,7 @@ export function TaskList<TData = unknown>(props: TaskListProps<TData>): ReactEle
   const rowWindow = useGanttState(gantt, () => gantt.getRowWindow());
   const selected = useGanttState(gantt, (snapshot) => snapshot.selection.tasks);
   const hovered = useGanttState(gantt, (snapshot) => snapshot.hoveredRow);
+  const direction = useGanttState(gantt, (snapshot) => snapshot.timeline.scale.direction);
   const taskById = useGanttState(gantt, (snapshot) => snapshot.state.derived.model.taskById);
   const [tabStopOf] = useState(createTabStop);
   const tabStop = useGanttState(gantt, tabStopOf);
@@ -295,6 +296,7 @@ export function TaskList<TData = unknown>(props: TaskListProps<TData>): ReactEle
       className={`${taskListClass('root', classNames)}${className === undefined ? '' : ` ${className}`}`}
       data-theme={theme ?? appearance.theme}
       data-height={appearance.height === 'auto' ? 'auto' : undefined}
+      dir={direction === 'rtl' ? 'rtl' : undefined}
       style={{
         ...vars({
           '--gantt-task-list-width': `${String(width)}px`,

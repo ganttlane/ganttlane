@@ -1,5 +1,5 @@
 import { assertContainer } from '../container';
-import { createDisposables, listen } from '../dom-utils';
+import { createDisposables, inlineKey, listen } from '../dom-utils';
 import { createHtml, setAttrs } from '../shared';
 import {
   pressToolbarItem,
@@ -89,12 +89,14 @@ export function createToolbar<TData = unknown>(
 
   const sync = (): void => {
     if (destroyed) return;
-    const { state, viewMode } = gantt.core.getSnapshot();
+    const { state, viewMode, timeline } = gantt.core.getSnapshot();
+    const direction = timeline.scale.direction;
     const appearance = gantt.getAppearance();
     const { strings, theme } = appearance;
     const from = [
       state.settings.viewModes.modes,
       viewMode,
+      direction,
       appearance,
       current,
       gantt.canZoomIn,
@@ -130,6 +132,8 @@ export function createToolbar<TData = unknown>(
       class: toolbarClass('root', classNames),
       'aria-label': strings.toolbarLabel,
       'data-theme': current.theme ?? theme,
+      // Only `rtl` is written: a toolbar of a chart that runs left to right reads as its page does.
+      dir: direction === 'rtl' ? 'rtl' : undefined,
     });
     for (const [item, element] of controls) {
       element.tabIndex = item === active ? 0 : -1;
@@ -207,8 +211,10 @@ export function createToolbar<TData = unknown>(
       const list = [...controls.values()];
       const from = list.indexOf(event.target as HTMLButtonElement);
       if (from < 0) return;
+      // The arrows point the way they are drawn: the controls run right to left in a chart that
+      // does, so the left arrow goes on to the next one.
       const to = toolbarMove(
-        event.key,
+        inlineKey(event.key, gantt.core.getSnapshot().timeline.scale.direction),
         from,
         list.length,
         event.target instanceof HTMLSelectElement,

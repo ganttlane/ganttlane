@@ -10,7 +10,7 @@ import type {
 } from '@ganttlane/core';
 import { gridLines, headerRows } from '@ganttlane/core';
 
-import type { DrawnSpan, GanttClassNames, Reconciler } from '../../shared';
+import type { DrawnSpan, GanttClassNames, Reconciler, StartEdge } from '../../shared';
 import {
   covers,
   createHtml,
@@ -21,6 +21,7 @@ import {
   setAttr,
   setAttrs,
   spanOf,
+  startEdgeOf,
   visibleTime,
 } from '../../shared';
 import type { LayerContext, LayerSlots, RendererLayer, ResolvedDisplay } from '../types';
@@ -46,9 +47,11 @@ interface CellView {
   readonly cell: HTMLDivElement;
   readonly label: HTMLSpanElement;
   readonly text: Text;
-  /** The `left` and `width` last written, in px (`NaN` before the first write). */
+  /** The inline-start offset (`left`, or `right` when the chart runs right to left) and `width` last written, in px (`NaN` before the first write). */
   left: number;
   width: number;
+  /** The property that offset was written to. */
+  edge: StartEdge;
 }
 
 /** One header row to draw. */
@@ -190,7 +193,7 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
         key: (cell) => cell.start,
         create: (cell) => createCell(document, cell, context.display.classNames),
         update: (view, cell) => {
-          updateCell(view, cell);
+          updateCell(view, cell, edge);
         },
         node: (view) => view.cell,
       });
@@ -209,6 +212,8 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
     },
   });
 
+  /** The property that holds an offset from the inline-start edge now. */
+  let edge: StartEdge = 'left';
   let range: HTMLDivElement | undefined;
   let marker: HTMLDivElement | undefined;
   // What the range and the marker were last given, in px.
@@ -312,7 +317,7 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
       root.append(marker);
     }
     if (markerLeft !== x) {
-      setLength(marker, 'left', x);
+      setStart(marker, edge, x);
       markerLeft = x;
     }
   };
@@ -332,7 +337,7 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
       root.append(range);
     }
     if (rangeLeft !== bar.x) {
-      setLength(range, 'left', bar.x);
+      setStart(range, edge, bar.x);
       rangeLeft = bar.x;
     }
     if (rangeWidth !== bar.width) {
@@ -352,6 +357,13 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
     update(snapshot): void {
       const { display } = context;
       const now = display.today ? snapshot.now : undefined;
+      const wantedEdge = startEdgeOf(snapshot.timeline.scale.direction);
+      if (wantedEdge !== edge) {
+        // The other side now: what was written to the old one goes, and is written again.
+        for (const element of [marker, range]) element?.style.removeProperty(edge);
+        edge = wantedEdge;
+        markerLeft = rangeLeft = Number.NaN;
+      }
       const wanted: CellInputs = {
         viewMode: snapshot.viewMode,
         header: snapshot.header,
@@ -405,14 +417,16 @@ function createCell(document: Document, item: CellItem, names: GanttClassNames):
   const text = document.createTextNode(item.label);
   const label = createHtml(document, 'span', { class: partClass(names, 'headerLabel') }, text);
   const cell = createHtml(document, 'div', { class: partClass(names, 'headerCell') }, label);
-  return { cell, label, text, left: Number.NaN, width: Number.NaN };
+  return { cell, label, text, left: Number.NaN, width: Number.NaN, edge: 'left' };
 }
 
-function updateCell(view: CellView, item: CellItem): void {
+function updateCell(view: CellView, item: CellItem, edge: StartEdge): void {
   setAttrs(view.cell, { 'data-unit': item.unit, 'data-major': item.major });
-  if (view.left !== item.x) {
-    setLength(view.cell, 'left', item.x);
+  if (view.left !== item.x || view.edge !== edge) {
+    if (view.edge !== edge) view.cell.style.removeProperty(view.edge);
+    setStart(view.cell, edge, item.x);
     view.left = item.x;
+    view.edge = edge;
   }
   if (view.width !== item.width) {
     setLength(view.cell, 'width', item.width);
@@ -421,10 +435,15 @@ function updateCell(view: CellView, item: CellItem): void {
   if (view.text.data !== item.label) view.text.data = item.label;
 }
 
+/** Writes an offset from the inline-start edge of the content (see {@link startEdgeOf}). */
+function setStart(element: HTMLElement, edge: StartEdge, value: number): void {
+  setLength(element, edge, value);
+}
+
 /** Writes one length in px through the CSSOM (`style.setProperty`: no style attribute text). */
 function setLength(
   element: HTMLElement,
-  property: 'left' | 'top' | 'width' | 'height',
+  property: 'left' | 'right' | 'top' | 'width' | 'height',
   value: number,
 ): void {
   element.style.setProperty(property, px(value));

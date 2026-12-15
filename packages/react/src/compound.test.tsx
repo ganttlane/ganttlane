@@ -384,6 +384,7 @@ describe('useGanttBar', () => {
     const box = seen.bar?.box;
     expect(box).toEqual({
       left: rect.x - gantt().getSnapshot().timeline.scrollLeft,
+      inlineStart: rect.x - gantt().getSnapshot().timeline.scrollLeft,
       top: rect.y + header - gantt().getSnapshot().scrollTop,
       width: rect.width,
       height: rect.height,
@@ -398,6 +399,21 @@ describe('useGanttBar', () => {
     });
     expect(seen.bar?.box?.left).toBe(left - 30);
     expect(seen.bar?.box?.top).toBe(box!.top);
+  });
+
+  it('FR-I18N-3: in a chart that runs right to left, left is the bar\'s left side and inlineStart its start', async () => {
+    const seen: Into = seenBar();
+    const { gantt } = await below(<Probe id="g" into={seen} />, {
+      direction: 'rtl',
+      scroll: { initial: 'start', behavior: 'instant' },
+    });
+    const rect = gantt().getBarRect('g')!;
+    const { scrollLeft, viewportWidth } = gantt().getSnapshot().timeline;
+    const box = seen.bar?.box;
+    expect(viewportWidth).toBeGreaterThan(0);
+    expect(box?.inlineStart).toBe(rect.x - scrollLeft);
+    expect(box?.left).toBe(viewportWidth - (rect.x - scrollLeft) - rect.width);
+    expect(box?.width).toBe(rect.width);
   });
 
   it('FR-REACT-6: a task without a bar, or under a collapsed parent, has no box', async () => {
@@ -650,6 +666,7 @@ describe('types of the compound API', () => {
     expectTypeOf<GanttBar['box']>().toEqualTypeOf<
       | {
           readonly left: number;
+          readonly inlineStart: number;
           readonly top: number;
           readonly width: number;
           readonly height: number;

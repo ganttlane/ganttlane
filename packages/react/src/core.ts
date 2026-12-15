@@ -72,6 +72,7 @@ export type {
   DayExplanation,
   DayKey,
   DayReason,
+  DirectionOption,
   DirtyChangePayload,
   DisplayOptions,
   DisposableNode,

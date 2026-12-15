@@ -74,8 +74,8 @@ export function isHandlerKey(key: string): boolean {
  * Issue codes of the facade's options. The first two are errors (the default is used instead,
  * `suggested` when it is a plain value):
  * - `'invalid-option'`: an option has the wrong type or an unusable value;
- * - `'unsupported-option'`: a value that is planned for a later release and not available yet,
- *   such as an enabled `toolbar` of `@ganttlane/dom`;
+ * - `'unsupported-option'`: a value that is planned for a later release and not available yet.
+ *   It is reserved: no option is reported as one at the moment;
  * - `'unknown-option'`: a warning, and only in the development build (export condition
  *   `development`): a top-level key that is no option, ignored as it always was, with a hint when
  *   it is a name from frappe-gantt (`bar_height` is `layout.barHeight` now). The production build
