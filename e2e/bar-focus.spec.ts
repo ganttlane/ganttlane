@@ -196,9 +196,11 @@ for (const renderer of RENDERERS) {
     }) => {
       await open(page, renderer, { list: '0', barFocus: '1' });
       await bar(page, 't0').focus();
-      // WebKit lets the first arrow after a focus go by, on the bare scroller as well.
+      // WebKit lets the first arrow after a focus go by, on the bare scroller as well. It scrolls for
+      // as long as the key is down, and beside a scroll-driven animation (the held toggle of a
+      // group) a press of no length, which only a test can make, scrolls nothing.
       await expect(async () => {
-        await page.keyboard.press('ArrowRight');
+        await page.keyboard.press('ArrowRight', { delay: 50 });
         expect(await scroller(page).evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
       }).toPass();
       await expect(bar(page, 't0')).toBeFocused();
