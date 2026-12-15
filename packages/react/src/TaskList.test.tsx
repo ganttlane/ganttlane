@@ -878,3 +878,35 @@ describe('<TaskList>: classNames and column.className (FR-THEME-5)', () => {
     expect(row('a')).toBe(node);
   });
 });
+
+describe('<TaskList>: in a chart that runs right to left', () => {
+  it('FR-I18N-3: has dir="rtl", and follows the direction when it changes; a chart to the left has none', async () => {
+    await plan({ options: { direction: 'rtl' } });
+    expect(root().getAttribute('dir')).toBe('rtl');
+    cleanUpDocument();
+
+    const { view } = await plan({ options: { direction: 'ltr' } });
+    expect(root().hasAttribute('dir')).toBe(false);
+    await view.render(<Plan options={{ direction: 'rtl' }} />);
+    await run(() => {
+      frames.step();
+    });
+    expect(root().getAttribute('dir')).toBe('rtl');
+  });
+
+  it('FR-I18N-3, FR-A11Y-2: Right shuts a group and Left opens it, as the arrows show', async () => {
+    await plan({ options: { direction: 'rtl' } });
+    const group = row('g')!;
+    await run(() => {
+      group.focus();
+      press(group, 'ArrowRight');
+    });
+    expect(row('g')?.getAttribute('aria-expanded')).toBe('false');
+    expect(row('g1')).toBeNull();
+    await run(() => {
+      press(row('g')!, 'ArrowLeft');
+    });
+    expect(row('g')?.getAttribute('aria-expanded')).toBe('true');
+    expect(row('g1')).not.toBeNull();
+  });
+});

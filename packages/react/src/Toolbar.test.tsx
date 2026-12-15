@@ -246,3 +246,27 @@ describe('Toolbar: classNames (FR-THEME-5)', () => {
     ]);
   });
 });
+
+describe('Toolbar: in a chart that runs right to left', () => {
+  it('FR-I18N-3, FR-UI-5: has dir="rtl", and its arrow keys go where they point', async () => {
+    await renderInto(<Plan options={{ direction: 'rtl' }} />);
+    expect(root().getAttribute('dir')).toBe('rtl');
+
+    const first = root().querySelector<HTMLElement>('[data-item]')!;
+    const items = [...root().querySelectorAll<HTMLElement>('[data-item]')];
+    first.focus();
+    await run(() => {
+      press(first, 'ArrowLeft');
+    });
+    expect(document.activeElement).toBe(items[1]);
+    await run(() => {
+      press(items[1]!, 'ArrowRight');
+    });
+    expect(document.activeElement).toBe(items[0]);
+  });
+
+  it('FR-I18N-3: a chart to the left has no dir on it', async () => {
+    await renderInto(<Plan />);
+    expect(root().hasAttribute('dir')).toBe(false);
+  });
+});
