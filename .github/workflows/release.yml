@@ -1,14 +1,15 @@
 name: Release
 
 # Changesets release flow (docs: https://changesets.dev/guide/automating):
-#   pending changesets on main  -> `version` job opens / updates the "Version Packages" PR;
-#   that PR merged (no changesets, versions not on npm yet) -> `pack` builds and checks the
-#   packages and packs the tarballs -> `publish` uploads them to npm with provenance, pushes git
-#   tags and creates GitHub releases.
+#   pending changesets on dev -> `version` job opens / updates the "Version Packages" PR into dev;
+#   that PR merged, then dev merged into main (no changesets, versions not on npm yet) -> `pack`
+#   builds and checks the packages and packs the tarballs -> `publish` uploads them to npm with
+#   provenance, pushes git tags and creates GitHub releases.
+# So `main` is always the last release: dev never publishes, and main never opens a version PR.
 # `id-token: write` (npm trusted publishing + provenance) is granted to the `publish` job only,
 # which builds nothing: it uploads the tarballs produced by `pack`.
 #
-# Runs on every push to main and by hand, but does nothing unless the repository variable
+# Runs on every push to dev and main and by hand, but does nothing unless the repository variable
 # RELEASE_ENABLED is 'true'. The repository is github.com/ganttlane/ganttlane (public: npm provenance
 # requires it) and the packages are published under the `@ganttlane` npm scope. Before the first
 # release (0.1.0, `.changeset/first-release.md`), once:
@@ -22,13 +23,13 @@ name: Release
 #      per package, add a trusted publisher: GitHub Actions, ganttlane/ganttlane, workflow
 #      `release.yml`, environment `npm`, allow `npm publish`. npm expires a trusted publisher that
 #      sees no publish within 2 days of being added, so do this right before the first release.
-#   4. Set RELEASE_ENABLED=true. The next push to main opens the "Version Packages" pull request
-#      (0.0.0 -> 0.1.0); merging it publishes 0.1.0.
+#   4. Set RELEASE_ENABLED=true. The next push to dev opens the "Version Packages" pull request
+#      (0.0.0 -> 0.1.0); merging it, and then dev into main, publishes 0.1.0.
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [dev, main]
 
 permissions: {}
 
@@ -39,7 +40,9 @@ concurrency:
 
 jobs:
   select-mode:
-    if: vars.RELEASE_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    if: >-
+      vars.RELEASE_ENABLED == 'true' &&
+      (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -71,7 +74,7 @@ jobs:
 
   version:
     needs: select-mode
-    if: needs.select-mode.outputs.mode == 'version'
+    if: needs.select-mode.outputs.mode == 'version' && github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -106,7 +109,7 @@ jobs:
 
   pack:
     needs: select-mode
-    if: needs.select-mode.outputs.mode == 'publish'
+    if: needs.select-mode.outputs.mode == 'publish' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

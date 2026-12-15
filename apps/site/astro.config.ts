@@ -142,7 +142,7 @@ export default defineConfig({
         { tag: 'script', content: SIDEBAR_SCRIPT },
       ],
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/ganttlane/ganttlane' }],
-      editLink: { baseUrl: 'https://github.com/ganttlane/ganttlane/edit/main/apps/site/' },
+      editLink: { baseUrl: 'https://github.com/ganttlane/ganttlane/edit/dev/apps/site/' },
       customCss: [
         './src/styles/site.css',
         './src/styles/sidebar.css',

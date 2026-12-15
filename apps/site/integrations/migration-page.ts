@@ -59,7 +59,7 @@ export function migrationPageMarkdown(markdown: string): string {
   return `---
 title: Migration
 description: 'Moving from frappe-gantt, or from a modified fork of it: what each option, event, method and class became, and where the behaviour differs.'
-editUrl: ${REPOSITORY}/edit/main/MIGRATION.md
+editUrl: ${REPOSITORY}/edit/dev/MIGRATION.md
 ---
 
 <!-- Generated from MIGRATION.md at the root of the repository each time Astro starts (apps/site/integrations/migration-page.ts). Edit that file, not this one. -->

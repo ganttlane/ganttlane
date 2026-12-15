@@ -4,6 +4,11 @@ This folder is managed by [Changesets](https://changesets.dev) (v3). Each Markdo
 describes one user-facing change: which packages it affects, the semver bump, and the text that
 ends up in `CHANGELOG.md`.
 
+## Branches
+
+Work goes to `dev`. `main` is the last release and nothing else: it moves to `dev` when a version is
+released, and the documentation site is deployed from it.
+
 ## Adding a changeset
 
 Run `pnpm changeset` in a branch that changes published behaviour, pick the bump and write a
@@ -20,8 +25,9 @@ the playground) do not need one.
 - `pnpm version-packages` consumes the pending changesets, bumps versions, writes changelogs and
   refreshes the lockfile. `pnpm release` builds and publishes whatever is not on npm yet.
 
-In CI both steps run from `.github/workflows/release.yml` (a "Version Packages" pull request,
-then publishing with npm provenance once it is merged). See "Releasing" in the root `README.md`.
+In CI both steps run from `.github/workflows/release.yml` (a "Version Packages" pull request
+into `dev`, then publishing with npm provenance once `dev`, with that pull request in it, is merged
+into `main`). See "Releasing" in the root `README.md`.
 
 ## First publish
 
