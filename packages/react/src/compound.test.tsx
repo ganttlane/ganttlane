@@ -401,7 +401,7 @@ describe('useGanttBar', () => {
     expect(seen.bar?.box?.top).toBe(box!.top);
   });
 
-  it('FR-I18N-3: in a chart that runs right to left, left is the bar\'s left side and inlineStart its start', async () => {
+  it("FR-I18N-3: in a chart that runs right to left, left is the bar's left side and inlineStart its start", async () => {
     const seen: Into = seenBar();
     const { gantt } = await below(<Probe id="g" into={seen} />, {
       direction: 'rtl',

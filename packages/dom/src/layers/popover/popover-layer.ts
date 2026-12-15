@@ -515,7 +515,10 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
       const scrolled = chartRoot.getAttribute('data-height') === 'auto' ? 0 : snap.scrollTop;
       const start = bar.x - snap.timeline.scrollLeft;
       return {
-        x: chartRoot.getAttribute('dir') === 'rtl' ? origin.x + origin.width - start - bar.width : origin.x + start,
+        x:
+          chartRoot.getAttribute('dir') === 'rtl'
+            ? origin.x + origin.width - start - bar.width
+            : origin.x + start,
         y: origin.y + snap.layout.rows.headerHeight + bar.y - scrolled,
         width: bar.width,
         height: bar.height,

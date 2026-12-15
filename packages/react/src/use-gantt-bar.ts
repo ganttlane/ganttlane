@@ -114,7 +114,13 @@ function sameDraft(a: GanttBarDraft | undefined, b: GanttBarDraft | undefined): 
 /** Whether two boxes are the same place. */
 function sameBox(a: GanttBarBox | undefined, b: GanttBarBox | undefined): boolean {
   if (a === undefined || b === undefined) return a === b;
-  return a.left === b.left && a.inlineStart === b.inlineStart && a.top === b.top && a.width === b.width && a.height === b.height;
+  return (
+    a.left === b.left &&
+    a.inlineStart === b.inlineStart &&
+    a.top === b.top &&
+    a.width === b.width &&
+    a.height === b.height
+  );
 }
 
 /** Whether two bars tell the same. */

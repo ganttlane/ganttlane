@@ -84,8 +84,8 @@ describe('the inline axis of a scroll container', () => {
     const rtl = document.createElement('div');
     rtl.setAttribute('dir', 'rtl');
     const asked: unknown[] = [];
-    ltr.scrollTo = ((options: unknown) => asked.push(options));
-    rtl.scrollTo = ((options: unknown) => asked.push(options));
+    ltr.scrollTo = (options: unknown) => asked.push(options);
+    rtl.scrollTo = (options: unknown) => asked.push(options);
 
     scrollInlineTo(ltr, 300, { top: 40 });
     scrollInlineTo(rtl, 300, { top: 40, behavior: 'smooth' });
