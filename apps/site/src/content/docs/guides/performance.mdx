@@ -6,7 +6,7 @@ description: How the chart stays smooth with thousands of tasks, what each packa
 import { Aside } from '@astrojs/starlight/components';
 
 A chart that draws only what is on screen stays smooth whether the plan has a hundred tasks or ten
-thousand, and a library that ships in about 112 kB (minified and gzipped, its dependencies and
+thousand, and a library that ships in about 113 kB (minified and gzipped, its dependencies and
 stylesheet included) does not weigh on a page. This guide explains how the renderer keeps its work proportional to what the
 viewer sees, what each package costs, the budgets the repository checks on every change, and how
 to take the same measurements yourself.
@@ -126,10 +126,10 @@ The budgets leave room for the features still planned for 1.0, and come down to 
 at that release.
 
 What an app ships is the sum of what it imports. A vanilla chart is `@ganttlane/dom` on top of the
-core: about 62 kB (the part `createGantt` uses) plus 37 kB plus the stylesheet, so about 112 kB
+core: about 62 kB (the part `createGantt` uses) plus 38 kB plus the stylesheet, so about 113 kB
 including CSS. A React chart adds about 7 kB for `<Gantt>` alone and 10 kB with the compound
-components, React itself excluded. The stylesheet is shipped as written, not minified: 62 kB,
-13 kB gzipped. A build that minifies your CSS brings it to about 39 kB, 6 kB gzipped.
+components, React itself excluded. The stylesheet is shipped as written, not minified: 65 kB,
+14 kB gzipped. A build that minifies your CSS brings it to about 40 kB, 6 kB gzipped.
 
 ### Single utilities tree-shake
 
