@@ -332,20 +332,17 @@ for (const renderer of RENDERERS) {
 test('FR-ROW-8: on a screen of two device pixels to a px the held toggle stands still in every frame that is painted', async ({
   browserName,
   playwright,
-  baseURL,
 }) => {
   test.skip(browserName !== 'chromium', 'only Chromium hands out the frames it paints');
   // A density of the browser itself. The `deviceScaleFactor` of a context only enlarges the picture:
   // under it Chromium animates as on a plain screen, and a toggle that trails is not seen.
   const browser = await playwright.chromium.launch({ args: ['--force-device-scale-factor=2'] });
   try {
-    // The density of the project's device is for a fixed viewport: this page has the window's.
-    const page = await browser.newPage({
-      viewport: null,
-      deviceScaleFactor: undefined,
-      isMobile: undefined,
-      baseURL,
-    });
+    // The project's device has a density, which a page of the window's size refuses: none here. The
+    // types do not let an option be taken away, hence the cast.
+    const page = await (
+      await browser.newContext({ viewport: null, deviceScaleFactor: undefined } as object)
+    ).newPage();
     await open(page, RENDERERS[0]);
     expect(await page.evaluate(() => devicePixelRatio)).toBe(2);
     await page.addStyleTag({
