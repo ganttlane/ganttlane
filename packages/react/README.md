@@ -427,7 +427,7 @@ Every event of the chart is an `on<Event>` prop, with the arguments listed under
 The methods of the chart are the ones of the vanilla [`Gantt`](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#methods), without
 `destroy`, which React does for you, on two objects: the **`ref` handle** of `<Gantt>`
 (`useRef<GanttHandle>(null)`) and the **instance** `useGantt` returns. They are data
-(`setTasks`, `setLinks`, `updateTask`, `addLink`, `removeLink`), `setOptions` (an escape hatch: a prop
+(`setTasks`, `setLinks`, `updateTask`, `nudge`, `addLink`, `connect`, `canConnect`, `removeLink`), `setOptions` (an escape hatch: a prop
 that changes later wins over it), the view and scrolling (`setViewMode`, `zoomTo`, `zoomIn`, `zoomOut`, `canZoomIn`,
 `canZoomOut`, `zoomToFit`, `scrollToDate`,
 `scrollToToday`, `scrollToTask`, `scrollTo`), rows (`expand`, `collapse`, `toggle`, `expandAll`,
@@ -979,8 +979,10 @@ snap step, and says the result in a hidden live region (`keyboard.announce` adds
 what is said), and `keyboard={{ undo: true }}` with `history` makes Ctrl or Cmd + Z undo and Ctrl or
 Cmd + Shift + Z or Ctrl + Y redo. They are props like the others, off by default. With `barFocus` the
 bar of a group has `aria-expanded` and opens and shuts with `+`, `-`, Right and Left (the
-`display.groupToggle` chevron, on by default). Links and the handles of a bar are
-not focusable, and there is no keyboard way to draw a link.
+`display.groupToggle` chevron, on by default). `F2` or `E` on a focused bar enters its parts: sliders
+for the edges and the progress, buttons for a new link and the links of the task (see
+[keyboard focus on the bars](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#keyboard-focus-on-the-bars)),
+and the focused bar opens its tooltip, `renderTooltip` included.
 
 What React adds: `id`, `aria-*` and `data-*` props go to the container `div`, and the content you
 draw through the [slots](#slots-tooltip-link-menu-and-bar-label-as-reactnode) is your React, so its

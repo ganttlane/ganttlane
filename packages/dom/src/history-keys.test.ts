@@ -241,7 +241,7 @@ describe('keyboard.undo: Ctrl / Cmd + Z (FR-TX-5)', () => {
       scroller,
       signal: new AbortController().signal,
       enabled: () => true,
-      announcer: { sync: vi.fn(), report: vi.fn(), reportHistory: vi.fn() },
+      announcer: { sync: vi.fn(), report: vi.fn(), say: vi.fn(), reportHistory: vi.fn() },
     });
     arm();
     expect(press(scroller, 'z', { ctrlKey: true }).defaultPrevented).toBe(false);
@@ -264,7 +264,7 @@ describe('keyboard.undo: Ctrl / Cmd + Z (FR-TX-5)', () => {
       scroller,
       signal: abort.signal,
       enabled: () => enabled,
-      announcer: { sync: vi.fn(), report: vi.fn(), reportHistory: vi.fn() },
+      announcer: { sync: vi.fn(), report: vi.fn(), say: vi.fn(), reportHistory: vi.fn() },
     });
     arm();
     expect(add).not.toHaveBeenCalled();

@@ -21,10 +21,11 @@ library supports, and how that support is tested.
   width are the tokens `--gantt-focus-ring-color` and `--gantt-focus-ring-width`
   ([theming](../theming/)).
 - **Tooltips are described to assistive technology.** A tooltip is `role="tooltip"`, and the bar it
-  describes gets `aria-describedby` pointing at it, for as long as it is shown.
+  describes gets `aria-describedby` pointing at it, for as long as it is shown. With
+  `keyboard.barFocus` the [keyboard focus opens it](#the-tooltip-and-the-link-menu) too.
 - **The link menu is a menu.** It is `role="menu"` with `role="menuitem"` buttons. Opening it moves
-  the focus to its first item, Tab moves between the items, and `Escape` closes it and gives the
-  focus back to where it was.
+  the focus to its first item, Tab moves between the items (with `keyboard.barFocus` the arrows do
+  too), and `Escape` closes it and gives the focus back to where it was.
 - **Motion respects the user.** Under `prefers-reduced-motion: reduce` every transition is off.
 - **Colour comes from tokens, in a light and a dark theme.** With `theme: 'auto'` the chart
   follows `prefers-color-scheme`. Every colour is a `--gantt-*` custom property, so a
@@ -99,7 +100,61 @@ receives one per press, as it does per drag. A task that cannot be edited that w
 Right scroll the chart as they would without the option. The same step is a method, `nudge`, for
 buttons of your own ([Methods](../methods/)).
 
-There is no edit mode to enter, and so nothing to cancel with `Escape`.
+A press is committed (or refused) at once: there is nothing to confirm, and nothing for `Escape` to
+take back (undo does that, below). The handles, the progress and the links have keys of their own, in
+the parts of the bar.
+
+### The parts of a bar
+
+With `barFocus`, `F2` (or `E`, on any layout) on a focused bar enters its parts, and the same key or
+`Escape` goes back to the bar (`Escape` closes an open tooltip or menu first). A bar with parts says so with `aria-keyshortcuts="F2 E"`. The parts
+are a `role="group"` named by the task (`Design: handles and links`), and `Tab` walks them in this
+order:
+
+| Part            | What it is                                  | Keys                                                                                  |
+| --------------- | ------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Start, End      | A `role="slider"` for each edge of the task | Left or Down one step earlier, Right or Up one step later                             |
+| Progress        | A `role="slider"`, 0 to 100                 | Left, Down and Right, Up one step; Home 0%, End 100%                                  |
+| New link (two)  | A button for each end of the bar            | Enter or Space starts a link from that end                                            |
+| The links of it | A button for each link of the task          | Enter or Space clicks it (`linkClick`, the link menu); Delete or Backspace removes it |
+
+A part is there only when the task allows that edit: the sliders and the new-link buttons need
+`keyboard.edit` and the same `editing` options and permissions as the pointer's handles, and a
+milestone has no sliders. The links are listed without `edit` too. A bar with no part to offer leaves
+`F2` alone. A slider holds nothing back: each key is one change, as an arrow on the bar is, with its
+propagation, before-hooks and `onTasksChange`, and its `aria-valuetext` is the date (or the percentage)
+after it. The focus stays on the slider.
+
+**A new link** is chosen, not dragged. After Enter on a new-link button:
+
+| Key                                     | What it does                         |
+| --------------------------------------- | ------------------------------------ |
+| Up, Down, Home, End, Page Up, Page Down | Chooses the target task              |
+| Left, Right                             | Points at its start or at its finish |
+| Enter, Space                            | Creates the link                     |
+| Escape, Tab                             | Gives it up                          |
+
+The end you started from and the end you point at make the type (finish to start, start to start,
+finish to finish, start to finish). The line and a label are drawn to the target, the target is
+ringed, and the live region says each choice, with the reason when the link may not be made
+(`Build: would create a cycle`). Creating runs what a link drawn with the pointer runs: the same
+checks, permissions and [`onBeforeLinkCreate`](../events/). From code it is
+[`connect`](../methods/#canconnect-and-connect).
+
+`Delete` or `Backspace` on a link calls `linkMenu.onRemove` (by default, `removeLink`), where the
+link and `editing.links` allow it and `keyboard.edit` is on; the focus moves to the next part.
+
+### The tooltip and the link menu
+
+With `barFocus`, the bar (or a part of it) that has the keyboard focus opens its tooltip at once, and
+`Escape` closes it until the focus moves. This follows `tooltip.trigger`: `'hover'` (the default)
+opens it for the pointer and for the focus, `'focus'` for the focus only, `'click'` and `'none'` not
+for the focus. The default tooltip says what the bar's name already says, so it does not describe the
+bar a second time; a tooltip with content of your own does (`aria-describedby`). A focus that a
+pointer gave opens nothing.
+
+With `barFocus`, in a link menu opened from the keyboard or by a click, Up, Down, Home and End walk the
+items, and the menu closes when the selection changes.
 
 ### The context menu
 
@@ -153,7 +208,10 @@ changed`), or that the task was not changed (a hook cancelled it, or it is at it
 says it is pressed (`select()`, a [task list](../task-list/)): `Design selected`, `3 tasks selected`,
 `Selection cleared`. The words are keys of [`strings`](../options/#locale-and-strings),
 `taskChanged`, `notChanged`, `selection`, `undone` and `redone`, which are functions of the values and the locale, so that a
-language with more plural forms can say it right. The
+language with more plural forms can say it right. A new link, its targets and a removed one are said
+too: `linkStarted`, `linkTarget`, `linkRefused`, `linkCreated`, `linkFailed`, `linkRemoved` and
+`linkCancelled`. The names of the parts are strings as well: `partsLabel`, `startHandle`,
+`endHandle`, `progressHandle`, `linkFromStart`, `linkFromEnd` and `linkName`. The
 [keyboard editing example](../../examples/editing/#keyboard-editing) shows both.
 
 ### What it does not do
@@ -163,10 +221,12 @@ These are not available in this version:
 - **The chart has no grid roles of its own.** The [task list](../task-list/) is the grid: a
   `role="treegrid"` with rows and cells, which the keyboard walks cell by cell when you turn on its
   `cellNavigation`. The bars are buttons beside it.
-- **Links and the handles of a bar are not focusable.** The arrow keys on the bar resize it instead
-  of the handles. There is no keyboard way to change the progress, to draw a link, or to open the
-  tooltip (`tooltip.trigger: 'focus'` is reported as unsupported). The arrow keys walk the items of
-  the [context menu](#the-context-menu); the other popovers are walked with Tab.
+- **No keyboard way to move a link** to other tasks, or to edit its `lag`: remove it and make a new
+  one. Nor to draw a new task, which no pointer gesture does either.
+- **A screen reader on a touch screen** (VoiceOver on iOS, TalkBack) adjusts a slider with gestures a
+  web page does not always receive. The sliders were not tried with one.
+- **The other popovers** (a tooltip of your own with buttons in it) are walked with Tab; the arrows
+  walk the items of the [context menu](#the-context-menu) and the link menu.
 - **The contrast of the default themes** is pinned by a test of the token pairs (WCAG AA 4.5:1 for
   text, 3:1 for bars, links, the focus ring and the invalid and conflict states). A theme of your own
   has to be checked by you; the tokens are in [Theming](../theming/).
@@ -205,8 +265,8 @@ The chart is the vanilla chart, so its accessibility is the same. What React add
 ### Testing your own use
 
 Tab to the chart and check that the focus ring shows and that the name is announced; with
-`keyboard.barFocus`, `edit` and `announce` on, Tab to a bar, move it with the arrow keys and listen
-to what is said, with the screen readers your users have (VoiceOver, NVDA, JAWS); switch the
+`keyboard.barFocus`, `edit` and `announce` on, Tab to a bar, move it with the arrow keys, press `F2`
+and walk its parts, and listen to what is said, with the screen readers your users have (VoiceOver, NVDA, JAWS); switch the
 OS to a high-contrast or dark colour scheme and check each theme you ship; turn on
 `prefers-reduced-motion` and check that nothing animates; open the tooltip and the link menu with
 a keyboard-only session and a screen reader.

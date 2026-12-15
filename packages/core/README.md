@@ -699,7 +699,7 @@ the state the chart had.
 
 | Group         | Members                                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Data          | `setTasks(tasks)`, `setLinks(links)`, `updateTask(id, { start?, end?, progress? }, { snap? })`, `nudge(id, gesture, direction)`, `addLink(link)`, `removeLink(id)`                                                         |
+| Data          | `setTasks(tasks)`, `setLinks(links)`, `updateTask(id, { start?, end?, progress? }, { snap? })`, `nudge(id, gesture, direction, { toLimit? })`, `addLink(link)`, `connect(link)`, `canConnect(link)`, `removeLink(id)`      |
 | Options       | `setOptions(patch)` returns the issues of the options now in use                                                                                                                                                           |
 | View          | `setViewMode(id, { keepScroll })`, `zoomTo(pxPerDay, { anchor })`, `zoomIn({ anchor })`, `zoomOut({ anchor })`, `canZoomIn`, `canZoomOut`, `zoomToFit(target?, { behavior })`                                              |
 | Scrolling     | `scrollToDate(date, { align, behavior })`, `scrollToToday(options)`, `scrollToTask(id, { align, alignY, behavior, expand })` (`align` and `alignY` also take `'nearest'` and `false`), `scrollTo({ left, top, behavior })` |
@@ -731,6 +731,11 @@ the state the chart had.
   `beforeLinkCreate` hook answered `false`, or threw, or the core was destroyed; `removeLink` is
   cancelled only by the last) or `{ status: 'busy' }` (another change is waiting for a hook or, with
   controlled data, for your `setTasks`). `editing` does not apply to them either.
+- **`canConnect(link)` and `connect(link)`** are the user's way to a link, for a renderer or a button
+  of your own: `canConnect` answers the `RefusalReason` drawing it would get (`editing.links`,
+  `linkable`, `editable`, a duplicate, a cycle), or `undefined`; `connect` then creates it as
+  `addLink` does, or resolves `{ status: 'refused', reason }` and emits `editRefused` with the
+  gesture `'link-create'` (the result is a `ConnectResult`).
 - **`edit.begin()`, `commit()` and `rollback()`** are synchronous and return a `status`:
   `'begun'` / `'already-open'`, `'committed'` / `'rolled-back'` (with `changes`), `'no-session'`,
   `'busy'` or `'cancelled'`.
@@ -1004,8 +1009,9 @@ row order and depth (`state.derived.rows`), expanded state, the selection, per-t
 labels and focus order belong to the renderer (see the
 [accessibility](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#accessibility) of
 `@ganttlane/dom`). What a key does to a task does not: `nudge(id, gesture, direction)` moves a task or one of
-its edges by one snap step, as an arrow key does, with the snapping, permissions, hooks and propagation
-of the same drag and the reason `'move'`, `'resize-start'` or `'resize-end'`.
+its edges or its progress by one snap step, as an arrow key does, with the snapping, permissions, hooks and
+propagation of the same drag and the reason `'move'`, `'resize-start'`, `'resize-end'` or `'progress'`;
+`connect(link)` does the same for a link a user draws.
 
 ## Browser and runtime support
 

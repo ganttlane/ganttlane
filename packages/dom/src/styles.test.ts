@@ -259,6 +259,10 @@ const CONTRACT_CLASSES = [
   'gantt__link-arrow',
   'gantt__link-hit',
   'gantt__link-preview',
+  'gantt__link-target',
+  'gantt__link-label',
+  'gantt__parts',
+  'gantt__part',
   'gantt__popover',
   'gantt__popover-title',
   'gantt__popover-subtitle',
@@ -300,6 +304,7 @@ const UNSTYLED_CLASSES = [
   'gantt__stripes',
   'gantt__highlights',
   'gantt__gridlines',
+  'gantt__link-label',
   'gantt__back-arrow',
   'gantt-task-list__grid',
   'gantt__markers',
@@ -361,6 +366,10 @@ const CONTRACT_ATTRIBUTES = [
   'data-item',
   'data-destructive',
   'data-context-menu',
+  'data-part',
+  'data-parts',
+  'data-refused',
+  'data-key',
 ];
 /** Contract attributes that are hooks for the application (ids, kinds), not visual states. */
 const UNSTYLED_ATTRIBUTES = [
@@ -378,6 +387,7 @@ const UNSTYLED_ATTRIBUTES = [
   'data-toggle',
   'data-widened',
   'data-marker',
+  'data-key',
 ];
 
 describe('styles.css: a plain sheet in @layer gantt', () => {

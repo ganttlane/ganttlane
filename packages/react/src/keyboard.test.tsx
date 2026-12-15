@@ -1,7 +1,8 @@
-import { createRef } from 'react';
+import { act, createRef, type ReactElement, useRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Gantt } from './Gantt';
+import { type Link, patchTasks, type Task } from './index';
 import type { ManualFrames } from './testing';
 import { cleanUpDocument, createManualFrames, renderInto, stubScrollerSize } from './testing';
 import type { GanttHandle } from './types';
@@ -174,6 +175,141 @@ describe('<Gantt keyboard.undo> (FR-TX-5)', () => {
     view.container.querySelector('.gantt__bar[data-task-id="a"]')?.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(false);
     expect(ref.current?.getTask('a')?.start).toEqual(new Date(2026, 2, 3));
+    await view.unmount();
+  });
+});
+
+describe('<Gantt keyboard>: the parts of a bar (FR-A11Y-1, FR-LINK-4)', () => {
+  const press = (key: string): void => {
+    document.activeElement?.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+    );
+  };
+  const settle = async (): Promise<void> => {
+    for (let turn = 0; turn < 12; turn++) await Promise.resolve();
+    frames.step();
+  };
+
+  it('FR-A11Y-1: with controlled data a slider shows what the owner applied', async () => {
+    const seen: string[] = [];
+    function Owner(): ReactElement {
+      const [tasks, setTasks] = useState<readonly Task[]>(TASKS);
+      const [links, setLinks] = useState<readonly Link[]>([]);
+      const chart = useRef<GanttHandle>(null);
+      return (
+        <Gantt
+          ref={chart}
+          tasks={tasks}
+          links={links}
+          now={NOW}
+          renderer={{ frames }}
+          keyboard={{ barFocus: true, edit: true }}
+          onTasksChange={(changeSet) => {
+            seen.push(changeSet.reason);
+            const model = chart.current?.core.getSnapshot().state.derived.model;
+            if (model) setTasks((current) => patchTasks(current, changeSet, model));
+          }}
+          onLinksChange={setLinks}
+        />
+      );
+    }
+    const view = await renderInto(<Owner />);
+    frames.step();
+    view.container.querySelector<SVGElement>('.gantt__bar[data-task-id="a"]')?.focus();
+    const part = (key: string): SVGElement | null =>
+      view.container.querySelector<SVGElement>(`.gantt__part[data-key="${key}"]`);
+    await act(async () => {
+      press('F2');
+      part('end')?.focus();
+      press('ArrowRight');
+      await settle();
+    });
+    await act(settle);
+    expect(seen).toEqual(['resize-end']);
+    expect(part('end')?.getAttribute('aria-valuetext')).toBe('Mar 7, 2026');
+    expect(document.activeElement).toBe(part('end'));
+
+    await act(async () => {
+      part('new:end')?.focus();
+      press('Enter');
+      press('ArrowDown');
+      press('Enter');
+      await settle();
+    });
+    await act(settle);
+    expect(part('link:a:FS:b')).not.toBeNull();
+    await view.unmount();
+  });
+
+  it('FR-LINK-4: the handle connects with the permissions of the pointer', async () => {
+    const created: unknown[] = [];
+    const ref = createRef<GanttHandle>();
+    const view = await renderInto(
+      <Gantt
+        ref={ref}
+        defaultTasks={TASKS}
+        now={NOW}
+        renderer={{ frames }}
+        onLinkCreate={(link) => created.push(link)}
+      />,
+    );
+    expect(ref.current?.canConnect({ source: 'a', target: 'a' })).toBe('self');
+    expect(await ref.current?.connect({ source: 'a', target: 'b' })).toMatchObject({
+      status: 'created',
+    });
+    expect(await ref.current?.connect({ source: 'a', target: 'b' })).toEqual({
+      status: 'refused',
+      reason: 'duplicate',
+    });
+    expect(created).toHaveLength(1);
+    expect(ref.current?.canConnect({ source: 'b', target: 'a' })).toBe('cycle');
+    await view.unmount();
+  });
+
+  it('FR-TIP-8: a controlled selection that does not change leaves the link menu open', async () => {
+    const view = await renderInto(
+      <Gantt
+        defaultTasks={TASKS}
+        defaultLinks={[{ id: 'ab', source: 'a', target: 'b' }]}
+        selectedKeys={['b']}
+        now={NOW}
+        renderer={{ frames }}
+        keyboard={{ barFocus: true }}
+      />,
+    );
+    frames.step();
+    view.container.querySelector<SVGElement>('.gantt__bar[data-task-id="a"]')?.focus();
+    await act(async () => {
+      press('F2');
+      press('Enter');
+      await settle();
+    });
+    await act(settle);
+    expect(view.container.querySelector('.gantt__popover[data-kind="link"]')).not.toBeNull();
+    await view.unmount();
+  });
+
+  it('FR-TIP-8: renderTooltip is drawn for the bar with the keyboard focus', async () => {
+    const matches = Element.prototype.matches;
+    vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, selector) {
+      return selector === ':focus-visible' ? true : matches.call(this, selector);
+    });
+    const view = await renderInto(
+      <Gantt
+        defaultTasks={TASKS}
+        now={NOW}
+        renderer={{ frames }}
+        keyboard={{ barFocus: true }}
+        renderTooltip={({ task }) => <em>{`Owner of ${task.name}`}</em>}
+      />,
+    );
+    frames.step();
+    await act(async () => {
+      view.container.querySelector<SVGElement>('.gantt__bar[data-task-id="a"]')?.focus();
+      await settle();
+    });
+    await act(settle);
+    expect(view.container.querySelector('.gantt__popover em')?.textContent).toBe('Owner of Alpha');
     await view.unmount();
   });
 });

@@ -98,7 +98,7 @@ only `@ganttlane/react`. `npm install`, `yarn add` and `bun add` take the same a
   the version you tested, e.g. `0.4`) sets the global `Ganttlane` (`Ganttlane.createGantt`,
   `Ganttlane.fromFrappeGanttOptions`, `Ganttlane.createTaskList`), and `dist/styles.min.css` next to
   it is the stylesheet for a `<link>`. `dist/ganttlane.global.js` is the readable build with the
-  hints for old option names, handy while you convert. It is about 300 kB (102 kB gzipped) against
+  hints for old option names, handy while you convert. It is about 320 kB (106 kB gzipped) against
   25.6 kB for `frappe-gantt.umd.js`, because the calendar and the schedule are inside; with a
   bundler the npm packages cost less. See
   [Without a bundler](packages/dom/README.md#without-a-bundler) for the exact version, SRI and the
@@ -434,10 +434,10 @@ or click it and then the other bar) and delete them (click the arrow). Upstream 
 
 ### Popup options
 
-| Upstream   | Default    | Now               | Notes                                                   |
-| ---------- | ---------- | ----------------- | ------------------------------------------------------- |
-| `popup`    | a function | `tooltip.render`  | See [Popups](#popups).                                  |
-| `popup_on` | `'click'`  | `tooltip.trigger` | `'hover'` (**the default now**), `'click'` or `'none'`. |
+| Upstream   | Default    | Now               | Notes                                                              |
+| ---------- | ---------- | ----------------- | ------------------------------------------------------------------ |
+| `popup`    | a function | `tooltip.render`  | See [Popups](#popups).                                             |
+| `popup_on` | `'click'`  | `tooltip.trigger` | `'hover'` (**the default now**), `'click'`, `'focus'` or `'none'`. |
 
 ### Scrolling and timeline
 
@@ -1108,7 +1108,7 @@ has `followParent: true`; `parentAnchor` is not read for any other child).
 | Fork option            | Fork default | Now                         | Notes                                                                                                                                                                                                                           |
 | ---------------------- | ------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `popup`                | a function   | `tooltip.render`            | Returns text, a `Node`, `{ html }` or `{ title, subtitle, details, actions }`: see [Popups](#popups). The context is `{ task, preview, isDragging, gesture, parent, predecessors, successors, locale, expectedProgress, api }`. |
-| `popup_on`             | `'click'`    | `tooltip.trigger`           | `'hover'` (**the default now**), `'click'` or `'none'`.                                                                                                                                                                         |
+| `popup_on`             | `'click'`    | `tooltip.trigger`           | `'hover'` (**the default now**), `'click'`, `'focus'` or `'none'`.                                                                                                                                                              |
 | `popup_follows_cursor` | `false`      | `tooltip.followCursor`      |                                                                                                                                                                                                                                 |
 | `popup_show_on_drag`   | `false`      | `tooltip.showWhileDragging` | **Default `true` now.** The tooltip shows the previewed dates while dragging, and `render` is called when its inputs change, not on every mouse move.                                                                           |
 | `dependency_popup`     | a function   | `linkMenu.render`           | The default menu has a remove action when `editing.links` allows it; `linkMenu.onRemove` defaults to `removeLink`. Its context has `link`, `source`, `target`, `canRemove` and `remove()`.                                      |

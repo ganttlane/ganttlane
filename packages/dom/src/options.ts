@@ -36,7 +36,9 @@ export interface KeyboardOptions {
   /**
    * Bars take the keyboard focus, one tab stop for all of them. Up, Down, Home, End, Page Up and
    * Page Down walk the bars, and Enter and Space on a bar are a click of it. Default `false`, and
-   * then bars cannot be focused.
+   * then bars cannot be focused. `F2` or `E` on a focused bar enters its parts (the links of the
+   * task, and with `edit` sliders and new links), and the bar with the keyboard focus opens its
+   * tooltip.
    */
   readonly barFocus?: boolean | undefined;
   /**
@@ -44,7 +46,9 @@ export interface KeyboardOptions {
    * one snap step earlier and later, Shift with them moves its end, Alt and Shift its start. Each
    * press is a whole change, with the permissions, the before-hooks and the propagation of the
    * same drag, and the result is said in a live region. A task that cannot be edited that way does
-   * not take the key, and Left and Right scroll the chart. Default `false`.
+   * not take the key, and Left and Right scroll the chart. The parts of a bar (`barFocus`) get
+   * sliders for its start, end and progress and buttons for a new link, and Delete removes a link.
+   * Default `false`.
    */
   readonly edit?: boolean | undefined;
   /**
@@ -513,8 +517,7 @@ export const ISSUE_KEYS: readonly string[] = CHECKED.map((key) =>
  * keys it gives and leaves the others. The core checks its own options.
  *
  * Also reported as `unsupported-option` (reserved for a later release): `direction: 'rtl'`
- * (accepted, and drawn as `'ltr'`) and `tooltip.trigger: 'focus'` (opens nothing yet, like
- * `'none'`).
+ * (accepted, and drawn as `'ltr'`).
  *
  * @param source - Options or a patch of them.
  * @returns The issues by key.
@@ -540,9 +543,6 @@ export function checkVisual(source: Fields): ReadonlyMap<string, readonly Option
       if (value === 'rtl') issues.push(unsupported(key, value));
     } else {
       testGroup(key, value, GROUPS[key] ?? {}, issues);
-      if (key === 'tooltip' && isRecord(value) && value.trigger === 'focus') {
-        issues.push(unsupported('tooltip.trigger', 'focus'));
-      }
     }
     found.set(ISSUE_KEYS[index] ?? key, issues);
   });

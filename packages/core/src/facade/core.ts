@@ -30,8 +30,10 @@ import {
   type InteractionEvent,
   type InteractionFeedback,
   type InteractionOptions,
+  linkRefusal,
   nudge,
   type NudgeGesture,
+  type RefusalReason,
   type ResolvedEditing,
   type ResolvedHandles,
   resolveEditing,
@@ -143,6 +145,7 @@ import {
 } from './options';
 import { buildRows, createRecordCache, dateRange, type RecordSource, taskDates } from './records';
 import type {
+  ConnectResult,
   DateRange,
   GanttCalendarOptions,
   GanttCore,
@@ -261,6 +264,15 @@ const DISPOSED: CancelledResult = /* @__PURE__ */ Object.freeze({
   reason: 'disposed',
 });
 const BUSY: BusyResult = /* @__PURE__ */ Object.freeze({ status: 'busy' });
+
+/** Why `connect` refuses a link: the rules of one drawn with the pointer. */
+const connectRefusal = (context: InteractionContext, link: Link): RefusalReason | undefined =>
+  linkRefusal(
+    context,
+    link.source,
+    link.target,
+    link.type ?? context.model.options.defaultLinkType,
+  );
 const UNCHANGED: UnchangedResult = /* @__PURE__ */ Object.freeze({
   status: 'unchanged',
   issues: /* @__PURE__ */ Object.freeze([]),
@@ -1723,10 +1735,15 @@ export function createGanttCore<TData = unknown>(
         return operation.then((result) => withIssues(result, issues));
       });
     },
-    nudge: (id: TaskId, gesture: NudgeGesture, direction: -1 | 1): Promise<NudgeResult> => {
+    nudge: (
+      id: TaskId,
+      gesture: NudgeGesture,
+      direction: -1 | 1,
+      nudgeOptions?: { readonly toLimit?: boolean | undefined },
+    ): Promise<NudgeResult> => {
       if (destroyed) return Promise.resolve(DISPOSED);
       return batch((): Promise<NudgeResult> => {
-        const outcome = nudge(gesture, id, direction, context());
+        const outcome = nudge(gesture, id, direction, context(), nudgeOptions?.toLimit);
         if ('refused' in outcome) {
           const { refused: reason } = outcome;
           if (reason === 'busy') return Promise.resolve(BUSY);
@@ -1735,6 +1752,24 @@ export function createGanttCore<TData = unknown>(
         }
         if (outcome.changeSet === undefined) return Promise.resolve(UNCHANGED);
         const operation = controller.commit(outcome.changeSet);
+        track(operation, false);
+        return operation;
+      });
+    },
+    canConnect: (link: Link): RefusalReason | undefined =>
+      destroyed || !isRecord(link) ? 'unknown-task' : connectRefusal(context(), link),
+    connect: (link: Link): Promise<ConnectResult> => {
+      if (destroyed) return Promise.resolve(DISPOSED);
+      return batch((): Promise<ConnectResult> => {
+        // Not an object: left to the controller, which rejects it as `addLink` does.
+        const reason = isRecord(link) ? connectRefusal(context(), link) : undefined;
+        if (reason === 'busy') return Promise.resolve(BUSY);
+        if (reason !== undefined) {
+          const { source: id, target } = link;
+          queue('editRefused', { gesture: 'link-create', id, target, reason, at: 'commit' });
+          return Promise.resolve({ status: 'refused', reason });
+        }
+        const operation = controller.createLink(link);
         track(operation, false);
         return operation;
       });

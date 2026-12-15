@@ -54,6 +54,7 @@ export type {
   CommittedResult,
   Conflict,
   ConflictBase,
+  ConnectResult,
   ContextMenuContext,
   ContextMenuOptions,
   CoreHookHandlers,

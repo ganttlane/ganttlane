@@ -10,6 +10,8 @@ const LIST_DRIVES_MS = 120;
 const SPLITTER_STEP = 16;
 /** A bar that takes the focus (`keyboard.barFocus`): it holds the focus by itself, like a row. */
 const BAR = '.gantt__bar[tabindex]';
+/** Where the chart itself has the focus: a bar, its parts, or a menu it has opened. */
+const HELD = `${BAR}, .gantt__parts, .gantt__popover`;
 
 /** What a list hears of its rows, in both renderers. */
 export interface TaskListRowHandlers<TData = unknown> {
@@ -373,8 +375,8 @@ export function mediateTaskList<TData>(options: TaskListMediatorOptions<TData>):
       if (lost) body.querySelector<HTMLElement>('[tabindex="0"]')?.focus({ preventScroll: true });
       return;
     }
-    // A bar holds the focus: the row only follows, and is no place to bring it back to.
-    if (closest(active ?? null, BAR) !== null) {
+    // The chart holds the focus: the row only follows, and is no place to bring it back to.
+    if (closest(active ?? null, HELD) !== null) {
       focusWas = undefined;
       aim = undefined;
       return;

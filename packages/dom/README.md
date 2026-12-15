@@ -110,10 +110,10 @@ from 1.0) takes fixes and never a breaking change.
   give no file.
 - **`dist/ganttlane.global.js`** is the readable build, with the full issue messages and the hints
   for old option names. Use it while you write the page or move from frappe-gantt.
-- **`dist/styles.min.css`** is `styles.css` minified (5.8 kB gzipped).
+- **`dist/styles.min.css`** is `styles.css` minified (5.9 kB gzipped).
 - **`dist/THIRD-PARTY-LICENSES.txt`** holds the licences of the code inside the scripts.
 - The files are not in `exports`: a bundler never picks them up, and `import '@ganttlane/dom'` is
-  unchanged. If you have a bundler, use the package: the script is about 300 kB (102 kB gzipped)
+  unchanged. If you have a bundler, use the package: the script is about 320 kB (106 kB gzipped)
   because it holds the whole library with its calendar, where frappe-gantt's file is 25.6 kB.
 - To load the package as a module instead, import it in a `<script type="module">` from
   `https://cdn.jsdelivr.net/npm/@ganttlane/dom@VERSION/+esm` (or `https://esm.sh/@ganttlane/dom@VERSION`).
@@ -454,23 +454,24 @@ commands (everything but the queries and `core`) do nothing, and the queries (`g
 from the state the chart had when it was destroyed, so that a clean-up can read what the user left
 behind.
 
-| Group        | Methods                                                                                                                                                                         | Returns                                                                                                                                                                                                             |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Data         | `setTasks(tasks)`, `setLinks(links)`                                                                                                                                            | nothing                                                                                                                                                                                                             |
-|              | `updateTask(id, { start?, end?, progress? }, { snap? })`                                                                                                                        | a promise of `{ status }`: `'committed'` (with `changeSet`), `'unchanged'`, `'rejected'` (`reason` `'unknown-task'` or `'invalid-value'`), `'cancelled'` (`reason` `'hook'`, `'error'` or `'disposed'`) or `'busy'` |
-|              | `nudge(id, gesture, direction)`                                                                                                                                                 | a promise of the commit's result, or `{ status: 'refused', reason }`: one snap step of `'move'`, `'resize-start'` or `'resize-end'`, `-1` or `1`, what an arrow key does                                            |
-|              | `addLink(link)`, `removeLink(id)`                                                                                                                                               | a promise of `{ status: 'created' \| 'deleted' }`, `{ status: 'rejected', reason }`, `{ status: 'cancelled', reason: 'hook' \| 'error' \| 'disposed' }` or `{ status: 'busy' }`                                     |
-| Options      | `setOptions(patch)`                                                                                                                                                             | the issues of the options now in use                                                                                                                                                                                |
-| View         | `setViewMode(id, { keepScroll })`, `zoomTo(pxPerDay, { anchor })`, `zoomIn(options)`, `zoomOut(options)`, `canZoomIn`, `canZoomOut`, `zoomToFit(target?, { behavior })`         | nothing; the two `can…` are booleans                                                                                                                                                                                |
-| Scrolling    | `scrollToDate(date, { align, behavior })`, `scrollToToday(options)`, `scrollToTask(id, { align, alignY, behavior, expand })`                                                    | nothing                                                                                                                                                                                                             |
-| Rows         | `expand(id)`, `collapse(id)`, `toggle(id)`, `expandAll()`, `collapseAll()`, `setHoveredRow(id)`, `focusTask(id)`, `focusBar(id)`                                                | nothing                                                                                                                                                                                                             |
-| Selection    | `select(ids)`, `selectLink(id)`, `clearSelection()`                                                                                                                             | nothing                                                                                                                                                                                                             |
-| Queries      | `getTask(id)`, `getLink(id)`, `getVisibleRange()`, `getRowMetrics(id)`, `getBarRect(id)`, `getRows()`, `getRowWindow()`, `getLayoutMetrics()`, `getAppearance()`, `getIssues()` | a `TaskRecord`, a `LinkRecord`, `{ start, end }`, row metrics, bar geometry (in body px, a drag in progress included), `{ data, options }`                                                                          |
-| Popovers     | `hideTooltip()`                                                                                                                                                                 | nothing                                                                                                                                                                                                             |
-| Edit session | `edit.begin()`, `edit.commit()`, `edit.rollback()`, `edit.getChanges()`, `edit.isOpen`, `edit.isDirty`                                                                          | `{ status }` (synchronous): `'begun'` or `'already-open'`; `'committed'` or `'rolled-back'` (with `changes`); `'no-session'`, `'busy'` or `'cancelled'`. The session's `SessionChanges`, booleans                   |
-| History      | `undo()`, `redo()`, `canUndo`, `canRedo` (need `history: true`)                                                                                                                 | `{ status }`: `'undone'` or `'redone'` (with the `entry`), `'empty'`, `'stale'`, `'busy'` or `'cancelled'`                                                                                                          |
-| Events       | `on(event, handler)`                                                                                                                                                            | a function that removes the listener                                                                                                                                                                                |
-| Life cycle   | `destroy()`; `core`                                                                                                                                                             | `core` is the chart's `GanttCore`, for what the facade leaves out                                                                                                                                                   |
+| Group        | Methods                                                                                                                                                                         | Returns                                                                                                                                                                                                                          |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Data         | `setTasks(tasks)`, `setLinks(links)`                                                                                                                                            | nothing                                                                                                                                                                                                                          |
+|              | `updateTask(id, { start?, end?, progress? }, { snap? })`                                                                                                                        | a promise of `{ status }`: `'committed'` (with `changeSet`), `'unchanged'`, `'rejected'` (`reason` `'unknown-task'` or `'invalid-value'`), `'cancelled'` (`reason` `'hook'`, `'error'` or `'disposed'`) or `'busy'`              |
+|              | `nudge(id, gesture, direction, { toLimit? })`                                                                                                                                   | a promise of the commit's result, or `{ status: 'refused', reason }`: one snap step of `'move'`, `'resize-start'`, `'resize-end'` or `'progress'`, `-1` or `1`, what an arrow key does; `toLimit` takes the progress to 0 or 100 |
+|              | `canConnect(link)`, `connect(link)`                                                                                                                                             | `canConnect` answers why the user may not draw the link, or `undefined`; `connect` creates it as drawing does (permissions, hooks) and resolves to `addLink`'s result or `{ status: 'refused', reason }` (`ConnectResult`)       |
+|              | `addLink(link)`, `removeLink(id)`                                                                                                                                               | a promise of `{ status: 'created' \| 'deleted' }`, `{ status: 'rejected', reason }`, `{ status: 'cancelled', reason: 'hook' \| 'error' \| 'disposed' }` or `{ status: 'busy' }`                                                  |
+| Options      | `setOptions(patch)`                                                                                                                                                             | the issues of the options now in use                                                                                                                                                                                             |
+| View         | `setViewMode(id, { keepScroll })`, `zoomTo(pxPerDay, { anchor })`, `zoomIn(options)`, `zoomOut(options)`, `canZoomIn`, `canZoomOut`, `zoomToFit(target?, { behavior })`         | nothing; the two `can…` are booleans                                                                                                                                                                                             |
+| Scrolling    | `scrollToDate(date, { align, behavior })`, `scrollToToday(options)`, `scrollToTask(id, { align, alignY, behavior, expand })`                                                    | nothing                                                                                                                                                                                                                          |
+| Rows         | `expand(id)`, `collapse(id)`, `toggle(id)`, `expandAll()`, `collapseAll()`, `setHoveredRow(id)`, `focusTask(id)`, `focusBar(id)`                                                | nothing                                                                                                                                                                                                                          |
+| Selection    | `select(ids)`, `selectLink(id)`, `clearSelection()`                                                                                                                             | nothing                                                                                                                                                                                                                          |
+| Queries      | `getTask(id)`, `getLink(id)`, `getVisibleRange()`, `getRowMetrics(id)`, `getBarRect(id)`, `getRows()`, `getRowWindow()`, `getLayoutMetrics()`, `getAppearance()`, `getIssues()` | a `TaskRecord`, a `LinkRecord`, `{ start, end }`, row metrics, bar geometry (in body px, a drag in progress included), `{ data, options }`                                                                                       |
+| Popovers     | `hideTooltip()`                                                                                                                                                                 | nothing                                                                                                                                                                                                                          |
+| Edit session | `edit.begin()`, `edit.commit()`, `edit.rollback()`, `edit.getChanges()`, `edit.isOpen`, `edit.isDirty`                                                                          | `{ status }` (synchronous): `'begun'` or `'already-open'`; `'committed'` or `'rolled-back'` (with `changes`); `'no-session'`, `'busy'` or `'cancelled'`. The session's `SessionChanges`, booleans                                |
+| History      | `undo()`, `redo()`, `canUndo`, `canRedo` (need `history: true`)                                                                                                                 | `{ status }`: `'undone'` or `'redone'` (with the `entry`), `'empty'`, `'stale'`, `'busy'` or `'cancelled'`                                                                                                                       |
+| Events       | `on(event, handler)`                                                                                                                                                            | a function that removes the listener                                                                                                                                                                                             |
+| Life cycle   | `destroy()`; `core`                                                                                                                                                             | `core` is the chart's `GanttCore`, for what the facade leaves out                                                                                                                                                                |
 
 - **The view methods return nothing.** `setViewMode`, `zoomTo`, `zoomIn`, `zoomOut`, `zoomToFit` and the `scrollTo*` methods make
   the chart scroll in its next frame; the request that the core makes for the renderer is not
@@ -560,8 +561,7 @@ and the items of `highlights`. A highlight whose `id` is missing or repeats an e
 left out (`highlights[2]`, `highlights[2].id`); a field of the wrong kind (`dates` that is no
 array, a `range` without both ends, a `match` that is no function, a `label` that is neither a
 string nor a function, a `className` or `color` that is no string) is dropped and the highlight
-stays. A value planned for a later release (`direction: 'rtl'`,
-`tooltip.trigger: 'focus'`) is an `unsupported-option`. All of it is
+stays. A value planned for a later release (`direction: 'rtl'`) is an `unsupported-option`. All of it is
 in `getIssues().options`, in what `setOptions` returns and in the `issues` event (`onIssues` or `gantt.on('issues', …)`,
 `source: 'options'`), which fires when the list changes, also when the chart is created. A
 listener that throws does not stop the others; its error goes to `onError` when the core's issues
@@ -586,7 +586,7 @@ const gantt = createGantt(container, {
   tasks,
   links,
   tooltip: {
-    trigger: 'hover', // 'hover' (default) | 'click' | 'none' ('focus' is reserved)
+    trigger: 'hover', // 'hover' (default) | 'click' | 'focus' | 'none'
     followCursor: false, // sit above the cursor and follow it, instead of on the bar
     showWhileDragging: true, // keep it during a drag, showing the previewed dates
     delay: 150, // ms before a hovered bar's tooltip opens
@@ -610,17 +610,17 @@ gantt.hideTooltip(); // closes the popover that is open
 The options of the three groups and their defaults (a field left out, or of the wrong kind, takes the
 default, which an issue then suggests when it is a plain value):
 
-| Option                          | Default                                                                                   | Meaning                                                                                                           |
-| ------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `tooltip.trigger`               | `'hover'`                                                                                 | What opens it: `'hover'`, `'click'` or `'none'` (`'focus'` is reserved and opens nothing)                         |
-| `tooltip.followCursor`          | `false`                                                                                   | It sits above the cursor and follows it, instead of sitting on the bar                                            |
-| `tooltip.showWhileDragging`     | `true`                                                                                    | It stays during a drag and shows the previewed dates (`trigger: 'none'` shows none)                               |
-| `tooltip.render`                | the built-in content: name, dates, progress (and the expected one, when on), working days | The content (see below); `null` shows nothing                                                                     |
-| `tooltip.delay`                 | `150`                                                                                     | Milliseconds a hovered bar waits before its tooltip opens, `0` for none; a hovered highlighted day waits the same |
-| `tooltip.placement`             | `'top'`                                                                                   | The side of the bar (or the cursor) it prefers, `'top'` or `'bottom'`; it flips when there is no room             |
-| `linkMenu.render`               | a menu with one action, remove, when the link can be removed                              | The content of the menu a click on an arrow opens; `null` shows no menu                                           |
-| `linkMenu.onRemove`             | the chart's own `removeLink`                                                              | What the remove action calls, with the link's record                                                              |
-| `highlightTooltip.followCursor` | `false`                                                                                   | The label of a highlighted day or a holiday follows the cursor, instead of staying where it opened                |
+| Option                          | Default                                                                                   | Meaning                                                                                                                       |
+| ------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `tooltip.trigger`               | `'hover'`                                                                                 | What opens it: `'hover'` (with `keyboard.barFocus` the keyboard focus too), `'click'`, `'focus'` (the focus only) or `'none'` |
+| `tooltip.followCursor`          | `false`                                                                                   | It sits above the cursor and follows it, instead of sitting on the bar                                                        |
+| `tooltip.showWhileDragging`     | `true`                                                                                    | It stays during a drag and shows the previewed dates (`trigger: 'none'` shows none)                                           |
+| `tooltip.render`                | the built-in content: name, dates, progress (and the expected one, when on), working days | The content (see below); `null` shows nothing                                                                                 |
+| `tooltip.delay`                 | `150`                                                                                     | Milliseconds a hovered bar waits before its tooltip opens, `0` for none; a hovered highlighted day waits the same             |
+| `tooltip.placement`             | `'top'`                                                                                   | The side of the bar (or the cursor) it prefers, `'top'` or `'bottom'`; it flips when there is no room                         |
+| `linkMenu.render`               | a menu with one action, remove, when the link can be removed                              | The content of the menu a click on an arrow opens; `null` shows no menu                                                       |
+| `linkMenu.onRemove`             | the chart's own `removeLink`                                                              | What the remove action calls, with the link's record                                                                          |
+| `highlightTooltip.followCursor` | `false`                                                                                   | The label of a highlighted day or a holiday follows the cursor, instead of staying where it opened                            |
 
 - **Content is safe by type.** `render` (and `linkMenu.render`) return a `string` (inserted as
   **text**, never parsed), a `Node` (appended as it is), `{ html }` (the one way to insert
@@ -970,6 +970,14 @@ createGantt(container, { tasks, locale: 'uk', strings: uk });
 | `notChanged(name, locale)`                                                 | `Design was not changed`                        | What is said when a keyboard change left the task as it was            |
 | `selection(count, name, locale)`                                           | `Design selected`, `3 tasks selected`           | What is said when the selection changes (`keyboard.announce`)          |
 | `undone(detail, locale)`, `redone(detail, locale)`                         | `Undone. Design, Mar 2, 2026 – …`, `Undone`     | What is said after an undo or redo from the keyboard (`keyboard.undo`) |
+| `partsLabel(name, locale)`                                                 | `Design: handles and links`                     | The name of the parts of a bar (`F2`)                                  |
+| `startHandle`, `endHandle`, `progressHandle`                               | `Start`, `End`, `Progress`                      | The names of the sliders in the parts                                  |
+| `linkFromStart`, `linkFromEnd`                                             | `New link from the start`, `… from the finish`  | The new-link buttons                                                   |
+| `linkName(source, target, type, locale)`                                   | `Finish to start link: Design → Build`          | The name of a link in the parts                                        |
+| `linkStarted`, `linkCancelled`, `linkRemoved`                              | `Link cancelled`, `Dependency removed`, …       | Said as a new link starts or is given up, and when one is removed      |
+| `linkTarget(target, type, locale)`                                         | `Build: finish to start`                        | Said of the target a new link points at                                |
+| `linkRefused(target, reason, locale)`                                      | `Build: would create a cycle`                   | Said of a target that may not be linked                                |
+| `linkCreated(source, target, type, locale)`, `linkFailed(target, locale)`  | `Linked: Design → Build, finish to start`, …    | Said after Enter on a target                                           |
 | `today`, `zoomIn`, `zoomOut`, `viewMode`, `zoomToFit`, `toolbarLabel`      | `Today`, `Zoom in`, …, `Fit`, `Gantt toolbar`   | The [toolbar](#toolbar)                                                |
 | `hour`, `quarterDay`, `halfDay`, `day`, `week`, `month`, `quarter`, `year` | `Hour`, `Quarter day`, … `Year`                 | The names in the toolbar's view mode switcher                          |
 
@@ -1442,7 +1450,7 @@ div.gantt[data-theme][data-height]
       g.gantt__bars
         g.gantt__bar[data-task-id][data-type][data-selected][data-hovered][data-dragging]
                     [data-resizing][data-locked][data-readonly][data-movable][data-invalid]
-                    [data-conflict][data-widened][data-group]
+                    [data-conflict][data-widened][data-group][data-parts]
           rect.gantt__bar-track
           rect.gantt__bar-expected                    (with display.expectedProgress)
           rect.gantt__bar-progress
@@ -1456,8 +1464,11 @@ div.gantt[data-theme][data-height]
             path.gantt__toggle-icon
           rect.gantt__handle[data-handle]
           circle.gantt__link-handle[data-side]
+      g.gantt__parts[role=group][data-task-id]        (only after F2, with keyboard.barFocus)
+        rect|circle|path.gantt__part[data-part][data-key][role=slider|button]
       g.gantt__overlay
         path.gantt__link-preview[data-valid]
+        rect.gantt__link-target[data-refused]         (a new link made from the keyboard)
   div.gantt__live[role=status]                    (only with keyboard.announce or keyboard.edit)
   div.gantt__layer
     div.gantt__popover[data-kind][data-placement][data-interactive][role=tooltip|menu]
@@ -1467,6 +1478,7 @@ div.gantt[data-theme][data-height]
       div.gantt__popover-actions
         button.gantt__popover-action[data-action][role=menuitem][data-destructive][aria-disabled]
         div.gantt__popover-separator[role=separator]    (a menu, between two groups)
+    div.gantt__popover.gantt__link-label          (the words of a new link made from the keyboard)
   button.gantt__back[data-side]                   (only with display.backToTasks)
     span.gantt__back-arrow[aria-hidden]
 
@@ -1495,7 +1507,10 @@ its anchor it sits on (`top` or `bottom`, after a flip), `data-interactive` mark
 popover with action buttons (the only one that takes pointer events) and `data-action` is the index
 of an action in the content it was rendered from. `data-destructive` marks a destructive action,
 `data-context-menu` on the root says that a context menu is configured, and `data-side` of
-`button.gantt__back` is the side the tasks are on (`start` or `end`).
+`button.gantt__back` is the side the tasks are on (`start` or `end`). On a part of a bar
+(`.gantt__part`), `data-part` is `start`, `end`, `progress`, `new` or `link` and `data-key` tells
+it from the others; `data-parts` marks the bar whose parts are open, and `data-refused` the target
+a new link may not be made to.
 
 ### States
 
@@ -1781,6 +1796,16 @@ nothing listens for the keys.
   the permissions of a drag; `onTasksChange` hears it with the reason `move`, `resize-start` or
   `resize-end`. A task that cannot be edited that way does not take the key, and the chart scrolls
   as it did. Off by default.
+- **Parts of a bar.** `F2` or `E` on a focused bar enters its parts, a `role="group"` that `Tab`
+  walks: a `role="slider"` for the start, the end and the progress (the arrows step them, Home and
+  End take the progress to 0 and 100), a button for a new link at each end (Enter, then Up and Down
+  choose the target and Left and Right its start or finish, Enter creates, Escape cancels) and the
+  links of the task (Enter is a click, so the link menu; Delete removes through `linkMenu.onRemove`).
+  `F2`, `E` or Escape goes back to the bar (Escape closes an open tooltip first). The sliders and new links need `keyboard.edit` and the
+  permissions of the pointer's handles; the links need only `barFocus`.
+- **Tooltip and menus.** The bar with the keyboard focus opens its tooltip (`tooltip.trigger`
+  `'hover'` or `'focus'`), Escape closes it; the arrows walk a link menu, and it closes when the
+  selection changes.
 - **Announcements.** `keyboard.announce`, and `keyboard.edit` with `keyboard.barFocus` (nothing can
   speak without a focusable bar), add `div.gantt__live` (`role="status"`) to the chart. After a keyboard change it says the task with its new dates, progress and working
   days and how many other tasks the change moved, or that the task was not changed (cancelled by a
@@ -2107,12 +2132,11 @@ The [toolbar](#toolbar) is a `role="toolbar"` with one tab stop that the arrow k
 [task list](#task-list) is a `role="treegrid"` that the keyboard walks, with a focusable
 splitter, and it is the way to give keyboard users the plan as a table. Beside the chart, switch on
 `keyboard.barFocus`, `keyboard.edit` and `keyboard.announce`, and the bars are a second way in: each
-is a button named with its dates and progress (the expected one too, when on), the arrow keys move and resize it, and a live region says what
-happened. The chart has no grid roles of its own: the list is the grid.
+is a button named with its dates and progress (the expected one too, when on), the arrow keys move and resize it, `F2` enters
+its parts, and a live region says what happened. The chart has no grid roles of its own: the list is the grid.
 
-What it does not do: links and the handles of a bar are not focusable (the arrow keys on the bar
-resize it instead), there is no keyboard way to draw a link or to change the progress, and the
-tooltip does not open on focus. The contrast of the default themes is pinned by a test (WCAG AA for
+What it does not do: there is no keyboard way to move a link to other tasks or to edit its `lag`, and
+the sliders were not tried with a screen reader on a touch screen. The contrast of the default themes is pinned by a test (WCAG AA for
 text, 3:1 for bars, links, the focus ring and states). If your users rely on assistive technology,
 give them the same plan as a table or a list next to the chart (the task list is one), and let them
 edit it there.
@@ -2128,11 +2152,11 @@ input is tested in Chromium only, and iOS momentum scrolling is not tested autom
 
 ## Size
 
-Minified and gzipped, the JavaScript of this package is about 31 kB on top of
+Minified and gzipped, the JavaScript of this package is about 35 kB on top of
 [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 61 kB for the part `createGantt` uses.
 The [task list](#task-list), a subpath of its own, adds about 5.4 kB when you import it. The [toolbar](#toolbar) is a subpath of its own too.
-The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 55 kB, which is
-12 kB gzipped. A build that minifies your CSS brings it to about 34 kB, under 6 kB gzipped.
+The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 57 kB, which is
+12 kB gzipped. A build that minifies your CSS brings it to about 35 kB, under 6 kB gzipped.
 `pnpm size` in the repository checks the budgets, `pnpm size:report --package dom` breaks the
 package down by layer, and `pnpm bench` measures the performance numbers.
 

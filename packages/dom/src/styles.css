@@ -977,6 +977,17 @@
     stroke: var(--gantt-link-selected-color);
   }
 
+  /* The bar a link made from the keyboard points at. */
+  .gantt__link-target {
+    fill: none;
+    stroke: var(--gantt-link-selected-color);
+    stroke-width: var(--gantt-link-selected-width);
+  }
+
+  .gantt__link-target[data-refused] {
+    stroke: var(--gantt-link-conflict-color);
+  }
+
   /* Read by screen readers (`keyboard.announce`, `keyboard.edit`), not seen. */
   .gantt__live {
     position: absolute;
@@ -989,7 +1000,7 @@
     white-space: nowrap;
   }
 
-  /* FOCUS (bars with `keyboard.barFocus`; links and handles are not focusable yet). */
+  /* FOCUS (bars with `keyboard.barFocus`, and the parts of a bar, further down). */
   .gantt__scroller:focus-visible {
     outline: var(--gantt-focus-ring-width) var(--gantt-focus-ring-style, solid)
       var(--gantt-focus-ring-color);
@@ -1020,6 +1031,49 @@
     opacity: 1;
     stroke: var(--gantt-focus-ring-color);
     stroke-width: var(--gantt-focus-ring-width);
+  }
+
+  /*
+   * The parts of a focused bar (F2): knobs over the pointer handles, which stay under them, unseen
+   * but for the pointer. The nodes take no pointer events: a press goes to what lies below.
+   */
+  .gantt__parts {
+    pointer-events: none;
+  }
+
+  .gantt__bar[data-parts] :is(.gantt__handle, .gantt__link-handle) {
+    opacity: 0;
+  }
+
+  .gantt__part:is(rect, circle) {
+    fill: var(--gantt-link-handle-background-color, var(--gantt-background-color));
+    stroke: var(--gantt-link-handle-color, var(--gantt-link-selected-color));
+    stroke-width: var(--gantt-link-handle-width, var(--gantt-bar-selected-width));
+  }
+
+  /* A link: drawn by the links layer, so this is only its focus. */
+  .gantt__part[data-part='link'] {
+    fill: none;
+    stroke: transparent;
+  }
+
+  .gantt__part:focus-visible {
+    outline: var(--gantt-focus-ring-width) var(--gantt-focus-ring-style, solid)
+      var(--gantt-focus-ring-color);
+    outline-offset: 1px;
+  }
+
+  .gantt__part:is(rect, circle):focus-visible {
+    fill: var(--gantt-focus-ring-color);
+    stroke: var(--gantt-focus-ring-color);
+  }
+
+  .gantt__part[data-part='link']:focus-visible {
+    outline: none;
+    stroke: var(--gantt-focus-ring-color);
+    stroke-width: calc(var(--gantt-link-selected-width) + var(--gantt-focus-ring-width));
+    stroke-linecap: var(--gantt-link-line-cap, round);
+    stroke-linejoin: var(--gantt-link-line-join, round);
   }
 
   /* INTERACTION: pointer gestures. */

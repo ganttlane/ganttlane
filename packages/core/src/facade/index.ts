@@ -11,6 +11,7 @@
 export { createGanttCore } from './core';
 export type { OptionIssue, OptionIssueCode } from './options';
 export type {
+  ConnectResult,
   DateRange,
   GanttCalendarOptions,
   GanttCore,

@@ -118,6 +118,7 @@ export {
   createHooks,
 } from './events';
 export type {
+  ConnectResult,
   DateRange,
   GanttCalendarOptions,
   GanttCore,

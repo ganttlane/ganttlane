@@ -111,6 +111,7 @@ export type {
   CommittedResult,
   Conflict,
   ConflictBase,
+  ConnectResult,
   CoreHookHandlers,
   DataChange,
   DataMode,

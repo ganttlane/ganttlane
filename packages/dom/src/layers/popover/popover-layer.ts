@@ -27,11 +27,12 @@ import {
   px,
   setAttr,
   setCssVars,
+  taskIdIn,
 } from '../../shared';
 import type { LayerContext, LayerSlots, RendererLayer } from '../types';
 import { fillContent, isEmptyContent } from './content';
 import { type MenuRequest, mountContextTriggers } from './context-triggers';
-import { MENU_ITEMS } from './menu-keys';
+import { MENU_ITEMS, menuKey } from './menu-keys';
 import { defaultTaskContent } from './task-content';
 import type {
   ContextMenuContext,
@@ -83,6 +84,10 @@ interface Request {
   readonly watch?: ((snapshot: GanttSnapshot) => readonly unknown[] | undefined) | undefined;
   /** Makes the popover again from the current inputs, in place. */
   readonly again?: (() => void) | undefined;
+  /** A tooltip the keyboard focus opened: it closes with the focus, and follows a page scroll. */
+  readonly byFocus?: boolean | undefined;
+  /** It does not describe its bar: the bar's name already says what it shows. */
+  readonly silent?: boolean | undefined;
 }
 
 interface Shown extends Request {
@@ -131,9 +136,10 @@ type Instance = Pick<RendererLayer, 'update' | 'destroy'> & Pick<PopoverLayer, '
  *
  * **Triggers.** A task tooltip opens by `tooltip.trigger`: `hover` (the default) follows
  * `snapshot.feedback.hover` after `tooltip.delay`, at once when another tooltip is open;
- * `click` follows the core's `taskClick`; `focus` is planned for when bars become focusable
- * (it opens nothing yet; `showTask` is where a `focusin` handler will come in); `none` never
- * opens it. While a bar is dragged
+ * `click` follows the core's `taskClick`; `focus` only the keyboard focus; `none` never opens it.
+ * With `keyboard.barFocus`, `hover` and `focus` open it at once for the bar, the handle or the
+ * new-link knob that has the keyboard focus (`:focus-visible`), and Escape closes it until the
+ * focus goes to another task. While a bar is dragged
  * the tooltip shows `feedback.patch` (new dates, working days) unless `showWhileDragging` is off.
  * A click on a link (`linkClick`) opens the link menu; hovering a highlighted day (its label) or
  * a holiday (the calendar's name) opens a label. A hover does not open a tooltip over a link
@@ -233,6 +239,13 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
   let wanted: TaskId | undefined;
   /** The label under the pointer (`''` for none). */
   let day = '';
+  /**
+   * The task the keyboard focus is on, once its tooltip was asked for: it is not asked again while
+   * the focus stays with the task, so one that Escape closed stays closed.
+   */
+  let focused: TaskId | undefined;
+  /** Whether the selection has taken the link of the menu that is open. */
+  let linkSelected = false;
   /**
    * The scroller's left edge in the page, measured when a day label needs it and kept until
    * something may have moved it: a scroll, a press, the pointer coming in, a new viewport.
@@ -350,7 +363,7 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
    * is taken off.
    */
   const mark = (): void => {
-    if (shown?.kind !== 'task' || shown.taskId === undefined) return;
+    if (shown?.kind !== 'task' || shown.taskId === undefined || shown.silent) return;
     const { taskId, at, el } = shown;
     const now =
       at?.isConnected && at.getAttribute('data-task-id') === String(taskId)
@@ -500,7 +513,7 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
    * Shows the tooltip of a task, from the record as it is now. `remake` is the same tooltip
    * made again (a new record, new previewed values, new options): it is updated in place.
    */
-  const showTask = (id: TaskId, remake = false): void => {
+  const showTask = (id: TaskId, remake = false, byFocus = false): void => {
     const record = ctx.getTask(id);
     if (snapshot === undefined || record === undefined) {
       close();
@@ -524,11 +537,15 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
         context,
         menu: false,
         sticky: trigger === 'click',
+        byFocus,
+        silent: byFocus && typeof render !== 'function',
         side: placement ?? 'top',
-        follow: followCursor === true,
-        anchor: followCursor
-          ? (snap) => (pointer ? pointRect(pointer.x, pointer.y) : bar(snap))
-          : bar,
+        // The keyboard has no cursor to follow.
+        follow: followCursor === true && !byFocus,
+        anchor:
+          followCursor && !byFocus
+            ? (snap) => (pointer ? pointRect(pointer.x, pointer.y) : bar(snap))
+            : bar,
         taskId: id,
         origin,
         watch: (snap) => {
@@ -550,7 +567,7 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
             : undefined;
         },
         again: () => {
-          showTask(id, true);
+          showTask(id, true, byFocus);
         },
       },
       prior !== undefined,
@@ -591,6 +608,9 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
     }
   };
 
+  const sameIds = (a: readonly TaskId[], b: readonly TaskId[]): boolean =>
+    a.length === b.length && a.every((id, i) => id === b[i]);
+
   // ---- the link menu ----
 
   /** The menu of `link`, anchored at `box`; `remake` is the same menu made again. */
@@ -601,6 +621,8 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
     const source = ctx.getTask(link.source);
     const target = ctx.getTask(link.target);
     const editing = snapshot.editing.links;
+    const opened = snapshot.selection;
+    if (!remake) linkSelected = false;
     /**
      * The link as it is now, when it can be removed from here now: the handler that is set, the
      * editing option and the link's own flag are read when they are asked about, not when the
@@ -656,6 +678,16 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
         anchor: () => box,
         watch: (snap) => {
           const now = ctx.getLink(link.id);
+          const held = snap.selection;
+          const same = sameIds(held.tasks, opened.tasks);
+          const onLink = held.link === link.id;
+          linkSelected ||= onLink;
+          // With bars that take the focus, the menu closes when the selection changes: tasks are
+          // selected, or it moves off the link. The click that opened the menu selects the link.
+          const changed = onLink
+            ? held.tasks.length > 0 && !same
+            : held !== opened && (linkSelected || held.link !== undefined || !same);
+          if (changed && ctx.display.barFocus) return undefined;
           // Editing links went off under a menu that was opened with it on: it closes.
           return now && (!editing || snap.editing.links)
             ? [
@@ -678,7 +710,20 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
     );
   };
   const showLink = (link: LinkRecord): void => {
-    openLink(link, pointer ? pointRect(pointer.x, pointer.y) : scroller.getBoundingClientRect());
+    // Opened from the keyboard: at the link that has the focus, wherever the pointer was left.
+    const active = activeElement();
+    const box =
+      active?.getAttribute('data-key') === `link:${link.id}`
+        ? active.getBoundingClientRect()
+        : undefined;
+    openLink(
+      link,
+      box
+        ? pointRect(box.x + box.width / 2, box.y + box.height / 2)
+        : pointer
+          ? pointRect(pointer.x, pointer.y)
+          : scroller.getBoundingClientRect(),
+    );
   };
 
   // ---- the context menu of a bar ----
@@ -695,9 +740,6 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
       else close();
     },
   };
-
-  const sameIds = (a: readonly TaskId[], b: readonly TaskId[]): boolean =>
-    a.length === b.length && a.every((id, i) => id === b[i]);
 
   /** The bar of a task that is in the document now. */
   const barOf = (id: TaskId): SVGElement | undefined =>
@@ -940,6 +982,74 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
     },
     own,
   );
+  /** Whether the keys and the focus of `keyboard.barFocus` are listened to. */
+  let keyboardArmed = false;
+  /** The keys of a link menu and the tooltip of the focus: nothing of it without `barFocus`. */
+  const listenForKeyboard = (): void => {
+    keyboardArmed = true;
+    // The arrow keys of a link menu; a context menu has its own listener (`context-triggers.ts`).
+    listen(
+      root,
+      'keydown',
+      (event) => {
+        if (
+          ctx.display.barFocus &&
+          shown?.kind === 'link' &&
+          menuKey(event, shown.el) === 'close'
+        ) {
+          dismiss();
+        }
+      },
+      own,
+    );
+
+    // ---- the tooltip of the keyboard focus (`keyboard.barFocus`) ----
+
+    /** The task whose bar, handle or new link a node is. A link is not the task's. */
+    const taskOf = (node: EventTarget | null): TaskId | undefined => {
+      const element = node as Partial<Element> | null;
+      if (!element?.matches?.('.gantt__bar, .gantt__part:not([data-part=link])')) return undefined;
+      const raw = element.closest?.('[data-task-id]')?.getAttribute('data-task-id') ?? '';
+      const drawn = snapshot;
+      return drawn && taskIdIn({ getSnapshot: () => drawn })(raw);
+    };
+    listen(
+      scroller,
+      'focusin',
+      (event) => {
+        if (!ctx.display.barFocus) return;
+        const node = event.target as Element;
+        const id = taskOf(node);
+        if (id === undefined) {
+          // A link is what is looked at now: a tooltip would lie over it.
+          if (node.matches('.gantt__part') && shown?.byFocus) close();
+          focused = undefined;
+          return;
+        }
+        if (id === focused) return;
+        focused = id;
+        const { trigger = 'hover' } = ctx.display.tooltip;
+        if (trigger !== 'hover' && trigger !== 'focus') return;
+        // A press of a pointer focuses a bar too, and shows no tooltip of the focus.
+        if (!node.matches(':focus-visible') || (shown?.sticky && !shown.byFocus)) return;
+        after(0);
+        showTask(id, false, true);
+      },
+      own,
+    );
+    listen(
+      scroller,
+      'focusout',
+      (event) => {
+        const next = event.relatedTarget as Node | null;
+        if (focused === undefined || taskOf(next) === focused || belongs(shown, next)) return;
+        focused = undefined;
+        if (shown?.byFocus) close();
+      },
+      own,
+    );
+  };
+
   listen(
     document,
     'pointerdown',
@@ -973,6 +1083,10 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
    * other scroll, the page's included, moves the chart or the boxes the popover was placed from,
    * so the popover that is open closes. Waiting hovers are not touched: they measure when they open.
    */
+  /** The tooltip of the focus, placed from boxes measured anew. */
+  const reshow = (): void => {
+    if (shown?.byFocus && shown.taskId !== undefined) showTask(shown.taskId, false, true);
+  };
   const onScroll = (event: Event): void => {
     scrollerLeft = undefined;
     // The page scrolling has a document for a target, which has no class list.
@@ -988,6 +1102,12 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
     // A menu selects its task, and the application may scroll a list of its own to it: only a
     // scroll that moves the chart closes the menu.
     if (shown.kind === 'context' && !movesChart(event.target as Node)) return;
+    // A chart of automatic height is scrolled by the page to show the focused bar: the tooltip
+    // of that bar stays.
+    if (shown.byFocus) {
+      ctx.scheduler.schedule(reshow);
+      return;
+    }
     drop();
     // A drag preview is asked for again by the next update, while the drag lasts.
     if (snapshot?.feedback.phase === 'dragging') wanted = undefined;
@@ -1027,6 +1147,7 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
       const menu = hasMenu();
       setAttr(chartRoot, 'data-context-menu', menu);
       if (menu && !listening) listenForMenu();
+      if (ctx.display.barFocus && !keyboardArmed) listenForKeyboard();
       syncHover(snap);
       const now = shown?.watch?.(snap);
       if (shown?.watch && now === undefined) drop();

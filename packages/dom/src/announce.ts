@@ -40,6 +40,8 @@ export interface Announcer {
   sync(): void;
   /** Says what became of a keyboard change of a task. */
   report(id: TaskId, result: NudgeResult): void;
+  /** Says a text, where there is a region. */
+  say(text: string): void;
   /** Says what an undo or a redo did. */
   reportHistory(result: HistoryResult): void;
 }
@@ -90,6 +92,7 @@ export function mountAnnouncer(options: AnnouncerOptions): Announcer {
   });
 
   return {
+    say,
     sync(): void {
       if (!enabled()) {
         region?.remove();
@@ -116,6 +119,8 @@ export function mountAnnouncer(options: AnnouncerOptions): Announcer {
       );
       const active = (root.getRootNode() as Partial<DocumentOrShadowRoot>).activeElement;
       const bar = pressed() ? (active?.closest('.gantt__bar[aria-pressed]') ?? null) : null;
+      // The same tasks in a new list: a link was selected, or the selection was set again.
+      if (changed.size === 0) return;
       if (changed.size === 1 && changed.has(bar?.getAttribute('data-task-id') ?? '')) return;
       const name = tasks[0] === undefined ? '' : (core.getTask(tasks[0])?.name ?? '');
       say(strings().selection(tasks.length, name === '' ? String(tasks[0]) : name, locale()));

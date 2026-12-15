@@ -190,7 +190,7 @@ describe('core.nudge: one snap step, the rules of the same drag (FR-EDIT-9)', ()
     vi.restoreAllMocks();
   });
 
-  it('FR-EDIT-9: a gesture or a direction that is none of the three leaves the task alone', async () => {
+  it('FR-EDIT-9: a gesture or a direction that is none of them leaves the task alone', async () => {
     const gantt = chart();
     const call = gantt.nudge as (
       id: string,
@@ -198,7 +198,6 @@ describe('core.nudge: one snap step, the rules of the same drag (FR-EDIT-9)', ()
       direction: unknown,
     ) => Promise<unknown>;
     for (const [gesture, direction] of [
-      ['progress', 1],
       ['link-create', 1],
       ['foo', 1],
       ['move', 2],
@@ -248,5 +247,134 @@ describe('core.nudge: one snap step, the rules of the same drag (FR-EDIT-9)', ()
     const free = chart({ ...options, scheduling: { granularity: '1h', keepDayPrecision: false } });
     await free.nudge('t', 'move', 1);
     expect(free.getTask('t')).toMatchObject({ precision: 'time', start: date('2026-03-02T01:00') });
+  });
+});
+
+describe('core.nudge: progress from the keyboard (FR-A11Y-1, FR-PROG-3)', () => {
+  const PLAN: readonly Task[] = deepFreeze([
+    // Monday to Friday of the next week: the weekend is in the middle.
+    { id: 'long', name: 'Long', start: '2026-03-05', end: '2026-03-10', progress: 0 },
+    { id: 'launch', name: 'Launch', start: '2026-03-12', type: 'milestone' },
+  ]);
+
+  async function walk(gantt: GanttCore, direction: -1 | 1): Promise<number[]> {
+    const seen: number[] = [];
+    for (let step = 0; step < 20; step += 1) {
+      const result = await gantt.nudge('long', 'progress', direction);
+      if (result.status !== 'committed') break;
+      seen.push(Math.round(gantt.getTask('long')?.progress ?? -1));
+    }
+    return seen;
+  }
+
+  it('FR-PROG-3: a step goes on over a weekend, up to 100 and back to 0', async () => {
+    const gantt = chart({ tasks: PLAN, links: [], scheduling: { durationMode: 'working' } });
+    expect(await walk(gantt, 1)).toEqual([25, 50, 75, 100]);
+    expect(await walk(gantt, -1)).toEqual([75, 50, 25, 0]);
+  });
+
+  it('FR-PROG-3: `toLimit` goes all the way, and says when there is nothing to change', async () => {
+    const gantt = chart({ tasks: PLAN, links: [] });
+    await gantt.nudge('long', 'progress', 1, { toLimit: true });
+    expect(gantt.getTask('long')?.progress).toBe(100);
+    expect(await gantt.nudge('long', 'progress', 1, { toLimit: true })).toMatchObject({
+      status: 'unchanged',
+    });
+    await gantt.nudge('long', 'progress', -1, { toLimit: true });
+    expect(gantt.getTask('long')?.progress).toBe(0);
+  });
+
+  it('FR-A11Y-1: the change has the reason `progress`, passes the hooks and fires its event', async () => {
+    const reasons: string[] = [];
+    const heard: number[] = [];
+    const gantt = chart({
+      tasks: PLAN,
+      links: [],
+      onBeforeTaskChange: ({ reason }) => {
+        reasons.push(reason);
+      },
+    });
+    gantt.on('taskProgressChange', (task) => heard.push(Math.round(task.progress)));
+    await gantt.nudge('long', 'progress', 1);
+    expect(reasons).toEqual(['progress']);
+    expect(heard).toHaveLength(1);
+  });
+
+  it('FR-EDIT-9: `toLimit` means nothing to a date', async () => {
+    const gantt = chart();
+    await gantt.nudge('design', 'move', 1, { toLimit: true });
+    expect(span(gantt, 'design')).toBe('2026-03-03/2026-03-07');
+  });
+
+  it('FR-PROG-3: a milestone and a read-only chart refuse', async () => {
+    const gantt = chart({ tasks: PLAN, links: [] });
+    expect(await gantt.nudge('launch', 'progress', 1)).toEqual({
+      status: 'refused',
+      reason: 'permission',
+    });
+    const readOnly = chart({ tasks: PLAN, links: [], editing: { progress: false } });
+    expect(await readOnly.nudge('long', 'progress', 1)).toEqual({
+      status: 'refused',
+      reason: 'permission',
+    });
+  });
+});
+
+describe('core.connect: the rules of a link drawn with the pointer (FR-A11Y-1, FR-LINK-4)', () => {
+  it('FR-LINK-4: creates the link with the default type, through the hook', async () => {
+    const asked: string[] = [];
+    const gantt = chart({
+      links: [],
+      onBeforeLinkCreate: ({ link }) => {
+        asked.push(`${String(link.source)}>${String(link.target)}`);
+      },
+    });
+    expect(gantt.canConnect({ source: 'design', target: 'build' })).toBeUndefined();
+    expect(await gantt.connect({ source: 'design', target: 'build' })).toMatchObject({
+      status: 'created',
+      link: { source: 'design', target: 'build' },
+    });
+    expect(asked).toEqual(['design>build']);
+    expect(gantt.canConnect({ source: 'design', target: 'build' })).toBe('duplicate');
+    expect(gantt.canConnect({ source: 'design', target: 'build', type: 'SS' })).toBeUndefined();
+  });
+
+  it.each([
+    ['design', 'design', 'self'],
+    ['design', 'build', 'duplicate'],
+    ['build', 'design', 'cycle'],
+    ['design', 'stub', 'unknown-task'],
+    ['design', 'gone', 'unknown-task'],
+  ] as const)('FR-LINK-4: %s to %s is refused as %s', async (source, target, reason) => {
+    const gantt = chart();
+    const refused = vi.fn();
+    gantt.on('editRefused', refused);
+    expect(gantt.canConnect({ source, target })).toBe(reason);
+    expect(await gantt.connect({ source, target })).toEqual({ status: 'refused', reason });
+    expect(refused).toHaveBeenCalledWith({
+      gesture: 'link-create',
+      id: source,
+      target,
+      reason,
+      at: 'commit',
+    });
+  });
+
+  it('FR-EDIT-6: `editing.links` off refuses what `addLink` still does', async () => {
+    const gantt = chart({ links: [], editing: { links: false } });
+    expect(await gantt.connect({ source: 'design', target: 'build' })).toEqual({
+      status: 'refused',
+      reason: 'permission',
+    });
+    expect(await gantt.addLink({ source: 'design', target: 'build' })).toMatchObject({
+      status: 'created',
+    });
+  });
+
+  it('a value that is no link is rejected as `addLink` rejects it, and nothing throws', async () => {
+    const gantt = chart();
+    const junk = undefined as unknown as Link;
+    expect(gantt.canConnect(junk)).toBe('unknown-task');
+    expect(await gantt.connect(junk)).toMatchObject({ status: 'rejected', reason: 'invalid' });
   });
 });

@@ -16,6 +16,7 @@ import {
   planChoices,
   planColumns,
   planLayout,
+  planLinks,
   planOptions,
   planSettings,
   planTasks,
@@ -74,6 +75,7 @@ function Plan(): ReactElement {
     defaultTasks: tasks,
     theme: settings.theme,
     layout: planLayout(settings.height),
+    ...(settings.links && { defaultLinks: planLinks }),
     ...(settings.menu && {
       renderContextMenu: (context: ContextMenuContext) => <Menu {...context} />,
     }),

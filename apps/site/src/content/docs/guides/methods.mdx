@@ -28,7 +28,7 @@ The methods are the members of the [`Gantt`](../../api/ganttlane/dom/interfaces/
   `error` listener is registered (see
   [When a handler throws](../events/#when-a-handler-throws)): a synchronous method throws, a
   promise rejects.
-- **Sync and async.** `updateTask`, `addLink` and `removeLink` return a promise. Everything else is
+- **Sync and async.** `updateTask`, `nudge`, `addLink`, `connect` and `removeLink` return a promise. Everything else is
   synchronous and has finished when it returns. The promise methods apply their change inside the
   call too, unless a [before-hook](../events/#before-hooks) returns a promise; they are asynchronous
   because a hook may be. Await them to get the result.
@@ -49,6 +49,7 @@ The methods are the members of the [`Gantt`](../../api/ganttlane/dom/interfaces/
 | `updateTask`       | `committed`, `unchanged`, `rejected` (`unknown-task`, `invalid-value`), `cancelled` (`hook`, `error`, `disposed`), `busy`  |
 | `nudge`            | `committed`, `unchanged`, `refused` (`permission`, `unknown-task`), `cancelled` (`hook`, `error`, `disposed`), `busy`      |
 | `addLink`          | `created`, `rejected` (`invalid`, `unknown-task`, `duplicate`, `cycle`), `cancelled` (`hook`, `error`, `disposed`), `busy` |
+| `connect`          | those of `addLink`, and `refused` (`permission`, `unknown-task`, `self`, `duplicate`, `cycle`)                             |
 | `removeLink`       | `deleted`, `rejected` (`unknown-link`), `cancelled` (`disposed`), `busy`                                                   |
 | `edit.begin()`     | `begun`, `already-open`, `busy`, `cancelled` (`disposed`)                                                                  |
 | `edit.commit()`    | `committed`, `no-session`, `busy`, `cancelled` (`disposed`)                                                                |
@@ -65,6 +66,8 @@ The methods are the members of the [`Gantt`](../../api/ganttlane/dom/interfaces/
 |              | [`updateTask(id, update, options?)`](#updatetask)                     | `Promise<UpdateTaskResult>`           |
 |              | [`nudge(id, gesture, direction)`](#nudge)                             | `Promise<NudgeResult>`                |
 |              | [`addLink(link)`](#addlink)                                           | `Promise<LinkCreateResult>`           |
+|              | [`canConnect(link)`](#canconnect-and-connect)                         | `RefusalReason \| undefined`          |
+|              | [`connect(link)`](#canconnect-and-connect)                            | `Promise<ConnectResult>`              |
 |              | [`removeLink(id)`](#removelink)                                       | `Promise<LinkDeleteResult>`           |
 | View         | [`setViewMode(id, options?)`](#setviewmode)                           | `void`                                |
 |              | [`zoomTo(pxPerDay, options?)`](#zoomto)                               | `void`                                |
@@ -275,17 +278,24 @@ await gantt.updateTask('deploy', { start: '2026-03-02T14:00' }, { snap: true });
 ### `nudge`
 
 ```ts
-nudge(id: TaskId, gesture: 'move' | 'resize-start' | 'resize-end', direction: -1 | 1): Promise<NudgeResult>
+nudge(
+  id: TaskId,
+  gesture: 'move' | 'resize-start' | 'resize-end' | 'progress',
+  direction: -1 | 1,
+  options?: { toLimit?: boolean },
+): Promise<NudgeResult>
 ```
 
-Moves a task, or one of its edges, by **one snap step**: what an arrow key does with
+Moves a task, one of its edges or its progress by **one snap step**: what an arrow key does with
 [`keyboard.edit`](../options/#keyboard), for buttons of your own. The edge goes to the next boundary
 of the step of that gesture (`scheduling.snap`, else the view mode's, else the data step) in
 `direction` (`-1` earlier, `1` later), and nothing else differs from dragging it there: snapping,
 skipped non-working days, the minimum length of one step, the propagation through links and
 children, the before-hooks and the permissions (`editing`, `editable`, `locked`, `fixedDuration`).
+`'progress'` steps the progress (`-1` less, `1` more), as the progress handle does, and goes on over
+non-working days until the percentage changes; with `{ toLimit: true }` it goes to 0 or 100.
 Where `updateTask` is a change from code with the reason `'api'` (even [snapped](#snapping-an-update)), a nudge is a UI action:
-its `ChangeSet` has the reason `'move'`, `'resize-start'` or `'resize-end'`, and a refusal is
+its `ChangeSet` has the reason `'move'`, `'resize-start'`, `'resize-end'` or `'progress'`, and a refusal is
 emitted as `editRefused`.
 
 The result is the commit's (`committed`, `unchanged` when the edge cannot move that way,
@@ -295,7 +305,7 @@ The call says nothing and does not scroll: the live region and the scroll to the
 arrow keys of `keyboard.edit`. For buttons of your own, tell the user what happened from the result,
 or from `onTasksChange`. A before-hook that throws is in the result (`cancelled`, `error`), as it is for
 `updateTask`, and is not reported a second time. A direction other than `1` or `-1`, or a gesture other
-than the three, changes nothing (`unchanged`).
+than the four, changes nothing (`unchanged`).
 
 ### `addLink`
 
@@ -306,7 +316,7 @@ addLink(link: Link): Promise<LinkCreateResult>
 Creates a link from code. `link` is `{ source, target, type?, lag?, id?, editable? }`. The chart
 checks the link, runs `onBeforeLinkCreate` and appends it (uncontrolled data) or leaves it to you
 (controlled data), then fires `linkCreate`. Permissions such as `linkable` apply to the user's
-gestures, not to this call.
+gestures, not to this call: [`connect`](#canconnect-and-connect) applies them.
 
 | `status`      | Other fields                                        | When                                                                                                                |
 | ------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -335,6 +345,26 @@ if (result.status === 'created') {
 } else if (result.status === 'rejected') {
   console.warn(result.reason); // 'invalid', 'unknown-task', 'duplicate' or 'cycle'
 }
+```
+
+### `canConnect` and `connect`
+
+```ts
+canConnect(link: Link): RefusalReason | undefined
+connect(link: Link): Promise<ConnectResult>
+```
+
+The link a **user** draws, for buttons and forms of your own; the keyboard's new link in the
+[parts of a bar](../accessibility/#the-parts-of-a-bar) is this call. `canConnect` answers why the
+link may not be drawn (`'permission'`: `editing.links`, `linkable` or `editable`; `'unknown-task'`,
+`'self'`, `'duplicate'`, `'cycle'`), or `undefined` when it may. `connect` checks the same, emits
+`editRefused` with the gesture `'link-create'` and resolves `{ status: 'refused', reason }` when it
+may not, and else creates it as [`addLink`](#addlink) does: `onBeforeLinkCreate`, `linkCreate` and the
+same results. `addLink` is the call of code, which no permission stops.
+
+```ts
+const link = { source: 'design', target: 'build' };
+if (gantt.canConnect(link) === undefined) await gantt.connect(link);
 ```
 
 ### `removeLink`
