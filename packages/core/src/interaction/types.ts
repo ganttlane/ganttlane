@@ -441,14 +441,35 @@ export interface InteractionContext {
 
 /** Sizes of the bar handles in px, see `barHandles`. */
 export interface HandleOptions {
-  /** Width of each resize zone inside the bar, at most a third of the bar. Default 8. */
+  /**
+   * Width of each resize zone, the part of the row the pointer finds beside a bar edge (outside
+   * the bar; the bar itself is body). Default 10, which reaches from the edge to the link handle.
+   */
   readonly resize?: number | undefined;
-  /** Half-size of the progress handle box around the done part's bottom end. Default 6. */
+  /** Half-size of the progress handle's zone around the done part's bottom end. Default 7. */
   readonly progress?: number | undefined;
   /** Radius of the link handles. Default 6. */
   readonly link?: number | undefined;
-  /** Distance of the link handles' centres outside the bar edges. Default 10. */
+  /** Distance of the link handles' centres outside the bar edges. Default 16. */
   readonly linkOffset?: number | undefined;
+  /** Width of the marks drawn for the resize and progress handles. Default 3. */
+  readonly gripWidth?: number | undefined;
+  /** Space between a bar edge and the mark of its resize handle. Default 3. */
+  readonly gripGap?: number | undefined;
+  /** Height of the resize marks; `0` (the default) is the bar's height. */
+  readonly resizeHeight?: number | undefined;
+  /** Height of the progress handle's mark and zone. Default 14. */
+  readonly progressHeight?: number | undefined;
+  /**
+   * How far the progress handle is moved down from being centred on the bar's bottom border.
+   * Default: what keeps it off the label's line (see `labelHeight`), `0` without one.
+   */
+  readonly progressOffset?: number | undefined;
+  /**
+   * Height of the label's line in a bar, for the default `progressOffset`: a renderer gives the
+   * line of its label font. Default `0`: the label's place is not known.
+   */
+  readonly labelHeight?: number | undefined;
 }
 
 /**
@@ -456,14 +477,26 @@ export interface HandleOptions {
  * tests with and a renderer draws the handles with (`GanttSnapshot.handles`). Frozen.
  */
 export interface ResolvedHandles {
-  /** Width of each resize zone inside the bar. */
+  /** Width of each resize zone beside a bar edge. */
   readonly resize: number;
-  /** Half-size of the progress handle box. */
+  /** Half-size of the progress handle's zone. */
   readonly progress: number;
   /** Radius of the link handles. */
   readonly link: number;
   /** Distance of the link handles' centres outside the bar edges. */
   readonly linkOffset: number;
+  /** Width of the marks of the resize and progress handles. */
+  readonly gripWidth: number;
+  /** Space between a bar edge and the mark of its resize handle. */
+  readonly gripGap: number;
+  /** Height of the resize marks, `0` for the bar's height. */
+  readonly resizeHeight: number;
+  /** Height of the progress handle's mark and zone. */
+  readonly progressHeight: number;
+  /** The given `progressOffset`; `undefined` for the one that keeps off the label. */
+  readonly progressOffset: number | undefined;
+  /** Height of the label's line, `0` when not known. */
+  readonly labelHeight: number;
 }
 
 /** Options of `createInteraction`; defaults in `INTERACTION_DEFAULTS`. */

@@ -268,9 +268,9 @@ class Harness {
       case 'body':
         return { x: bar.x + bar.width / 2, y: mid };
       case 'resize-start':
-        return { x: bar.x + 2, y: mid };
+        return centre(handles.resizeStart!);
       case 'resize-end':
-        return { x: bar.x + bar.width - 2, y: mid };
+        return centre(handles.resizeEnd!);
       case 'progress':
         return { x: bar.x + bar.progressWidth, y: bar.y + bar.height + 2 };
       case 'link-start':
@@ -690,7 +690,7 @@ describe('createInteraction: links', () => {
     {
       name: 'FR-EDIT-7: a source with linkable: false has no link handles',
       setup: { tasks: [{ ...A, linkable: false }, B] },
-      script: (h) => h.down({ x: 250, y: 24 }).moveTo(h.on('b')).up(),
+      script: (h) => h.down(h.on('a', 'link-end')).moveTo(h.on('b')).up(),
       expected: [],
     },
     {
@@ -760,7 +760,7 @@ describe('createInteraction: links', () => {
     const h = new Harness({ tasks: [A, B] });
     h.down(h.on('a', 'link-end')).moveTo({ x: 300, y: 50 });
     const loose = h.interaction.feedback.link!;
-    expect(loose.from).toEqual({ x: 250, y: 24 });
+    expect(loose.from).toEqual({ x: 256, y: 24 });
     expect(loose.to).toEqual({ x: 300, y: 50 });
     expect(loose.link).toBeUndefined();
     h.moveTo(h.on('b'));
@@ -812,10 +812,10 @@ describe('createInteraction: links', () => {
 
   it('FR-LINK-4: the preview follows the timeline under a still pointer', () => {
     const h = new Harness({ tasks: [A, B], viewportWidth: 400 });
-    h.down(h.on('a', 'link-end')).moveTo({ x: 300, y: 72 });
-    expect(h.interaction.feedback.link).toMatchObject({ to: { x: 300, y: 72 }, target: undefined });
-    // The content moves 30 px under the pointer: it is over `b` now, the line snaps to its start.
-    h.scroll(30);
+    h.down(h.on('a', 'link-end')).moveTo({ x: 270, y: 72 });
+    expect(h.interaction.feedback.link).toMatchObject({ to: { x: 270, y: 72 }, target: undefined });
+    // The content moves 60 px under the pointer: it is over `b` now, the line snaps to its start.
+    h.scroll(60);
     expect(h.interaction.feedback.link).toMatchObject({ to: { x: 320, y: 72 }, target: 'b' });
   });
 });
@@ -894,9 +894,9 @@ describe('createInteraction: clicks and the drag threshold (FR-EDIT-3)', () => {
       ],
     },
     {
-      name: 'FR-EDIT-3: two quick clicks on one bar are a double click across its resize zone',
+      name: 'FR-EDIT-3: two quick clicks on one bar are a double click across its edge',
       setup: { tasks: [A] },
-      script: (h) => h.click({ x: 229, y: 24 }).click({ x: 234, y: 24 }),
+      script: (h) => h.click({ x: 238, y: 24 }).click({ x: 242, y: 24 }),
       expected: ['click task:a:body', 'click task:a:resize-end', 'double-click task:a:resize-end'],
     },
     {
@@ -1144,16 +1144,16 @@ describe('createInteraction: permissions (FR-EDIT-7)', () => {
       ],
     },
     {
-      name: 'FR-EDIT-7: fixedDuration turns the resize zone into the body: it moves',
+      name: 'FR-EDIT-7: fixedDuration leaves no resize zone: beside the bar is empty space',
       setup: { tasks: [{ ...A, fixedDuration: true }] },
       script: (h) => h.down(h.on('a', 'resize-end')).move(40).up(),
-      expected: ['preview a 2026-03-03..2026-03-07', 'commit a 2026-03-03..2026-03-07'],
+      expected: [],
     },
     {
-      name: 'FR-EDIT-7: editing.resize: false turns the resize zone into the body',
+      name: 'FR-EDIT-7: editing.resize: false leaves no resize zone: beside the bar is empty space',
       setup: { tasks: [A], editing: { resize: false } },
       script: (h) => h.down(h.on('a', 'resize-start')).move(40).up(),
-      expected: ['preview a 2026-03-03..2026-03-07', 'commit a 2026-03-03..2026-03-07'],
+      expected: [],
     },
     {
       name: 'FR-EDIT-7: an explicit resize target of a fixedDuration task is refused',

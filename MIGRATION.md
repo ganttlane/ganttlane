@@ -98,7 +98,7 @@ only `@ganttlane/react`. `npm install`, `yarn add` and `bun add` take the same a
   the version you tested, e.g. `0.4`) sets the global `Ganttlane` (`Ganttlane.createGantt`,
   `Ganttlane.fromFrappeGanttOptions`, `Ganttlane.createTaskList`), and `dist/styles.min.css` next to
   it is the stylesheet for a `<link>`. `dist/ganttlane.global.js` is the readable build with the
-  hints for old option names, handy while you convert. It is about 320 kB (106 kB gzipped) against
+  hints for old option names, handy while you convert. It is about 320 kB (107 kB gzipped) against
   25.6 kB for `frappe-gantt.umd.js`, because the calendar and the schedule are inside; with a
   bundler the npm packages cost less. See
   [Without a bundler](packages/dom/README.md#without-a-bundler) for the exact version, SRI and the
@@ -729,16 +729,16 @@ attributes below are public API now (the complete list is the
 [unstyled contract](packages/dom/README.md#unstyled-contract)), and states that were classes are
 `data-*` attributes (`data-selected`, `data-hovered`, …).
 
-| Upstream class               | Now                                                                      |
-| ---------------------------- | ------------------------------------------------------------------------ |
-| `.gantt-container`           | `div.gantt` (the root); `div.gantt__scroller` is what scrolls            |
-| `.grid-row`                  | `.gantt__row`                                                            |
-| `.bar-wrapper`               | `g.gantt__bar` (your `className` goes here)                              |
-| `.bar`, `.bar-progress`      | `.gantt__bar-track`, `.gantt__bar-progress`                              |
-| `.bar-label`                 | `.gantt__bar-label` (`data-placement` is `inside` or `outside`)          |
-| `.handle`                    | `.gantt__handle[data-handle]` (`resize-start`, `resize-end`, `progress`) |
-| `.popup-wrapper`             | `.gantt__popover[data-kind='task']`                                      |
-| `.upper-text`, `.lower-text` | `.gantt__header-label`, in `.gantt__header-row[data-row]`                |
+| Upstream class               | Now                                                                                                             |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `.gantt-container`           | `div.gantt` (the root); `div.gantt__scroller` is what scrolls                                                   |
+| `.grid-row`                  | `.gantt__row`                                                                                                   |
+| `.bar-wrapper`               | `g.gantt__bar` (your `className` goes here)                                                                     |
+| `.bar`, `.bar-progress`      | `.gantt__bar-track`, `.gantt__bar-progress`                                                                     |
+| `.bar-label`                 | `.gantt__bar-label` (`data-placement` is `inside` or `outside`)                                                 |
+| `.handle`                    | `.gantt__handle[data-handle]` (`resize-start`, `resize-end`, `progress`), its mark is `.gantt__grip[data-grip]` |
+| `.popup-wrapper`             | `.gantt__popover[data-kind='task']`                                                                             |
+| `.upper-text`, `.lower-text` | `.gantt__header-label`, in `.gantt__header-row[data-row]`                                                       |
 
 **Custom properties.** Upstream's `--g-*` variables (in `themes.css`) became the `--gantt-*` tokens of
 [Tokens](packages/dom/README.md#tokens). Pairs that are the same job under another name:
@@ -750,7 +750,7 @@ attributes below are public API now (the complete list is the
 | `--g-header-background`                  | `--gantt-header-background-color`                                                                             |
 | `--g-tick-color`, `--g-tick-color-thick` | `--gantt-grid-line-color`, `--gantt-grid-major-line-color`                                                    |
 | `--g-arrow-color`                        | `--gantt-link-color` (`--gantt-link-selected-color` for a selected arrow)                                     |
-| `--g-handle-color`                       | `--gantt-handle-color`                                                                                        |
+| `--g-handle-color`                       | `--gantt-handle-color`, which is now the line of the handle, not its fill (`--gantt-handle-background-color`) |
 | `--g-today-highlight`                    | `--gantt-today-color`                                                                                         |
 | `--g-weekend-highlight-color`            | `--gantt-nonworking-color` for days off, `--gantt-highlight-color` for a highlight                            |
 
@@ -1180,7 +1180,7 @@ follows:
 | `--g-header-background`                               | `--gantt-header-background-color`                                                            |
 | `--g-tick-color`, `--g-tick-color-thick`              | `--gantt-grid-line-color`, `--gantt-grid-major-line-color`                                   |
 | `--g-arrow-color`, `--g-arrow-selected-color`         | `--gantt-link-color`, `--gantt-link-selected-color`                                          |
-| `--g-handle-color`                                    | `--gantt-handle-color`                                                                       |
+| `--g-handle-color`                                    | `--gantt-handle-color` (the handle's line; its fill is `--gantt-handle-background-color`)    |
 | `--g-today-highlight`                                 | `--gantt-today-color`                                                                        |
 | `--g-weekend-highlight-color`                         | `--gantt-nonworking-color` (days off), `--gantt-highlight-color` (a highlight)               |
 | `--g-highlight-color`                                 | `--gantt-highlight-color`                                                                    |
@@ -1195,11 +1195,11 @@ The rest (`--g-border-color`, `--g-row-border-color`, `--g-text-dark`, `--g-text
 
 Classes the fork added map like upstream's, plus:
 
-| Fork class                                         | Now                                                        |
-| -------------------------------------------------- | ---------------------------------------------------------- |
-| `.handle.dependency`, `.handle.dependency.process` | `.gantt__link-handle[data-side]` (a circle beside the bar) |
-| `.dependency-popup-wrapper`                        | `.gantt__popover[data-kind='link']`                        |
-| `.actions`, `.action-btn`                          | `.gantt__popover-actions`, `.gantt__popover-action`        |
+| Fork class                                         | Now                                                                             |
+| -------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `.handle.dependency`, `.handle.dependency.process` | `.gantt__link-handle[data-side]` (a `rect` beside the bar, a circle by default) |
+| `.dependency-popup-wrapper`                        | `.gantt__popover[data-kind='link']`                                             |
+| `.actions`, `.action-btn`                          | `.gantt__popover-actions`, `.gantt__popover-action`                             |
 
 Do not select the fork's internal pattern id (`#diagonalHatch`): ids are per instance and private. The
 striped look is `display.nonWorkingDays: 'stripes'`, and `!important` is no longer needed to beat the

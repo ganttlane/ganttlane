@@ -110,10 +110,16 @@ describe('GanttSnapshot.editing and .handles: the options a renderer needs (plan
       'handles',
     ]);
     expect(gantt.getSnapshot().handles).toEqual({
-      resize: 8,
-      progress: 6,
+      resize: 10,
+      progress: 7,
       link: 9,
       linkOffset: 14,
+      gripWidth: 3,
+      gripGap: 3,
+      resizeHeight: 0,
+      progressHeight: 14,
+      progressOffset: undefined,
+      labelHeight: 0,
     });
     // A threshold is not a handle size: the machine is recreated and no part changes.
     const before = gantt.getSnapshot();

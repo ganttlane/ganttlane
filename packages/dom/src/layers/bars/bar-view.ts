@@ -93,7 +93,15 @@ export interface BarEnv {
   readonly errors: unknown[];
 }
 
-type HandlePart = 'resize-start' | 'resize-end' | 'progress-handle' | 'link-start' | 'link-end';
+type HandlePart =
+  | 'resize-start'
+  | 'resize-end'
+  | 'progress-handle'
+  | 'grip-start'
+  | 'grip-end'
+  | 'grip-progress'
+  | 'link-start'
+  | 'link-end';
 
 /** The parts a bar is made of; a view creates each on first use. */
 type Part =
@@ -120,20 +128,26 @@ const SLOT = {
   'resize-start': 6,
   'resize-end': 7,
   'progress-handle': 8,
-  'link-start': 9,
-  'link-end': 10,
+  'grip-start': 9,
+  'grip-end': 10,
+  'grip-progress': 11,
+  'link-start': 12,
+  'link-end': 13,
 } as const satisfies Record<Part, number>;
 const EXPECTED_SLOT = SLOT.expected;
 const PROGRESS_SLOT = SLOT.progress;
 const BORDER_SLOT = SLOT.border;
 const LABEL_SLOT = SLOT.text;
 const TOGGLE_SLOT = SLOT.toggle;
-const SLOT_COUNT = 11;
+const SLOT_COUNT = 14;
 
-/** How each handle is made, where `barHandles` puts it and which permission it needs. */
+/**
+ * How each handle is made, where `barHandles` puts it and which permission it needs. The zones
+ * (`rect.gantt__handle`) are what the pointer finds, transparent and wider than what is drawn;
+ * the grips (`rect.gantt__grip`) are the marks in them and take no pointer.
+ */
 interface HandleSpec {
   readonly part: HandlePart;
-  readonly tag: 'rect' | 'circle';
   readonly attrs: Readonly<Record<string, string>>;
   readonly box: (handles: BarHandles) => HandleRect | undefined;
   readonly allowed: (can: TaskPermissions) => boolean;
@@ -142,35 +156,48 @@ interface HandleSpec {
 const HANDLES: readonly HandleSpec[] = [
   {
     part: 'resize-start',
-    tag: 'rect',
     attrs: { class: 'gantt__handle', 'data-handle': 'resize-start' },
     box: (handles) => handles.resizeStart,
     allowed: (can) => can.resize,
   },
   {
     part: 'resize-end',
-    tag: 'rect',
     attrs: { class: 'gantt__handle', 'data-handle': 'resize-end' },
     box: (handles) => handles.resizeEnd,
     allowed: (can) => can.resize,
   },
   {
     part: 'progress-handle',
-    tag: 'rect',
     attrs: { class: 'gantt__handle', 'data-handle': 'progress' },
     box: (handles) => handles.progress,
     allowed: (can) => can.progress,
   },
   {
+    part: 'grip-start',
+    attrs: { class: 'gantt__grip', 'data-grip': 'resize-start' },
+    box: (handles) => handles.grips.resizeStart,
+    allowed: (can) => can.resize,
+  },
+  {
+    part: 'grip-end',
+    attrs: { class: 'gantt__grip', 'data-grip': 'resize-end' },
+    box: (handles) => handles.grips.resizeEnd,
+    allowed: (can) => can.resize,
+  },
+  {
+    part: 'grip-progress',
+    attrs: { class: 'gantt__grip', 'data-grip': 'progress' },
+    box: (handles) => handles.grips.progress,
+    allowed: (can) => can.progress,
+  },
+  {
     part: 'link-start',
-    tag: 'circle',
     attrs: { class: 'gantt__link-handle', 'data-side': 'start' },
     box: (handles) => handles.linkStart,
     allowed: (can) => can.link,
   },
   {
     part: 'link-end',
-    tag: 'circle',
     attrs: { class: 'gantt__link-handle', 'data-side': 'end' },
     box: (handles) => handles.linkEnd,
     allowed: (can) => can.link,
@@ -394,7 +421,7 @@ function showLabel(view: BarView, env: BarEnv, item: BarItem, content: LabelCont
   const text = said?.text ?? content.text;
   const width = said?.width ?? content.width;
   // A toggle in the bar takes its start: the label is placed in what is left of it.
-  const room = env.handles === undefined ? bar : labelRoomOf(bar, item.toggle, env.handles);
+  const room = labelRoomOf(bar, item.toggle);
   const placement = placeLabel(room, width, mode, env.labelOptions);
   if (placement === undefined || (node === undefined && text === '')) {
     removeLabel(view, env);
@@ -618,13 +645,8 @@ function drawHandles(view: BarView, env: BarEnv, bar: BarGeometry, can: TaskPerm
       vacate(view, SLOT[spec.part]);
       continue;
     }
-    const element = place(view, spec.part, () => createSvg(env.document, spec.tag, spec.attrs));
-    if (spec.tag === 'circle') {
-      const r = box.width / 2;
-      setAttrs(element, { cx: box.x + r, cy: box.y + r, r });
-    } else {
-      setAttrs(element, { x: box.x, y: box.y, width: box.width, height: box.height });
-    }
+    const element = place(view, spec.part, () => createSvg(env.document, 'rect', spec.attrs));
+    setAttrs(element, { x: box.x, y: box.y, width: box.width, height: box.height });
   }
 }
 

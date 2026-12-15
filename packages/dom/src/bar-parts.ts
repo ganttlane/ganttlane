@@ -116,18 +116,12 @@ const typeOf = (side: Side, to: Side): LinkType =>
 
 const sideOf = (letter: string | undefined): Side => (letter === 'F' ? 'end' : 'start');
 
+/** A knob over a handle: the same box; its corners are the theme's (`--gantt-handle-radius`). */
 const boxAttrs = (box: HandleRect): Record<string, number> => ({
   x: box.x,
-  y: box.y - 2,
+  y: box.y,
   width: box.width,
-  height: box.height + 4,
-  rx: 2,
-});
-
-const circleAttrs = (box: HandleRect): Record<string, number> => ({
-  cx: box.x + box.width / 2,
-  cy: box.y + box.height / 2,
-  r: box.width / 2,
+  height: box.height,
 });
 
 /**
@@ -258,9 +252,9 @@ export function mountBarParts(options: BarPartsOptions): BarParts {
       text: string,
     ): Part => ({
       key,
-      tag: key === 'progress' ? 'circle' : 'rect',
+      tag: 'rect',
       attrs: {
-        ...(key === 'progress' ? circleAttrs(box) : boxAttrs(box)),
+        ...boxAttrs(box),
         role: 'slider',
         'aria-label': name,
         'aria-valuemin': Math.min(min, now),
@@ -271,24 +265,25 @@ export function mountBarParts(options: BarPartsOptions): BarParts {
     });
     const date = (value: Date): string => formatDate(value, record.precision, locale());
     const out: Part[] = [];
-    if (can.resize && boxes.resizeStart && boxes.resizeEnd) {
+    const { grips } = boxes;
+    if (can.resize && grips.resizeStart && grips.resizeEnd) {
       out.push(
         slider(
           'start',
-          boxes.resizeStart,
+          grips.resizeStart,
           words.startHandle,
           [from, start, end],
           date(record.start),
         ),
-        slider('end', boxes.resizeEnd, words.endHandle, [start, end, until], date(record.end)),
+        slider('end', grips.resizeEnd, words.endHandle, [start, end, until], date(record.end)),
       );
     }
-    if (can.progress && boxes.progress) {
+    if (can.progress && grips.progress) {
       const percent = Math.round(record.progress);
       out.push(
         slider(
           'progress',
-          boxes.progress,
+          grips.progress,
           words.progressHandle,
           [0, percent, 100],
           words.progress(percent, locale()),
@@ -310,9 +305,9 @@ export function mountBarParts(options: BarPartsOptions): BarParts {
     const words = strings();
     return [first, first === 'end' ? ('start' as const) : ('end' as const)].map((side) => ({
       key: `new:${side}`,
-      tag: 'circle',
+      tag: 'rect',
       attrs: {
-        ...circleAttrs(side === 'end' ? boxes.linkEnd : boxes.linkStart),
+        ...boxAttrs(side === 'end' ? boxes.linkEnd : boxes.linkStart),
         role: 'button',
         'aria-label': side === 'end' ? words.linkFromEnd : words.linkFromStart,
       },

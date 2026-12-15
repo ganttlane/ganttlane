@@ -384,17 +384,28 @@
   clip-path: inset(0 0 0 var(--gantt-bar-label-clip, 0px)) view-box;
 }
 
-/* Handles are always in the DOM; they show while their bar is hovered, selected or dragged. */
-.paper .gantt__handle,
+/*
+ * A resize or progress handle is two nodes. `.gantt__handle` is the zone the pointer finds: wider
+ * than what is seen, so it is transparent. `.gantt__grip` is the mark drawn in it, which takes no
+ * pointer. Both are always in the DOM; the marks show while their bar is hovered, selected or
+ * dragged.
+ */
+.paper .gantt__handle {
+  fill: transparent;
+  stroke: none;
+  touch-action: none;
+}
+
+.paper .gantt__grip,
 .paper .gantt__link-handle {
   opacity: 0;
-  touch-action: none;
   transition: opacity 120ms ease;
 }
 
-.paper .gantt__handle {
+.paper .gantt__grip {
   fill: var(--ink);
   stroke: none;
+  pointer-events: none;
 }
 
 .paper .gantt__handle[data-handle^='resize'] {
@@ -405,8 +416,13 @@
   cursor: col-resize;
 }
 
-/* No `r` and no `width` here: the renderer draws the sizes (SVG attributes). */
+/*
+ * No `x`, `width` or `height` here: the renderer draws the sizes (SVG attributes). The corners are
+ * the sheet's: 6 px on a 12 px handle is a circle, as the default sheet draws it.
+ */
 .paper .gantt__link-handle {
+  touch-action: none;
+  rx: 6px;
   fill: var(--paper);
   stroke: var(--ink);
   stroke-width: 2;
@@ -415,7 +431,7 @@
 
 .paper
   .gantt__bar:is([data-hovered], [data-selected], [data-dragging], [data-resizing], :hover)
-  :is(.gantt__handle, .gantt__link-handle) {
+  :is(.gantt__grip, .gantt__link-handle) {
   opacity: 1;
 }
 
@@ -502,7 +518,7 @@
   pointer-events: none;
 }
 
-.paper .gantt__bar[data-parts] :is(.gantt__handle, .gantt__link-handle) {
+.paper .gantt__bar[data-parts] :is(.gantt__grip, .gantt__link-handle) {
   opacity: 0;
 }
 

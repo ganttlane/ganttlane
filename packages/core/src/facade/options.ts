@@ -202,7 +202,18 @@ const INTERACTION_NUMBERS: readonly string[] = [
   'doubleClickTime',
   'doubleClickDistance',
 ];
-const HANDLE_NUMBERS: readonly string[] = ['resize', 'progress', 'link', 'linkOffset'];
+const HANDLE_NUMBERS: readonly string[] = [
+  'resize',
+  'progress',
+  'link',
+  'linkOffset',
+  'gripWidth',
+  'gripGap',
+  'resizeHeight',
+  'progressHeight',
+  'progressOffset',
+  'labelHeight',
+];
 
 /** A boolean field that defaults to `true`, and one that defaults to `false`. */
 const ON: readonly unknown[] = [true, false];

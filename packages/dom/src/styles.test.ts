@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
+import { HANDLE_TOKENS } from './handle-tokens';
+
 const css = readFileSync(`${import.meta.dirname}/styles.css`, 'utf8');
 const readme = readFileSync(`${import.meta.dirname}/../README.md`, 'utf8');
 
@@ -253,6 +255,7 @@ const CONTRACT_CLASSES = [
   'gantt__toggle-hit',
   'gantt__toggle-icon',
   'gantt__handle',
+  'gantt__grip',
   'gantt__link-handle',
   'gantt__link',
   'gantt__link-path',
@@ -557,9 +560,10 @@ describe('styles.css: the unstyled contract', () => {
   });
 
   it('FR-EDIT-7: the sheet draws no geometry: the renderer writes the radius of a handle, the bounds of a bar', () => {
-    // A CSS `r` would out-rank the `r` attribute and make `interaction.handles.link` change the
-    // hit test but not the circle; the same goes for every other SVG geometry property. Rounded
-    // corners (`rx`, `ry`) move nothing the hit test reads, and are the theme's (FR-THEME-7).
+    // A CSS `x` or `width` would out-rank the attribute and make the sizes the core hit-tests with
+    // (`interaction.handles`, the size tokens) change the hit test but not the handle; the same
+    // goes for every other SVG geometry property. Rounded corners (`rx`, `ry`) move nothing the
+    // hit test reads, and are the theme's (FR-THEME-7).
     const geometry = new Set(['r', 'cx', 'cy', 'x', 'y', 'width', 'height']);
     const declared = rules
       .filter((rule) => selectorsOf(rule).some((s) => /bar-|handle|toggle-hit/.test(s)))
@@ -568,8 +572,8 @@ describe('styles.css: the unstyled contract', () => {
       // The HTML node of a custom label fills its box.
       .filter(([selector]) => !selector?.includes('gantt__bar-label-content'));
     expect(declared).toEqual([]);
-    expect(readme).toMatch(/interaction\.handles\.link/);
-    expect(readme).toMatch(/sets no `r`|leave `r`/);
+    expect(readme).toMatch(/`interaction\.handles`/);
+    expect(readme).toMatch(/`gantt\.setOptions\(\{\}\)`/);
   });
 
   it('FR-LINK-3, FR-SEL-1: links have selected, conflict and cycle (dashed) styles and a hit path', () => {
@@ -646,10 +650,13 @@ describe('styles.css: the unstyled contract', () => {
   });
 
   it('FR-BAR-1: handles stay hidden until the bar is hovered, selected, dragged or resized', () => {
-    expect(valueOf('.gantt__handle', 'opacity')).toBe('0');
+    expect(valueOf('.gantt__grip', 'opacity')).toBe('0');
     expect(valueOf('.gantt__link-handle', 'opacity')).toBe('0');
+    // The zone is transparent and always there: only the mark comes and goes.
+    expect(valueOf('.gantt__handle', 'fill')).toBe('transparent');
+    expect(valueOf('.gantt__grip', 'pointer-events')).toBe('none');
     const reveal = rules.find((rule) =>
-      rule.selector.includes(':is(.gantt__handle, .gantt__link-handle)'),
+      rule.selector.includes(':is(.gantt__grip, .gantt__link-handle)'),
     );
     expect(reveal?.declarations).toEqual([{ property: 'opacity', value: '1' }]);
     for (const state of ['hovered', 'selected', 'dragging', 'resizing']) {
@@ -808,6 +815,11 @@ for (const { name, fallback } of usedTokens) {
     continue;
   const found = optionalTokens.get(name) ?? new Set();
   optionalTokens.set(name, found.add(fallback));
+}
+// The sizes of the handles are read by the renderer (`handle-tokens.ts`), which hands them to the core.
+for (const [name, unset] of Object.entries(HANDLE_TOKENS)) {
+  const found = optionalTokens.get(name) ?? new Set();
+  optionalTokens.set(name, found.add(unset));
 }
 
 /**

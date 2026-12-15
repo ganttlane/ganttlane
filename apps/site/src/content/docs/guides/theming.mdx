@@ -345,18 +345,17 @@ system prefers dark.
 
 #### Bars
 
-| Token                              | Light                    | Dark                     | Controls                                          |
-| ---------------------------------- | ------------------------ | ------------------------ | ------------------------------------------------- |
-| `--gantt-bar-color`                | `#3f6fd1`                | `#4170d3`                | Bars without their own colour                     |
-| `--gantt-bar-progress-shade-color` | `#000`                   | `#000`                   | What the progress colour is mixed towards         |
-| `--gantt-bar-progress-shade`       | `30%`                    | `35%`                    | How much of the shade the progress colour has     |
-| `--gantt-bar-label-color`          | `#fff`                   | `#fff`                   | A bar's label inside the bar                      |
-| `--gantt-bar-label-outside-color`  | `#1b2230`                | `#e4e8ef`                | A bar's label next to the bar                     |
-| `--gantt-bar-selected-color`       | `#111827`                | `#f3f4f6`                | The outline of a selected bar                     |
-| `--gantt-bar-selected-width`       | `2px`                    | -                        | Outline of a selected, conflicting or invalid bar |
-| `--gantt-bar-conflict-color`       | `#e5484d`                | `#ff6369`                | The outline of a bar in conflict                  |
-| `--gantt-bar-invalid-color`        | `#d97706`                | `#f0a43a`                | The (dashed) outline of an invalid bar            |
-| `--gantt-handle-color`             | `rgb(255 255 255 / 55%)` | `rgb(255 255 255 / 50%)` | Resize and progress handles                       |
+| Token                              | Light     | Dark      | Controls                                          |
+| ---------------------------------- | --------- | --------- | ------------------------------------------------- |
+| `--gantt-bar-color`                | `#3f6fd1` | `#4170d3` | Bars without their own colour                     |
+| `--gantt-bar-progress-shade-color` | `#000`    | `#000`    | What the progress colour is mixed towards         |
+| `--gantt-bar-progress-shade`       | `30%`     | `35%`     | How much of the shade the progress colour has     |
+| `--gantt-bar-label-color`          | `#fff`    | `#fff`    | A bar's label inside the bar                      |
+| `--gantt-bar-label-outside-color`  | `#1b2230` | `#e4e8ef` | A bar's label next to the bar                     |
+| `--gantt-bar-selected-color`       | `#111827` | `#f3f4f6` | The outline of a selected bar                     |
+| `--gantt-bar-selected-width`       | `2px`     | -         | Outline of a selected, conflicting or invalid bar |
+| `--gantt-bar-conflict-color`       | `#e5484d` | `#ff6369` | The outline of a bar in conflict                  |
+| `--gantt-bar-invalid-color`        | `#d97706` | `#f0a43a` | The (dashed) outline of an invalid bar            |
 
 #### Links
 
@@ -387,8 +386,8 @@ system prefers dark.
 - **Geometry.** The row height, bar height, header row heights and every coordinate come from the
   chart's options (see [Density and sizes](#density-and-sizes)). CSS only decides how they look. The
   radius of a bar is an option too, `layout.barRadius`, which the optional token
-  `--gantt-bar-radius` replaces. The size of the round link handles is `interaction.handles.link`,
-  not a token.
+  `--gantt-bar-radius` replaces. The handles are the exception: their sizes are tokens too (see
+  [The handles](#the-handles)), because the pointer finds a handle where it is drawn.
 - **Stacking.** The sticky header has `z-index: 2` and the layer of tooltips and menus `z-index: 3`,
   both fixed. If something on your page overlaps the chart, or the chart overlaps it, give the
   wrapper of the chart `isolation: isolate`, which keeps those two values inside it.
@@ -534,11 +533,7 @@ createGantt(container, {
 A bad value is an `invalid-layout-option` issue and its default is used. The [layout and sizes
 example](../../examples/time-scale/#layout-and-sizes) lets you change them live.
 
-The handles are sized by `interaction.handles`, whose default is
-`{ resize: 8, progress: 6, link: 6, linkOffset: 10 }`: the width of the resize zones, the half-size of
-the progress handle, the radius of the round link handles and how far they sit outside the bar. The
-hit test and the drawing share these numbers, and the stylesheet sets no radius (there is no
-`--gantt-handle-size` token), so change the handles with the option.
+The handles have a section of their own, [The handles](#the-handles).
 
 `--gantt-font-size` changes the text but not the geometry. The width of a bar label that is a
 string, or the task's name, is estimated for a 12 px text in an Arial-like face, because measuring
@@ -546,6 +541,51 @@ text would force a layout on every frame. With a much larger font or a very diff
 monospace one), the `'auto'` placement of `display.barLabel` can put such a label inside a bar where
 it does not fit: choose `'inside'` or `'outside'` then, or pass `measureText` to `createBarsLayer`.
 A label that is a node is read from the document once it is drawn, so its font counts.
+
+### The handles
+
+The resize and progress handles and the link handles are each a mark drawn beside the bar, in a zone
+the pointer finds. Every part of that look is an optional token, so a square theme has square handles
+and a thin one has thin handles. None is declared on `.gantt`: set what you change, on the chart or on
+any element around it.
+
+| Token                                                      | Default                                                    | What it sets                                                                 |
+| ---------------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `--gantt-handle-size`                                      | `3px`                                                      | Width of the resize and progress handles                                     |
+| `--gantt-handle-gap`                                       | `3px`                                                      | Space between the bar and its resize handle                                  |
+| `--gantt-resize-handle-height`                             | the bar's height                                           | Height of the resize handles, centred on the bar                             |
+| `--gantt-progress-handle-height`                           | `14px`                                                     | Height of the progress handle, centred on the bar's bottom edge              |
+| `--gantt-progress-handle-offset`                           | off the label                                              | How far it is moved down; unset, just far enough not to cross the label      |
+| `--gantt-handle-radius`                                    | half of `--gantt-handle-size`                              | Corners of those handles: `0` for squares                                    |
+| `--gantt-handle-color`                                     | `--gantt-link-handle-color`                                | Their line                                                                   |
+| `--gantt-handle-background-color`                          | `--gantt-link-handle-background-color`                     | Their fill                                                                   |
+| `--gantt-handle-width`                                     | `--gantt-link-handle-width`                                | The width of the line                                                        |
+| `--gantt-link-handle-size`                                 | `12px`                                                     | Side of the link handles, which are circles unless the radius says otherwise |
+| `--gantt-link-handle-radius`                               | half of `--gantt-link-handle-size`                         | Their corners                                                                |
+| `--gantt-link-handle-offset`                               | `16px`                                                     | How far their centres are from the bar's edges                               |
+| `--gantt-link-handle-color`, `-background-color`, `-width` | the selected link's colour, the page, the selected outline | Their look                                                                   |
+
+The sizes are also what the pointer finds, so they are read by the renderer and passed to the core as
+`interaction.handles`: when the chart is mounted and at every `setOptions`. A size you give in
+`interaction.handles` wins over its token. A value is a length in `px` or a number; `rem`, `calc()`
+and the like are not read (the drawing would follow them, the pointer would not). The tokens are not
+watched: after changing a class or a variable by hand, call `gantt.setOptions({})`. The progress handle
+sits on the bar's bottom border, and unless you set its offset it moves down by as much as the label's
+line would otherwise reach it; its line separates it from the label in every theme.
+
+The Planner and Signal themes of the [example](#three-example-themes) set these tokens to square
+handles; Native keeps them round.
+
+```css
+.theme-square :is(.gantt, .gantt-scope) {
+  --gantt-handle-radius: 0;
+  --gantt-link-handle-radius: 0;
+  --gantt-handle-size: 4px;
+  --gantt-handle-color: #111;
+}
+```
+
+The sheet's own `@layer gantt` is the lowest layer, so a rule of yours needs no `!important`.
 
 ## Grid, days off and the today line
 
@@ -621,10 +661,11 @@ div.gantt[data-theme][data-height]
           g.gantt__toggle[data-open][data-placement][aria-hidden]       (the bar of a group, with display.groupToggle)
             rect.gantt__toggle-hit
             path.gantt__toggle-icon
-          rect.gantt__handle[data-handle]
-          circle.gantt__link-handle[data-side]
+          rect.gantt__handle[data-handle]               (the zone the pointer finds: transparent)
+          rect.gantt__grip[data-grip]                   (its mark: narrow, takes no pointer)
+          rect.gantt__link-handle[data-side]
       g.gantt__parts[role=group][data-task-id]        (only after F2, with keyboard.barFocus)
-        rect|circle|path.gantt__part[data-part][data-key][role=slider|button]
+        rect|path.gantt__part[data-part][data-key][role=slider|button]
       g.gantt__overlay
         path.gantt__link-preview[data-valid]
         rect.gantt__link-target[data-refused]         (a new link made from the keyboard)

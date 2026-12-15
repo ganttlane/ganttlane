@@ -167,6 +167,9 @@ describe('bars layer: markup', () => {
       'gantt__handle',
       'gantt__handle',
       'gantt__handle',
+      'gantt__grip',
+      'gantt__grip',
+      'gantt__grip',
       'gantt__link-handle',
       'gantt__link-handle',
     ]);
@@ -327,8 +330,8 @@ describe('bars layer: label', () => {
     const outside = labelOf(chart, 'narrow')!;
     expect(outside.dataset.placement).toBe('outside');
     expect(outside.getAttribute('text-anchor')).toBe('start');
-    // Past the link handle (centre 10 px out, radius 6) and the 5 px padding.
-    expect(num(outside, 'x')).toBe(narrow.x + narrow.width + 21);
+    // Past the link handle (centre 16 px out, radius 6) and the 5 px padding.
+    expect(num(outside, 'x')).toBe(narrow.x + narrow.width + 27);
     expect(outside.textContent).toBe(LONG);
   });
 
@@ -337,8 +340,8 @@ describe('bars layer: label', () => {
     const narrow = chart.core.getSnapshot().layout.getBarRect('narrow')!;
     const handle = chart.bar('narrow')!.querySelector('[data-side="end"]')!;
 
-    const right = num(handle, 'cx') + num(handle, 'r');
-    expect(right).toBe(narrow.x + narrow.width + 16);
+    const right = num(handle, 'x') + num(handle, 'width');
+    expect(right).toBe(narrow.x + narrow.width + 22);
     expect(num(labelOf(chart, 'narrow'), 'x')).toBeGreaterThan(right);
   });
 
@@ -362,7 +365,7 @@ describe('bars layer: label', () => {
     ]);
     const bar = open.core.getSnapshot().layout.getBarRect('narrow')!;
     const gap = num(labelOf(open, 'narrow'), 'x') - (bar.x + bar.width);
-    expect(gap).toBe(21);
+    expect(gap).toBe(27);
     expect(open.bar('plain')!.querySelectorAll('.gantt__link-handle')).toHaveLength(0);
     const plain = open.core.getSnapshot().layout.getBarRect('plain')!;
     expect(num(labelOf(open, 'plain'), 'x') - (plain.x + plain.width)).toBe(gap);
@@ -517,7 +520,7 @@ describe('bars layer: label', () => {
 
       expect(label.tagName).toBe('foreignObject');
       expect(label.dataset.placement).toBe('outside');
-      expect(num(label, 'x')).toBe(wide.x + wide.width + 21);
+      expect(num(label, 'x')).toBe(wide.x + wide.width + 27);
       expect(label.getAttribute('overflow')).toBe('visible');
       expect(num(label, 'width')).toBeGreaterThan(0);
       // A bare text node gets its HTML parent too.
@@ -740,6 +743,9 @@ describe('bars layer: label', () => {
         'gantt__handle',
         'gantt__handle',
         'gantt__handle',
+        'gantt__grip',
+        'gantt__grip',
+        'gantt__grip',
         'gantt__link-handle',
         'gantt__link-handle',
       ]);
@@ -1058,15 +1064,28 @@ describe('bars layer: handles (FR-EDIT-7)', () => {
       expect(num(at(selector), 'width')).toBe(box?.width);
       expect(num(at(selector), 'height')).toBe(box?.height);
     }
+    // The marks the pointer takes no notice of: narrower than the zones, in the same places.
+    for (const [part, box] of [
+      ['resize-start', boxes.grips.resizeStart],
+      ['resize-end', boxes.grips.resizeEnd],
+      ['progress', boxes.grips.progress],
+    ] as const) {
+      const grip = at(`.gantt__grip[data-grip="${part}"]`);
+      expect(grip.tagName, part).toBe('rect');
+      expect(grip.hasAttribute('data-handle'), part).toBe(false);
+      for (const name of ['x', 'y', 'width', 'height'] as const) {
+        expect(num(grip, name), `${part} ${name}`).toBe(box?.[name]);
+      }
+    }
     for (const [side, box] of [
       ['start', boxes.linkStart],
       ['end', boxes.linkEnd],
     ] as const) {
-      const circle = at(`[data-side="${side}"]`);
-      expect(circle.tagName).toBe('circle');
-      expect(num(circle, 'r')).toBe(box.width / 2);
-      expect(num(circle, 'cx')).toBe(box.x + box.width / 2);
-      expect(num(circle, 'cy')).toBe(box.y + box.height / 2);
+      const link = at(`[data-side="${side}"]`);
+      expect(link.tagName).toBe('rect');
+      for (const name of ['x', 'y', 'width', 'height'] as const) {
+        expect(num(link, name), `${side} ${name}`).toBe(box[name]);
+      }
     }
     // The task id is on the group: a pointer target finds it with `closest`.
     expect(group.dataset.taskId).toBe('design');
@@ -1140,22 +1159,20 @@ describe('bars layer: handles (FR-EDIT-7)', () => {
 
     expect(num(group.querySelector('[data-handle="resize-start"]'), 'width')).toBe(4);
     expect(num(group.querySelector('[data-handle="progress"]'), 'width')).toBe(6);
-    expect(num(group.querySelector('[data-side="start"]'), 'r')).toBe(9);
-    expect(num(group.querySelector('[data-side="end"]'), 'cx')).toBe(
-      boxes.linkEnd.x + boxes.linkEnd.width / 2,
-    );
-    expect(chart.core.getSnapshot().handles).toEqual(sizes);
+    expect(num(group.querySelector('[data-side="start"]'), 'width')).toBe(18);
+    expect(num(group.querySelector('[data-side="end"]'), 'x')).toBe(boxes.linkEnd.x);
+    expect(chart.core.getSnapshot().handles).toMatchObject(sizes);
   });
 
   it('FR-EDIT-7: redraws the handles when only their sizes change', () => {
     const chart = chartOf();
-    const before = num(chart.bar('design')!.querySelector('[data-side="end"]'), 'r');
-    expect(before).toBe(6);
+    const before = num(chart.bar('design')!.querySelector('[data-side="end"]'), 'width');
+    expect(before).toBe(12);
 
     chart.core.setOptions({ interaction: { handles: { link: 11 } } });
     chart.draw();
 
-    expect(num(chart.bar('design')!.querySelector('[data-side="end"]'), 'r')).toBe(11);
+    expect(num(chart.bar('design')!.querySelector('[data-side="end"]'), 'width')).toBe(22);
   });
 
   it('follows a bar that is being dragged', () => {

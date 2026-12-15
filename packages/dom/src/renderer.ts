@@ -1,4 +1,4 @@
-import type { GanttCore, GanttSnapshot, TaskId } from '@ganttlane/core';
+import type { GanttCore, GanttSnapshot, HandleOptions, TaskId } from '@ganttlane/core';
 
 import { mountAnnouncer } from './announce';
 import { mountBackToTasks } from './back-to-tasks';
@@ -16,6 +16,7 @@ import {
   prefixedId,
 } from './dom-utils';
 import { throwCollected } from './dom-utils/errors';
+import { readHandleTokens } from './handle-tokens';
 import { mountHistoryKeys } from './history-keys';
 import { mountInput } from './input';
 import type { PopoverLayer } from './layers/popover';
@@ -156,6 +157,14 @@ export interface MountedRenderer<TCore extends RendererCore = RendererCore> {
    */
   setHeight(height: HeightOption | undefined): void;
   /**
+   * The handle sizes the stylesheet gives (`--gantt-handle-size` and the other handle tokens), read
+   * from the root's computed style, for the core to hit-test with (`interaction.handles`). Only
+   * the sizes a token sets are in the result.
+   *
+   * @returns The sizes.
+   */
+  handleTokens(): HandleOptions;
+  /**
    * Changes the theme (see {@link RendererOptions.theme}): `data-theme` on the root,
    * nothing else, and no render, since the stylesheet does the work. `createGantt`'s
    * `setOptions` routes `theme` here.
@@ -229,6 +238,7 @@ export function mountRenderer<TCore extends RendererCore>(
   let setTheme = (_theme: ThemeOption): void => undefined;
   let hideTooltip = (): void => undefined;
   let focusBar = (_id: TaskId): void => undefined;
+  let handleTokens = (): HandleOptions => ({});
 
   const destroy = (): void => {
     if (destroyed) return;
@@ -246,6 +256,7 @@ export function mountRenderer<TCore extends RendererCore>(
       label: strings.chartLabel,
     });
     container.append(skeleton.root);
+    handleTokens = () => readHandleTokens(skeleton.root);
     disposables.add(() => {
       skeleton.root.remove();
     });
@@ -568,6 +579,7 @@ export function mountRenderer<TCore extends RendererCore>(
     hideTooltip: () => {
       if (!destroyed) hideTooltip();
     },
+    handleTokens: () => (destroyed ? {} : handleTokens()),
     focusBar: (id) => {
       if (!destroyed) focusBar(id);
     },

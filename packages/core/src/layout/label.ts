@@ -24,8 +24,8 @@ export interface LabelOptions {
   readonly padding?: number | undefined;
   /**
    * How far the link handle reaches beyond the bar's end, in pixels: an outside label starts
-   * `handleReach + padding` after the bar, so it never overlaps the handle. Default 16, the
-   * default handle (`INTERACTION_DEFAULTS.handles`: centre 10 px out, radius 6).
+   * `handleReach + padding` after the bar, so it never overlaps the handle. Default 22, the
+   * default handle (`INTERACTION_DEFAULTS.handles`: centre 16 px out, radius 6).
    *
    * A renderer passes `linkOffset + link` of the sizes it draws, for every bar: the gap is a
    * property of the chart, not of a bar. It stays the same for a read-only chart and for a task

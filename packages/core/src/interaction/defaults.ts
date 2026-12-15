@@ -8,8 +8,11 @@
  *   before it becomes a drag; shorter presses are clicks;
  * - `doubleClickTime` 500 ms and `doubleClickDistance` 6 px: the second click of a double click
  *   (the common desktop default); clicks are never delayed or blocked;
- * - `handles`: resize zones 8 px wide inside the edges, a progress handle of ±6 px, link handles
- *   of radius 6 px centred 10 px outside the edges (`barHandles`).
+ * - `handles`: resize zones 10 px wide beside the edges (outside the bar), a progress handle of
+ *   ±7 px, link handles of radius 6 px centred 16 px outside the edges, and marks 3 px wide, 3 px
+ *   from the edges, as tall as the bar (`resizeHeight` 0) for the resize handles and 14 px tall
+ *   for the progress handle (`barHandles`). `labelHeight` 0: the progress handle is not moved off
+ *   a label.
  */
 export const INTERACTION_DEFAULTS: {
   readonly dragThreshold: number;
@@ -21,11 +24,26 @@ export const INTERACTION_DEFAULTS: {
     readonly progress: number;
     readonly link: number;
     readonly linkOffset: number;
+    readonly gripWidth: number;
+    readonly gripGap: number;
+    readonly resizeHeight: number;
+    readonly progressHeight: number;
+    readonly labelHeight: number;
   };
 } = /* @__PURE__ */ Object.freeze({
   dragThreshold: 3,
   touchDragThreshold: 8,
   doubleClickTime: 500,
   doubleClickDistance: 6,
-  handles: /* @__PURE__ */ Object.freeze({ resize: 8, progress: 6, link: 6, linkOffset: 10 }),
+  handles: /* @__PURE__ */ Object.freeze({
+    resize: 10,
+    progress: 7,
+    link: 6,
+    linkOffset: 16,
+    gripWidth: 3,
+    gripGap: 3,
+    resizeHeight: 0,
+    progressHeight: 14,
+    labelHeight: 0,
+  }),
 });

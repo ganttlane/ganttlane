@@ -98,8 +98,19 @@
   --gantt-bar-invalid-color: var(--sg-warn);
   --gantt-bar-invalid-width: 3px;
   --gantt-bar-invalid-opacity: 1;
-  --gantt-handle-color: var(--sg-frame);
+  --gantt-handle-size: 5px;
+  --gantt-handle-gap: 3px;
   --gantt-handle-radius: 0;
+  --gantt-handle-width: 2px;
+  --gantt-handle-color: var(--sg-frame);
+  --gantt-handle-background-color: var(--sg-bg);
+  --gantt-progress-handle-height: 12px;
+  --gantt-link-handle-size: 10px;
+  --gantt-link-handle-radius: 0;
+  --gantt-link-handle-offset: 18px;
+  --gantt-link-handle-color: var(--sg-frame);
+  --gantt-link-handle-background-color: var(--sg-bg);
+  --gantt-link-handle-width: 2px;
 
   --gantt-link-color: var(--sg-link);
   --gantt-link-width: 1.5px;

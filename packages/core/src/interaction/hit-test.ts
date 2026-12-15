@@ -11,7 +11,7 @@ import { INTERACTION_DEFAULTS } from './defaults';
 import type { TaskPermissions } from './permissions';
 import type { HandleOptions, HitTarget, ResolvedHandles, TaskPart } from './types';
 
-/** A handle's box in body pixels; link handles are the circles inscribed in theirs. */
+/** A handle's box in body pixels. */
 export interface HandleRect {
   /** Left edge. */
   readonly x: number;
@@ -23,18 +23,39 @@ export interface HandleRect {
   readonly height: number;
 }
 
+/** The visible marks of the resize and progress handles of one bar, see {@link BarHandles}. */
+export interface BarGrips {
+  /** The mark beside the start edge; `undefined` where there is no resize zone. */
+  readonly resizeStart: HandleRect | undefined;
+  /** The mark beside the end edge; `undefined` where there is no resize zone. */
+  readonly resizeEnd: HandleRect | undefined;
+  /** The mark across the bottom border at the end of the done part; `undefined` for none. */
+  readonly progress: HandleRect | undefined;
+}
+
 /** The handles of one bar (see {@link barHandles}). Frozen. */
 export interface BarHandles {
-  /** The start edge's resize zone; `undefined` for milestones and zero-width or widened bars. */
+  /**
+   * The start edge's resize zone, beside the bar; `undefined` for milestones and zero-width or
+   * widened bars.
+   */
   readonly resizeStart: HandleRect | undefined;
-  /** The end edge's resize zone; `undefined` for milestones and zero-width or widened bars. */
+  /**
+   * The end edge's resize zone, beside the bar; `undefined` for milestones and zero-width or
+   * widened bars.
+   */
   readonly resizeEnd: HandleRect | undefined;
   /**
    * The progress handle around the bottom end of the done part; `undefined` for milestones and
    * widened bars.
    */
   readonly progress: HandleRect | undefined;
-  /** The link handle outside the start edge. */
+  /**
+   * The marks a renderer draws in the resize and progress zones (narrower than the zones, which
+   * are what the pointer finds).
+   */
+  readonly grips: BarGrips;
+  /** The link handle outside the start edge (a square box; a renderer may round it). */
   readonly linkStart: HandleRect;
   /** The link handle outside the end edge. */
   readonly linkEnd: HandleRect;
@@ -68,18 +89,30 @@ export function resolveHandles(options: HandleOptions = {}): ResolvedHandles {
     progress: options.progress ?? defaults.progress,
     link: options.link ?? defaults.link,
     linkOffset: options.linkOffset ?? defaults.linkOffset,
+    gripWidth: options.gripWidth ?? defaults.gripWidth,
+    gripGap: options.gripGap ?? defaults.gripGap,
+    resizeHeight: options.resizeHeight ?? defaults.resizeHeight,
+    progressHeight: options.progressHeight ?? defaults.progressHeight,
+    progressOffset: options.progressOffset,
+    labelHeight: options.labelHeight ?? defaults.labelHeight,
   });
 }
 
 /**
  * Where the handles of a bar lie, in body pixels (the renderer draws them there, the hit test
- * finds them there):
- * - resize zones: `resize` px wide inside each edge, full height, at most a third of the bar
- *   each, so the middle third always moves the bar;
- * - progress: a `2 × progress` square centred on the bottom end of the done part
- *   (`x + progressWidth`, `y + height`);
- * - link handles: circles of radius `link` centred `linkOffset` px outside each edge, at
- *   mid-height.
+ * finds them there). Everything is placed per side (the inline start and end of the bar), so a
+ * mirrored layout only has to swap the two edges below:
+ * - resize zones: `resize` px wide beside each edge, outside the bar, as tall as the bar (or the
+ *   mark, when that is taller); the whole bar is body, so a narrow one is dragged by any part of
+ *   it;
+ * - their marks (`grips`): `gripWidth` wide and `resizeHeight` tall (the bar's height for `0`),
+ *   centred on the bar's height, `gripGap` px from the edge;
+ * - progress: a zone `2 × progress` wide and `progressHeight` tall around the bottom end of the
+ *   done part (`x + progressWidth`), centred on the bottom border and moved down by the offset
+ *   (`progressOffset`, or what keeps it off a label of `labelHeight` px that is centred in the
+ *   bar); its mark is `gripWidth` wide and as tall as the zone;
+ * - link handles: squares of side `2 × link` centred `linkOffset` px outside each edge, at
+ *   mid-height (a renderer may round them into circles).
  *
  * A widened bar (`BarGeometry.widened`) has link handles only: its edges are not where its dates
  * are.
@@ -89,34 +122,59 @@ export function resolveHandles(options: HandleOptions = {}): ResolvedHandles {
  * @returns The frozen handle boxes.
  */
 export function barHandles(bar: BarGeometry, options: HandleOptions = {}): BarHandles {
-  const defaults = INTERACTION_DEFAULTS.handles;
-  const resize = options.resize ?? defaults.resize;
-  const half = options.progress ?? defaults.progress;
-  const radius = options.link ?? defaults.link;
-  const offset = options.linkOffset ?? defaults.linkOffset;
+  const handles = resolveHandles(options);
+  const { resize, progress: half, link: radius, linkOffset, gripWidth, gripGap } = handles;
   const { x, y, width, height } = bar;
-  const edge = Math.min(resize, width / 3);
   const sized = bar.kind === 'bar' && bar.widened !== true;
-  const resizable = sized && edge > 0;
+  const resizable = sized && resize > 0 && width > 0;
   const box = (left: number, top: number, w: number, h: number): HandleRect =>
     Object.freeze({ x: left, y: top, width: w, height: h });
-  const circle = (cx: number): HandleRect =>
-    box(cx - radius, y + height / 2 - radius, 2 * radius, 2 * radius);
+  // A side: where its edge is and which way is out of the bar (the only place that knows).
+  const start = { at: x, out: -1 } as const;
+  const end = { at: x + width, out: 1 } as const;
+  type Edge = typeof start | typeof end;
+  const gripHeight = handles.resizeHeight > 0 ? handles.resizeHeight : height;
+  /** A box of `size` px wide, `offset` px out of the edge, `tall` px tall, centred on the bar. */
+  const beside = (edge: Edge, offset: number, size: number, tall: number): HandleRect =>
+    box(
+      edge.out > 0 ? edge.at + offset : edge.at - offset - size,
+      y + (height - tall) / 2,
+      size,
+      tall,
+    );
+  const circle = (edge: Edge): HandleRect =>
+    box(edge.at + edge.out * linkOffset - radius, y + height / 2 - radius, 2 * radius, 2 * radius);
+  // The progress handle straddles the bottom border; a bar too low for the label's line leaves no
+  // room inside, so it is moved down by what it would take from the text.
+  const { progressHeight } = handles;
+  const down =
+    handles.progressOffset ??
+    (handles.labelHeight > 0
+      ? Math.max(progressHeight / 2 - (height - handles.labelHeight) / 2, 0)
+      : 0);
+  const progressTop = y + height - progressHeight / 2 + down;
   return Object.freeze({
-    resizeStart: resizable ? box(x, y, edge, height) : undefined,
-    resizeEnd: resizable ? box(x + width - edge, y, edge, height) : undefined,
+    resizeStart: resizable ? beside(start, 0, resize, Math.max(height, gripHeight)) : undefined,
+    resizeEnd: resizable ? beside(end, 0, resize, Math.max(height, gripHeight)) : undefined,
     progress: sized
-      ? box(x + bar.progressWidth - half, y + height - half, 2 * half, 2 * half)
+      ? box(x + bar.progressWidth - half, progressTop, 2 * half, progressHeight)
       : undefined,
-    linkStart: circle(x - offset),
-    linkEnd: circle(x + width + offset),
+    grips: Object.freeze({
+      resizeStart: resizable ? beside(start, gripGap, gripWidth, gripHeight) : undefined,
+      resizeEnd: resizable ? beside(end, gripGap, gripWidth, gripHeight) : undefined,
+      progress: sized
+        ? box(x + bar.progressWidth - gripWidth / 2, progressTop, gripWidth, progressHeight)
+        : undefined,
+    }),
+    linkStart: circle(start),
+    linkEnd: circle(end),
   });
 }
 
 /**
  * What lies under a point: the row under `point.y` (`RowLayout.rowAt`), then its
- * bar's parts in this order: link handles, the progress handle, the bar itself with its resize
- * zones at the edges, else empty space in that row. Handles are only found within the row of the
+ * bar's parts in this order: link handles, the progress handle, the resize zones (beside the bar),
+ * the bar itself, else empty space in that row. Handles are only found within the row of the
  * point. Links are not hit-tested here: renderers report them as explicit targets.
  *
  * @param point - Body pixels (see `PointerInput`).
@@ -145,22 +203,17 @@ export function hitTest(point: LinkPoint, input: HitTestInput): HitTarget {
     x <= rect.x + rect.width &&
     y >= rect.y &&
     y <= rect.y + rect.height;
-  const inCircle = (rect: HandleRect): boolean => {
-    const r = rect.width / 2;
-    return (x - rect.x - r) ** 2 + (y - rect.y - r) ** 2 <= r * r;
-  };
 
   if (allowed?.link ?? true) {
-    if (inCircle(handles.linkStart)) return on('link-start');
-    if (inCircle(handles.linkEnd)) return on('link-end');
+    if (inside(handles.linkStart)) return on('link-start');
+    if (inside(handles.linkEnd)) return on('link-end');
   }
   if ((allowed?.progress ?? true) && inside(handles.progress)) return on('progress');
-  if (!inside(bar)) return empty;
   if (allowed?.resize ?? true) {
     if (inside(handles.resizeStart)) return on('resize-start');
     if (inside(handles.resizeEnd)) return on('resize-end');
   }
-  return on('body');
+  return inside(bar) ? on('body') : empty;
 }
 
 const EMPTY: HitTarget = /* @__PURE__ */ Object.freeze({ kind: 'empty' });

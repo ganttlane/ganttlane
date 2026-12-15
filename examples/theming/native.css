@@ -81,8 +81,10 @@
   --gantt-bar-selected-width: 2.5px;
   --gantt-bar-hover-color: var(--nv-accent);
   --gantt-bar-hover-width: 1.5px;
-  --gantt-handle-color: var(--nv-accent);
+  --gantt-handle-size: 4px;
+  --gantt-handle-gap: 3px;
   --gantt-handle-radius: 3px;
+  --gantt-handle-color: var(--nv-accent);
 
   --gantt-link-color: var(--nv-link);
   --gantt-link-width: 1.25px;

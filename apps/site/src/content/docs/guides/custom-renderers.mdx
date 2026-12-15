@@ -122,7 +122,12 @@ Drawing a frame from a snapshot takes a handful of building blocks, all pure fun
   [`routeLink`](../../api/ganttlane/core/functions/routelink/) turns a link type and the two bars into
   an SVG path and an arrowhead.
 - **Handles:** [`barHandles`](../../api/ganttlane/core/functions/barhandles/) gives the boxes of a bar
-  (with `snapshot.handles`), and
+  (with `snapshot.handles`): the zones the pointer finds (`resizeStart`, `resizeEnd`, `progress`, the
+  link handles) and, in `grips`, the narrower marks to draw in them
+  ([`BarGrips`](../../api/ganttlane/core/interfaces/bargrips/)). All of them are rectangles, so a
+  renderer draws them as a theme asks, round or square. The renderer of `@ganttlane/dom` reads the
+  sizes from the [handle tokens](../theming/#the-handles) and hands them to the core as
+  `interaction.handles`; a renderer of your own does that itself, or passes the sizes it draws. And
   [`resolvePermissions`](../../api/ganttlane/core/functions/resolvepermissions/) says which of them
   the task allows (with `snapshot.editing`).
 

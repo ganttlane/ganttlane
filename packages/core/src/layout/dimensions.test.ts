@@ -10,7 +10,7 @@ describe('layout/dimensions', () => {
       barRadius: 3,
       headerRowHeights: [45, 30],
       labelPadding: 5,
-      labelHandleReach: 16,
+      labelHandleReach: 22,
       overscanRows: 5,
       overscanPx: 400,
     });

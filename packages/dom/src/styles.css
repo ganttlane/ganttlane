@@ -166,7 +166,6 @@
     --gantt-bar-selected-width: 2px;
     --gantt-bar-conflict-color: #e5484d;
     --gantt-bar-invalid-color: #d97706;
-    --gantt-handle-color: rgb(255 255 255 / 55%);
 
     --gantt-link-color: #7a8699;
     --gantt-link-width: 1.5px;
@@ -221,7 +220,6 @@
     --gantt-bar-selected-color: #f3f4f6;
     --gantt-bar-conflict-color: #ff6369;
     --gantt-bar-invalid-color: #f0a43a;
-    --gantt-handle-color: rgb(255 255 255 / 50%);
 
     --gantt-link-color: #8794a8;
     --gantt-link-selected-color: #6ea0ff;
@@ -273,7 +271,6 @@
       --gantt-bar-selected-color: #f3f4f6;
       --gantt-bar-conflict-color: #ff6369;
       --gantt-bar-invalid-color: #f0a43a;
-      --gantt-handle-color: rgb(255 255 255 / 50%);
 
       --gantt-link-color: #8794a8;
       --gantt-link-selected-color: #6ea0ff;
@@ -791,19 +788,29 @@
     cursor: ew-resize;
   }
 
-  /* Handles are in the DOM always and visible while their bar is hovered, selected or dragged. */
-  .gantt__handle,
+  /*
+   * Handles are in the DOM always and visible while their bar is hovered, selected or dragged.
+   * A resize or progress handle is two nodes: the zone (`.gantt__handle`), transparent and wide,
+   * which the pointer finds, and the grip (`.gantt__grip`), the mark drawn in it. Everything about
+   * how they look is a token, so a theme can make them square or round, thin or thick, and
+   * the renderer reads the sizes (`--gantt-handle-size`, `--gantt-handle-gap` and the others,
+   * see `handle-tokens.ts`) so that what the pointer finds follows. A size that is not set is the
+   * default of `INTERACTION_DEFAULTS.handles`, repeated below where the corners depend on it.
+   */
+  .gantt__grip,
   .gantt__link-handle {
     opacity: 0;
-    touch-action: none;
     transition: opacity var(--gantt-transition-duration) ease;
   }
 
+  .gantt__handle,
+  .gantt__link-handle {
+    touch-action: none;
+  }
+
   .gantt__handle {
-    fill: var(--gantt-handle-color);
+    fill: transparent;
     stroke: none;
-    rx: var(--gantt-handle-radius, auto);
-    ry: var(--gantt-handle-radius, auto);
   }
 
   .gantt__handle[data-handle^='resize'] {
@@ -814,16 +821,36 @@
     cursor: col-resize;
   }
 
-  /* No `r`: the renderer draws it (`interaction.handles.link`). */
+  /* No position or size: the renderer draws them (`interaction.handles`, the size tokens). */
+  .gantt__grip {
+    fill: var(
+      --gantt-handle-background-color,
+      var(--gantt-link-handle-background-color, var(--gantt-background-color))
+    );
+    stroke: var(
+      --gantt-handle-color,
+      var(--gantt-link-handle-color, var(--gantt-link-selected-color))
+    );
+    stroke-width: var(
+      --gantt-handle-width,
+      var(--gantt-link-handle-width, var(--gantt-bar-selected-width))
+    );
+    rx: var(--gantt-handle-radius, calc(var(--gantt-handle-size, 3px) / 2));
+    ry: var(--gantt-handle-radius, calc(var(--gantt-handle-size, 3px) / 2));
+    pointer-events: none;
+  }
+
   .gantt__link-handle {
     fill: var(--gantt-link-handle-background-color, var(--gantt-background-color));
     stroke: var(--gantt-link-handle-color, var(--gantt-link-selected-color));
     stroke-width: var(--gantt-link-handle-width, var(--gantt-bar-selected-width));
+    rx: var(--gantt-link-handle-radius, calc(var(--gantt-link-handle-size, 12px) / 2));
+    ry: var(--gantt-link-handle-radius, calc(var(--gantt-link-handle-size, 12px) / 2));
     cursor: crosshair;
   }
 
   .gantt__bar:is([data-hovered], [data-selected], [data-dragging], [data-resizing], :hover)
-    :is(.gantt__handle, .gantt__link-handle) {
+    :is(.gantt__grip, .gantt__link-handle) {
     opacity: 1;
   }
 
@@ -1041,14 +1068,34 @@
     pointer-events: none;
   }
 
-  .gantt__bar[data-parts] :is(.gantt__handle, .gantt__link-handle) {
+  .gantt__bar[data-parts] :is(.gantt__grip, .gantt__link-handle) {
     opacity: 0;
   }
 
-  .gantt__part:is(rect, circle) {
+  /* The knobs are the handles' marks, in the same place, shape and colours. */
+  .gantt__part:is([data-part='start'], [data-part='end'], [data-part='progress']) {
+    fill: var(
+      --gantt-handle-background-color,
+      var(--gantt-link-handle-background-color, var(--gantt-background-color))
+    );
+    stroke: var(
+      --gantt-handle-color,
+      var(--gantt-link-handle-color, var(--gantt-link-selected-color))
+    );
+    stroke-width: var(
+      --gantt-handle-width,
+      var(--gantt-link-handle-width, var(--gantt-bar-selected-width))
+    );
+    rx: var(--gantt-handle-radius, calc(var(--gantt-handle-size, 3px) / 2));
+    ry: var(--gantt-handle-radius, calc(var(--gantt-handle-size, 3px) / 2));
+  }
+
+  .gantt__part[data-part='new'] {
     fill: var(--gantt-link-handle-background-color, var(--gantt-background-color));
     stroke: var(--gantt-link-handle-color, var(--gantt-link-selected-color));
     stroke-width: var(--gantt-link-handle-width, var(--gantt-bar-selected-width));
+    rx: var(--gantt-link-handle-radius, calc(var(--gantt-link-handle-size, 12px) / 2));
+    ry: var(--gantt-link-handle-radius, calc(var(--gantt-link-handle-size, 12px) / 2));
   }
 
   /* A link: drawn by the links layer, so this is only its focus. */
@@ -1063,7 +1110,12 @@
     outline-offset: 1px;
   }
 
-  .gantt__part:is(rect, circle):focus-visible {
+  .gantt__part:is(
+      [data-part='start'],
+      [data-part='end'],
+      [data-part='progress'],
+      [data-part='new']
+    ):focus-visible {
     fill: var(--gantt-focus-ring-color);
     stroke: var(--gantt-focus-ring-color);
   }
