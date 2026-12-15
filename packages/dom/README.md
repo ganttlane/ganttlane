@@ -1119,7 +1119,7 @@ theme keeps the light value (sizes and widths).
 | `--gantt-header-background-color`  | `#f5f6f8`                                                  | `#1c1f26`                 | The header                                                                                                   |
 | `--gantt-header-text-color`        | `#465163`                                                  | `#a9b3c3`                 | Header labels                                                                                                |
 | `--gantt-header-current-color`     | `rgb(229 72 77 / 10%)`                                     | `rgb(255 99 105 / 16%)`   | The header cell that contains today                                                                          |
-| `--gantt-header-range-color`       | `rgb(37 99 235 / 14%)`                                     | `rgb(110 160 255 / 20%)`  | The hovered bar's range in the header                                                                        |
+| `--gantt-header-range-color`       | `rgb(37 99 235 / 14%)`                                     | `rgb(110 160 255 / 20%)`  | The hovered bar's range in the last header row                                                               |
 | `--gantt-grid-line-color`          | `#e7eaef`                                                  | `#242932`                 | Grid lines                                                                                                   |
 | `--gantt-grid-line-width`          | `1px`                                                      | —                         | Grid lines                                                                                                   |
 | `--gantt-grid-major-line-color`    | `#c8cfd9`                                                  | `#3a4252`                 | Major grid lines (month, year boundaries)                                                                    |
@@ -1265,27 +1265,31 @@ as it would without the token.
 
 #### Handles and the group toggle
 
-| Token                                  | Default                                                                    | Used for                                                            |
-| -------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `--gantt-handle-size`                  | `3px`                                                                      | Width of the resize and progress handles                            |
-| `--gantt-handle-gap`                   | `3px`                                                                      | Space between a bar and its resize handle                           |
-| `--gantt-resize-handle-height`         | `the bar's height`                                                         | Height of the resize handles, centred on the bar                    |
-| `--gantt-progress-handle-height`       | `14px`                                                                     | Height of the progress handle, centred on the bar's bottom edge     |
-| `--gantt-progress-handle-offset`       | `off the label`                                                            | How far it is moved down; unset, just far enough to clear the label |
-| `--gantt-handle-radius`                | `calc(var(--gantt-handle-size, 3px) / 2)`                                  | Corners of the resize and progress handles                          |
-| `--gantt-handle-background-color`      | `var(--gantt-link-handle-background-color, var(--gantt-background-color))` | Their fill                                                          |
-| `--gantt-handle-color`                 | `var(--gantt-link-handle-color, var(--gantt-link-selected-color))`         | Their line                                                          |
-| `--gantt-handle-width`                 | `var(--gantt-link-handle-width, var(--gantt-bar-selected-width))`          | The width of that line                                              |
-| `--gantt-link-handle-size`             | `12px`                                                                     | Side of the link handles (their diameter, when round)               |
-| `--gantt-link-handle-radius`           | `calc(var(--gantt-link-handle-size, 12px) / 2)`                            | Their corners: a circle unset, `0` for squares                      |
-| `--gantt-link-handle-offset`           | `16px`                                                                     | How far their centres are from the bar's edges                      |
-| `--gantt-link-handle-background-color` | `var(--gantt-background-color)`                                            | Fill of the link handles                                            |
-| `--gantt-link-handle-color`            | `var(--gantt-link-selected-color)`                                         | Their line                                                          |
-| `--gantt-link-handle-width`            | `var(--gantt-bar-selected-width)`                                          | Its width                                                           |
-| `--gantt-toggle-color`                 | `var(--gantt-bar-label-color)`, `var(--gantt-bar-label-outside-color)`     | The chevron of a group; unset, the colour of the label beside it    |
-| `--gantt-toggle-line-width`            | `2`                                                                        | Its stroke                                                          |
-| `--gantt-toggle-radius`                | `auto`                                                                     | Corners of its hover area                                           |
-| `--gantt-toggle-hover-opacity`         | `0.18`                                                                     | How strong that area is                                             |
+| Token                                        | Default                                                                                       | Used for                                                                                        |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `--gantt-handle-size`                        | `3px`                                                                                         | Width of the resize and progress handles                                                        |
+| `--gantt-handle-gap`                         | `2px`                                                                                         | Space between the bar and its resize handle, from line to line                                  |
+| `--gantt-resize-handle-height`               | `the bar's height`                                                                            | Height of the resize handles, centred on the bar                                                |
+| `--gantt-progress-handle-height`             | `14px`                                                                                        | Height of the progress handle, centred on the bar's bottom edge; less where its row has no room |
+| `--gantt-progress-handle-offset`             | `off the label`                                                                               | How far it is moved down; unset, just far enough to clear the label                             |
+| `--gantt-handle-radius`                      | `calc(var(--gantt-handle-size, 3px) / 2)`                                                     | Corners of the resize and progress handles                                                      |
+| `--gantt-handle-background-color`            | `var(--gantt-link-handle-background-color, var(--gantt-background-color))`                    | Their fill                                                                                      |
+| `--gantt-handle-color`                       | `var(--gantt-link-handle-color, var(--gantt-link-selected-color))`                            | Their line                                                                                      |
+| `--gantt-handle-width`                       | `var(--gantt-link-handle-width, var(--gantt-bar-selected-width))`                             | The width of that line                                                                          |
+| `--gantt-handle-hover-background-color`      | `var(--gantt-handle-color, var(--gantt-link-handle-color, var(--gantt-link-selected-color)))` | Fill of the one under the pointer, or being dragged                                             |
+| `--gantt-handle-hover-color`                 | `var(--gantt-handle-color, var(--gantt-link-handle-color, var(--gantt-link-selected-color)))` | Its line                                                                                        |
+| `--gantt-link-handle-size`                   | `12px`                                                                                        | Side of the link handles (their diameter, when round)                                           |
+| `--gantt-link-handle-radius`                 | `calc(var(--gantt-link-handle-size, 12px) / 2)`                                               | Their corners: a circle unset, `0` for squares                                                  |
+| `--gantt-link-handle-gap`                    | `var(--gantt-handle-gap, 2px)`                                                                | Space between the resize handle and the link handle                                             |
+| `--gantt-link-handle-background-color`       | `var(--gantt-background-color)`                                                               | Fill of the link handles                                                                        |
+| `--gantt-link-handle-color`                  | `var(--gantt-link-selected-color)`                                                            | Their line                                                                                      |
+| `--gantt-link-handle-width`                  | `var(--gantt-bar-selected-width)`                                                             | Its width                                                                                       |
+| `--gantt-link-handle-hover-background-color` | `var(--gantt-link-handle-color, var(--gantt-link-selected-color))`                            | Fill of the link handle under the pointer, or a link is drawn from                              |
+| `--gantt-link-handle-hover-color`            | `var(--gantt-link-handle-color, var(--gantt-link-selected-color))`                            | Its line                                                                                        |
+| `--gantt-toggle-color`                       | `var(--gantt-bar-label-color)`, `var(--gantt-bar-label-outside-color)`                        | The chevron of a group; unset, the colour of the label beside it                                |
+| `--gantt-toggle-line-width`                  | `2`                                                                                           | Its stroke                                                                                      |
+| `--gantt-toggle-radius`                      | `auto`                                                                                        | Corners of its hover area                                                                       |
+| `--gantt-toggle-hover-opacity`               | `0.18`                                                                                        | How strong that area is                                                                         |
 
 #### Links
 
@@ -1476,8 +1480,8 @@ div.gantt[data-theme][data-height]
             rect.gantt__toggle-hit
             path.gantt__toggle-icon
           rect.gantt__handle[data-handle]             (the zone the pointer finds: transparent, wider than its mark)
-          rect.gantt__grip[data-grip]                 (its mark: narrow, takes no pointer)
-          rect.gantt__link-handle[data-side]
+          rect.gantt__grip[data-grip][data-active]    (its mark: narrow, takes no pointer)
+          rect.gantt__link-handle[data-side][data-active]
       g.gantt__parts[role=group][data-task-id]        (only after F2, with keyboard.barFocus)
         rect|path.gantt__part[data-part][data-key][role=slider|button]
       g.gantt__overlay
@@ -1509,7 +1513,7 @@ writes `--gantt-marker-color` per element for a marker's `color`, and `--gantt-m
 
 Attributes marked optional appear only while they are true (`data-selected`, `data-current`, …).
 `data-theme` is `light`, `dark` or `auto`; `data-height` is `auto` while the chart's height follows its rows (the header is then in `div.gantt__pin`, in front of the scroller, instead of in the scroller) and absent otherwise; `data-unit` is a time scale unit (`day`, `week`, …);
-`data-handle` and `data-grip` are `resize-start`, `resize-end` or `progress`; `data-side` is `start` or `end`;
+`data-handle` and `data-grip` are `resize-start`, `resize-end` or `progress`; `data-side` is `start` or `end`; `data-active` marks the handle under the pointer, or the one being dragged;
 `data-orientation` is `vertical` or `horizontal`; `data-mode` is `fill` or `stripes`;
 `data-placement` is `inside` or `outside`; `data-type` is the task type on a bar and the link type
 (`FS`, `SS`, `FF`, `SF`) on a link; `data-day` is a day key (days since 1970-01-01, an integer) and

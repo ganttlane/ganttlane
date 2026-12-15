@@ -28,8 +28,8 @@ export default function Example() {
       </div>
       <Gantt
         ref={chart}
-        // The class is what `styles.css` hangs every rule on (`.paper .gantt__bar`, …).
-        className="paper"
+        // The class is what `styles.css` hangs every rule on (`.plain .gantt__bar`, …).
+        className="plain"
         style={{ height: 400 }}
         // In React `tasks`, `links` and `viewMode` are controlled props and `defaultTasks` and
         // `defaultLinks` are where an uncontrolled chart starts (there is no `dataMode` prop).

@@ -41,6 +41,7 @@ describe('layout/bars', () => {
       radius: 3,
       progressWidth: 0,
       widened: false,
+      clearance: 9,
     });
     expect(Object.isFrozen(bar)).toBe(true);
   });
@@ -126,6 +127,7 @@ describe('layout/bars', () => {
       radius: 3,
       progressWidth: 0,
       widened: false,
+      clearance: 9,
     });
     expect(barGeometry(milestone, row, day, { barRadius: 99 })!.radius).toBe(15);
   });

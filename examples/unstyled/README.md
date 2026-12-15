@@ -9,8 +9,8 @@ height: 520
 # Unstyled
 
 The default stylesheet is a separate file that the JavaScript never imports. This example leaves it
-out: the chart is drawn by [`styles.css`](styles.css) alone, a small "paper and ink" look (serif
-type, dotted grid, dashed arrows, outlined bars, hard shadows on the popovers, and a dark variant),
+out: the chart is drawn by [`styles.css`](styles.css) alone, thin square bars in ink and grey,
+the names beside them, hairline links and no decoration, with a dark variant,
 written against the **unstyled contract** and nothing else.
 
 ```sh
@@ -22,7 +22,8 @@ pnpm add @ganttlane/react react react-dom   # React
 
 - [`data.ts`](data.ts): a plan with every state a stylesheet has to draw: phases with children, locked
   work, a milestone, links of two types, and a bar in conflict.
-- [`options.ts`](options.ts): `display.rowStripes`, `display.nonWorkingDays`, `layout`, a fixed `now`.
+- [`options.ts`](options.ts): `display.barLabel`, `display.gridLines`, `display.linkCurveRadius`, `layout`, a
+  fixed `now`.
 - [`styles.css`](styles.css): the whole look, in three parts: the palette, the required skeleton,
   and the rules for each part of the chart.
 - [`vanilla.ts`](vanilla.ts) and [`react.tsx`](react.tsx): the same chart without the
@@ -30,15 +31,16 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Options
 
-| Option                          | Value                               | What it does                                                                 |
-| ------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------- |
-| `display.rowStripes`            | `'group'`                           | Marks every other group of rows with `data-stripe`; the sheet colours it     |
-| `display.nonWorkingDays`        | `'stripes'`                         | Days off are a pattern the renderer defines; the sheet colours its lines     |
-| `layout.rowHeight`, `barHeight` | `36`, `22`                          | Sizes are options: the renderer writes them into the SVG, the sheet does not |
-| `now`                           | `() => '2026-03-18'`                | A fixed today, so the today line is on the plan. Leave it out in an app      |
-| `viewMode`                      | `'week'` (the buttons change it)    | The scale of the timeline (React: a controlled prop)                         |
-| `scroll.initial`                | `'first-task'`                      | Opens on the plan                                                            |
-| `onTaskClick`                   | `gantt.on('taskClick', …)` / a prop | Selects the clicked bar, so `[data-selected]` has something to draw          |
+| Option                                       | Value                               | What it does                                                                 |
+| -------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------- |
+| `display.barLabel`                           | `'outside'`                         | The names stand beside the bars, which are too thin to hold them             |
+| `display.gridLines`                          | `'vertical'`                        | Only the lines of time                                                       |
+| `display.linkCurveRadius`                    | `0`                                 | Square turns: the path of a link is the renderer's                           |
+| `layout.rowHeight`, `barHeight`, `barRadius` | `36`, `12`, `0`                     | Sizes are options: the renderer writes them into the SVG, the sheet does not |
+| `now`                                        | `() => '2026-03-18'`                | A fixed today, so the today line is on the plan. Leave it out in an app      |
+| `viewMode`                                   | `'week'` (the buttons change it)    | The scale of the timeline (React: a controlled prop)                         |
+| `scroll.initial`                             | `'first-task'`                      | Opens on the plan                                                            |
+| `onTaskClick`                                | `gantt.on('taskClick', …)` / a prop | Selects the clicked bar, so `[data-selected]` has something to draw          |
 
 ## What to try
 
@@ -46,7 +48,7 @@ Hover a bar: its handles appear (they are in the DOM always, at `opacity: 0`), a
 of the bar in the header. Drag a bar, the handles beside its ends or the one at its foot, or draw a link from the
 round handle. Click a bar to select it, and an arrow to open its menu; hover a bar for its tooltip.
 Docs starts on a Saturday, so its bar carries `data-conflict`; Design and its children are locked and
-their outline is dashed (`data-locked`). Switch the site's theme: the sheet has a dark variant,
+are drawn in grey (`data-locked`). Switch the site's theme: the sheet has a dark variant,
 chosen by the `data-theme` attribute of the root.
 
 ## Notes
@@ -82,9 +84,9 @@ chosen by the `data-theme` attribute of the root.
 - **Per-element colours are yours to use or not.** `task.color` and `task.progressColor` arrive as
   `--gantt-bar-color` and `--gantt-bar-progress-color` on the bar. A replacement sheet can read them
   with a fallback (`fill: var(--gantt-bar-color, var(--bar-fill))`); this one does not, so every
-  bar has the paper look. Reading them only makes sense when the default sheet is not loaded too,
+  bar is ink. Reading them only makes sense when the default sheet is not loaded too,
   because that one defines `--gantt-bar-color` on every chart.
-- **Scope the sheet, and it survives company.** Every rule starts with `.paper`, a class on the
+- **Scope the sheet, and it survives company.** Every rule starts with `.plain`, a class on the
   container, so the sheet cannot reach another chart on the page. The default sheet is in
   `@layer gantt` and this one is not, so if the default sheet is on the page as well (this site
   links it on every example page) these rules still win, without `!important`, because they set

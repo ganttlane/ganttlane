@@ -91,6 +91,7 @@ export function resolveHandles(options: HandleOptions = {}): ResolvedHandles {
     linkOffset: options.linkOffset ?? defaults.linkOffset,
     gripWidth: options.gripWidth ?? defaults.gripWidth,
     gripGap: options.gripGap ?? defaults.gripGap,
+    gripLine: options.gripLine ?? defaults.gripLine,
     resizeHeight: options.resizeHeight ?? defaults.resizeHeight,
     progressHeight: options.progressHeight ?? defaults.progressHeight,
     progressOffset: options.progressOffset,
@@ -110,7 +111,8 @@ export function resolveHandles(options: HandleOptions = {}): ResolvedHandles {
  * - progress: a zone `2 × progress` wide and `progressHeight` tall around the bottom end of the
  *   done part (`x + progressWidth`), centred on the bottom border and moved down by the offset
  *   (`progressOffset`, or what keeps it off a label of `labelHeight` px that is centred in the
- *   bar); its mark is `gripWidth` wide and as tall as the zone;
+ *   bar); its mark is `gripWidth` wide. It stays in the bar's row (`BarGeometry.clearance`): where
+ *   that has less room, the mark is cut at the bottom, and the zone stays 8 px tall;
  * - link handles: squares of side `2 × link` centred `linkOffset` px outside each edge, at
  *   mid-height (a renderer may round them into circles).
  *
@@ -145,26 +147,31 @@ export function barHandles(bar: BarGeometry, options: HandleOptions = {}): BarHa
   const circle = (edge: Edge): HandleRect =>
     box(edge.at + edge.out * linkOffset - radius, y + height / 2 - radius, 2 * radius, 2 * radius);
   // The progress handle straddles the bottom border; a bar too low for the label's line leaves no
-  // room inside, so it is moved down by what it would take from the text.
+  // room inside, so it is moved down by what it would take from the text, but not out of the row:
+  // there it gets shorter instead, down to what is still seen as a handle.
   const { progressHeight } = handles;
   const down =
     handles.progressOffset ??
     (handles.labelHeight > 0
       ? Math.max(progressHeight / 2 - (height - handles.labelHeight) / 2, 0)
       : 0);
-  const progressTop = y + height - progressHeight / 2 + down;
+  const room = (bar.clearance ?? Infinity) - handles.gripLine / 2;
+  const low = Math.min(progressHeight / 2 + down, room);
+  const high = Math.min(down - progressHeight / 2, low - Math.min(progressHeight, LEAST_MARK));
+  const bottom = y + height;
+  /** The progress handle's box: `size` px wide around the end of the done part. */
+  const knob = (size: number, top: number): HandleRect =>
+    box(x + bar.progressWidth - size / 2, bottom + top, size, low - top);
   return Object.freeze({
     resizeStart: resizable ? beside(start, 0, resize, Math.max(height, gripHeight)) : undefined,
     resizeEnd: resizable ? beside(end, 0, resize, Math.max(height, gripHeight)) : undefined,
     progress: sized
-      ? box(x + bar.progressWidth - half, progressTop, 2 * half, progressHeight)
+      ? knob(2 * half, Math.min(high, low - Math.min(progressHeight, LEAST_ZONE)))
       : undefined,
     grips: Object.freeze({
       resizeStart: resizable ? beside(start, gripGap, gripWidth, gripHeight) : undefined,
       resizeEnd: resizable ? beside(end, gripGap, gripWidth, gripHeight) : undefined,
-      progress: sized
-        ? box(x + bar.progressWidth - gripWidth / 2, progressTop, gripWidth, progressHeight)
-        : undefined,
+      progress: sized ? knob(gripWidth, high) : undefined,
     }),
     linkStart: circle(start),
     linkEnd: circle(end),
@@ -215,5 +222,9 @@ export function hitTest(point: LinkPoint, input: HitTestInput): HitTarget {
   }
   return inside(bar) ? on('body') : empty;
 }
+
+/** The least height of a progress mark cut short by its row, and of the zone around it, in px. */
+const LEAST_MARK = 6;
+const LEAST_ZONE = 8;
 
 const EMPTY: HitTarget = /* @__PURE__ */ Object.freeze({ kind: 'empty' });

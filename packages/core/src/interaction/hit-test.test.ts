@@ -9,6 +9,7 @@ import { createTimeScale } from '../scale';
 import { parseDateInput } from '../time';
 import {
   barHandles,
+  type HandleOptions,
   type HitTarget,
   hitTest,
   type HitTestInput,
@@ -168,6 +169,7 @@ describe('barHandles', () => {
       linkOffset: 16,
       gripWidth: 3,
       gripGap: 3,
+      gripLine: 2,
       resizeHeight: 0,
       progressHeight: 14,
       labelHeight: 0,
@@ -218,6 +220,36 @@ describe('barHandles', () => {
     expect(barHandles(bar, { progressOffset: 0, labelHeight: 24 }).grips.progress).toMatchObject({
       y: 32,
     });
+  });
+
+  it('FR-EDIT-1: the progress handle never leaves its row: it is cut at the row, then shorter', () => {
+    const bar = layout.getBarRect('a')!; // y 9 … 39 in a row of 48 px
+    const bottom = (clearance: number | undefined, options: HandleOptions = {}): number[] => {
+      const { progress, grips } = barHandles({ ...bar, clearance }, options);
+      return [grips.progress!, progress!].flatMap((box) => [box.y, box.y + box.height]);
+    };
+    // Room for half of it and its line: as without a row.
+    expect(bottom(9)).toEqual([32, 46, 32, 46]);
+    expect(bottom(undefined)).toEqual([32, 46, 32, 46]);
+    // 5 px under the bar, 1 of them for the line.
+    expect(bottom(5)).toEqual([32, 43, 32, 43]);
+    expect(bottom(5, { gripLine: 4 })).toEqual([32, 42, 32, 42]);
+    // The label pushes it down, the row holds it: shorter, but a mark of 6 px in a zone of 8.
+    expect(bottom(5, { labelHeight: 28 })).toEqual([37, 43, 35, 43]);
+    // An offset given does not take it out of the row either.
+    expect(bottom(5, { progressOffset: 20 })).toEqual([37, 43, 35, 43]);
+    // A bar as tall as its row.
+    expect(bottom(0)).toEqual([32, 38, 30, 38]);
+  });
+
+  it('FR-EDIT-1: the space is the same on both sides of a resize handle, lines included', () => {
+    const bar = layout.getBarRect('a')!;
+    const { grips, linkEnd } = barHandles(bar);
+    const half = INTERACTION_DEFAULTS.handles.gripLine / 2;
+    const grip = grips.resizeEnd!;
+    expect(grip.x - half - (bar.x + bar.width)).toBe(
+      linkEnd.x - half - (grip.x + grip.width + half),
+    );
   });
 
   it('FR-EDIT-1: the same handles on the other side: the start and the end are mirrored', () => {

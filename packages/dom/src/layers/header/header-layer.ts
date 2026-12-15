@@ -104,7 +104,7 @@ const NO_MAJORS: ReadonlySet<number> = new Set<number>();
  *   div.gantt__header-row[data-unit][data-row]
  *     div.gantt__header-cell[data-unit][data-major?][data-current?]
  *       span.gantt__header-label[data-sticky?]
- *   div.gantt__header-range?          the hovered or dragged bar's range
+ *   div.gantt__header-range?          the hovered or dragged bar's range, in the last row only
  *   div.gantt__today-marker?          today
  *   div.gantt__marker-flags?          the labels of `display.markers`
  *     div.gantt__marker-flag[data-marker][data-lane][data-side] > span.gantt__marker-label
@@ -132,7 +132,7 @@ const NO_MAJORS: ReadonlySet<number> = new Set<number>();
  * |---|---|
  * | `.gantt__header-row` | `height` (its header row height) |
  * | `.gantt__header-cell` | `left`, `width` |
- * | `.gantt__header-range` | `left`, `width` |
+ * | `.gantt__header-range` | `left`, `width`, `top` (where the last header row begins) |
  * | `.gantt__today-marker` | `left` |
  *
  * `left` is relative to the left edge of the header (= of the content), so cells, the range
@@ -204,6 +204,7 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
   // What the range and the marker were last given, in px.
   let rangeLeft = Number.NaN;
   let rangeWidth = Number.NaN;
+  let rangeTop = Number.NaN;
   let markerLeft = Number.NaN;
   let inputs: CellInputs | undefined;
   let span: DrawnSpan | undefined;
@@ -308,6 +309,7 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
       range = createHtml(document, 'div', { class: 'gantt__header-range' });
       rangeLeft = Number.NaN;
       rangeWidth = Number.NaN;
+      rangeTop = Number.NaN;
       root.append(range);
     }
     if (rangeLeft !== bar.x) {
@@ -317,6 +319,13 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
     if (rangeWidth !== bar.width) {
       setLength(range, 'width', bar.width);
       rangeWidth = bar.width;
+    }
+    // Only the row of the finest unit: over a month or a year the range would say nothing.
+    const heights = snapshot.layoutOptions.headerRowHeights;
+    const top = heights.slice(0, -1).reduce((sum, height) => sum + height, 0);
+    if (rangeTop !== top) {
+      setLength(range, 'top', top);
+      rangeTop = top;
     }
   };
 
@@ -392,7 +401,7 @@ function updateCell(view: CellView, item: CellItem): void {
 /** Writes one length in px through the CSSOM (`style.setProperty`: no style attribute text). */
 function setLength(
   element: HTMLElement,
-  property: 'left' | 'width' | 'height',
+  property: 'left' | 'top' | 'width' | 'height',
   value: number,
 ): void {
   element.style.setProperty(property, px(value));

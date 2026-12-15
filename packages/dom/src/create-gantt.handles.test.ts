@@ -58,19 +58,20 @@ describe('createGantt: the handle tokens reach the core (FR-EDIT-1, FR-THEME-7)'
       '--gantt-handle-size': '6px',
       '--gantt-handle-gap': '1px',
       '--gantt-link-handle-size': '8px',
-      '--gantt-link-handle-offset': '20px',
+      '--gantt-link-handle-gap': '6px',
     });
     const handles = gantt.core.getSnapshot().handles;
     expect(handles).toMatchObject({
       gripWidth: 6,
-      gripGap: 1,
+      // The space, and half of the line of the mark, which is drawn half outside it.
+      gripGap: 2,
       link: 4,
       linkOffset: 20,
-      resize: 9,
+      resize: 16,
     });
     // The zone the pointer finds is as wide as the marks and their gaps ask for.
     const zone = barHandles(gantt.getBarRect('a')!, handles).resizeStart!;
-    expect(zone.width).toBe(9);
+    expect(zone.width).toBe(16);
   });
 
   it('FR-THEME-7: `interaction.handles` wins over a token, field by field', () => {
@@ -78,7 +79,7 @@ describe('createGantt: the handle tokens reach the core (FR-EDIT-1, FR-THEME-7)'
       { '--gantt-handle-size': '6px', '--gantt-handle-gap': '1px' },
       { tasks: TASKS, interaction: { handles: { gripWidth: 2 } } },
     );
-    expect(gantt.core.getSnapshot().handles).toMatchObject({ gripWidth: 2, gripGap: 1 });
+    expect(gantt.core.getSnapshot().handles).toMatchObject({ gripWidth: 2, gripGap: 2 });
   });
 
   it('FR-THEME-7: the tokens are read again at every setOptions, an empty patch too', () => {
@@ -99,13 +100,13 @@ describe('createGantt: the handle tokens reach the core (FR-EDIT-1, FR-THEME-7)'
     gantt.setOptions({ interaction: { handles: { gripGap: 5 } } });
     expect(gantt.core.getSnapshot().handles.gripGap).toBe(5);
     gantt.setOptions({ interaction: { handles: undefined } });
-    expect(gantt.core.getSnapshot().handles.gripGap).toBe(1);
+    expect(gantt.core.getSnapshot().handles.gripGap).toBe(2);
   });
 
   it('FR-THEME-7: a threshold in a patch does not cost the chart its handle sizes', () => {
     const { gantt } = chartWith({ '--gantt-handle-gap': '1px' });
     gantt.setOptions({ interaction: { dragThreshold: 5 } });
-    expect(gantt.core.getSnapshot().handles.gripGap).toBe(1);
+    expect(gantt.core.getSnapshot().handles.gripGap).toBe(2);
   });
 
   it('FR-THEME-7: the core is not asked again while the sizes stay the same', () => {

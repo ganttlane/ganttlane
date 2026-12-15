@@ -50,7 +50,7 @@
   --gantt-header-current-text-color: var(--nv-ink);
   --gantt-header-current-font-weight: 700;
   --gantt-header-range-color: color-mix(in srgb, var(--nv-ink) 6%, transparent);
-  --gantt-header-range-radius: 0px;
+  --gantt-header-range-radius: 5px;
 
   --gantt-grid-vertical-line-color: transparent;
   --gantt-grid-horizontal-line-color: var(--nv-rule);
@@ -82,7 +82,7 @@
   --gantt-bar-hover-color: var(--nv-accent);
   --gantt-bar-hover-width: 1.5px;
   --gantt-handle-size: 4px;
-  --gantt-handle-gap: 3px;
+  --gantt-handle-gap: 2px;
   --gantt-handle-radius: 3px;
   --gantt-handle-color: var(--nv-accent);
 

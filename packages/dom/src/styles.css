@@ -384,7 +384,10 @@
     inset-inline: var(--gantt-header-cell-padding, 6px);
   }
 
-  /* The hovered bar's range: a tint over the cells, never a hit target. */
+  /*
+   * The hovered bar's range: a tint over the cells of the last header row (the renderer writes its
+   * `top`), never a hit target.
+   */
   .gantt__header-range {
     position: absolute;
     inset-block: 0;
@@ -800,7 +803,9 @@
   .gantt__grip,
   .gantt__link-handle {
     opacity: 0;
-    transition: opacity var(--gantt-transition-duration) ease;
+    transition:
+      opacity var(--gantt-transition-duration) ease,
+      fill var(--gantt-transition-duration) ease;
   }
 
   .gantt__handle,
@@ -847,6 +852,29 @@
     rx: var(--gantt-link-handle-radius, calc(var(--gantt-link-handle-size, 12px) / 2));
     ry: var(--gantt-link-handle-radius, calc(var(--gantt-link-handle-size, 12px) / 2));
     cursor: crosshair;
+  }
+
+  /* The handle under the pointer, or being dragged: filled, so it is plain which one it is. */
+  .gantt__grip[data-active] {
+    fill: var(
+      --gantt-handle-hover-background-color,
+      var(--gantt-handle-color, var(--gantt-link-handle-color, var(--gantt-link-selected-color)))
+    );
+    stroke: var(
+      --gantt-handle-hover-color,
+      var(--gantt-handle-color, var(--gantt-link-handle-color, var(--gantt-link-selected-color)))
+    );
+  }
+
+  .gantt__link-handle[data-active] {
+    fill: var(
+      --gantt-link-handle-hover-background-color,
+      var(--gantt-link-handle-color, var(--gantt-link-selected-color))
+    );
+    stroke: var(
+      --gantt-link-handle-hover-color,
+      var(--gantt-link-handle-color, var(--gantt-link-selected-color))
+    );
   }
 
   .gantt__bar:is([data-hovered], [data-selected], [data-dragging], [data-resizing], :hover)

@@ -63,7 +63,7 @@
   --gantt-today-marker-radius: 0;
   --gantt-today-marker-offset: 0;
 
-  --gantt-bar-radius: 1px;
+  --gantt-bar-radius: 0px;
   --gantt-bar-color: var(--pl-remaining);
   --gantt-bar-progress-shade-color: var(--pl-done);
   --gantt-bar-progress-shade: 100%;
@@ -73,7 +73,6 @@
   --gantt-bar-label-outside-color: var(--pl-ink);
   --gantt-group-bar-color: var(--pl-summary);
   --gantt-group-bar-label-color: var(--pl-on-summary);
-  --gantt-group-bar-radius: 0px;
   --gantt-milestone-color: var(--pl-mark);
   --gantt-bar-selected-color: var(--pl-choose);
   --gantt-bar-selected-width: 2px;
@@ -87,7 +86,6 @@
   --gantt-progress-handle-height: 8px;
   --gantt-link-handle-size: 8px;
   --gantt-link-handle-radius: 0;
-  --gantt-link-handle-offset: 13px;
   --gantt-link-handle-color: var(--pl-mark);
   --gantt-link-handle-width: 1px;
 

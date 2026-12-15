@@ -7,12 +7,14 @@ export const options = {
   // leaves `now` out.
   now: () => '2026-03-18',
   // The renderer writes the sizes of rows and bars into the SVG, so a stylesheet does not set them.
-  layout: { rowHeight: 36, barHeight: 22 },
+  // Thin, square bars are sizes too.
+  layout: { rowHeight: 36, barHeight: 12, barRadius: 0 },
   display: {
-    // Zebra stripes per phase with its children: `data-stripe` on the row.
-    rowStripes: 'group',
-    // Days off as a pattern: the renderer defines it, the stylesheet colours its lines. (The
-    // default, 'fill', is a plain rectangle that the stylesheet fills.)
-    nonWorkingDays: 'stripes',
+    // The bars are lines, so the names stand beside them.
+    barLabel: 'outside',
+    // Only the lines of time: the rows are told apart by their space.
+    gridLines: 'vertical',
+    // Square turns for the links.
+    linkCurveRadius: 0,
   },
 } satisfies Partial<GanttOptions>;

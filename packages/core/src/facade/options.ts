@@ -209,6 +209,7 @@ const HANDLE_NUMBERS: readonly string[] = [
   'linkOffset',
   'gripWidth',
   'gripGap',
+  'gripLine',
   'resizeHeight',
   'progressHeight',
   'progressOffset',

@@ -9,6 +9,7 @@ import {
   type PointerInput,
   type Task,
   type TaskModel,
+  type TaskPart,
 } from '@ganttlane/core';
 import { edgeCases, type Fixture, sampleProject } from '@ganttlane/fixtures';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -1173,6 +1174,48 @@ describe('bars layer: handles (FR-EDIT-7)', () => {
     chart.draw();
 
     expect(num(chart.bar('design')!.querySelector('[data-side="end"]'), 'width')).toBe(22);
+  });
+
+  it('FR-EDIT-1: marks the handle under the pointer, and the one being dragged', () => {
+    const chart = chartOf();
+    const active = (): string[] =>
+      [...chart.bar('design')!.querySelectorAll('[data-active]')].map(
+        (node) => node.getAttribute('data-grip') ?? `link-${node.getAttribute('data-side')!}`,
+      );
+    const { x, y } = middleOf(chart.core, 'design');
+    const over = (part: TaskPart): void => {
+      chart.core.send(pointer('move', x, y, { kind: 'task', id: 'design', part }));
+      chart.draw();
+    };
+    over('body');
+    expect(active()).toEqual([]);
+    for (const part of [
+      'resize-start',
+      'resize-end',
+      'progress',
+      'link-start',
+      'link-end',
+    ] as const) {
+      over(part);
+      expect(active()).toEqual([part]);
+    }
+    over('body');
+    expect(active()).toEqual([]);
+
+    // Dragged off the handle, it is still the one in use.
+    chart.core.send(pointer('down', x, y, { kind: 'task', id: 'design', part: 'resize-end' }));
+    chart.core.send(pointer('move', x + 80, y + 60, { kind: 'empty' }));
+    chart.draw();
+    expect(active()).toEqual(['resize-end']);
+    chart.core.send(pointer('up', x + 80, y + 60, { kind: 'empty' }));
+    chart.draw();
+    expect(active()).toEqual([]);
+
+    // A link is drawn from its handle, to whatever the pointer is over.
+    chart.core.send(pointer('down', x, y, { kind: 'task', id: 'design', part: 'link-end' }));
+    chart.core.send(pointer('move', x + 80, y + 60, { kind: 'empty' }));
+    chart.draw();
+    expect(active()).toEqual(['link-end']);
   });
 
   it('follows a bar that is being dragged', () => {

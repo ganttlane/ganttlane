@@ -13,9 +13,9 @@ export function mount(container: HTMLElement): () => void {
   const toolbar = document.createElement('div');
   toolbar.setAttribute('role', 'toolbar');
   // The chart fills its container and scrolls inside it, so the container needs a height. The
-  // class is what `styles.css` hangs every rule on (`.paper .gantt__bar`, …).
+  // class is what `styles.css` hangs every rule on (`.plain .gantt__bar`, …).
   const chart = document.createElement('div');
-  chart.className = 'paper';
+  chart.className = 'plain';
   chart.style.height = '400px';
   const status = document.createElement('p');
   status.textContent =

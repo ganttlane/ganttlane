@@ -72,11 +72,13 @@ test.describe('handle tokens (FR-EDIT-1, FR-THEME-7)', () => {
     const end = await shape(grip(page, 'resize-end'));
     expect(end.width).toBe(3);
     expect(Number.parseFloat(end.rx)).toBe(1.5);
-    expect(end.x - (await endOf(page))).toBe(3);
+    // 2 px between what is seen: half of the bar's 1 px outline and of the mark's 2 px line are in it.
+    expect(end.x - (await endOf(page))).toBe(3.5);
     await shown(grip(page, 'resize-end'));
     const link = await shape(bar(page, 'a').locator('.gantt__link-handle[data-side="end"]'));
     expect(link.width).toBe(12);
     expect(Number.parseFloat(link.rx)).toBe(6);
+    expect(link.x - 1 - (end.x + end.width + 1)).toBe(2);
 
     // The marks are beside the bar, never over its body.
     expect(problems.list).toEqual([]);
@@ -121,14 +123,14 @@ test.describe('handle tokens (FR-EDIT-1, FR-THEME-7)', () => {
     // size would not reach them.
     await theme(
       page,
-      '--gantt-handle-size: 8px; --gantt-handle-gap: 12px; --gantt-link-handle-offset: 40px;',
+      '--gantt-handle-size: 8px; --gantt-handle-gap: 12px; --gantt-link-handle-gap: 10px;',
     );
     await bar(page, 'a').hover();
 
     const px = await pxPerDay(page);
     const look = await shape(grip(page, 'resize-end'));
     expect(look.width).toBe(8);
-    expect(look.x - (await endOf(page))).toBe(12);
+    expect(look.x - (await endOf(page))).toBe(13.5);
     const from = centre(await boxOf(grip(page, 'resize-end')));
     await drag(page, from, { x: from.x + px, y: from.y });
     const change = changeOf(await committed(page), 'a');
@@ -136,10 +138,33 @@ test.describe('handle tokens (FR-EDIT-1, FR-THEME-7)', () => {
     expect(problems.list).toEqual([]);
   });
 
+  test('FR-EDIT-1: the handle under the pointer is filled, and only that one', async ({ page }) => {
+    const problems = watchPage(page);
+    await openEdit(page, LINKED);
+    await bar(page, 'a').hover();
+    const fill = (locator: Locator): Promise<string> =>
+      locator.evaluate((rect) => getComputedStyle(rect).fill);
+    const [end, progress] = [grip(page, 'resize-end'), grip(page, 'progress')];
+    const quiet = await fill(end);
+    const line = await end.evaluate((rect) => getComputedStyle(rect).stroke);
+    expect(quiet).not.toBe(line);
+
+    const at = centre(await boxOf(end));
+    await page.mouse.move(at.x, at.y);
+    await expect.poll(() => fill(end)).toBe(line);
+    expect(await fill(progress)).toBe(quiet);
+    const bullet = linkHandle(page, 'a', 'end');
+    const there = centre(await boxOf(bullet));
+    await page.mouse.move(there.x, there.y);
+    await expect.poll(() => fill(bullet)).toBe(line);
+    await expect.poll(() => fill(end)).toBe(quiet);
+    expect(problems.list).toEqual([]);
+  });
+
   test('FR-THEME-7: a link handle is found where the theme moves it', async ({ page }) => {
     const problems = watchPage(page);
     await openEdit(page, LINKED);
-    await theme(page, '--gantt-link-handle-offset: 30px; --gantt-link-handle-size: 10px;');
+    await theme(page, '--gantt-link-handle-gap: 16.5px; --gantt-link-handle-size: 10px;');
     await bar(page, 'a').hover();
 
     const look = await shape(linkHandle(page, 'a', 'end'));

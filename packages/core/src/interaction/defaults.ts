@@ -26,6 +26,7 @@ export const INTERACTION_DEFAULTS: {
     readonly linkOffset: number;
     readonly gripWidth: number;
     readonly gripGap: number;
+    readonly gripLine: number;
     readonly resizeHeight: number;
     readonly progressHeight: number;
     readonly labelHeight: number;
@@ -42,6 +43,7 @@ export const INTERACTION_DEFAULTS: {
     linkOffset: 16,
     gripWidth: 3,
     gripGap: 3,
+    gripLine: 2,
     resizeHeight: 0,
     progressHeight: 14,
     labelHeight: 0,

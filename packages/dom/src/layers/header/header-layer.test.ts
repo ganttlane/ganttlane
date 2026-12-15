@@ -229,7 +229,7 @@ describe('header rows (FR-SCALE-4)', () => {
     expect(num(february, 'width')).toBe(520);
   });
 
-  it('FR-THEME-6: geometry goes through the CSSOM as left / width / height only', () => {
+  it('FR-THEME-6: geometry goes through the CSSOM as left / top / width / height only', () => {
     const set = vi.spyOn(CSSStyleDeclaration.prototype, 'setProperty');
     const { core, root, redraw } = chart();
     core.send({ type: 'move', pointerId: 1, time: 0, ...overBar(core, 'design') });
@@ -237,7 +237,7 @@ describe('header rows (FR-SCALE-4)', () => {
 
     // Rows, cells, the marker and the range: no custom properties, no style text.
     expect(new Set(set.mock.calls.map(([name]) => name))).toEqual(
-      new Set(['height', 'left', 'width']),
+      new Set(['height', 'left', 'top', 'width']),
     );
     const [first] = allCells(root);
     expect(first!.style.getPropertyValue('left')).toMatch(/^\d+(\.\d+)?px$/);
@@ -503,6 +503,10 @@ describe('header range highlight (FR-BAR-4)', () => {
     const element = range(root)!;
     expect(num(element, 'left')).toBe(bar.x);
     expect(num(element, 'width')).toBe(bar.width);
+    // In the row of the days, not over the month.
+    const heights = core.getSnapshot().layoutOptions.headerRowHeights;
+    expect(heights).toHaveLength(2);
+    expect(num(element, 'top')).toBe(heights[0]);
 
     // Another bar: the same element follows.
     core.send({ type: 'move', pointerId: 1, time: 1, ...overBar(core, 'build') });

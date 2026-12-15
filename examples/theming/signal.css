@@ -107,7 +107,6 @@
   --gantt-progress-handle-height: 12px;
   --gantt-link-handle-size: 10px;
   --gantt-link-handle-radius: 0;
-  --gantt-link-handle-offset: 18px;
   --gantt-link-handle-color: var(--sg-frame);
   --gantt-link-handle-background-color: var(--sg-bg);
   --gantt-link-handle-width: 2px;
@@ -177,7 +176,7 @@
   --sg-on-acid: #0b0c0f;
   --sg-idle: #808590;
   --sg-squad: #8f68f5;
-  --sg-frame: #c2fe0b;
+  --sg-frame: #f4f5f0;
   --sg-mark: #f4f5f0;
   --sg-link: #eceee8;
   --sg-today: #00d9ff;
@@ -203,7 +202,7 @@
     --sg-on-acid: #0b0c0f;
     --sg-idle: #808590;
     --sg-squad: #8f68f5;
-    --sg-frame: #c2fe0b;
+    --sg-frame: #f4f5f0;
     --sg-mark: #f4f5f0;
     --sg-link: #eceee8;
     --sg-today: #00d9ff;

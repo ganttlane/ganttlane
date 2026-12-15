@@ -147,7 +147,7 @@ export interface DisplayOptions<TData = unknown> {
   readonly barLabel?: BarLabelOption | undefined;
   /** Custom bar label content. Default the task name. */
   readonly renderBarLabel?: BarLabelRenderer<TData> | undefined;
-  /** Highlight a hovered bar's range in the header. Default `true`. */
+  /** Highlight a hovered bar's range in the last row of the header. Default `true`. */
   readonly headerRangeHighlight?: boolean | undefined;
   /** Largest corner radius of link routes, in px. Default `5`. */
   readonly linkCurveRadius?: number | undefined;

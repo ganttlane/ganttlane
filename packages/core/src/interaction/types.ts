@@ -456,9 +456,17 @@ export interface HandleOptions {
   readonly gripWidth?: number | undefined;
   /** Space between a bar edge and the mark of its resize handle. Default 3. */
   readonly gripGap?: number | undefined;
+  /**
+   * Width of the line a renderer draws around a mark, half of it outside: what the progress handle
+   * leaves free at the edge of the row. Default 2.
+   */
+  readonly gripLine?: number | undefined;
   /** Height of the resize marks; `0` (the default) is the bar's height. */
   readonly resizeHeight?: number | undefined;
-  /** Height of the progress handle's mark and zone. Default 14. */
+  /**
+   * Height of the progress handle's mark and zone. Default 14. Where the row has less room under
+   * the bar, the handle is shorter: it never leaves its row.
+   */
   readonly progressHeight?: number | undefined;
   /**
    * How far the progress handle is moved down from being centred on the bar's bottom border.
@@ -489,6 +497,8 @@ export interface ResolvedHandles {
   readonly gripWidth: number;
   /** Space between a bar edge and the mark of its resize handle. */
   readonly gripGap: number;
+  /** Width of the line around a mark. */
+  readonly gripLine: number;
   /** Height of the resize marks, `0` for the bar's height. */
   readonly resizeHeight: number;
   /** Height of the progress handle's mark and zone. */

@@ -50,9 +50,13 @@ describe('FR-THEME-8: the example themes', () => {
 
     const value = (name: (typeof names)[number], token: string): string | undefined =>
       rulesOf(read(`theming/${name}.css`))[0]?.declarations.get(token);
-    for (const token of ['--gantt-font-family', '--gantt-bar-radius']) {
-      expect(new Set(names.map((name) => value(name, token))).size, token).toBe(names.length);
-    }
+    const differ = (...tokens: readonly string[]): void => {
+      const looks = names.map((name) => tokens.map((token) => value(name, token)).join(' '));
+      expect(new Set(looks).size, tokens.join(', ')).toBe(names.length);
+    };
+    differ('--gantt-font-family');
+    // Two of them are square, and tell apart by how heavy their outline is.
+    differ('--gantt-bar-radius', '--gantt-bar-border-width');
     expect(new Set(themes.map(({ layout }) => layout.rowHeight)).size).toBe(themes.length);
   });
 

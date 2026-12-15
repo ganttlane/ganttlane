@@ -1,7 +1,7 @@
 import type { Link, Task } from '@ganttlane/core';
 
 // 2026-03-02 is a Monday. Every kind of thing a stylesheet has to draw is here: phases with
-// children (stripes by group), finished work that is locked (`data-locked`), a milestone, links of
+// children, finished work that is locked (`data-locked`), a milestone, links of
 // two types, and one bar that starts on a Saturday, a day off, so that it is in conflict
 // (`data-conflict`).
 export const tasks: Task[] = [
