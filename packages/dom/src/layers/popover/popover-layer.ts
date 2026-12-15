@@ -23,6 +23,7 @@ import {
   createHtml,
   disposableOf,
   expectedProgressOf,
+  partClass,
   previewOf,
   px,
   setAttr,
@@ -403,14 +404,20 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
     if (!el) {
       close();
       el = createHtml(document, 'div', {
-        class: 'gantt__popover',
+        class: partClass(ctx.display.classNames, 'popover'),
         id: ctx.id('popover'),
         role: request.menu ? 'menu' : 'tooltip',
         'data-kind': request.kind,
       });
     }
     setAttr(el, 'aria-label', request.label);
-    const actions = fillContent(document, el, request.content, request.menu);
+    const actions = fillContent(
+      document,
+      el,
+      request.content,
+      request.menu,
+      ctx.display.classNames,
+    );
     // Content with a lifetime is drawn by its owner once it is in the document: judged below.
     if (hosted === undefined && isEmptyContent(el)) {
       close();

@@ -13,6 +13,8 @@ import {
   rowClass,
   rowsToDraw,
   TASK_LIST_DEFAULTS,
+  taskListClass,
+  type TaskListClassNames,
   type TaskListColumnBase,
   type TaskListHost,
   type TaskListSharedOptions,
@@ -83,6 +85,8 @@ interface RowView<TData> {
   columns?: readonly TaskListColumn<TData>[];
   /** Whether its cells are marked for the keys that walk them (`cellNavigation`). */
   cells?: boolean;
+  /** The `classNames` its cells carry; `null` before they carry any. */
+  classNames?: TaskListClassNames | null | undefined;
 }
 
 const DEFAULT_COLUMN = 'name';
@@ -148,16 +152,10 @@ export function createTaskList<TData = unknown>(
   // ---- the markup ----
 
   const header = createHtml(document, 'div', {
-    class: 'gantt-task-list__header-row',
     role: 'row',
     'aria-rowindex': 1,
   });
-  const headerGroup = createHtml(
-    document,
-    'div',
-    { class: 'gantt-task-list__header', role: 'rowgroup' },
-    header,
-  );
+  const headerGroup = createHtml(document, 'div', { role: 'rowgroup' }, header);
   const rowsBox = createHtml(document, 'div', {
     class: 'gantt-task-list__rows',
     role: 'presentation',
@@ -176,18 +174,11 @@ export function createTaskList<TData = unknown>(
     body,
   );
   const splitter = createHtml(document, 'div', {
-    class: 'gantt-task-list__splitter',
     role: 'separator',
     'aria-orientation': 'vertical',
     tabindex: 0,
   });
-  const root = createHtml(
-    document,
-    'div',
-    { class: 'gantt-task-list gantt-scope' },
-    grid,
-    splitter,
-  );
+  const root = createHtml(document, 'div', undefined, grid, splitter);
   container.append(root);
   disposables.add(() => {
     root.remove();
@@ -202,10 +193,10 @@ export function createTaskList<TData = unknown>(
     view.columns = columns;
     if (fresh) {
       view.cells = false;
+      view.classNames = null;
       view.node.replaceChildren(
         ...columns.map((column, index) => {
           const cell = createHtml(document, 'div', {
-            class: 'gantt-task-list__cell',
             role: 'gridcell',
             'data-column': column.id,
             'data-align': column.align,
@@ -213,12 +204,8 @@ export function createTaskList<TData = unknown>(
           });
           if (index === tree) {
             cell.append(
-              createHtml(document, 'span', {
-                class: 'gantt-task-list__toggle',
-                'data-toggle': true,
-                'aria-hidden': 'true',
-              }),
-              createHtml(document, 'span', { class: 'gantt-task-list__text' }),
+              createHtml(document, 'span', { 'data-toggle': true, 'aria-hidden': 'true' }),
+              createHtml(document, 'span'),
             );
           }
           return cell;
@@ -240,6 +227,23 @@ export function createTaskList<TData = unknown>(
     setCssVar(view.node, '--gantt-task-list-depth', String(row.depth));
   };
 
+  /** Gives the cells of a row their classes, when `classNames` or the cells have changed. */
+  const dressCells = (view: RowView<TData>): void => {
+    const { classNames } = current;
+    if (view.classNames === classNames) return;
+    view.classNames = classNames;
+    const tree = treeColumnOf(columns);
+    columns.forEach((column, index) => {
+      const cell = view.node.children[index];
+      if (cell === undefined) return;
+      setAttrs(cell, { class: taskListClass('cell', classNames, column.className) });
+      if (index !== tree) return;
+      const [toggle, text] = cell.children;
+      if (toggle) setAttrs(toggle, { class: taskListClass('toggle', classNames) });
+      if (text) setAttrs(text, { class: taskListClass('text', classNames) });
+    });
+  };
+
   /** Marks the cells of a row for the keys that walk them, when that has changed. */
   const markCells = (view: RowView<TData>): void => {
     const cells = current.cellNavigation === true;
@@ -256,7 +260,7 @@ export function createTaskList<TData = unknown>(
     update: (view, { row, selected, hovered, invalid, tabStop }) => {
       const { rowHeight } = gantt.getLayoutMetrics();
       setAttrs(view.node, {
-        class: rowClass(row.record),
+        class: rowClass(row.record, current.classNames),
         tabindex: tabStop ? 0 : -1,
         ...rowAttributes(row, {
           selected,
@@ -267,6 +271,7 @@ export function createTaskList<TData = unknown>(
       });
       setCssVar(view.node, '--gantt-task-list-y', px(row.index * rowHeight));
       drawCells(view, row);
+      dressCells(view);
       markCells(view);
     },
     node: (view) => view.node,
@@ -283,7 +288,11 @@ export function createTaskList<TData = unknown>(
     const appearance = gantt.getAppearance();
     const strings = stringsOf();
     const { headerHeight, rowHeight, bodyHeight, viewportHeight } = metrics;
+    const { classNames } = current;
+    setAttrs(headerGroup, { class: taskListClass('header', classNames) });
+    setAttrs(header, { class: taskListClass('headerRow', classNames) });
     setAttrs(root, {
+      class: taskListClass('root', classNames),
       'data-theme': current.theme ?? appearance.theme,
       'data-height': appearance.height === 'auto' ? 'auto' : undefined,
     });
@@ -294,6 +303,7 @@ export function createTaskList<TData = unknown>(
       'aria-multiselectable': appearance.multiSelect && 'true',
     });
     setAttrs(splitter, {
+      class: taskListClass('splitter', classNames),
       'aria-label': strings.resize,
       'aria-valuenow': Math.round(width),
       'aria-valuemin': current.minWidth ?? TASK_LIST_DEFAULTS.minWidth,
@@ -328,6 +338,7 @@ export function createTaskList<TData = unknown>(
       tabStop,
       columns,
       current.cellNavigation === true,
+      classNames,
     ];
     // Most changes of the snapshot are a scroll frame or a drag preview, and none of these changed.
     if (inputs.some((input, index) => input !== drawnFrom[index])) {
@@ -350,7 +361,18 @@ export function createTaskList<TData = unknown>(
   let headerCells = false;
   const drawHeader = (): void => {
     const cells = current.cellNavigation === true;
-    if (headerOf === columns && headerCells === cells) return;
+    const dress = (): void => {
+      columns.forEach(({ className }, index) => {
+        const cell = header.children[index];
+        if (cell) {
+          setAttrs(cell, { class: taskListClass('headerCell', current.classNames, className) });
+        }
+      });
+    };
+    if (headerOf === columns && headerCells === cells) {
+      dress();
+      return;
+    }
     headerOf = columns;
     headerCells = cells;
     header.replaceChildren(
@@ -359,7 +381,6 @@ export function createTaskList<TData = unknown>(
           document,
           'div',
           {
-            class: 'gantt-task-list__cell',
             role: 'columnheader',
             'data-column': column.id,
             'data-align': column.align,
@@ -369,6 +390,7 @@ export function createTaskList<TData = unknown>(
         ),
       ),
     );
+    dress();
   };
 
   const setWidth = (next: number): void => {

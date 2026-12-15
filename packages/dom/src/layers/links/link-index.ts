@@ -41,6 +41,8 @@ export interface LinkEntry {
   readonly id: string;
   /** Link type at the time the entry was made. */
   readonly type: LinkType;
+  /** `Link.className` as given; the shorthand `Task.dependencies` has none. */
+  readonly className: string | undefined;
   /** Row index of the source in the layout the entry was made for. */
   readonly sourceRow: number;
   /** Row index of the target. */
@@ -147,6 +149,7 @@ export function createLinkIndex(): LinkIndex {
       const entry: LinkEntry = {
         id: link.id,
         type: link.type,
+        className: link.model.link?.className,
         sourceRow: source.index,
         targetRow: target.index,
         rowLo: Math.min(source.index, target.index),

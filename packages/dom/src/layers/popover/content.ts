@@ -1,8 +1,21 @@
 import { showsNothing } from '../../dom-utils';
-import { createHtml, disposableOf } from '../../shared';
+import {
+  createHtml,
+  disposableOf,
+  type GanttClassNames,
+  type GanttPart,
+  partClass,
+} from '../../shared';
 import type { DisposableNode, TooltipAction, TooltipContent } from './types';
 
 const NO_ACTIONS: readonly never[] = Object.freeze([]);
+
+/** The texts of the structured form, and the part each is. */
+const TEXTS = [
+  ['title', 'popoverTitle'],
+  ['subtitle', 'popoverSubtitle'],
+  ['details', 'popoverDetails'],
+] as const;
 
 /**
  * Renders popover content into `host`, replacing what is there. Safe by type: a
@@ -17,6 +30,7 @@ const NO_ACTIONS: readonly never[] = Object.freeze([]);
  * @param host - The popover element.
  * @param content - What to show; `null` and `undefined` leave `host` empty.
  * @param menu - `true` for a menu: its buttons are `role="menuitem"`.
+ * @param classNames - `display.classNames`; default none.
  * @returns The actions in the content, in order; a button's `data-action` is its index.
  */
 export function fillContent<TContext>(
@@ -24,6 +38,7 @@ export function fillContent<TContext>(
   host: HTMLElement,
   content: TooltipContent<TContext> | null | undefined,
   menu: boolean,
+  classNames: GanttClassNames = {},
 ): readonly TooltipAction<TContext>[] {
   if (content == null) {
     host.replaceChildren();
@@ -50,20 +65,21 @@ export function fillContent<TContext>(
     if (showsNothing(host)) host.replaceChildren();
     return NO_ACTIONS;
   }
-  for (const part of ['title', 'subtitle', 'details'] as const) {
-    const text = form[part];
+  const cls = (part: GanttPart): string => partClass(classNames, part);
+  for (const [key, part] of TEXTS) {
+    const text = form[key];
     if (text?.trim()) {
-      host.append(createHtml(document, 'div', { class: `gantt__popover-${part}` }, text));
+      host.append(createHtml(document, 'div', { class: cls(part) }, text));
     }
   }
   const actions = form.actions ?? NO_ACTIONS;
   if (actions.length > 0) {
     const role = menu ? 'menuitem' : undefined;
-    const list = createHtml(document, 'div', { class: 'gantt__popover-actions' });
+    const list = createHtml(document, 'div', { class: cls('popoverActions') });
     actions.forEach(({ label, disabled, destructive, group }, index) => {
       if (menu && index > 0 && group !== actions[index - 1]?.group) {
         list.append(
-          createHtml(document, 'div', { class: 'gantt__popover-separator', role: 'separator' }),
+          createHtml(document, 'div', { class: cls('popoverSeparator'), role: 'separator' }),
         );
       }
       list.append(
@@ -72,7 +88,7 @@ export function fillContent<TContext>(
           'button',
           {
             type: 'button',
-            class: 'gantt__popover-action',
+            class: cls('popoverAction'),
             role,
             'data-action': index,
             // Not `disabled`: the arrow keys still reach it, and a screen reader says what it is.

@@ -3,6 +3,7 @@ import { createDisposables, listen } from '../dom-utils';
 import { createHtml, setAttrs } from '../shared';
 import {
   pressToolbarItem,
+  toolbarClass,
   toolbarGroups,
   type ToolbarHost,
   type ToolbarItem,
@@ -66,10 +67,7 @@ export function createToolbar<TData = unknown>(
   /** The control that is the tab stop. */
   let active: ToolbarItem | undefined;
 
-  const root = createHtml(document, 'div', {
-    class: 'gantt-toolbar gantt-scope',
-    role: 'toolbar',
-  });
+  const root = createHtml(document, 'div', { role: 'toolbar' });
   container.append(root);
   disposables.add(() => {
     root.remove();
@@ -83,9 +81,8 @@ export function createToolbar<TData = unknown>(
 
   const control = (item: ToolbarItem): HTMLButtonElement | HTMLSelectElement =>
     item === 'viewMode'
-      ? createHtml(document, 'select', { class: 'gantt-toolbar__select', 'data-item': item })
+      ? createHtml(document, 'select', { 'data-item': item })
       : createHtml(document, 'button', {
-          class: 'gantt-toolbar__button',
           type: 'button',
           'data-item': item,
         });
@@ -116,12 +113,24 @@ export function createToolbar<TData = unknown>(
           const boxed = group.flatMap((item) => controls.get(item) ?? []);
           return boxed.length === 1
             ? (boxed[0] as Element)
-            : createHtml(document, 'div', { class: 'gantt-toolbar__group' }, ...boxed);
+            : createHtml(document, 'div', undefined, ...boxed);
         }),
       );
     }
     if (active === undefined || !controls.has(active)) active = items[0];
-    setAttrs(root, { 'aria-label': strings.toolbarLabel, 'data-theme': current.theme ?? theme });
+    const { classNames } = current;
+    for (const node of root.children) {
+      if (node.localName === 'div') setAttrs(node, { class: toolbarClass('group', classNames) });
+    }
+    for (const [item, element] of controls) {
+      const part = item === 'viewMode' ? 'select' : 'button';
+      setAttrs(element, { class: toolbarClass(part, classNames) });
+    }
+    setAttrs(root, {
+      class: toolbarClass('root', classNames),
+      'aria-label': strings.toolbarLabel,
+      'data-theme': current.theme ?? theme,
+    });
     for (const [item, element] of controls) {
       element.tabIndex = item === active ? 0 : -1;
       if (element instanceof HTMLSelectElement) {

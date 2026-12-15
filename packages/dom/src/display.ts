@@ -6,7 +6,7 @@ import type {
   LinkMenuOptions,
   TooltipOptions,
 } from './layers/popover/types';
-import type { DisposableNode } from './shared';
+import { type DisposableNode, type GanttClassNames, resolveClassNames } from './shared';
 import type { MarkerInput } from './shared/markers';
 
 /** Which grid lines the body draws. */
@@ -190,6 +190,13 @@ export interface DisplayOptions<TData = unknown> {
    */
   readonly backToTasks?: boolean | undefined;
 
+  /**
+   * Classes of yours for the parts of the chart, by part ({@link GanttClassNames}), added to the
+   * library's. Merged part by part over the ones set before. Default none. `createGantt` takes it
+   * as `classNames`.
+   */
+  readonly classNames?: GanttClassNames | undefined;
+
   // ---- popovers. Each is a group taken as a whole: `setDisplay` replaces it,
   // and the popover layer applies the defaults of its fields when it reads them. ----
 
@@ -210,6 +217,7 @@ export type GroupKey = 'tooltip' | 'linkMenu' | 'contextMenu' | 'highlightToolti
 export type PlainDisplayKey = Exclude<
   keyof DisplayOptions,
   | GroupKey
+  | 'classNames'
   | 'highlightDays'
   | 'markers'
   | 'barFocus'
@@ -252,6 +260,7 @@ export interface ResolvedDisplay {
   readonly groupToggle: boolean;
   readonly expectedProgress: boolean;
   readonly backToTasks: boolean;
+  readonly classNames: GanttClassNames;
   readonly tooltip: TooltipOptions;
   readonly linkMenu: LinkMenuOptions;
   readonly contextMenu: ContextMenuOptions;
@@ -286,6 +295,7 @@ export const DISPLAY_DEFAULTS: ResolvedDisplay = Object.freeze({
   groupToggle: true,
   expectedProgress: false,
   backToTasks: true,
+  classNames: Object.freeze({}),
   tooltip: Object.freeze({}),
   linkMenu: Object.freeze({}),
   contextMenu: Object.freeze({}),
@@ -368,6 +378,7 @@ const ALL_RULES: { readonly [K in keyof ResolvedDisplay]: Rule } = {
   zoomMax: size(),
   highlightDays: [Array.isArray],
   markers: [Array.isArray],
+  classNames: object,
   tooltip: object,
   linkMenu: object,
   contextMenu: object,
@@ -393,7 +404,13 @@ export function resolveDisplay(
   for (const key of Object.keys(ALL_RULES) as (keyof ResolvedDisplay)[]) {
     if (!(key in patch)) continue;
     const value: unknown = patch[key];
-    const used = (ALL_RULES[key][0](value) ? value : D[key]) as never;
+    const used = (
+      key === 'classNames'
+        ? resolveClassNames(value, base.classNames)
+        : ALL_RULES[key][0](value)
+          ? value
+          : D[key]
+    ) as never;
     if (used === base[key]) continue;
     next[key] = used;
     changed = true;

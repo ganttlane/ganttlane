@@ -129,12 +129,13 @@ export interface Gantt<TData = unknown> {
    * | `theme` | the renderer: `setTheme`, the `data-theme` attribute only |
    * | `strings` | the renderer: `setStrings` |
    * | `display`, `highlights`, `markers`, `tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip` | the renderer: `setDisplay` |
+   * | `classNames` | the renderer: `setDisplay`, which writes the classes in place and makes no node again |
    * | `renderer` | ignored: it is for creation |
    *
    * An option object is merged field by field, one level deep, with the one set before: the
    * core's groups (`calendar`, `dates`, `scheduling`, `hierarchy`, `layout`, `timeline`,
-   * `scroll`, `selection`, `interaction`, `zoom`), `display` and `strings`. A field you give replaces that field, one
-   * you leave out keeps its value, and one given with `undefined` returns to its default.
+   * `scroll`, `selection`, `interaction`, `zoom`), `display`, `strings` and `classNames`. A field you give
+   * replaces that field, one you leave out keeps its value, and one given with `undefined` returns to its default.
    * Taken whole, so that a given value replaces the old one and a field it leaves out is back to
    * its default: the objects nested in a group (`scheduling.skipNonWorkingDays`,
    * `scheduling.snap`, `timeline.range`, `timeline.infinite`, `scroll.autoScroll`,

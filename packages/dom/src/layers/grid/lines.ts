@@ -8,7 +8,13 @@ import type {
 } from '@ganttlane/core';
 import { gridLines } from '@ganttlane/core';
 
-import { createReconciler, createSvg, setAttrs } from '../../shared';
+import {
+  createReconciler,
+  createSvg,
+  type GanttClassNames,
+  partClass,
+  setAttrs,
+} from '../../shared';
 import type { GridLinesOption } from '../types';
 
 /** One grid line to draw. */
@@ -46,14 +52,19 @@ export interface LinesSection {
  *
  * @param document - Document that owns the nodes.
  * @param container - The group the lines go into; the section owns it.
+ * @param classNames - `display.classNames` now.
  * @returns The section.
  */
-export function createLinesSection(document: Document, container: SVGGElement): LinesSection {
+export function createLinesSection(
+  document: Document,
+  container: SVGGElement,
+  classNames: () => GanttClassNames,
+): LinesSection {
   let vertical: readonly LineItem[] = [];
   let horizontal: readonly LineItem[] = [];
   const lines = createReconciler<LineItem, string, SVGLineElement>(container, {
     key: (item) => item.key,
-    create: () => createSvg(document, 'line', { class: 'gantt__gridline' }),
+    create: () => createSvg(document, 'line', { class: partClass(classNames(), 'gridline') }),
     update: (line, item) => {
       setAttrs(line, {
         x1: item.x1,
@@ -182,9 +193,14 @@ export interface TodayLine {
  *
  * @param document - Document that owns the node.
  * @param container - The group the line goes into (`g.gantt__grid`).
+ * @param classNames - `display.classNames` now.
  * @returns The handle.
  */
-export function createTodayLine(document: Document, container: SVGGElement): TodayLine {
+export function createTodayLine(
+  document: Document,
+  container: SVGGElement,
+  classNames: () => GanttClassNames,
+): TodayLine {
   let line: SVGLineElement | undefined;
   const clear = (): void => {
     line?.remove();
@@ -198,7 +214,7 @@ export function createTodayLine(document: Document, container: SVGGElement): Tod
         return;
       }
       if (line === undefined) {
-        line = createSvg(document, 'line', { class: 'gantt__today' });
+        line = createSvg(document, 'line', { class: partClass(classNames(), 'today') });
         container.append(line);
       }
       setAttrs(line, { x1: x, y1: 0, x2: x, y2: snapshot.layout.rows.bodyHeight });

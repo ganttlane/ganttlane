@@ -9,8 +9,10 @@
 export type { TaskListMediator, TaskListMediatorOptions, TaskListRowHandlers } from './mediator';
 export { mediateTaskList } from './mediator';
 export type {
+  TaskListClassNames,
   TaskListColumnBase,
   TaskListHost,
+  TaskListPart,
   TaskListRowState,
   TaskListSharedOptions,
   TaskListStrings,
@@ -25,6 +27,7 @@ export {
   rowClass,
   rowsToDraw,
   TASK_LIST_DEFAULTS,
+  taskListClass,
   taskListWidth,
   treeAction,
   treeColumnOf,

@@ -1476,3 +1476,84 @@ describe('createTaskList: its options and its end', () => {
     expect(countNodes(side)).toBe(0);
   });
 });
+
+describe('classNames and column.className (FR-THEME-5)', () => {
+  const classOf = (node: Element | null | undefined): string | null | undefined =>
+    node?.getAttribute('class');
+  const columns = [
+    { id: 'name', header: 'Task', className: 'wide' },
+    { id: 'progress', header: '%', align: 'end' as const, className: 'tabular-nums text-right' },
+  ];
+  const all = (set: string) => ({
+    root: `${set}-root`,
+    header: `${set}-header`,
+    headerRow: `${set}-headerRow`,
+    headerCell: `${set}-headerCell`,
+    row: `${set}-row`,
+    cell: `${set}-cell`,
+    toggle: `${set}-toggle`,
+    text: `${set}-text`,
+    splitter: `${set}-splitter`,
+  });
+
+  it('FR-THEME-5: the class of a column is on its header cell and on its cell of every row', () => {
+    const { side, row, list, chart, gantt } = create({ columns });
+
+    expect([...side.querySelectorAll('[role="columnheader"]')].map(classOf)).toEqual([
+      'gantt-task-list__cell gantt-task-list__header-cell wide',
+      'gantt-task-list__cell gantt-task-list__header-cell tabular-nums text-right',
+    ]);
+    for (const id of ['a', 'g']) {
+      expect([...row(id)!.children].map(classOf)).toEqual([
+        'gantt-task-list__cell wide',
+        'gantt-task-list__cell tabular-nums text-right',
+      ]);
+    }
+    expect(chart.querySelector('.wide')).toBeNull();
+    list.destroy();
+    gantt.destroy();
+  });
+
+  it('FR-THEME-5: every part takes its classes: the library, the part, the column or the task', () => {
+    const { side, row, list, frames, gantt } = create({ columns, classNames: all('u') });
+    const part = (name: string): string | null | undefined =>
+      classOf(side.querySelector(`.gantt-task-list__${name}`));
+
+    expect(classOf(list.element)).toBe('gantt-task-list gantt-scope u-root');
+    expect(part('header')).toBe('gantt-task-list__header u-header');
+    expect(part('header-row')).toBe('gantt-task-list__header-row u-headerRow');
+    expect(part('header-cell')).toBe(
+      'gantt-task-list__cell gantt-task-list__header-cell u-headerCell wide',
+    );
+    expect(part('toggle')).toBe('gantt-task-list__toggle u-toggle');
+    expect(part('text')).toBe('gantt-task-list__text u-text');
+    expect(part('splitter')).toBe('gantt-task-list__splitter u-splitter');
+    expect(classOf(row('a'))).toBe('gantt-task-list__row u-row');
+    expect(classOf(row('a')?.firstElementChild)).toBe('gantt-task-list__cell u-cell wide');
+    gantt.scrollToTask('z', { behavior: 'instant' });
+    frames.step();
+    expect(classOf(row('z'))).toBe('gantt-task-list__row u-row late');
+  });
+
+  it('FR-THEME-5, FR-API-2: setOptions changes the classes and makes no node again', () => {
+    const { side, list, frames, row } = create({ columns, classNames: all('u') });
+    row('a')?.focus();
+    const before = [...side.querySelectorAll('*')];
+    const classes = before.map(classOf);
+
+    list.setOptions({ classNames: all('w') });
+    frames.step();
+
+    const after = [...side.querySelectorAll('*')];
+    expect(after).toHaveLength(before.length);
+    expect(after.every((node, index) => node === before[index])).toBe(true);
+    expect(after.map(classOf)).toEqual(classes.map((names) => names?.replace(' u-', ' w-')));
+    expect(document.activeElement).toBe(row('a'));
+
+    list.setOptions({ classNames: { row: 'only' } });
+    expect(classOf(row('a'))).toBe('gantt-task-list__row only');
+    expect(classOf(list.element)).toBe('gantt-task-list gantt-scope');
+    list.setOptions({ classNames: undefined });
+    expect(side.querySelector('[class*="only"], [class*="w-"]')).toBeNull();
+  });
+});

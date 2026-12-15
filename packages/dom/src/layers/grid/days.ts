@@ -11,7 +11,15 @@ import type {
 } from '@ganttlane/core';
 import { parseDateInput, toDayKey } from '@ganttlane/core';
 
-import { createReconciler, createSvg, setAttr, setAttrs, setCssVar, withClass } from '../../shared';
+import {
+  createReconciler,
+  createSvg,
+  type GanttClassNames,
+  partClass,
+  setAttr,
+  setAttrs,
+  setCssVar,
+} from '../../shared';
 import type { HighlightInput, NonWorkingDaysOption } from '../types';
 
 /**
@@ -74,11 +82,13 @@ export interface NonWorkingSection {
  *
  * @param context - The layer's context (document and the instance's ids).
  * @param container - The group the rects go into; the section owns it.
+ * @param classNames - `display.classNames` now.
  * @returns The section.
  */
 export function createNonWorkingSection(
   context: { readonly document: Document; id(name: string): string },
   container: SVGGElement,
+  classNames: () => GanttClassNames,
 ): NonWorkingSection {
   const { document } = context;
   let defs: SVGDefsElement | undefined;
@@ -87,7 +97,7 @@ export function createNonWorkingSection(
 
   const days = createReconciler<NonWorkingItem, DayKey, SVGRectElement>(container, {
     key: (item) => item.key,
-    create: () => createSvg(document, 'rect', { class: 'gantt__nonworking-day' }),
+    create: () => createSvg(document, 'rect', { class: partClass(classNames(), 'nonworkingDay') }),
     update: (rect, item) => {
       setAttrs(rect, {
         x: item.x,
@@ -112,7 +122,7 @@ export function createNonWorkingSection(
       setAttr(container, 'data-mode', mode === false ? undefined : mode);
       if (mode === 'stripes') {
         if (defs === undefined) {
-          defs = createStripes(document, context.id('stripes'));
+          defs = createStripes(document, context.id('stripes'), classNames());
           container.append(defs);
         }
         fill = `url(#${context.id('stripes')})`;
@@ -144,10 +154,14 @@ export function createNonWorkingSection(
 }
 
 /** The `defs` with the hatch pattern; the lines get their colour from the theme. */
-function createStripes(document: Document, id: string): SVGDefsElement {
+function createStripes(
+  document: Document,
+  id: string,
+  classNames: GanttClassNames,
+): SVGDefsElement {
   const middle = STRIPES_TILE / 2;
   const line = createSvg(document, 'line', {
-    class: 'gantt__stripes-line',
+    class: partClass(classNames, 'stripesLine'),
     x1: middle,
     y1: 0,
     x2: middle,
@@ -234,11 +248,13 @@ export interface HighlightsSection {
  *
  * @param document - Document that owns the nodes.
  * @param container - The group the rects go into; the section owns it.
+ * @param classNames - `display.classNames` now.
  * @returns The section.
  */
 export function createHighlightsSection(
   document: Document,
   container: SVGGElement,
+  classNames: () => GanttClassNames,
 ): HighlightsSection {
   let height = 0;
   // Parsed once per list and adapter; the list comes from the display, which is frozen.
@@ -247,10 +263,10 @@ export function createHighlightsSection(
 
   const rects = createReconciler<HighlightItem, string, SVGRectElement>(container, {
     key: (item) => item.key,
-    create: () => createSvg(document, 'rect', { class: 'gantt__highlight' }),
+    create: () => createSvg(document, 'rect'),
     update: (rect, { input, day, x, width }) => {
       setAttrs(rect, {
-        class: withClass('gantt__highlight', input.className),
+        class: partClass(classNames(), 'highlight', input.className),
         'data-highlight': input.id,
         'data-day': day,
         x,

@@ -268,6 +268,7 @@ describe('createGantt: what each part is given (FR-API-1)', () => {
       linkMenu: {},
       contextMenu: {},
       highlightTooltip: {},
+      classNames: {},
       keyboard: {},
       renderer: { frames },
     } satisfies Record<Exclude<keyof GanttOptions, `on${string}`>, unknown>;

@@ -17,7 +17,17 @@ import type { Announcer } from './announce';
 import type { ResolvedDisplay } from './display';
 import { intersectRects, listen, placePopover, viewportRect } from './dom-utils';
 import { letterOf } from './history-keys';
-import { createHtml, createSvg, px, setAttr, setAttrs, setCssVars, taskIdIn } from './shared';
+import {
+  createHtml,
+  createSvg,
+  type GanttClassNames,
+  partClass,
+  px,
+  setAttr,
+  setAttrs,
+  setCssVars,
+  taskIdIn,
+} from './shared';
 import { formatDate } from './shared/task-summary';
 import type { GanttStrings } from './strings';
 
@@ -147,6 +157,7 @@ const boxAttrs = (box: HandleRect): Record<string, number> => ({
  */
 export function mountBarParts(options: BarPartsOptions): BarParts {
   const { core, scroller, body, overlay, layer, signal, announcer, strings, display } = options;
+  const classNames = (): GanttClassNames => display().classNames;
   const document = scroller.ownerDocument;
   const taskId = taskIdIn(core);
   const root = scroller.parentElement ?? scroller;
@@ -391,7 +402,7 @@ export function mountBarParts(options: BarPartsOptions): BarParts {
       let node = nodes.get(part.key);
       if (node === undefined) {
         node = createSvg(document, part.tag, {
-          class: 'gantt__part',
+          class: partClass(classNames(), 'part'),
           'data-part': part.key.split(':')[0],
           'data-key': part.key,
           tabindex: 0,
@@ -451,8 +462,12 @@ export function mountBarParts(options: BarPartsOptions): BarParts {
     const type = typeOf(picking.side, picking.to);
     const reason = core.canConnect({ source: id, target: picking.target, type });
     const x = linkAnchors(type).target === 'start' ? target.x : target.x + target.width;
-    line ??= overlay.appendChild(createSvg(document, 'path', { class: 'gantt__link-preview' }));
-    ring ??= overlay.appendChild(createSvg(document, 'rect', { class: 'gantt__link-target' }));
+    line ??= overlay.appendChild(
+      createSvg(document, 'path', { class: partClass(classNames(), 'linkPreview') }),
+    );
+    ring ??= overlay.appendChild(
+      createSvg(document, 'rect', { class: partClass(classNames(), 'linkTarget') }),
+    );
     setAttrs(line, {
       d: `M${String(handle.x + handle.width / 2)} ${String(handle.y + handle.height / 2)}L${String(x)} ${String(target.y + target.height / 2)}`,
       'data-valid': reason === undefined,
@@ -469,7 +484,7 @@ export function mountBarParts(options: BarPartsOptions): BarParts {
     if (text === undefined) return;
     if (label === undefined) {
       label = createHtml(document, 'div', {
-        class: 'gantt__popover gantt__link-label',
+        class: `${partClass(classNames(), 'popover')} ${partClass(classNames(), 'linkLabel')}`,
         'aria-hidden': 'true',
       });
       layer.append(label);

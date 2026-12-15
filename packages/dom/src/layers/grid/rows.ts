@@ -1,6 +1,12 @@
 import type { GanttSnapshot, Row, RowMetrics, TaskId, TaskModel } from '@ganttlane/core';
 
-import { createReconciler, createSvg, setAttrs, withClass } from '../../shared';
+import {
+  createReconciler,
+  createSvg,
+  type GanttClassNames,
+  partClass,
+  setAttrs,
+} from '../../shared';
 import type { RowStripesOption } from '../types';
 
 /** One row background to draw. */
@@ -35,20 +41,22 @@ export interface RowsSection {
  * @param document - Document that owns the nodes.
  * @param container - The group the rects go into; the section owns it.
  * @param tint - The rect of the tint, somewhere above the group.
+ * @param classNames - `display.classNames` now.
  * @returns The section.
  */
 export function createRowsSection(
   document: Document,
   container: SVGGElement,
   tint: SVGRectElement,
+  classNames: () => GanttClassNames,
 ): RowsSection {
   let width = 0;
   const rows = createReconciler<RowItem, TaskId, SVGRectElement>(container, {
     key: (item) => item.metrics.id,
-    create: () => createSvg(document, 'rect', { class: 'gantt__row' }),
+    create: () => createSvg(document, 'rect'),
     update: (rect, { metrics, stripe, task, hovered, focused }) => {
       setAttrs(rect, {
-        class: withClass('gantt__row', task?.task.rowClassName),
+        class: partClass(classNames(), 'row', task?.task.rowClassName),
         'data-row': metrics.index,
         'data-task-id': String(metrics.id),
         'data-stripe': stripe,

@@ -1,6 +1,13 @@
 import type { HeaderContext } from '@ganttlane/core';
 
-import { createReconciler, createSvg, setAttrs, setCssVar, withClass } from '../../shared';
+import {
+  createReconciler,
+  createSvg,
+  type GanttClassNames,
+  partClass,
+  setAttrs,
+  setCssVar,
+} from '../../shared';
 import { type MarkerInput, type PlacedMarker, placeMarkers } from '../../shared/markers';
 
 /** The lines of the markers (`g.gantt__markers`). */
@@ -21,16 +28,21 @@ export interface MarkerLines {
  *
  * @param document - Document that owns the nodes.
  * @param container - The group the lines go into; the section owns it.
+ * @param classNames - `display.classNames` now.
  * @returns The section.
  */
-export function createMarkerLines(document: Document, container: SVGGElement): MarkerLines {
+export function createMarkerLines(
+  document: Document,
+  container: SVGGElement,
+  classNames: () => GanttClassNames,
+): MarkerLines {
   let height = 0;
   const lines = createReconciler<PlacedMarker, string, SVGLineElement>(container, {
     key: ({ input }) => input.id,
-    create: () => createSvg(document, 'line', { class: 'gantt__marker' }),
+    create: () => createSvg(document, 'line'),
     update: (line, { input, x }) => {
       setAttrs(line, {
-        class: withClass('gantt__marker', input.className),
+        class: partClass(classNames(), 'marker', input.className),
         'data-marker': input.id,
         x1: x,
         y1: 0,

@@ -1,7 +1,16 @@
 import type { GanttSnapshot, HeaderContext, ViewMode } from '@ganttlane/core';
 
 import { throwCollected } from '../../dom-utils/errors';
-import { covers, createSvg, type DrawnSpan, same, spanOf, visibleTime } from '../../shared';
+import {
+  covers,
+  createSvg,
+  type DrawnSpan,
+  type GanttClassNames,
+  partClass,
+  same,
+  spanOf,
+  visibleTime,
+} from '../../shared';
 import type { LayerContext, LayerSlots, RendererLayer } from '../types';
 import { createHighlightsSection, createNonWorkingSection, type NonWorkingInput } from './days';
 import {
@@ -124,6 +133,7 @@ interface GridInstance {
 
 function createInstance(context: LayerContext<LayerSlots['grid']>): GridInstance {
   const { root, document } = context;
+  const classNames = (): GanttClassNames => context.display.classNames;
   const group = (name: string): SVGGElement => createSvg(document, 'g', { class: name });
   const groups = {
     rows: group('gantt__rows'),
@@ -134,7 +144,7 @@ function createInstance(context: LayerContext<LayerSlots['grid']>): GridInstance
   };
   // `fill`: without a stylesheet a rect is black, and the tint is nothing until a sheet colours it.
   const tint = createSvg(document, 'rect', {
-    class: 'gantt__row-hover',
+    class: partClass(context.display.classNames, 'rowHover'),
     display: 'none',
     fill: 'none',
   });
@@ -147,12 +157,12 @@ function createInstance(context: LayerContext<LayerSlots['grid']>): GridInstance
     groups.markers,
   );
 
-  const rows = createRowsSection(document, groups.rows, tint);
-  const nonWorking = createNonWorkingSection(context, groups.nonWorking);
-  const highlights = createHighlightsSection(document, groups.highlights);
-  const lines = createLinesSection(document, groups.lines);
-  const markers = createMarkerLines(document, groups.markers);
-  const today = createTodayLine(document, root);
+  const rows = createRowsSection(document, groups.rows, tint, classNames);
+  const nonWorking = createNonWorkingSection(context, groups.nonWorking, classNames);
+  const highlights = createHighlightsSection(document, groups.highlights, classNames);
+  const lines = createLinesSection(document, groups.lines, classNames);
+  const markers = createMarkerLines(document, groups.markers, classNames);
+  const today = createTodayLine(document, root, classNames);
 
   let rowInputs: RowInputs | undefined;
   let timeInputs: TimeInputs | undefined;

@@ -9,6 +9,7 @@ import {
   rowClass,
   rowsToDraw,
   TASK_LIST_DEFAULTS,
+  taskListClass,
   type TaskListColumnBase,
   type TaskListMediator,
   type TaskListRowHandlers,
@@ -88,6 +89,15 @@ interface RowProps<TData> extends TaskListRowState {
   readonly rowHeight: number;
   /** The `cellNavigation` option. */
   readonly cells: boolean;
+  // Its classes as text, not the map: one written inline is new on every render.
+  /** The class of the row. */
+  readonly rowName: string;
+  /** `classNames.cell`. */
+  readonly cellName: string | undefined;
+  /** The class of the toggle. */
+  readonly toggleName: string;
+  /** The class of the text beside it. */
+  readonly textName: string;
 }
 
 /** A custom property in a `style`, which `CSSProperties` does not name. */
@@ -101,13 +111,17 @@ function RowOf<TData>({
   tabStop,
   rowHeight,
   cells,
+  rowName,
+  cellName,
+  toggleName,
+  textName,
   ...state
 }: RowProps<TData>) {
   return (
     <div
       {...rowAttributes(row, state)}
       role="row"
-      className={rowClass(row.record)}
+      className={rowName}
       tabIndex={tabStop ? 0 : -1}
       style={vars({
         '--gantt-task-list-y': `${String(row.index * rowHeight)}px`,
@@ -122,7 +136,7 @@ function RowOf<TData>({
             key={column.id}
             {...cellAttributes(index, cells)}
             role="gridcell"
-            className="gantt-task-list__cell"
+            className={taskListClass('cell', { cell: cellName }, column.className)}
             tabIndex={cells ? -1 : undefined}
             data-column={column.id}
             data-align={column.align}
@@ -130,9 +144,9 @@ function RowOf<TData>({
           >
             {isTree ? (
               <>
-                <span className="gantt-task-list__toggle" data-toggle="" aria-hidden="true" />
+                <span className={toggleName} data-toggle="" aria-hidden="true" />
                 <span
-                  className="gantt-task-list__text"
+                  className={textName}
                   title={typeof content === 'string' ? content : undefined}
                 >
                   {content}
@@ -193,7 +207,7 @@ const Row = memo(RowOf) as typeof RowOf;
 export function TaskList<TData = unknown>(props: TaskListProps<TData>): ReactElement {
   const { width: controlled, defaultWidth, onWidthChange, id, className, style } = props;
   const gantt = useChartOr<GanttInstance<TData>>(props.gantt, 'TaskList');
-  const { splitter, indent, theme, minWidth, maxWidth } = props;
+  const { splitter, indent, theme, minWidth, maxWidth, classNames } = props;
   const cells = props.cellNavigation === true;
   const strings = { ...TASK_LIST_DEFAULTS.strings, ...props.strings };
   const given = props.columns;
@@ -278,7 +292,7 @@ export function TaskList<TData = unknown>(props: TaskListProps<TData>): ReactEle
   return (
     <div
       id={id}
-      className={`gantt-task-list gantt-scope${className === undefined ? '' : ` ${className}`}`}
+      className={`${taskListClass('root', classNames)}${className === undefined ? '' : ` ${className}`}`}
       data-theme={theme ?? appearance.theme}
       data-height={appearance.height === 'auto' ? 'auto' : undefined}
       style={{
@@ -305,13 +319,13 @@ export function TaskList<TData = unknown>(props: TaskListProps<TData>): ReactEle
         aria-rowcount={rows.length + 1}
         aria-multiselectable={appearance.multiSelect || undefined}
       >
-        <div className="gantt-task-list__header" role="rowgroup">
-          <div className="gantt-task-list__header-row" role="row" aria-rowindex={1}>
+        <div className={taskListClass('header', classNames)} role="rowgroup">
+          <div className={taskListClass('headerRow', classNames)} role="row" aria-rowindex={1}>
             {columns.map((column, index) => (
               <div
                 key={column.id}
                 {...cellAttributes(index, cells)}
-                className="gantt-task-list__cell"
+                className={taskListClass('headerCell', classNames, column.className)}
                 role="columnheader"
                 data-column={column.id}
                 data-align={column.align}
@@ -332,6 +346,10 @@ export function TaskList<TData = unknown>(props: TaskListProps<TData>): ReactEle
                 tabStop={row.id === tabStop}
                 rowHeight={rowHeight}
                 cells={cells}
+                rowName={rowClass(row.record, classNames)}
+                cellName={classNames?.cell}
+                toggleName={taskListClass('toggle', classNames)}
+                textName={taskListClass('text', classNames)}
                 selected={selected.includes(row.id)}
                 hovered={row.id === hovered}
                 invalid={taskById.get(row.id)?.valid === false}
@@ -343,7 +361,7 @@ export function TaskList<TData = unknown>(props: TaskListProps<TData>): ReactEle
       </div>
       <div
         ref={handle}
-        className="gantt-task-list__splitter"
+        className={taskListClass('splitter', classNames)}
         role="separator"
         aria-orientation="vertical"
         aria-label={strings.resize}

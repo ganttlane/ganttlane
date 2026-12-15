@@ -37,12 +37,19 @@ export type { GanttBar, GanttBarBox, GanttBarDraft } from './use-gantt-bar';
 export { useGanttBar } from './use-gantt-bar';
 export { useGanttState } from './use-gantt-state';
 export type {
+  TaskListClassNames,
   TaskListColumnBase,
+  TaskListPart,
   TaskListRowHandlers,
   TaskListSharedOptions,
   TaskListStrings,
 } from '@ganttlane/dom/task-list';
-export type { ToolbarItem, ToolbarSharedOptions } from '@ganttlane/dom/toolbar';
+export type {
+  ToolbarClassNames,
+  ToolbarItem,
+  ToolbarPart,
+  ToolbarSharedOptions,
+} from '@ganttlane/dom/toolbar';
 
 // What controlled data needs, `patchTasks`, and the types of the data you
 // give and the events you get: the entry without the client directive, see `./core`.

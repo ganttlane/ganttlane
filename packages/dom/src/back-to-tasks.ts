@@ -1,7 +1,7 @@
 import type { BarGeometry, GanttCore, GanttSnapshot } from '@ganttlane/core';
 
 import { type Dispose, listen } from './dom-utils';
-import { createHtml, px, setAttr, setCssVar } from './shared';
+import { createHtml, type GanttClassNames, partClass, px, setAttr, setCssVar } from './shared';
 
 /** What the button needs from a core. Every `GanttCore` has it. */
 export type BackToTasksCore = Pick<GanttCore, 'getSnapshot' | 'scrollToTask'>;
@@ -19,6 +19,8 @@ export interface BackToTasksOptions {
   readonly enabled: () => boolean;
   /** `strings.backToTasks` now. */
   readonly label: () => string;
+  /** `display.classNames` now. */
+  readonly classNames: () => GanttClassNames;
 }
 
 /** The button of one renderer, see {@link mountBackToTasks}. */
@@ -94,7 +96,7 @@ export function tasksOutOfView(snapshot: GanttSnapshot, side?: TasksSide): OutOf
  * @returns What the renderer calls.
  */
 export function mountBackToTasks(options: BackToTasksOptions): BackToTasks {
-  const { core, root, scroller, signal, enabled, label } = options;
+  const { core, root, scroller, signal, enabled, label, classNames } = options;
   const { ownerDocument: document } = root;
   let button: HTMLButtonElement | undefined;
   let text: HTMLSpanElement | undefined;
@@ -137,9 +139,18 @@ export function mountBackToTasks(options: BackToTasksOptions): BackToTasks {
   };
 
   const create = (): HTMLButtonElement => {
-    arrow = createHtml(document, 'span', { class: 'gantt__back-arrow', 'aria-hidden': 'true' });
+    arrow = createHtml(document, 'span', {
+      class: partClass(classNames(), 'backArrow'),
+      'aria-hidden': 'true',
+    });
     text = createHtml(document, 'span', {});
-    button = createHtml(document, 'button', { type: 'button', class: 'gantt__back' }, arrow, text);
+    button = createHtml(
+      document,
+      'button',
+      { type: 'button', class: partClass(classNames(), 'back') },
+      arrow,
+      text,
+    );
     button.hidden = true;
     // Before the popover layer: a tooltip or a menu goes over it.
     root.insertBefore(button, root.querySelector(':scope > .gantt__layer'));

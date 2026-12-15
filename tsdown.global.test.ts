@@ -93,8 +93,9 @@ describe.each([DEVELOPMENT_FILE, PRODUCTION_FILE])('%s', (file) => {
 describe('the two builds differ in the development messages only', () => {
   it('FR-DATA-12: the table of old option names is in the regular file and not in the minified one', () => {
     // `fromFrappeGanttOptions` carries its own copy of some of these names, so look for the
-    // sentence of the warning and its issue code, which only the development build has.
-    for (const text of ['is an option of frappe-gantt', 'unknown-option']) {
+    // sentences of the warning, which only the development build has (its code, `unknown-option`,
+    // is in both: the renderer gives it for a part of `classNames` in every build).
+    for (const text of ['is an option of frappe-gantt', 'is not an option of the core']) {
       expect(codeOf(DEVELOPMENT_FILE)).toContain(text);
       expect(codeOf(PRODUCTION_FILE)).not.toContain(text);
     }

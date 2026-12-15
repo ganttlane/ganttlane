@@ -58,6 +58,7 @@ export type {
 export type { MountedRenderer, RendererCore, RendererOptions } from './renderer';
 export { mountRenderer } from './renderer';
 export type { FrameScheduler, FrameSource, FrameTask, LayerScheduler } from './scheduler';
+export type { GanttClassNames, GanttPart } from './shared';
 export type { HeightOption, ThemeOption } from './skeleton';
 export type { GanttStrings, GanttStringsInput } from './strings';
 export { DEFAULT_STRINGS, resolveStrings } from './strings';
