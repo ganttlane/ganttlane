@@ -48,7 +48,7 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/core: createGanttCore only',
     path: 'packages/core/dist/index.js',
     import: '{ createGanttCore }',
-    limit: '61.5 kB',
+    limit: '62 kB',
     gzip: true,
   },
   // Single utilities (plan step 6.2, ADR-019): what an app pays for importing one function of the

@@ -878,8 +878,9 @@ Thresholds and sizes of the pointer gestures. All are finite numbers, `0` or mor
 | `interaction.handles.linkOffset`     | `number` (px) | `16`    | How far the link handles' centres sit outside the bar edges.                                   |
 | `interaction.handles.gripWidth`      | `number` (px) | `3`     | Width of the marks of the resize and progress handles.                                         |
 | `interaction.handles.gripGap`        | `number` (px) | `3`     | Space between a bar edge and its resize mark.                                                  |
+| `interaction.handles.gripLine`       | `number` (px) | `2`     | Width of the line around a mark, half of it outside.                                           |
 | `interaction.handles.resizeHeight`   | `number` (px) | `0`     | Height of the resize marks; `0` is the bar's height.                                           |
-| `interaction.handles.progressHeight` | `number` (px) | `14`    | Height of the progress handle.                                                                 |
+| `interaction.handles.progressHeight` | `number` (px) | `14`    | Height of the progress handle; it is shorter where its row has no room for it.                 |
 | `interaction.handles.progressOffset` | `number` (px) | `auto`  | How far the progress handle is moved down; unset, just far enough to clear the label.          |
 | `interaction.handles.labelHeight`    | `number` (px) | `0`     | Height of a label's line, for that default. `createGantt` fills it from the label's font size. |
 
@@ -957,7 +958,7 @@ default. The popovers (`tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip`)
 | `display.rowHover`             | `boolean`                                                            | `false`       | Lights the row under the pointer with the theme's colour. A [task list](../task-list/#the-row-hover) turns it on |
 | `display.barLabel`             | `'auto' \| 'inside' \| 'outside' \| 'none'`                          | `'auto'`      | Where a bar's label goes. `'auto'` puts it inside when it fits, else outside.                                    |
 | `display.renderBarLabel`       | `(context) => Node \| DisposableNode \| string \| null \| undefined` | the task name | Custom label content. `null` or `undefined` falls back to the name.                                              |
-| `display.headerRangeHighlight` | `boolean`                                                            | `true`        | Highlights the hovered bar's range in the header.                                                                |
+| `display.headerRangeHighlight` | `boolean`                                                            | `true`        | Highlights the hovered bar's range in the last row of the header.                                                |
 | `display.linkCurveRadius`      | `number` (px)                                                        | `5`           | The largest corner radius of a link's route. Finite, `0` or more.                                                |
 | `display.stickyBarLabels`      | `boolean`                                                            | `false`       | A label inside its bar stays in view while the bar scrolls out at the start of the chart.                        |
 | `display.groupToggle`          | `boolean`                                                            | `true`        | A chevron on the bar of a group opens and shuts it, with a click or a key on the focused bar.                    |

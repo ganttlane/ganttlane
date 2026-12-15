@@ -85,6 +85,11 @@ export interface BarGeometry {
    * so it has no resize or progress handle until it is wide enough.
    */
   readonly widened?: boolean | undefined;
+  /**
+   * Free space in px between the bar and the edge of its row, above it and under it: what a handle
+   * on its border may take. `undefined`: not known, so nothing is held inside the row.
+   */
+  readonly clearance?: number | undefined;
 }
 
 /**
@@ -149,5 +154,6 @@ export function barGeometry(
     radius: Math.max(Math.min(radius, height / 2, width / 2), 0),
     progressWidth: Math.min(Math.max(done, 0), width),
     widened,
+    clearance: (row.height - height) / 2,
   });
 }

@@ -116,6 +116,7 @@ describe('GanttSnapshot.editing and .handles: the options a renderer needs (plan
       linkOffset: 14,
       gripWidth: 3,
       gripGap: 3,
+      gripLine: 2,
       resizeHeight: 0,
       progressHeight: 14,
       progressOffset: undefined,

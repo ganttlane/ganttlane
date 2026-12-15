@@ -41,7 +41,7 @@ pnpm add @ganttlane/react react react-dom   # React
 | `display.gridLines`             | `'both'`; the select: the other three      | `'both'`, `'vertical'`, `'horizontal'` or `'none'`                                           |
 | `display.today`                 | `true`; the checkbox                       | The today line, its marker in the header and the highlighted header cell                     |
 | `display.nonWorkingDays`        | `'fill'`; the select: `'stripes'`, `false` | How days off are shown                                                                       |
-| `display.headerRangeHighlight`  | `true`; the checkbox                       | The range of the hovered bar, highlighted in the header                                      |
+| `display.headerRangeHighlight`  | `true`; the checkbox                       | The range of the hovered bar, highlighted in the last row of the header                      |
 | `viewModes`                     | `{ day: { majorLine } }`, …                | Overrides merged over the presets: `majorLine` as a function of a column's start, or `false` |
 | `viewMode`                      | `'week'`; the select: `'day'`, `'month'`   | The scale: each has its own major lines (React: a controlled prop)                           |
 | `weekStartsOn`                  | `1`                                        | Monday columns, so that the sprint lines fall on column starts                               |

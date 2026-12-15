@@ -20,6 +20,7 @@ import {
   type BarItem,
   type BarView,
   createBarView,
+  type HandleName,
   labelMeasured,
   meteredBox,
   releaseBarView,
@@ -58,6 +59,26 @@ interface Seen {
   /** The same edge, while the toggle of a group in the window follows it. */
   readonly pin: number | undefined;
   readonly now: number | undefined;
+}
+
+/**
+ * The handle to show as the one in use: the one being pressed or dragged, wherever the pointer has
+ * gone with it, else the one under the pointer.
+ */
+function activeHandle(
+  feedback: GanttSnapshot['feedback'],
+): { readonly id: TaskId; readonly part: HandleName } | undefined {
+  const { gesture, id, hover, link } = feedback;
+  if (gesture === 'move') return undefined;
+  if (gesture !== undefined && gesture !== 'link-create' && id !== undefined) {
+    return { id, part: gesture };
+  }
+  if (link !== undefined) return { id: link.source, part: `link-${link.side}` };
+  if (hover.kind !== 'task') return undefined;
+  const { part } = hover;
+  return part === 'body' || part === 'label' || part === 'toggle'
+    ? undefined
+    : { id: hover.id, part };
 }
 
 /** How wide the expected part of a bar is drawn, as the done part is (`barGeometry`). */
@@ -266,6 +287,7 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
       const resizing = gesture === 'resize-start' || gesture === 'resize-end';
       const active =
         resizing || gesture === 'move' || gesture === 'progress' ? feedback.id : undefined;
+      const handle = activeHandle(feedback);
       tabStop = focused ?? tabStop;
       if (!bars.some((bar) => bar.id === tabStop)) tabStop = bars[0]?.id;
       const items: BarItem[] = [];
@@ -292,6 +314,7 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
           model,
           progress: patch?.progress ?? model.progress,
           flags,
+          active: handle?.id === bar.id ? handle.part : undefined,
           expected: expected && Math.round(expected.progress),
           expectedWidth: expected ? expectedWidthOf(bar, expected, snapshot.layout.scale) : 0,
           // The part of the bar that is scrolled out at the start edge of the view.

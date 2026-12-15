@@ -371,6 +371,7 @@ const CONTRACT_ATTRIBUTES = [
   'data-context-menu',
   'data-part',
   'data-parts',
+  'data-active',
   'data-refused',
   'data-key',
 ];

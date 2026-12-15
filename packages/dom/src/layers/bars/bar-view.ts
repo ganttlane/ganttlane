@@ -11,6 +11,7 @@ import {
   resolvePermissions,
   type TaskId,
   type TaskModel,
+  type TaskPart,
   type TaskPermissions,
   type TaskRecord,
 } from '@ganttlane/core';
@@ -50,6 +51,8 @@ export interface BarItem {
   readonly progress: number;
   /** A bit set of {@link BAR_FLAGS}. */
   readonly flags: number;
+  /** The handle under the pointer, or the one being dragged; `undefined` for none. */
+  readonly active: HandleName | undefined;
   /** Where the task should be by now, in percent; `undefined` without `expectedProgress`. */
   readonly expected: number | undefined;
   /** The width of that part in px. */
@@ -92,6 +95,9 @@ export interface BarEnv {
   /** Errors of user callbacks, thrown by the layer once the whole sync is done. */
   readonly errors: unknown[];
 }
+
+/** A handle by the part of the bar it is, as the core names it. */
+export type HandleName = Exclude<TaskPart, 'body' | 'label' | 'toggle'>;
 
 type HandlePart =
   | 'resize-start'
@@ -148,6 +154,8 @@ const SLOT_COUNT = 14;
  */
 interface HandleSpec {
   readonly part: HandlePart;
+  /** The handle this is the mark of; `undefined` for a zone, which is not seen. */
+  readonly marks?: HandleName;
   readonly attrs: Readonly<Record<string, string>>;
   readonly box: (handles: BarHandles) => HandleRect | undefined;
   readonly allowed: (can: TaskPermissions) => boolean;
@@ -174,30 +182,35 @@ const HANDLES: readonly HandleSpec[] = [
   },
   {
     part: 'grip-start',
+    marks: 'resize-start',
     attrs: { class: 'gantt__grip', 'data-grip': 'resize-start' },
     box: (handles) => handles.grips.resizeStart,
     allowed: (can) => can.resize,
   },
   {
     part: 'grip-end',
+    marks: 'resize-end',
     attrs: { class: 'gantt__grip', 'data-grip': 'resize-end' },
     box: (handles) => handles.grips.resizeEnd,
     allowed: (can) => can.resize,
   },
   {
     part: 'grip-progress',
+    marks: 'progress',
     attrs: { class: 'gantt__grip', 'data-grip': 'progress' },
     box: (handles) => handles.grips.progress,
     allowed: (can) => can.progress,
   },
   {
     part: 'link-start',
+    marks: 'link-start',
     attrs: { class: 'gantt__link-handle', 'data-side': 'start' },
     box: (handles) => handles.linkStart,
     allowed: (can) => can.link,
   },
   {
     part: 'link-end',
+    marks: 'link-end',
     attrs: { class: 'gantt__link-handle', 'data-side': 'end' },
     box: (handles) => handles.linkEnd,
     allowed: (can) => can.link,
@@ -279,6 +292,7 @@ function sameBar(a: BarGeometry, b: BarGeometry): boolean {
       a.radius === b.radius &&
       a.progressWidth === b.progressWidth &&
       a.widened === b.widened &&
+      a.clearance === b.clearance &&
       a.kind === b.kind)
   );
 }
@@ -637,7 +651,8 @@ function sameToggle(a: GroupToggle | undefined, b: GroupToggle | undefined): boo
 }
 
 /** Draws the edit handles the task's permissions allow, where `barHandles` puts them. */
-function drawHandles(view: BarView, env: BarEnv, bar: BarGeometry, can: TaskPermissions): void {
+function drawHandles(view: BarView, env: BarEnv, item: BarItem, can: TaskPermissions): void {
+  const { bar, active } = item;
   const boxes = barHandles(bar, env.handles);
   for (const spec of HANDLES) {
     const box = spec.allowed(can) ? spec.box(boxes) : undefined;
@@ -646,7 +661,13 @@ function drawHandles(view: BarView, env: BarEnv, bar: BarGeometry, can: TaskPerm
       continue;
     }
     const element = place(view, spec.part, () => createSvg(env.document, 'rect', spec.attrs));
-    setAttrs(element, { x: box.x, y: box.y, width: box.width, height: box.height });
+    setAttrs(element, {
+      x: box.x,
+      y: box.y,
+      width: box.width,
+      height: box.height,
+      'data-active': active !== undefined && spec.marks === active,
+    });
   }
 }
 
@@ -696,6 +717,7 @@ export function updateBarView(view: BarView, item: BarItem, env: BarEnv): void {
     last.item.model === model &&
     last.item.progress === item.progress &&
     last.item.flags === flags &&
+    last.item.active === item.active &&
     last.item.group === item.group &&
     last.item.expected === item.expected &&
     last.item.expectedWidth === item.expectedWidth &&
@@ -746,6 +768,6 @@ export function updateBarView(view: BarView, item: BarItem, env: BarEnv): void {
   drawShape(view, env, item);
   drawLabel(view, env, item);
   drawToggle(view, env, item);
-  drawHandles(view, env, bar, can);
+  drawHandles(view, env, item, can);
   view.drawn = { item, epoch: env.epoch };
 }

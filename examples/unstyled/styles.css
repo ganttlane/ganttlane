@@ -435,6 +435,11 @@
   opacity: 1;
 }
 
+/* The handle under the pointer, or being dragged. */
+.paper :is(.gantt__grip, .gantt__link-handle)[data-active] {
+  fill: var(--accent);
+}
+
 /* ---- Links (SVG): the group carries the colour and the width, the paths inherit them ---- */
 
 .paper .gantt__link {
