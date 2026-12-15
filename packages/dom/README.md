@@ -1712,13 +1712,16 @@ With `display.groupToggle`, on by default, the bar of a group (a task with child
 chevron that opens or shuts it, so a chart without a [task list](#task-list) can open one group
 and not all of them. It points right while the group is shut and down while it is open.
 
-- **Where.** Inside the bar at its start, past the resize zone: 22 px wide and as tall as the bar.
-  A bar narrower than 62 px (two resize zones, the toggle and 24 px to drag by) and a milestone
+- **Where.** Inside the bar at its start: 22 px wide and as tall as the bar.
+  A bar narrower than 46 px (the toggle and 24 px to drag by) and a milestone
   have it just before the bar, clear of the link handle. A label inside the bar is centred in what
   the toggle leaves. While the start of the bar is scrolled out of view the toggle is held at the
   start edge of the view, until the end of the bar takes it away; a sticky label
   (`display.stickyBarLabels`) is held past it, and any other label that scrolls under it is cut
   where the toggle ends. A toggle before a narrow bar scrolls with the bar.
+- **Steady while it scrolls.** The browser itself holds the toggle at the edge, with a scroll-driven
+  animation (`ScrollTimeline`), so it does not shake. Where a browser has none, as Firefox for
+  now, the chart moves it after each scroll, and it can trail the edge during a fast one.
 - **Pointer.** A click on it calls `toggle(id)`, so `onExpandedChange`, `hierarchy.expandedKeys`
   (the owner's state decides when the keys are controlled, as for any other change) and a
   [task list](#task-list) beside the chart follow, and the history is untouched. It is no click on
@@ -1734,7 +1737,7 @@ and not all of them. It points right while the group is shut and down while it i
   the bar, so nothing is announced; the toggle itself is not in the tab order or the accessibility
   tree (`aria-hidden`).
 - **Limits.** A group row without a bar (a placeholder, or a task without dates) has no chevron
-  and no keys: only a task list opens it. A bar narrower than 62 px, or a milestone, at the very
+  and no keys: only a task list opens it. A bar narrower than 46 px, or a milestone, at the very
   start of an explicit `timeline.range` has its toggle before the start of the content, where
   nothing can be pressed.
 - **Where the row goes.** The toggled row stays where it is: the rows above it, and its own, do
@@ -2070,7 +2073,7 @@ The chart draws what is on screen, not what is in the plan:
   nodes at once, keep what they drew until the viewport is within half an overscan of its edge,
   so a few pixels of scroll write nothing to the DOM at all (but for the bar labels that
   `display.stickyBarLabels` holds, and the toggle of a group whose bar starts out of view, which
-  `display.groupToggle` holds at the edge).
+  `display.groupToggle` holds at the edge where the browser cannot, and the label under it).
 - **One render per frame.** Every change (data, options, scroll, the clock, display options) only
   asks the frame scheduler for a render, which coalesces them: any number of changes before a
   frame make one render of the latest snapshot. The one exception is the scroll compensation of

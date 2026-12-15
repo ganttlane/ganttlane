@@ -164,7 +164,7 @@ export interface DisplayOptions<TData = unknown> {
    * A chevron on the bar of a group (a task with children) that opens or shuts the group, so that
    * a chart without a task list can open one group and not all of them. Default `true`. It is
    * drawn inside the bar at its start, past the resize zone, 22 px wide and as tall as the bar; a
-   * bar narrower than 62 px has it just before the bar. While the start of the bar is scrolled
+   * bar narrower than 46 px has it just before the bar. While the start of the bar is scrolled
    * out of view the chevron is held at the edge of the view, until the end of the bar takes it
    * away. A click on it opens or shuts the group (`GanttCore.toggle`, so a task list and
    * `expandedKeys` follow) and is no click on the task: it selects nothing, starts no drag or
