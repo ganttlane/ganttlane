@@ -263,6 +263,21 @@ describe('pointerOnScrollbar', () => {
       pointerOnScrollbar(pointer('pointerdown', { clientX: 100 + 350, clientY: 100 }), halved),
     ).toBe(true);
   });
+
+  it('FR-I18N-3: right to left, the vertical scrollbar is at the left of the client box', () => {
+    const at = (clientX: number, clientY: number, scale = 1): boolean =>
+      pointerOnScrollbar(pointer('pointerdown', { clientX, clientY }), {
+        ...FRAME,
+        scaleX: scale,
+        rtl: true,
+      });
+
+    expect(at(99, 100)).toBe(true);
+    expect(at(99, 100, 2)).toBe(true);
+    expect(at(100, 100)).toBe(false);
+    expect(at(799, 100)).toBe(false);
+    expect(at(150, 450)).toBe(true);
+  });
 });
 
 describe('pointerOutsideBody', () => {
@@ -282,6 +297,15 @@ describe('pointerOutsideBody', () => {
     expect(at(800, 200)).toBe(true);
     expect(at(150, 450)).toBe(true);
     expect(at(2000, 2000)).toBe(true);
+  });
+
+  it('FR-I18N-3: right to left, the same edges are outside', () => {
+    const rtl = { ...FRAME, rtl: true };
+
+    expect(at(99, 200, rtl)).toBe(true);
+    expect(at(100, 200, rtl)).toBe(false);
+    expect(at(799, 200, rtl)).toBe(false);
+    expect(at(801, 200, rtl)).toBe(true);
   });
 
   it('FR-EDIT-1: the edges follow the scale of the page', () => {

@@ -1280,7 +1280,8 @@ chart they belong to.
   `inlineKey` turns an arrow key into the one a left-to-right chart would have).
 - **Placing something over the chart.** `getBarRect` is logical, and CSS `left` is physical, so `left: bar.x`
   is wrong in a right-to-left chart. Give the overlay the chart's `dir` and use `inset-inline-start`, or
-  turn the number: `viewportWidth − x − width`. In React `useGanttBar(id).box.left` is the physical
+  turn the number: `viewportWidth − x − width`, plus the width of a vertical scrollbar that takes room, which is
+  at the left of a right-to-left chart and not in `viewportWidth`. In React `useGanttBar(id).box.left` is the physical
   distance (`left: box.left` works in both directions) and `box.inlineStart` the logical one
   (`inset-inline-start: box.inlineStart`, in an element that has the chart's `dir`); they are equal in a chart
   that runs left to right.

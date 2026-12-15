@@ -26,6 +26,7 @@ import {
   modesOf,
   splitProps,
 } from './options';
+import { rememberContainer } from './scroller-width';
 import { createSlots, type SlotRenders } from './slots';
 import type { ExpandedKeys, GanttHandle, GanttInstance, GanttReactOptions } from './types';
 
@@ -913,5 +914,6 @@ export function createController<TData>(
     ),
   ) as GanttHandle<TData>;
 
+  rememberContainer(instance, () => container);
   return { instance, handle, update, settle, retain, release };
 }

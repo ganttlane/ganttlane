@@ -298,7 +298,7 @@ the start goes down and the end up, so no time is lost), `'nearest'` or `'reject
 Every upstream option, grouped by what it does. "Default" is upstream's. Where a result is "not
 available yet", the option exists but is reserved: turning it on is reported as an
 `unsupported-option` issue and draws nothing (no option is reserved at the moment: `direction: 'rtl'`
-runs a chart right to left since 0.x, see [Right to left](packages/dom/README.md#right-to-left)).
+runs a chart right to left since 0.9.0, see [Right to left](packages/dom/README.md#right-to-left)).
 
 ### Convert an options object with code
 

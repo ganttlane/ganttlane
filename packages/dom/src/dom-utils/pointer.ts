@@ -90,7 +90,8 @@ export function measureFrame(scroller: HTMLElement, header?: Element | null): Po
 
 /**
  * Whether a press is on the scroller's scrollbar, outside its client box: the browser scrolls
- * with it, and capturing the pointer would take the scrollbar away.
+ * with it, and capturing the pointer would take the scrollbar away. The vertical one is at the
+ * inline-end side: at the right, or at the left of a chart that runs right to left.
  *
  * @param event - A `pointerdown`.
  * @param frame - The scroller's {@link measureFrame}.
@@ -98,13 +99,15 @@ export function measureFrame(scroller: HTMLElement, header?: Element | null): Po
  */
 export function pointerOnScrollbar(event: PointerEvent, frame: PointerFrame): boolean {
   return (
-    event.clientX - frame.left >= frame.width * frame.scaleX ||
+    (frame.rtl === true
+      ? event.clientX < frame.left
+      : event.clientX - frame.left >= frame.width * frame.scaleX) ||
     event.clientY - frame.top >= frame.height * frame.scaleY
   );
 }
 
 /**
- * Whether a pointer is not over a row of the chart: left of it, over its sticky header, or on
+ * Whether a pointer is not over a row of the chart: beside it, over its sticky header, or on
  * or past a scrollbar. The content under such a point is scrolled out of sight (a bar under the
  * header, a row below the viewport), so a pointer there, which a captured gesture can have, has
  * no target: do not let the core hit-test the layout for it.
@@ -115,7 +118,9 @@ export function pointerOnScrollbar(event: PointerEvent, frame: PointerFrame): bo
  */
 export function pointerOutsideBody(event: PointerEvent, frame: PointerFrame): boolean {
   return (
-    pointerOnScrollbar(event, frame) || event.clientX < frame.left || event.clientY < frame.bodyTop
+    pointerOnScrollbar(event, frame) ||
+    inlineX(event.clientX, frame) < 0 ||
+    event.clientY < frame.bodyTop
   );
 }
 

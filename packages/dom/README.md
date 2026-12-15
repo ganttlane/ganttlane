@@ -2092,7 +2092,8 @@ by the page position of what they belong to, so they need no mirroring. What doe
   overlay the chart's `dir` (`dir="rtl"` when the chart runs that way) and place it with
   `inset-inline-start: <x − scrollLeft>px` (`snapshot.timeline.scrollLeft`), which then counts from the
   right in a right-to-left chart. Or turn the number yourself: `left = viewportWidth − x − width`
-  (`snapshot.timeline.viewportWidth`). In React `useGanttBar(id).box` has both: **`box.left`** is the
+  (`snapshot.timeline.viewportWidth`), plus the width of the scrollbar where it takes room: a browser puts the
+  vertical one at the **left** of a right-to-left chart, and `viewportWidth` leaves it out. In React `useGanttBar(id).box` has both: **`box.left`** is the
   physical distance from the left edge, as CSS `left` wants it (an overlay with `left: box.left` is right in
   both directions, with no `dir` needed), and **`box.inlineStart`** is the logical one, for
   `inset-inline-start` on an element that has the chart's `dir`. The two are the same number in a chart that

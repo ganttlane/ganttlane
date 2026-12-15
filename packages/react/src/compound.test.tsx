@@ -416,6 +416,36 @@ describe('useGanttBar', () => {
     expect(box?.width).toBe(rect.width);
   });
 
+  it('FR-I18N-3: right to left, left counts the scrollbar that stands at the left of the chart', async () => {
+    const seen: Into = seenBar();
+    // 16 px more than the viewport: a scrollbar that takes room, as on Windows.
+    const outer = vi
+      .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        return this.classList.contains('gantt__scroller') ? this.clientWidth + 16 : 0;
+      });
+    const { gantt } = await below(<Probe id="g" into={seen} />, {
+      direction: 'rtl',
+      scroll: { initial: 'start', behavior: 'instant' },
+    });
+    const { viewportWidth } = gantt().getSnapshot().timeline;
+    const box = seen.bar!.box!;
+    expect(box.left).toBe(viewportWidth + 16 - box.inlineStart - box.width);
+    // Scrolling moves it without another look at the layout.
+    outer.mockClear();
+    await run(() => {
+      gantt().scrollTo({ left: 30, behavior: 'instant' });
+      frames.step();
+    });
+    expect(seen.bar!.box!.left).toBe(box.left + 30);
+    expect(outer).not.toHaveBeenCalled();
+    await run(() => {
+      gantt().setOptions({ direction: 'ltr' });
+      frames.step();
+    });
+    expect(seen.bar!.box!.left).toBe(seen.bar!.box!.inlineStart);
+  });
+
   it('FR-REACT-6: a task without a bar, or under a collapsed parent, has no box', async () => {
     const placeholder: Into = seenBar();
     const child: Into = seenBar();

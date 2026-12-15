@@ -3,6 +3,7 @@ import type { DateTimeMs, GanttSnapshot, TaskId, TaskPatch, TaskRecord } from '@
 import { useState, useSyncExternalStore } from 'react';
 
 import { useChartOr } from './context';
+import { scrollerWidthOf } from './scroller-width';
 import type { GanttInstance } from './types';
 
 /**
@@ -17,8 +18,8 @@ export interface GanttBarBox {
   /**
    * Distance from the container's **left** edge, as CSS `left` wants it; negative when the bar is
    * scrolled off to the left. In a chart that runs right to left this is the bar's left side on the
-   * screen, which is its end: `viewportWidth − inlineStart − width`. Same as `inlineStart` for a
-   * chart that runs left to right.
+   * screen, which is its end, with the scrollbar that stands at the left there counted. Same as
+   * `inlineStart` for a chart that runs left to right.
    */
   readonly left: number;
   /**
@@ -144,12 +145,16 @@ class BarSelection<TData> {
   private snapshot: GanttSnapshot<TData> | undefined;
   private id: TaskId | undefined;
   private auto = false;
+  /** The viewport's width that `outer` was measured for. */
+  private inner = -1;
+  private outer = 0;
   private bar: GanttBar<TData> | undefined;
 
   read(gantt: GanttInstance<TData>, snapshot: GanttSnapshot<TData>, id: TaskId | undefined) {
     const auto = gantt.getAppearance().height === 'auto';
     if (this.snapshot === snapshot && this.id === id && this.auto === auto) return this.bar;
-    const next = id === undefined ? undefined : barOf(gantt, snapshot, id, auto);
+    const next =
+      id === undefined ? undefined : barOf(gantt, snapshot, id, auto, this.width(gantt, snapshot));
     const last = this.bar;
     const same = next === last || (next !== undefined && last !== undefined && sameBar(next, last));
     if (!same) this.bar = next;
@@ -158,6 +163,20 @@ class BarSelection<TData> {
     this.auto = auto;
     return this.bar;
   }
+
+  /**
+   * The width a distance from the left edge is counted with in a chart that runs right to left. It
+   * is measured again only when the viewport's width changed, which a scrollbar that comes or
+   * goes changes too: a chart that scrolls reads no layout.
+   */
+  private width(gantt: GanttInstance<TData>, snapshot: GanttSnapshot<TData>): number {
+    const { scale, viewportWidth } = snapshot.timeline;
+    if (scale.direction === 'rtl' && this.inner !== viewportWidth) {
+      this.inner = viewportWidth;
+      this.outer = scrollerWidthOf(gantt);
+    }
+    return Math.max(this.outer, viewportWidth);
+  }
 }
 
 function barOf<TData>(
@@ -165,12 +184,14 @@ function barOf<TData>(
   snapshot: GanttSnapshot<TData>,
   id: TaskId,
   auto: boolean,
+  width: number,
 ): GanttBar<TData> | undefined {
   const task = gantt.getTask(id);
   if (task === undefined) return undefined;
   const rect = snapshot.layout.getBarRect(id);
   const measured = rect !== undefined && snapshot.timeline.viewportWidth > 0;
   const { feedback } = snapshot;
+  const inlineStart = (rect?.x ?? 0) - snapshot.timeline.scrollLeft;
   return {
     task,
     draft: draftOf(snapshot, id, snapshot.state.draft?.patches.get(id)),
@@ -181,11 +202,9 @@ function barOf<TData>(
       ? {
           left:
             snapshot.timeline.scale.direction === 'rtl'
-              ? snapshot.timeline.viewportWidth -
-                (rect.x - snapshot.timeline.scrollLeft) -
-                rect.width
-              : rect.x - snapshot.timeline.scrollLeft,
-          inlineStart: rect.x - snapshot.timeline.scrollLeft,
+              ? width - inlineStart - rect.width
+              : inlineStart,
+          inlineStart,
           // With `layout.height: 'auto'` the page scrolls the chart, whose box moves with it, and
           // the snapshot's `scrollTop` is the page's offset: the bar does not move in its element.
           top: rect.y - (auto ? 0 : snapshot.scrollTop) + snapshot.layout.rows.headerHeight,

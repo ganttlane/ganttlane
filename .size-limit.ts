@@ -151,17 +151,17 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/react (on top of core and dom, without React)',
     path: 'packages/react/dist/index.js',
     ignore: ['@ganttlane/core', '@ganttlane/dom', ...REACT_EXTERNALS],
-    limit: '10.2 kB',
+    limit: '10.5 kB',
     gzip: true,
   },
   {
     // What an app that imports only `<Gantt>` pays: the compound components, `useGanttBar` and the
-    // context must not reach it. 6.93 kB measured; the limit is this entry's own.
+    // context must not reach it. 6.95 kB measured; the limit is this entry's own.
     name: '@ganttlane/react: Gantt only (on top of core and dom, without React)',
     path: 'packages/react/dist/index.js',
     import: '{ Gantt }',
     ignore: ['@ganttlane/core', '@ganttlane/dom', ...REACT_EXTERNALS],
-    limit: '7 kB',
+    limit: '7.2 kB',
     gzip: true,
   },
   {
