@@ -1,15 +1,15 @@
 name: CI
 
 on:
-  # All work goes to `dev`; `main` is the last release (see .changeset/README.md).
+  # All work goes to `dev`. `main` is the last release (see .changeset/README.md): a repository rule
+  # lets it take only a commit that passed this workflow on `dev`, so it is not run there again.
   push:
-    branches: [dev, main]
+    branches: [dev]
   pull_request:
 
-# A new push to a pull request cancels its previous run; every commit on dev and main gets its own
-# run (a release puts the same commit on both, so the branch is a part of the group).
+# A new push to a pull request cancels its previous run; every commit on dev gets its own run.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || format('{0}-{1}', github.ref, github.sha) }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 permissions:

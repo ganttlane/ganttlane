@@ -7,7 +7,7 @@ ends up in `CHANGELOG.md`.
 ## Branches
 
 Work goes to `dev`. `main` is the last release and nothing else: it moves to `dev` when a version is
-released, and the documentation site is deployed from it.
+released, once CI has passed there, and the documentation site is deployed from it.
 
 ## Adding a changeset
 
