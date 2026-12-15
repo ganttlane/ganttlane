@@ -29,13 +29,13 @@ pnpm add @ganttlane/react react react-dom
 
 ## Options
 
-| Option                         | Value                                        | What it does                                                               |
-| ------------------------------ | -------------------------------------------- | -------------------------------------------------------------------------- |
-| `defaultViewMode`              | `'week'`                                     | The scale of the timeline; the chart owns it, so the toolbar can change it |
-| `history`                      | `true`                                       | Records every change, so that Undo and Redo have something to say          |
-| `selection`                    | `{ onClick: true, clearOnEmptyClick: true }` | A click on a bar selects the task, which is what the panel follows         |
-| `scroll.initial`               | `'first-task'`                               | Opens on the plan; the default, `'today'`, is far from these dates         |
-| `defaultTasks`, `defaultLinks` | the tasks and links                          | Where the chart starts with its data; it owns it from then on              |
+| Option                         | Value               | What it does                                                               |
+| ------------------------------ | ------------------- | -------------------------------------------------------------------------- |
+| `defaultViewMode`              | `'week'`            | The scale of the timeline; the chart owns it, so the toolbar can change it |
+| `history`                      | `true`              | Records every change, so that Undo and Redo have something to say          |
+| `selection`                    | `{ onClick: true }` | A click on a bar selects the task, which is what the panel follows         |
+| `scroll.initial`               | `'first-task'`      | Opens on the plan; the default, `'today'`, is far from these dates         |
+| `defaultTasks`, `defaultLinks` | the tasks and links | Where the chart starts with its data; it owns it from then on              |
 
 ## What to try
 

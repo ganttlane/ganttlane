@@ -15,7 +15,7 @@ export const options = {
   now: () => '2026-03-18',
   viewMode: 'day',
   // A click on a bar selects it, and a click on empty space clears the selection.
-  selection: { onClick: true, clearOnEmptyClick: true },
+  selection: { onClick: true },
   layout: { height: CHART_HEIGHT },
   scroll: { initial: 'first-task' },
 } satisfies Partial<GanttOptions>;

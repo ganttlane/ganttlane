@@ -239,7 +239,8 @@ const FIELDS: Readonly<Record<string, Readonly<Record<string, readonly unknown[]
   'scheduling.skipNonWorkingDays': { move: ON, resize: OFF, progress: ON },
   hierarchy: { moveChildren: ['all', 'following', 'none'] },
   editing: { move: ON, resize: ON, progress: ON, links: ON },
-  selection: { onClick: OFF, clearOnEmptyClick: OFF, multiple: OFF },
+  // `clearOnEmptyClick` follows `onClick` while it is not given.
+  selection: { onClick: OFF, clearOnEmptyClick: ON, multiple: OFF },
   zoom: { strict: OFF, wheel: OFF, pinch: OFF },
 };
 

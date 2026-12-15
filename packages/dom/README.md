@@ -284,8 +284,9 @@ drag, resize, progress change or link drawing) or by kind (`{ move, resize, prog
 `history` is off until you set `history: true` (or
 `{ limit }`, default 100): it records one entry per action for `undo()` and `redo()`.
 `selection` is what a click does to the selected tasks: `onClick` selects the bar that is clicked,
-`clearOnEmptyClick` clears them on a click on an empty part of the chart, and `multiple` makes Ctrl
-or Cmd + click add the task or take it out. All are off by default.
+`clearOnEmptyClick` clears them on a click on an empty part of the chart (on with `onClick`, unless you
+set it to `false`), and `multiple` makes Ctrl or Cmd + click add the task or take it out. All are off
+by default.
 `keyboard.barFocus` lets bars take the keyboard focus, `keyboard.edit` lets the arrow keys move and
 resize the bar that has it, `keyboard.announce` says selection changes in a live region, and
 `keyboard.undo` makes Ctrl or Cmd + Z undo and Ctrl or Cmd + Shift + Z or Ctrl + Y redo (see
@@ -544,7 +545,7 @@ behind.
   arrow; clicking an arrow selects it too. Clicking a bar emits `taskClick` and selects no task
   unless `selection.onClick` is on (with `selection.multiple`, Ctrl or Cmd adds the task or takes it
   out); like a click on an empty place of the chart, it **clears the selected link** (the selected
-  tasks stay, unless `selection.clearOnEmptyClick` is on).
+  tasks go too with `selection.onClick`, unless `selection.clearOnEmptyClick` is `false`).
 - **Events** are the same whether you give an `on<Event>` option or call `gantt.on`: the payloads
   of [Events](#events), which the facade does not change.
 

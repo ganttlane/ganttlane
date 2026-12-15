@@ -47,7 +47,7 @@ pnpm add @ganttlane/react react react-dom   # React
 | `theme`                                            | `'auto'`, then your choice                                       | `data-theme` of the chart's root: `'light'`, `'dark'`, or `'auto'` (the system) |
 | `layout.rowHeight`, `barHeight`, `headerRowHeight` | per theme: from `26`, `16`, `[22, 20]` to `40`, `24`, `[45, 30]` | Geometry is an option, not a token; `setOptions` merges it field by field       |
 | `layout.height`                                    | `450`                                                            | The height of the chart                                                         |
-| `selection`                                        | `{ onClick: true, clearOnEmptyClick: true }`                     | A click selects a bar, so that the selected look can be seen                    |
+| `selection`                                        | `{ onClick: true }`                                              | A click selects a bar, so that the selected look can be seen                    |
 | `now`                                              | `() => '2026-03-18'`                                             | A fixed today, so the today line is on the plan. Leave it out in an application |
 | `viewMode`                                         | `'day'`                                                          | The scale of the timeline (React: `defaultViewMode`)                            |
 | `scroll.initial`                                   | `'first-task'`                                                   | Opens on the plan                                                               |

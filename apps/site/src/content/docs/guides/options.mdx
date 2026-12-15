@@ -912,11 +912,11 @@ Example: [undo and redo](../../examples/editing/#undo-redo).
 What a click does to the selected tasks. All are off by default, and then only your own calls
 change them: `gantt.select(ids)`, `gantt.selectLink(id)` and `gantt.clearSelection()`.
 
-| Option                        | Type      | Default | What it does                                                                                                  |
-| ----------------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------- |
-| `selection.onClick`           | `boolean` | `false` | A click on a bar selects that task, in place of what was selected                                             |
-| `selection.clearOnEmptyClick` | `boolean` | `false` | A click on an empty part of the chart clears the selected tasks                                               |
-| `selection.multiple`          | `boolean` | `false` | With `onClick`, Ctrl or Cmd + click adds the task or takes it out, and an empty part clears nothing with them |
+| Option                        | Type      | Default           | What it does                                                                                                                                            |
+| ----------------------------- | --------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `selection.onClick`           | `boolean` | `false`           | A click on a bar selects that task, in place of what was selected                                                                                       |
+| `selection.clearOnEmptyClick` | `boolean` | what `onClick` is | A click on an empty part of the chart clears the selected tasks. `false` keeps them, for example while a panel beside the chart shows the selected task |
+| `selection.multiple`          | `boolean` | `false`           | With `onClick`, Ctrl or Cmd + click adds the task or takes it out, and an empty part clears nothing with them                                           |
 
 A plain click still selects one task, and a drag never changes the selection, with Ctrl or Cmd
 too. On a Mac Ctrl + click opens the context menu, so use Cmd. A [task list](../task-list/) follows

@@ -32,18 +32,17 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Options
 
-| Option                           | Value                       | What it does                                                                  |
-| -------------------------------- | --------------------------- | ----------------------------------------------------------------------------- |
-| `selection.onClick`              | `true`                      | A click on a bar selects that task                                            |
-| `selection.clearOnEmptyClick`    | `true`                      | A click on an empty part of the chart clears the selected tasks               |
-| `selection.multiple`             | `true`                      | With Ctrl or Cmd, a click adds the task or takes it out                       |
-| `keyboard.barFocus`              | `true`                      | The bars take the keyboard focus, with one tab stop for all of them           |
-| `onSelectionChange`              | a function (in the example) | `(selectedKeys, selectedLink)`: the whole selection, after every change       |
-| `onTasksChange`                  | a function (vanilla)        | A bar was dragged: the panel shows the new record                             |
-| `defaultSelectedKeys`            | `['backend']` (React)       | The tasks selected at the start; the vanilla code calls `select(['backend'])` |
-| `viewMode`                       | `'week'`                    | The scale of the timeline (React: `defaultViewMode`)                          |
-| `scroll.initial`                 | `'first-task'`              | Opens on the plan                                                             |
-| `layout.rowHeight`, `.barHeight` | `36`, `24`                  | Smaller rows, so that every row is in view                                    |
+| Option                           | Value                       | What it does                                                                       |
+| -------------------------------- | --------------------------- | ---------------------------------------------------------------------------------- |
+| `selection.onClick`              | `true`                      | A click on a bar selects that task, a click on an empty place clears the selection |
+| `selection.multiple`             | `true`                      | With Ctrl or Cmd, a click adds the task or takes it out                            |
+| `keyboard.barFocus`              | `true`                      | The bars take the keyboard focus, with one tab stop for all of them                |
+| `onSelectionChange`              | a function (in the example) | `(selectedKeys, selectedLink)`: the whole selection, after every change            |
+| `onTasksChange`                  | a function (vanilla)        | A bar was dragged: the panel shows the new record                                  |
+| `defaultSelectedKeys`            | `['backend']` (React)       | The tasks selected at the start; the vanilla code calls `select(['backend'])`      |
+| `viewMode`                       | `'week'`                    | The scale of the timeline (React: `defaultViewMode`)                               |
+| `scroll.initial`                 | `'first-task'`              | Opens on the plan                                                                  |
+| `layout.rowHeight`, `.barHeight` | `36`, `24`                  | Smaller rows, so that every row is in view                                         |
 
 ## Methods
 

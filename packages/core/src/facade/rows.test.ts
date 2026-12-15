@@ -293,16 +293,31 @@ describe('createGanttCore: selection by clicks', () => {
     expect(heard).toEqual([['phase'], 'phase']);
     click(gantt, barMiddle(gantt, 'design'));
     expect(gantt.getSnapshot().selection.tasks).toEqual(['design']);
-    // A click on empty space leaves it unless asked to clear it.
+  });
+
+  it('FR-SEL-2: where a click selects, a click on an empty part clears, unless told not to', () => {
+    const gantt = chart({ selection: { onClick: true } });
+    click(gantt, barMiddle(gantt, 'phase'));
     click(gantt, { x: 390, y: 1 });
-    expect(gantt.getSnapshot().selection.tasks).toEqual(['design']);
+    expect(gantt.getSnapshot().selection.tasks).toEqual([]);
+
+    gantt.setOptions({ selection: { clearOnEmptyClick: false } });
+    click(gantt, barMiddle(gantt, 'phase'));
+    click(gantt, { x: 390, y: 1 });
+    expect(gantt.getSnapshot().selection.tasks).toEqual(['phase']);
+  });
+
+  it('FR-SEL-2: with no selection option a click on an empty part leaves what your code selected', () => {
+    const gantt = chart({});
+    gantt.select(['phase']);
+    click(gantt, { x: 390, y: 1 });
+    expect(gantt.getSnapshot().selection.tasks).toEqual(['phase']);
   });
 
   it('FR-SEL-2: selection.clearOnEmptyClick clears the selected tasks; setOptions merges the group', () => {
-    const gantt = chart({ selection: { onClick: true } });
+    const gantt = chart({ selection: { multiple: true } });
     gantt.setOptions({ selection: { clearOnEmptyClick: true } });
-    click(gantt, barMiddle(gantt, 'phase'));
-    expect(gantt.getSnapshot().selection.tasks).toEqual(['phase']);
+    gantt.select(['phase']);
     click(gantt, { x: 390, y: 1 });
     expect(gantt.getSnapshot().selection.tasks).toEqual([]);
   });
@@ -360,10 +375,8 @@ describe('createGanttCore: selection by clicks', () => {
       expect(gantt.getSnapshot().selection.tasks).toEqual([]);
     });
 
-    it('FR-SEL-2: Ctrl or Cmd on an empty part keeps the selection that clearOnEmptyClick clears', () => {
-      const gantt = chart({
-        selection: { onClick: true, clearOnEmptyClick: true, multiple: true },
-      });
+    it('FR-SEL-2: Ctrl or Cmd on an empty part keeps the selection that a plain click clears', () => {
+      const gantt = chart({ selection: { onClick: true, multiple: true } });
       click(gantt, barMiddle(gantt, 'phase'));
       clickWith(gantt, { x: 390, y: 1 }, { ctrl: true });
       expect(gantt.getSnapshot().selection.tasks).toEqual(['phase']);

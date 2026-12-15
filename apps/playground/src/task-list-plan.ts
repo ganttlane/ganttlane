@@ -122,7 +122,7 @@ export function choose(choice: string): void {
 export const planOptions = {
   viewMode: 'day',
   calendar: { weekends: [] },
-  selection: { onClick: true, clearOnEmptyClick: true },
+  selection: { onClick: true },
   timeline: { padding: '0d' },
   scroll: { initial: 'start', behavior: 'instant' },
   now: (): string => '2026-03-02',

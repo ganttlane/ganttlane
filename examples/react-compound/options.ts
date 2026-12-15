@@ -7,7 +7,7 @@ export const options = {
   // Record every change, so that the toolbar's Undo and Redo have something to undo.
   history: true,
   // A click on a bar selects it: the panel follows the selected task.
-  selection: { onClick: true, clearOnEmptyClick: true },
+  selection: { onClick: true },
   // Open on the plan. The default, 'today', is far from these dates.
   scroll: { initial: 'first-task' },
 } satisfies Partial<GanttOptions>;

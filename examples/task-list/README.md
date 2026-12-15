@@ -32,15 +32,14 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Options
 
-| Option                                | Value                                         | What it does                                                                          |
-| ------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `columns`                             | `[{ id: 'name', … }, { id: 'dates', … }]`     | The columns of the list; the first is the tree column, with the indent and the toggle |
-| `selection.onClick`                   | `true`                                        | A click on a bar selects its task, and the list shows it                              |
-| `selection.clearOnEmptyClick`         | `true`                                        | A click on an empty part of the chart clears the selection                            |
-| `layout.height`                       | `400`, or `'auto'` with the **Height** select | Who scrolls the rows: the chart, or the box around the list and the chart             |
-| `layout.rowHeight`, `headerRowHeight` | `36`, `28`                                    | The sizes the list reads back, so that its rows line up                               |
-| `display.rowStripes`                  | `'group'`                                     | Zebra stripes for each group, the same in the list                                    |
-| `theme`                               | `'auto'`                                      | The **Theme** select; the list follows the chart                                      |
+| Option                                | Value                                         | What it does                                                                                  |
+| ------------------------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `columns`                             | `[{ id: 'name', … }, { id: 'dates', … }]`     | The columns of the list; the first is the tree column, with the indent and the toggle         |
+| `selection.onClick`                   | `true`                                        | A click on a bar selects its task, and the list shows it; a click on an empty place clears it |
+| `layout.height`                       | `400`, or `'auto'` with the **Height** select | Who scrolls the rows: the chart, or the box around the list and the chart                     |
+| `layout.rowHeight`, `headerRowHeight` | `36`, `28`                                    | The sizes the list reads back, so that its rows line up                                       |
+| `display.rowStripes`                  | `'group'`                                     | Zebra stripes for each group, the same in the list                                            |
+| `theme`                               | `'auto'`                                      | The **Theme** select; the list follows the chart                                              |
 
 ## What to try
 
