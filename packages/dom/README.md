@@ -110,10 +110,10 @@ from 1.0) takes fixes and never a breaking change.
   give no file.
 - **`dist/ganttlane.global.js`** is the readable build, with the full issue messages and the hints
   for old option names. Use it while you write the page or move from frappe-gantt.
-- **`dist/styles.min.css`** is `styles.css` minified (6.1 kB gzipped).
+- **`dist/styles.min.css`** is `styles.css` minified (6.4 kB gzipped).
 - **`dist/THIRD-PARTY-LICENSES.txt`** holds the licences of the code inside the scripts.
 - The files are not in `exports`: a bundler never picks them up, and `import '@ganttlane/dom'` is
-  unchanged. If you have a bundler, use the package: the script is about 330 kB (109 kB gzipped)
+  unchanged. If you have a bundler, use the package: the script is about 330 kB (110 kB gzipped)
   because it holds the whole library with its calendar, where frappe-gantt's file is 25.6 kB.
 - To load the package as a module instead, import it in a `<script type="module">` from
   `https://cdn.jsdelivr.net/npm/@ganttlane/dom@VERSION/+esm` (or `https://esm.sh/@ganttlane/dom@VERSION`).
@@ -2354,11 +2354,11 @@ input is tested in Chromium only, and iOS momentum scrolling is not tested autom
 
 ## Size
 
-Minified and gzipped, the JavaScript of this package is about 37 kB on top of
+Minified and gzipped, the JavaScript of this package is about 38 kB on top of
 [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 62 kB for the part `createGantt` uses.
-The [task list](#task-list), a subpath of its own, adds about 5.7 kB when you import it. The [toolbar](#toolbar) is a subpath of its own too.
-The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 62 kB, which is
-13 kB gzipped. A build that minifies your CSS brings it to about 39 kB, 6 kB gzipped.
+The [task list](#task-list), a subpath of its own, adds about 5.8 kB when you import it. The [toolbar](#toolbar) is a subpath of its own too.
+The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 65 kB, which is
+14 kB gzipped. A build that minifies your CSS brings it to about 40 kB, 6.4 kB gzipped.
 `pnpm size` in the repository checks the budgets, `pnpm size:report --package dom` breaks the
 package down by layer, and `pnpm bench` measures the performance numbers.
 
