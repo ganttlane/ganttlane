@@ -29,11 +29,7 @@ interface Hook {
   getTask(id: string): { start: Date } | undefined;
   setOptions(options: object): void;
 }
-declare global {
-  interface Window {
-    __gantt: Hook;
-  }
-}
+interface Win { __gantt: Hook }
 
 function watchErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -68,7 +64,7 @@ const toggle = (page: Page, id: string): Locator => bar(page, id).locator('.gant
 
 /** The logical offset of the timeline, as the core counts it: from the start edge, never negative. */
 const logicalLeft = (page: Page): Promise<number> =>
-  page.evaluate(() => window.__gantt.core.getSnapshot().timeline.scrollLeft);
+  page.evaluate(() => (window as unknown as Win).__gantt.core.getSnapshot().timeline.scrollLeft);
 
 /** The native offset of the scroller: counted back from zero in a chart that runs right to left. */
 const nativeLeft = (page: Page): Promise<number> =>
@@ -76,7 +72,7 @@ const nativeLeft = (page: Page): Promise<number> =>
 
 const startOf = (page: Page, id: string): Promise<string> =>
   page.evaluate((task) => {
-    const start = window.__gantt.getTask(task)?.start;
+    const start = (window as unknown as Win).__gantt.getTask(task)?.start;
     return start === undefined
       ? ''
       : `${String(start.getFullYear())}-${String(start.getMonth() + 1).padStart(2, '0')}-${String(start.getDate()).padStart(2, '0')}`;
@@ -96,7 +92,9 @@ for (const renderer of RENDERERS) {
       await expect(page.locator('.gantt-task-list')).toHaveAttribute('dir', 'rtl');
       await expect(page.locator('.gantt')).toHaveAttribute('dir', 'rtl');
       expect(
-        await page.evaluate(() => window.__gantt.core.getSnapshot().timeline.scale.direction),
+        await page.evaluate(
+          () => (window as unknown as Win).__gantt.core.getSnapshot().timeline.scale.direction,
+        ),
       ).toBe('rtl');
       // The splitter is between them, at the list's left edge.
       const splitter = (await page.locator('.gantt-task-list__splitter').boundingBox())!;
@@ -218,7 +216,7 @@ for (const renderer of RENDERERS) {
       await open(page, renderer, { list: '0', barFocus: '1', edit: '1' });
       expect(await startOf(page, 't1')).toBe('2026-03-05');
       await page.evaluate(() => {
-        window.__gantt.focusBar('t1');
+        (window as unknown as Win).__gantt.focusBar('t1');
       });
       await expect(bar(page, 't1')).toBeFocused();
       const before = (await track(page, 't1').boundingBox())!;
@@ -245,7 +243,7 @@ for (const renderer of RENDERERS) {
     }) => {
       await open(page, renderer, { list: '0', barFocus: '1' });
       await page.evaluate(() => {
-        window.__gantt.focusBar('t0');
+        (window as unknown as Win).__gantt.focusBar('t0');
       });
       await bar(page, 't0').focus();
       const start = await logicalLeft(page);
@@ -295,7 +293,7 @@ for (const renderer of RENDERERS) {
       await expect(page.locator('.gantt')).not.toHaveAttribute('dir');
       const edgeDate = (): Promise<number> =>
         page.evaluate(() => {
-          const { timeline } = window.__gantt.core.getSnapshot() as unknown as {
+          const { timeline } = (window as unknown as Win).__gantt.core.getSnapshot() as unknown as {
             timeline: { scrollLeft: number; scale: { xToDate(x: number): number } };
           };
           return timeline.scale.xToDate(timeline.scrollLeft);
@@ -303,7 +301,7 @@ for (const renderer of RENDERERS) {
       const date = await edgeDate();
       const before = (await track(page, 't1').boundingBox())!;
       await page.evaluate(() => {
-        window.__gantt.setOptions({ direction: 'rtl' });
+        (window as unknown as Win).__gantt.setOptions({ direction: 'rtl' });
       });
       await expect(page.locator('.gantt')).toHaveAttribute('dir', 'rtl');
       await expect.poll(() => edgeDate()).toBe(date);
@@ -311,7 +309,7 @@ for (const renderer of RENDERERS) {
       // The bar that was on the left of the view is now on its right.
       expect(after.x).toBeGreaterThan(before.x);
       await page.evaluate(() => {
-        window.__gantt.setOptions({ direction: 'ltr' });
+        (window as unknown as Win).__gantt.setOptions({ direction: 'ltr' });
       });
       await expect(page.locator('.gantt')).not.toHaveAttribute('dir');
       await expect.poll(() => edgeDate()).toBe(date);
