@@ -1,5 +1,5 @@
 import { createGanttCore, type GanttCore, type Task } from '@ganttlane/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createLayerHarness } from '../../testing';
 import { createBarsLayer } from './index';
@@ -213,14 +213,14 @@ describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
   });
 
   describe('while the start of the bar is scrolled out of view', () => {
-    it('FR-ROW-8: the toggle is held 3 px from the edge, the label is cut where it ends', () => {
+    it('FR-ROW-8: the toggle is held at the edge, the label is cut where it ends', () => {
       const chart = setup();
       const { x } = chart.core.getBarRect('wide')!;
       chart.scrollTo(x + 200);
-      expect(hitOf(chart.toggle('wide')!).x).toBe(x + 203);
+      expect(hitOf(chart.toggle('wide')!).x).toBe(x + 200);
       const label = chart.label('wide');
       expect(label.hasAttribute('data-clipped')).toBe(true);
-      expect(label.style.getPropertyValue('--gantt-bar-label-clip')).toBe(`${String(x + 225)}px`);
+      expect(label.style.getPropertyValue('--gantt-bar-label-clip')).toBe(`${String(x + 222)}px`);
       expect(label.style.getPropertyValue('--gantt-bar-label-x')).toBe(
         `${String(label.getAttribute('x'))}px`,
       );
@@ -233,14 +233,14 @@ describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
       expect(chart.label('wide').style.getPropertyValue('--gantt-bar-label-x')).toBe('');
     });
 
-    it('FR-ROW-8: the end of the bar takes it away: it stays 3 px inside the end', () => {
+    it('FR-ROW-8: the end of the bar takes it away: it stays inside the end', () => {
       const chart = setup();
       const { x, width } = chart.core.getBarRect('wide')!;
       chart.scrollTo(x + width - 10);
-      expect(hitOf(chart.toggle('wide')!).x).toBe(x + width - 25);
+      expect(hitOf(chart.toggle('wide')!).x).toBe(x + width - 22);
       // A little farther the bar is still in the window, and the toggle where it was.
       chart.scrollTo(x + width + 20);
-      expect(hitOf(chart.toggle('wide')!).x).toBe(x + width - 25);
+      expect(hitOf(chart.toggle('wide')!).x).toBe(x + width - 22);
     });
 
     it('FR-ROW-8, FR-BAR-8: a sticky label is held past the toggle, not under it', () => {
@@ -252,13 +252,13 @@ describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
       // A text that is moved is cut from its own box, since a clip moves with its `translate`: the
       // sheet is told where the toggle ends and where the anchor of the text is.
       expect(label.hasAttribute('data-clipped')).toBe(true);
-      expect(label.style.getPropertyValue('--gantt-bar-label-clip')).toBe(`${String(x + 325)}px`);
+      expect(label.style.getPropertyValue('--gantt-bar-label-clip')).toBe(`${String(x + 322)}px`);
       expect(label.style.getPropertyValue('--gantt-bar-label-x')).toBe(
         `${String(label.getAttribute('x'))}px`,
       );
       // The room starts 22 px into the bar: the toggle's place at the edge pushes it by the rest.
       expect(label.style.getPropertyValue('--gantt-bar-label-shift')).toBe(
-        `${String(300 + 3 + 22 - 22)}px`,
+        `${String(300 + 22 - 22)}px`,
       );
       expect(label.style.getPropertyValue('--gantt-bar-label-room')).toBe(
         `${String(width - 22 - 2 * PAD)}px`,
@@ -270,6 +270,88 @@ describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
       const { x } = chart.core.getBarRect('narrow')!;
       chart.scrollTo(x + 20);
       expect(hitOf(chart.toggle('narrow')!).x).toBe(x - 44);
+    });
+  });
+
+  describe('where the browser has scroll-driven animations', () => {
+    interface Held {
+      readonly element: Element;
+      readonly frames: PropertyIndexedKeyframes;
+      readonly options: KeyframeAnimationOptions;
+      ended: boolean;
+    }
+    let holds: Held[];
+
+    beforeEach(() => {
+      holds = [];
+      vi.stubGlobal(
+        'ScrollTimeline',
+        class {
+          constructor(readonly options: ScrollTimelineOptions) {}
+        },
+      );
+      Element.prototype.animate = function (this: Element, frames, options) {
+        const held: Held = {
+          element: this,
+          frames: frames as PropertyIndexedKeyframes,
+          options: options as KeyframeAnimationOptions,
+          ended: false,
+        };
+        holds.push(held);
+        return { cancel: () => (held.ended = true) } as unknown as Animation;
+      };
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      delete (Element.prototype as Partial<Element>).animate;
+    });
+    const alive = (): Held[] => holds.filter((held) => !held.ended);
+
+    it('FR-ROW-8: the browser moves the toggle with the scroll: it is drawn at its home and not again', () => {
+      const chart = setup();
+      const { x, width } = chart.core.getBarRect('wide')!;
+      chart.scrollTo(x - 50);
+      const toggle = chart.toggle('wide')!;
+      const held = alive().filter((one) => one.element === toggle);
+      expect(held).toHaveLength(1);
+      expect(held[0]!.frames.transform).toEqual([
+        'translateX(0)',
+        `translateX(${String(width - 22)}px)`,
+      ]);
+      expect(held[0]!.options).toMatchObject({
+        rangeStart: `${String(x)}px`,
+        rangeEnd: `${String(x + width - 22)}px`,
+        fill: 'both',
+      });
+
+      chart.scrollTo(x + 200);
+      expect(hitOf(toggle).x).toBe(x);
+      expect(alive().filter((one) => one.element === toggle)).toEqual(held);
+      // The label is cut where the toggle is seen.
+      expect(chart.label('wide').style.getPropertyValue('--gantt-bar-label-clip')).toBe(
+        `${String(x + 222)}px`,
+      );
+    });
+
+    it('FR-ROW-8: a bar far from the edge has none, and none outlives the toggle or the chart', () => {
+      const chart = setup();
+      const { x } = chart.core.getBarRect('wide')!;
+      chart.scrollTo(x + 10);
+      const toggle = chart.toggle('wide')!;
+      const has = (): boolean => alive().some((one) => one.element === toggle);
+      expect(has()).toBe(true);
+      expect(toggle.style.willChange).toBe('transform');
+
+      chart.setDisplay({ groupToggle: false });
+      expect(alive()).toEqual([]);
+      expect(toggle.style.willChange).toBe('');
+
+      chart.setDisplay({ groupToggle: true });
+      expect(alive().length).toBeGreaterThan(0);
+      cleanups.splice(0).forEach((run) => {
+        run();
+      });
+      expect(alive()).toEqual([]);
     });
   });
 

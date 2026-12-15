@@ -26,7 +26,8 @@ import {
   releaseBarView,
   updateBarView,
 } from './bar-view';
-import { labelRoomOf, stickShift, toggleFollows, toggleOf } from './group-toggle';
+import { createHoldAtEdge } from './edge-hold';
+import { HOLD_AHEAD, labelRoomOf, stickShift, toggleFollows, toggleOf } from './group-toggle';
 import { estimateTextWidth } from './label';
 import { createLabelMeter, type LabelMeter } from './label-meter';
 
@@ -188,6 +189,7 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
         handles: undefined,
         labelOptions: {},
         measure,
+        hold: createHoldAtEdge(next.scroller),
         getTask: (id) => next.getTask(id),
         strings: next.strings,
         locale: 'en',
@@ -248,11 +250,13 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
       }
       // A toggle in a bar whose start is scrolled out is held at the edge of the view, so a scroll
       // moves it; while no toggle of the window is, a scroll leaves them all where they are.
+      const ahead = env.hold ? HOLD_AHEAD : 0;
       const pin =
         display.groupToggle &&
         bars.some(
           (bar) =>
-            rows[bar.rowIndex]?.hasChildren === true && toggleFollows(bar, handles, scrollLeft),
+            rows[bar.rowIndex]?.hasChildren === true &&
+            toggleFollows(bar, handles, scrollLeft, ahead),
         )
           ? scrollLeft
           : undefined;
@@ -305,7 +309,7 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
         const row = rows[bar.rowIndex];
         const toggle =
           display.groupToggle && row?.id === bar.id && row.hasChildren
-            ? toggleOf(bar, handles, scrollLeft, row.isExpanded)
+            ? toggleOf(bar, handles, scrollLeft, row.isExpanded, ahead)
             : undefined;
         items.push({
           group: row?.id === bar.id && row.hasChildren,

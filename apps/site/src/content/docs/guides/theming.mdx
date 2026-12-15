@@ -464,7 +464,8 @@ classes example](../../examples/customization/#task-colors-and-classes) shows co
 Other things that change the look of a bar:
 
 - **States.** A selected, conflicting or invalid bar is outlined with `--gantt-bar-selected-color`,
-  `--gantt-bar-conflict-color` and `--gantt-bar-invalid-color`; when states combine, selection beats
+  `--gantt-bar-conflict-color` and `--gantt-bar-invalid-color`, and the bar whose context menu is
+  open with `--gantt-bar-menu-color` and `--gantt-bar-menu-width`; when states combine, selection beats the open menu, which beats
   invalid and conflict, which beat the hover outline. The keyboard focus ring is an `outline`, drawn
   beside all of them. A focused [part of a bar](../accessibility/#the-parts-of-a-bar) (`.gantt__part`)
   has the same ring and is filled with `--gantt-focus-ring-color`; the knobs at rest take the
@@ -657,6 +658,7 @@ div.gantt[data-theme][data-height]
         g.gantt__bar[data-task-id][data-type][data-selected][data-hovered][data-dragging]
                     [data-resizing][data-locked][data-readonly][data-movable][data-invalid]
                     [data-conflict][data-widened][data-group][data-parts]
+                    [data-menu-open]
           rect.gantt__bar-track
           rect.gantt__bar-expected                    (with display.expectedProgress)
           rect.gantt__bar-progress
@@ -716,6 +718,7 @@ Attributes marked optional appear only while they are true. The values of the ot
 | -------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `data-selected`                  | bar, link         | Selected                                                                                                              |
 | `data-hovered`                   | bar               | The pointer is over it (the sheet also uses `:hover`)                                                                 |
+| `data-menu-open`                 | bar               | Its context menu is open                                                                                              |
 | `data-dragging`, `data-resizing` | bar               | A drag or a resize of it is in progress                                                                               |
 | `data-locked`                    | bar               | The task is locked                                                                                                    |
 | `data-readonly`                  | bar               | The task cannot be edited                                                                                             |

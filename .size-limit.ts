@@ -19,9 +19,9 @@ import type { SizeLimitConfig } from 'size-limit';
  * `@ganttlane/dom` and `@ganttlane/react` are "on top of what they are built on": the packages
  * below them are marked external via `ignore` (core for dom; core, dom with all its subpaths
  * (`/facade`, `/dom-utils`) and React for react), so the number is what the package adds to an app
- * that already ships those. dom is 35.90 kB of 36; its subpath `task-list` is 5.43 kB of 6
+ * that already ships those. dom is 36.23 kB of 37; its subpath `task-list` is 5.43 kB of 6
  * (ADR-031, raised for the cell navigation of 7.11); react is 9.79 kB of 10 (an app that imports
- * only `<Gantt>` ships 6.91 of it, see the entry below); the stylesheet is 12.69 kB of 13. The
+ * only `<Gantt>` ships 6.91 of it, see the entry below); the stylesheet is 12.77 kB of 13. The
  * subpath `toolbar` has an entry of its own below.
  * `pnpm size:report --package dom` breaks the dom number down by layer, shared helper and file
  * (plan step 4.5); `pnpm bench` prints every entry next to its limit with the performance numbers
@@ -124,7 +124,7 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/dom (on top of core)',
     path: 'packages/dom/dist/index.js',
     ignore: ['@ganttlane/core'],
-    limit: '36 kB',
+    limit: '37 kB',
     gzip: true,
   },
   {

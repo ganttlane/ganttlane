@@ -97,6 +97,7 @@ for (const renderer of RENDERERS) {
       await expect(menu(page)).toHaveAttribute('role', 'menu');
       await expect(menu(page)).toHaveAttribute('aria-label', 'Task 1');
       await expect(item(page, 'Open details')).toBeFocused();
+      // The page has `selection.onClick`.
       await expect(bar(page, 't1')).toHaveAttribute('data-selected');
       // Within the window.
       const box = (await menu(page).boundingBox())!;
@@ -105,6 +106,26 @@ for (const renderer of RENDERERS) {
       expect(box.y).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
       expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+      expect(errors).toEqual([]);
+    });
+
+    test(`FR-TIP-7, FR-SEL-2: where a click does not select, neither does the menu: it outlines the bar while it is open (${renderer.name})`, async ({
+      page,
+    }) => {
+      const errors = await open(page, renderer, { select: '0' });
+      const outline = (): Promise<string> =>
+        bar(page, 't1').evaluate((element) => getComputedStyle(element).strokeWidth);
+
+      await rightClick(page, track(page, 't1'));
+      await expect(menu(page)).toBeVisible();
+      await expect(bar(page, 't1')).toHaveAttribute('data-menu-open');
+      await expect(bar(page, 't1')).not.toHaveAttribute('data-selected');
+      expect(await outline()).toBe('2px');
+
+      await page.keyboard.press('Escape');
+      await expect(menu(page)).toHaveCount(0);
+      await expect(page.locator('.gantt__bar[data-menu-open]')).toHaveCount(0);
+      await expect(page.locator('.gantt__bar[data-selected]')).toHaveCount(0);
       expect(errors).toEqual([]);
     });
 

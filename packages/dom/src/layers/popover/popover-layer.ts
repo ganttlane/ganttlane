@@ -269,6 +269,7 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
   /** Takes `aria-describedby` off a bar, if it still points at the popover `id`. */
   const unmark = (at: Element | undefined, id: string): void => {
     if (at?.getAttribute('aria-describedby') === id) at.removeAttribute('aria-describedby');
+    at?.removeAttribute('data-menu-open');
   };
 
   /**
@@ -357,14 +358,16 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
   };
 
   /**
-   * Points `aria-describedby` of the bar that shows the task of a task tooltip at it. A bar that
+   * Points `aria-describedby` of the bar that shows the task of a task tooltip at it, and gives the
+   * bar of an open context menu `data-menu-open`. A bar that
    * leaves the window loses its nodes and the one that comes back has new ones, so the node the
    * attribute was on may be gone (or show nothing): it moves to the node that shows the task, or
    * is taken off.
    */
   const mark = (): void => {
-    if (shown?.kind !== 'task' || shown.taskId === undefined || shown.silent) return;
-    const { taskId, at, el } = shown;
+    if (shown?.taskId === undefined || shown.silent) return;
+    const { kind, taskId, at, el } = shown;
+    if (kind !== 'task' && kind !== 'context') return;
     const now =
       at?.isConnected && at.getAttribute('data-task-id') === String(taskId)
         ? at
@@ -373,7 +376,8 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
           );
     if (now !== at) {
       unmark(at, el.id);
-      now?.setAttribute('aria-describedby', el.id);
+      if (kind === 'task') now?.setAttribute('aria-describedby', el.id);
+      else now?.setAttribute('data-menu-open', '');
       shown = { ...shown, at: now };
     }
   };
@@ -765,9 +769,10 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
   /**
    * Opens the context menu of a task; `remake` is the same menu made again.
    *
-   * The menu selects its task, as a file manager does: a task that is one of the selected ones
-   * leaves the selection as it is, any other becomes the only selected one. Nothing is selected
-   * when there is no menu.
+   * Where a click selects (`selection.onClick`), the menu selects its task, as a file manager
+   * does: a task that is one of the selected ones leaves the selection as it is, any other becomes
+   * the only selected one. Elsewhere the selection is not the menu's to change; the bar is marked
+   * while the menu is open either way. Nothing is selected when there is no menu.
    */
   const openMenu = (id: TaskId, request: MenuRequest, remake = false): boolean => {
     const task = ctx.getTask(id);
@@ -775,7 +780,8 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
     if (snapshot === undefined || task === undefined || typeof render !== 'function') return false;
     const snap = snapshot;
     const { graph, model } = snap.state.derived;
-    const kept = remake || snap.selection.tasks.includes(id);
+    const held = snap.selection.tasks.includes(id);
+    const kept = remake || held || !ctx.display.clickSelects;
     // What the selection will be: the application reads it before the menu is known to open.
     const selection = kept ? snap.selection.tasks : Object.freeze([id]);
     const context: ContextMenuContext = {
@@ -804,17 +810,21 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
         taskId: id,
         watch: (now) => {
           const record = ctx.getTask(id);
-          const held = now.selection.tasks;
+          const keys = now.selection.tasks;
           // The menu's own selection, or the snapshot from before it was made: nothing changed.
-          const same = now.selection === snap.selection || sameIds(held, selection);
+          const same = now.selection === snap.selection || sameIds(keys, selection);
           // Gone, hidden in a collapsed group, or a selection that left its task out. The one from
-          // before the menu does not count as that: a controlled `selectedKeys` that did not follow.
+          // before the menu does not count as that (a controlled `selectedKeys` that did not
+          // follow), nor does any where the menu's task was not selected to begin with.
           return record &&
             now.layout.getBarRect(id) !== undefined &&
-            (same || held.includes(id) || sameIds(held, snap.selection.tasks))
+            (same ||
+              !selection.includes(id) ||
+              keys.includes(id) ||
+              sameIds(keys, snap.selection.tasks))
             ? [
                 // Another selection makes the menu again, so that its context tells the truth.
-                same ? undefined : held,
+                same ? undefined : keys,
                 record,
                 context.parent && ctx.getTask(context.parent.id),
                 now.state.derived.graph,
@@ -1099,7 +1109,7 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
     // What the popover holds (a long list in it, or in a portal it owns) moves nothing it was
     // placed from.
     if (belongs(shown, event.target as Node | null)) return;
-    // A menu selects its task, and the application may scroll a list of its own to it: only a
+    // A menu may select its task, and the application may scroll a list of its own to it: only a
     // scroll that moves the chart closes the menu.
     if (shown.kind === 'context' && !movesChart(event.target as Node)) return;
     // A chart of automatic height is scrolled by the page to show the focused bar: the tooltip

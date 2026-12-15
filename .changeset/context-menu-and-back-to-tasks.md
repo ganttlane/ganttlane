@@ -9,7 +9,9 @@ A context menu of a bar, and a button back to the tasks.
 - **Context menu.** `contextMenu.render` (React: `renderContextMenu`) gives a bar a menu of your
   own items, opened by a right click, a long press and, on a focused bar, the ContextMenu key or
   Shift + F10. Items can be grouped (`group`), `disabled` and `destructive`; the arrow keys walk
-  them. Opening the menu selects the task, unless the selection already holds it. Without the
+  them. The bar is outlined while its menu is open (`data-menu-open`,
+  `--gantt-bar-menu-color`, `--gantt-bar-menu-width`). With `selection.onClick` opening the menu
+  also selects the task, unless the selection already holds it. Without the
   option the browser's own menu opens, as before.
 - **Back to tasks, on by default.** While no task of the rows in view is in the visible range, a
   button now floats over the chart and scrolls back to the nearest of them.

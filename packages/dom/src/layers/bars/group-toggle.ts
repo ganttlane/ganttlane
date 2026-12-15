@@ -3,8 +3,12 @@ import type { BarGeometry, LabelBox, ResolvedHandles } from '@ganttlane/core';
 /** Width in px of the toggle's hit area, which is as tall as the bar. */
 export const TOGGLE_WIDTH = 22;
 
-/** Room in px between a toggle held at the edge of the view and that edge. */
-const EDGE_GAP = 3;
+/**
+ * How near the edge of the view, in px, the start of a bar is when the browser takes over the hold
+ * of its toggle: more than a fling scrolls in a frame, so that the hold is there before it is
+ * needed. Only then, as each such toggle has a layer of its own.
+ */
+export const HOLD_AHEAD = 300;
 
 /** The least px of a bar's body that stays to drag it by when the toggle stands in the bar. */
 const BODY = 24;
@@ -22,6 +26,13 @@ export interface GroupToggle {
   readonly inside: boolean;
   /** The start of the bar is scrolled out of view and the toggle is held at the edge instead. */
   readonly pinned: boolean;
+  /**
+   * How far the browser may move it from {@link GroupToggle.home} to hold it at the edge, where it
+   * does that (`createHoldAtEdge`) and the edge is near; else `0`.
+   */
+  readonly reach: number;
+  /** Left edge of the hit area while nothing is scrolled. */
+  readonly home: number;
 }
 
 /**
@@ -56,11 +67,17 @@ export function toggleHome(
  * @param bar - The bar's geometry.
  * @param handles - `snapshot.handles`.
  * @param left - The inline-start edge of the view, in content px (`timeline.scrollLeft`).
+ * @param ahead - How much earlier to say so: {@link HOLD_AHEAD} where the browser holds it.
  * @returns Whether the toggle depends on `left`.
  */
-export function toggleFollows(bar: BarGeometry, handles: ResolvedHandles, left: number): boolean {
+export function toggleFollows(
+  bar: BarGeometry,
+  handles: ResolvedHandles,
+  left: number,
+  ahead = 0,
+): boolean {
   const home = toggleHome(bar, handles);
-  return home.inside && left + EDGE_GAP > home.x;
+  return home.inside && left + ahead > home.x;
 }
 
 /**
@@ -72,6 +89,7 @@ export function toggleFollows(bar: BarGeometry, handles: ResolvedHandles, left: 
  * @param handles - `snapshot.handles`.
  * @param left - The inline-start edge of the view, in content px.
  * @param open - Whether the group is open.
+ * @param ahead - {@link HOLD_AHEAD} where the browser holds it, else `0`.
  * @returns The toggle.
  */
 export function toggleOf(
@@ -79,12 +97,14 @@ export function toggleOf(
   handles: ResolvedHandles,
   left: number,
   open: boolean,
+  ahead = 0,
 ): GroupToggle {
-  const home = toggleHome(bar, handles);
-  if (!home.inside) return { open, x: home.x, inside: false, pinned: false };
-  const last = bar.x + bar.width - TOGGLE_WIDTH - EDGE_GAP;
-  const x = Math.min(Math.max(home.x, left + EDGE_GAP), last);
-  return { open, x, inside: true, pinned: x > home.x };
+  const { x: home, inside } = toggleHome(bar, handles);
+  if (!inside) return { open, x: home, inside, pinned: false, reach: 0, home };
+  const last = bar.x + bar.width - TOGGLE_WIDTH;
+  const x = Math.min(Math.max(home, left), last);
+  const near = ahead > 0 && left + ahead > home;
+  return { open, x, inside, pinned: x > home, reach: near ? last - home : 0, home };
 }
 
 /**
@@ -116,5 +136,5 @@ export function labelRoomOf(bar: BarGeometry, toggle: GroupToggle | undefined): 
  * @returns The shift in px, `0` or more.
  */
 export function stickShift(room: LabelBox, left: number): number {
-  return Math.max(left + EDGE_GAP + TOGGLE_WIDTH - room.x, 0);
+  return Math.max(left + TOGGLE_WIDTH - room.x, 0);
 }

@@ -230,9 +230,10 @@ export interface ContextMenuContext<TData = unknown> {
    */
   readonly permissions: TaskPermissions;
   /**
-   * The selected tasks as the menu has them. Opening it selects its task, so that one is among
-   * them, and a selection that held it already is kept. Where a controlled `selectedKeys` does not
-   * take the new selection, a menu made again lists what is selected in fact.
+   * The selected tasks as the menu has them. With `selection.onClick`, opening it selects its task,
+   * so that one is among them, and a selection that held it already is kept; where a controlled
+   * `selectedKeys` does not take the new selection, a menu made again lists what is selected in
+   * fact. Without it the selection is left as it is, and may be empty or hold other tasks only.
    */
   readonly selection: readonly TaskId[];
   /** The chart's locale (BCP 47, the core's `locale` option), for `Intl`. */

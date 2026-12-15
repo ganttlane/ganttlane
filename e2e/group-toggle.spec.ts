@@ -274,12 +274,40 @@ for (const renderer of RENDERERS) {
             .querySelector('.gantt__bar[data-task-id="t20"] .gantt__toggle-hit')!
             .getBoundingClientRect().left,
       );
-      expect(left - edge).toBeGreaterThanOrEqual(0);
-      expect(left - edge).toBeLessThanOrEqual(8);
+      expect(Math.abs(left - edge)).toBeLessThanOrEqual(1);
 
       await page.mouse.click(at.x, at.y);
       await expect(bar(page, 't21')).toHaveCount(0);
       await expect(toggle(page, 't20')).toBeVisible();
+    });
+
+    test(`FR-ROW-8: the held toggle does not trail a scroll, where the browser can hold it (${renderer.name})`, async ({
+      page,
+    }) => {
+      await open(page, renderer, {});
+      test.skip(
+        await page.evaluate(() => !('ScrollTimeline' in window)),
+        'No scroll-driven animations: the chart moves the toggle after the scroll.',
+      );
+      await scrollTo(page, 'fixed', 600, 2700);
+      await expect(toggle(page, 't20')).toBeVisible();
+      // Measured at the start of a frame that scrolled, before the chart draws in it: what a script
+      // moves after a scroll is still where the frame before left it.
+      const offsets = await page.evaluate(async () => {
+        const scroller = document.querySelector('.gantt__scroller')!;
+        const hit = document.querySelector('.gantt__bar[data-task-id="t20"] .gantt__toggle-hit')!;
+        const edge = scroller.getBoundingClientRect().left;
+        const frame = (): Promise<number> => new Promise(requestAnimationFrame);
+        const seen: number[] = [];
+        await frame();
+        for (let step = 0; step < 10; step++) {
+          scroller.scrollLeft += 30;
+          await frame();
+          seen.push(hit.getBoundingClientRect().left - edge);
+        }
+        return seen;
+      });
+      for (const offset of offsets) expect(Math.abs(offset)).toBeLessThanOrEqual(1);
     });
 
     test(`FR-ROW-8: display.groupToggle: false leaves the bars as they were (${renderer.name})`, async ({

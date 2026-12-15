@@ -105,7 +105,7 @@ describe('renderContextMenu (FR-REACT-4, FR-TIP-7)', () => {
 
     expect(menu()?.getAttribute('role')).toBe('menu');
     expect(menu()?.querySelector('strong')?.textContent).toBe('B');
-    expect(items().map((item) => item.textContent)).toEqual(['Open', 'Selected: b']);
+    expect(items().map((item) => item.textContent)).toEqual(['Open', 'Selected: ']);
     expect(document.activeElement).toBe(items()[0]);
     await key('ArrowDown');
     expect(document.activeElement).toBe(items()[1]);
@@ -160,6 +160,7 @@ describe('renderContextMenu (FR-REACT-4, FR-TIP-7)', () => {
       const [selected, setSelected] = useState<readonly TaskId[]>(['a']);
       return chart({
         renderContextMenu: renderMenu,
+        selection: { onClick: true },
         selectedKeys: selected,
         onSelectionChange: (keys) => {
           changes.push(keys);
@@ -235,7 +236,10 @@ describe('renderContextMenu (FR-REACT-4, FR-TIP-7)', () => {
   it('FR-TIP-7: a controlled `selectedKeys` that does not follow keeps the menu open', async () => {
     const handle: Handle = createRef();
     const view = await renderInto(
-      chart({ selectedKeys: [], renderContextMenu: renderMenu }, handle),
+      chart(
+        { selectedKeys: [], selection: { onClick: true }, renderContextMenu: renderMenu },
+        handle,
+      ),
     );
     await draw();
 

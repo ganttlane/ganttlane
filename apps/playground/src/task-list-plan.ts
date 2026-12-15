@@ -9,6 +9,7 @@
  * - `list=0`: the chart alone, to compare;
  * - `barFocus=1`: bars take the keyboard focus (`keyboard.barFocus`);
  * - `multiple=1`: Ctrl or Cmd adds to the selection (`selection.multiple`);
+ * - `select=0`: a click on a bar does not select it (`selection.onClick`);
  * - `edit=1`: the arrow keys edit the focused bar (`keyboard.edit`, with `barFocus=1`);
  * - `undo=1`: history is on and the undo keys work (`history`, `keyboard.undo`);
  * - `announce=1`: the selection is said in a live region (`keyboard.announce`);
@@ -27,6 +28,7 @@ export interface PlanSettings {
   readonly list: boolean;
   readonly barFocus: boolean;
   readonly multiple: boolean;
+  readonly select: boolean;
   readonly edit: boolean;
   readonly announce: boolean;
   readonly undo: boolean;
@@ -53,6 +55,7 @@ export function planSettings(search: string): PlanSettings {
     list: params.get('list') !== '0',
     barFocus: params.get('barFocus') === '1',
     multiple: params.get('multiple') === '1',
+    select: params.get('select') !== '0',
     edit: params.get('edit') === '1',
     announce: params.get('announce') === '1',
     undo: params.get('undo') === '1',
@@ -132,6 +135,7 @@ export const planChoices = ({
   announce,
   undo,
   multiple,
+  select,
 }: PlanSettings): {
   readonly keyboard: object;
   readonly selection: object;
@@ -139,7 +143,7 @@ export const planChoices = ({
 } => ({
   keyboard: { barFocus, edit, announce, undo },
   history: undo,
-  selection: { ...planOptions.selection, multiple },
+  selection: { ...planOptions.selection, onClick: select, multiple },
 });
 
 /** The sizes of the chart, for a height. */

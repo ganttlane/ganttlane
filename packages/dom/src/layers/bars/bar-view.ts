@@ -27,6 +27,7 @@ import {
   withClass,
 } from '../../shared';
 import type { ResolvedDisplay } from '../types';
+import type { EdgeHold, HoldAtEdge } from './edge-hold';
 import { type GroupToggle, labelRoomOf, TOGGLE_WIDTH } from './group-toggle';
 import { type LabelContent, resolveLabel } from './label';
 import type { LabelMeter, MeteredBox } from './label-meter';
@@ -85,6 +86,8 @@ export interface BarEnv {
   readonly measure: (text: string) => number;
   /** Reads how wide custom labels are. */
   readonly meter: LabelMeter<BarView>;
+  /** Has the browser hold a toggle at the edge of the view; `undefined` where it cannot. */
+  readonly hold: HoldAtEdge | undefined;
   /** The task's record, for the name of a bar that takes the focus. */
   readonly getTask: (id: TaskId) => TaskRecord | undefined;
   /** The strings and the locale that name a bar; the layer updates them with the epoch. */
@@ -223,6 +226,8 @@ export interface BarView {
   readonly node: SVGGElement;
   /** Every part created so far, in or out of the group. */
   readonly parts: Partial<Record<Part, SVGElement>>;
+  /** The hold of its toggle at the edge of the view, where the browser does that. */
+  hold: EdgeHold | undefined;
   /** The part in each slot, `undefined` for an empty one. */
   readonly slots: (SVGElement | undefined)[];
   /** The label content made last, whether or not it is shown. */
@@ -255,6 +260,7 @@ export function createBarView(document: Document): BarView {
   return {
     node: createSvg(document, 'g', { class: 'gantt__bar' }),
     parts: {},
+    hold: undefined,
     slots: Array.from<SVGElement | undefined>({ length: SLOT_COUNT }),
     content: undefined,
     shown: undefined,
@@ -266,16 +272,17 @@ export function createBarView(document: Document): BarView {
 
 /**
  * Lets go of what a view holds when its bar has left the window and its nodes are dropped: its
- * label is no longer measured, and one that is a `DisposableNode` is disposed, so that its owner
+ * label is no longer measured, its toggle no longer held, and a label that is a `DisposableNode` is disposed, so that its owner
  * can free it. A view is never reused for another task, so there is nothing else to reset: a bar
  * that enters the window gets nodes of its own, and the attribute the popover layer put on a
- * bar's group (`aria-describedby`) goes with the group.
+ * bar's group (`aria-describedby`, `data-menu-open`) goes with the group.
  *
  * @param view - The view that is removed.
  * @param env - What the layer shares with its views.
  */
 export function releaseBarView(view: BarView, env: BarEnv): void {
   env.meter.unwatch(view);
+  release(view);
   const { content } = view;
   view.content = undefined;
   content?.dispose?.();
@@ -593,6 +600,12 @@ export function labelMeasured(view: BarView, env: BarEnv, width: number): (() =>
   };
 }
 
+/** Ends the hold of a view's toggle at the edge, if it has one. */
+function release(view: BarView): void {
+  view.hold?.stop();
+  view.hold = undefined;
+}
+
 /**
  * Draws the toggle of a group: a hit area as tall as the bar and a chevron, which points right
  * for a group that is shut and down for one that is open. It has no focus and no name of its own:
@@ -601,9 +614,13 @@ export function labelMeasured(view: BarView, env: BarEnv, width: number): (() =>
 function drawToggle(view: BarView, env: BarEnv, item: BarItem): void {
   const { toggle, bar } = item;
   if (toggle === undefined) {
+    release(view);
     vacate(view, TOGGLE_SLOT);
     return;
   }
+  // A toggle the browser holds is drawn at its home, and moved from there.
+  const hold = toggle.reach > 0 ? env.hold : undefined;
+  if (!hold || view.hold?.start !== toggle.home || view.hold.reach !== toggle.reach) release(view);
   const group = place(view, 'toggle', () => {
     // Presentation attributes, for a sheet that does not style the toggle: a hit area that is
     // seen by nobody and still takes the pointer, and a chevron that is a line, not a black wedge.
@@ -634,8 +651,10 @@ function drawToggle(view: BarView, env: BarEnv, item: BarItem): void {
     'data-placement': toggle.inside ? 'inside' : 'outside',
   });
   const [hit, icon] = group.children as unknown as [SVGElement, SVGElement];
-  setAttrs(hit, { x: toggle.x, y: bar.y, width: TOGGLE_WIDTH, height: bar.height });
-  const x = toggle.x + TOGGLE_WIDTH / 2;
+  const left = hold ? toggle.home : toggle.x;
+  if (hold) view.hold ??= hold(group, toggle.home, toggle.reach);
+  setAttrs(hit, { x: left, y: bar.y, width: TOGGLE_WIDTH, height: bar.height });
+  const x = left + TOGGLE_WIDTH / 2;
   const y = bar.y + bar.height / 2;
   setAttrs(icon, {
     d: toggle.open
@@ -647,7 +666,14 @@ function drawToggle(view: BarView, env: BarEnv, item: BarItem): void {
 /** Whether two toggles are drawn the same. */
 function sameToggle(a: GroupToggle | undefined, b: GroupToggle | undefined): boolean {
   if (a === undefined || b === undefined) return a === b;
-  return a.open === b.open && a.x === b.x && a.inside === b.inside && a.pinned === b.pinned;
+  return (
+    a.open === b.open &&
+    a.x === b.x &&
+    a.inside === b.inside &&
+    a.pinned === b.pinned &&
+    a.reach === b.reach &&
+    a.home === b.home
+  );
 }
 
 /** Draws the edit handles the task's permissions allow, where `barHandles` puts them. */

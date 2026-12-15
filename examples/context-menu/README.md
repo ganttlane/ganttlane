@@ -15,8 +15,9 @@ its own: **`contextMenu.render(context)`** returns them, usually as
 With `@ganttlane/react` the `renderContextMenu` prop returns a `ReactNode` instead. Without either,
 the browser's own menu opens, as before.
 
-Opening the menu **selects the task**, as a file manager does: a selection that already holds it
-stays as it is.
+The bar is **outlined while its menu is open**, so it is clear whose menu it is. Nothing is selected:
+here a click does not select either. With `selection: { onClick: true }` both do, as in a file
+manager, and a selection that already holds the task stays as it is.
 
 ```sh
 pnpm add @ganttlane/dom                     # vanilla
@@ -44,7 +45,7 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## What to try
 
-Right click Build: it is selected and its menu opens. "Mark as done" fills its progress, "Move a
+Right click Build: its menu opens, and the bar is outlined until it closes. "Mark as done" fills its progress, "Move a
 week later" moves it and what depends on it, "Remove its dependencies" takes its arrows away. Open
 the menu of QA: it is locked, so everything that would change it is disabled. By the keyboard, press
 Tab until a bar has the focus, then Shift + F10; the arrow keys walk the items, Enter chooses,
@@ -56,14 +57,16 @@ Escape closes and gives the focus back to the bar. On a touch screen, rest a fin
 selection, locale, api }`. `permissions` says what the chart would let the user do with the task
   (`move`, `resize`, `progress`, `link`): disable or leave out what it refuses, as
   [`helpers.ts`](helpers.ts) does. The menu opens on a read-only chart too.
-- **Several tasks.** When the task the menu opened on is part of a multiple selection, the selection
-  stays, and `context.selection` holds it: act on all of them if your items mean that.
+- **Several tasks.** When `context.selection` holds the task the menu opened on, act on all of them if
+  your items mean that. Without `selection.onClick` the menu leaves the selection alone, so it may
+  hold other tasks only.
 - **It is rebuilt while open** when the task, its links, the selection or what may be edited
-  change, and keeps the focused item. It closes on Escape, a press outside, a scroll of the chart, a
-  selection that leaves the task out, and when the task is gone.
+  change, and keeps the focused item. It closes on Escape, a press outside, a scroll of the chart, when
+  its task is taken out of the selection, and when the task is gone.
 - **Groups.** Actions with different `group` values are divided by a separator.
 - **Style it** with the `--gantt-menu-*` custom properties. Unset, the items follow the
-  `--gantt-control-*` tokens of the chart's other buttons.
+  `--gantt-control-*` tokens of the chart's other buttons. The outline of the bar is
+  `--gantt-bar-menu-color` and `--gantt-bar-menu-width`.
 - **React.** The menu is your own markup, drawn through a portal. Give each item
   `role="menuitem"`, so that the arrow keys find it, and call `api.hide()` after a choice. The
   example reuses the chart's classes (`gantt__popover-actions`, `gantt__popover-action`,
