@@ -414,7 +414,7 @@ test('NFR-DX-1: the unstyled example has no default stylesheet, in either mode, 
   expect(await value(theming, vanilla, '--gantt-bar-color')).not.toBe('');
   expect(await value(unstyled, vanilla, '--gantt-bar-color')).toBe('');
   expect(await value(unstyled, vanilla, '--gantt-font-family')).toBe('');
-  expect(await value(unstyled, vanilla, '--paper')).not.toBe('');
+  expect(await value(unstyled, vanilla, '--page')).not.toBe('');
   await expect(page.locator('style[data-example-css="unstyled"]')).toHaveCount(1);
 
   // The mode applies to both demos.
@@ -423,7 +423,7 @@ test('NFR-DX-1: the unstyled example has no default stylesheet, in either mode, 
   await expect(theming.locator(`${react} .gantt__bar`).first()).toBeAttached();
   expect(await value(theming, react, '--gantt-bar-color')).not.toBe('');
   expect(await value(unstyled, react, '--gantt-bar-color')).toBe('');
-  expect(await value(unstyled, react, '--paper')).not.toBe('');
+  expect(await value(unstyled, react, '--page')).not.toBe('');
   await expect(page.locator('style[data-example-css="unstyled"]')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
@@ -455,7 +455,7 @@ test('NFR-DX-1: no page of the examples links a chart stylesheet in its head', a
       const href = /\bhref="([^"]+)"/.exec(tag)?.[1];
       if (href === undefined) continue;
       const css = await sheet(href);
-      if (/@layer gantt\b|\.gantt__|\.paper\b/.test(css)) problems.push(`${path} links ${href}`);
+      if (/@layer gantt\b|\.gantt__|\.plain\b/.test(css)) problems.push(`${path} links ${href}`);
     }
   }
 

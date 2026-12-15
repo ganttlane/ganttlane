@@ -1,13 +1,13 @@
 /*
- * A chart styled from scratch: "paper and ink". This example does not import
+ * A chart styled from scratch: thin ink lines on a plain page. This example does not import
  * `@ganttlane/dom/styles.css`, so nothing is drawn but what these rules say. They use only the
  * unstyled contract: the class names (`.gantt__bar`, …), the `data-*` attributes (`[data-selected]`,
  * `[data-locked]`, …) and the custom properties the renderer writes (`--gantt-content-width`,
  * `--gantt-header-height`, `--gantt-body-height`, `--gantt-height`, `--gantt-popover-x` and
  * `--gantt-popover-y`).
- * The palette is this sheet's own (`--paper`, `--ink`, …): nothing here needs a `--gantt-*` token.
+ * The palette is this sheet's own (`--page`, `--ink`, …): nothing here needs a `--gantt-*` token.
  *
- * Every rule starts with `.paper`, a class on the chart's container, so that the sheet reaches
+ * Every rule starts with `.plain`, a class on the chart's container, so that the sheet reaches
  * this chart only. It is also what lets a rule win over the page's own styles for buttons.
  *
  * The parts marked REQUIRED are the ones a chart cannot work without; the rest is the look.
@@ -16,36 +16,39 @@
 
 /* ---- Palette: a theme is the `data-theme` attribute of the root (`light`, `dark`, `auto`) ---- */
 
-.paper .gantt {
-  --paper: #fbf8f1;
-  --ink: #2b2a28;
-  --ink-soft: #6f6a5f;
-  --rule: #d9d2c0;
-  --bar-fill: #efe6cf;
-  --accent: #d9480f;
-  --wash: rgb(43 42 40 / 6%);
+.plain .gantt {
+  --page: #fff;
+  --ink: #16181d;
+  --ink-soft: #6b7079;
+  --rule: #e6e8eb;
+  --bar-fill: #c9cdd3;
+  --accent: #0b5fff;
+  --alert: #d1242f;
+  --wash: rgb(22 24 29 / 5%);
   color-scheme: light;
 }
 
-.paper .gantt[data-theme='dark'] {
-  --paper: #1c241f;
-  --ink: #ece8da;
-  --ink-soft: #9ca596;
-  --rule: #34413a;
-  --bar-fill: #2b3b31;
-  --accent: #ff8a5c;
+.plain .gantt[data-theme='dark'] {
+  --page: #17181c;
+  --ink: #f0f1f3;
+  --ink-soft: #9aa0aa;
+  --rule: #2a2d33;
+  --bar-fill: #4b515b;
+  --accent: #7aa7ff;
+  --alert: #ff7b72;
   --wash: rgb(255 255 255 / 6%);
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
-  .paper .gantt[data-theme='auto'] {
-    --paper: #1c241f;
-    --ink: #ece8da;
-    --ink-soft: #9ca596;
-    --rule: #34413a;
-    --bar-fill: #2b3b31;
-    --accent: #ff8a5c;
+  .plain .gantt[data-theme='auto'] {
+    --page: #17181c;
+    --ink: #f0f1f3;
+    --ink-soft: #9aa0aa;
+    --rule: #2a2d33;
+    --bar-fill: #4b515b;
+    --accent: #7aa7ff;
+    --alert: #ff7b72;
     --wash: rgb(255 255 255 / 6%);
     color-scheme: dark;
   }
@@ -53,26 +56,25 @@
 
 /* ---- REQUIRED: the skeleton. The chart fills its container and scrolls inside one scroller ---- */
 
-.paper .gantt {
+.plain .gantt {
   position: relative;
   display: block;
   width: 100%;
   height: var(--gantt-height, 100%);
   direction: ltr;
-  background: var(--paper);
+  background: var(--page);
   color: var(--ink);
   font:
-    12px/1.3 Georgia,
-    'Times New Roman',
-    serif;
+    12px/1.35 system-ui,
+    sans-serif;
 }
 
-.paper .gantt [hidden] {
+.plain .gantt [hidden] {
   display: none;
 }
 
 /* The one scroll container. The renderer owns its position: no scroll anchoring, no smoothing. */
-.paper .gantt__scroller {
+.plain .gantt__scroller {
   position: relative;
   overflow: auto;
   width: 100%;
@@ -82,13 +84,13 @@
   user-select: none;
 }
 
-.paper .gantt__scroller:focus-visible {
+.plain .gantt__scroller:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 
 /* The header sticks to the top; the renderer sizes the content from custom properties. */
-.paper .gantt__header {
+.plain .gantt__header {
   position: sticky;
   top: 0;
   z-index: 2;
@@ -99,22 +101,18 @@
   height: var(--gantt-header-height, 0);
   /* `clip`, never `hidden`: a sticky label must not find a scroll container above it. */
   overflow: clip;
-  background: var(--paper);
-  border-block-end: 2px solid var(--ink);
+  background: var(--page);
+  border-block-end: 1px solid var(--ink);
 }
 
-.paper .gantt__header-row {
+.plain .gantt__header-row {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
 }
 
-.paper .gantt__header-row + .gantt__header-row {
-  border-block-start: 1px solid var(--rule);
-}
-
 /* The renderer places a cell with `left` and `width`, so it is absolutely positioned. */
-.paper .gantt__header-cell {
+.plain .gantt__header-cell {
   position: absolute;
   inset-block: 0;
   box-sizing: border-box;
@@ -123,17 +121,17 @@
   padding-inline: 6px;
   overflow: clip;
   white-space: nowrap;
-  border-inline-start: 1px solid var(--rule);
+  color: var(--ink-soft);
 }
 
-.paper .gantt__body {
+.plain .gantt__body {
   display: block;
   width: var(--gantt-content-width, 0);
   height: var(--gantt-body-height, 0);
 }
 
 /* Popovers sit above the scroller; only one with buttons takes the pointer. */
-.paper .gantt__layer {
+.plain .gantt__layer {
   position: absolute;
   inset: 0;
   z-index: 3;
@@ -143,115 +141,105 @@
 
 /* ---- The header ---- */
 
-.paper .gantt__header-label {
+.plain .gantt__header-label {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
 
-.paper .gantt__header-label[data-sticky] {
+.plain .gantt__header-label[data-sticky] {
   position: sticky;
   inset-inline-start: 6px;
 }
 
-.paper .gantt__header-cell[data-major] {
-  border-inline-start-color: var(--ink);
+.plain .gantt__header-row[data-row='0'] .gantt__header-cell {
+  color: var(--ink);
+  font-weight: 600;
 }
 
-/* The cell that holds today (in every header row): bold, with a bar under it. */
-.paper .gantt__header-cell[data-current] {
-  background: var(--wash);
-  box-shadow: inset 0 -3px 0 var(--accent);
-  font-weight: 700;
+/* The cell that holds today (in every header row). */
+.plain .gantt__header-cell[data-current] {
+  color: var(--ink);
+  font-weight: 600;
 }
 
 /* The range of the hovered bar. */
-.paper .gantt__header-range {
+.plain .gantt__header-range {
   position: absolute;
   inset-block: 0;
-  background: var(--wash);
-  border-inline: 1px dashed var(--ink-soft);
+  box-shadow: inset 0 -3px 0 var(--ink);
   pointer-events: none;
 }
 
-/* A pointer on the header's lower edge. Its position is the renderer's (`left` or `transform`). */
-.paper .gantt__today-marker {
+/* The top of the today line, on the header's lower edge. Its position is the renderer's (`left` or `transform`). */
+.plain .gantt__today-marker {
   position: absolute;
-  inset-block-end: 2px;
-  width: 10px;
+  inset-block-end: 0;
+  width: 1px;
   height: 8px;
-  margin-inline-start: -5px;
-  background: var(--accent);
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: var(--ink);
   pointer-events: none;
 }
 
 /* ---- The grid (SVG): rows, days off, highlights, lines ---- */
 
-.paper .gantt__row {
+.plain .gantt__row {
   fill: transparent;
 }
 
-.paper .gantt__row[data-stripe] {
+.plain .gantt__row[data-stripe] {
   fill: var(--wash);
 }
 
-.paper .gantt__row[data-invalid] {
+.plain .gantt__row[data-invalid] {
   fill: var(--wash);
-  stroke: var(--accent);
-  stroke-dasharray: 2 4;
 }
 
-.paper .gantt__nonworking {
+.plain .gantt__nonworking {
   pointer-events: none;
 }
 
 /* 'stripes' mode: the renderer fills each day with a pattern, and this colours its lines. */
-.paper .gantt__stripes-line {
+.plain .gantt__stripes-line {
   stroke: var(--rule);
 }
 
 /* 'fill' mode (the default of the option): the renderer leaves the fill to the stylesheet. */
-.paper .gantt__nonworking[data-mode='fill'] > .gantt__nonworking-day {
+.plain .gantt__nonworking[data-mode='fill'] > .gantt__nonworking-day {
   fill: var(--wash);
 }
 
-.paper .gantt__highlight {
+.plain .gantt__highlight {
   fill: var(--accent);
   fill-opacity: 0.12;
 }
 
-.paper .gantt__gridline {
+.plain .gantt__gridline {
   stroke: var(--rule);
-  stroke-dasharray: 1 4;
   shape-rendering: crispedges;
   pointer-events: none;
 }
 
-.paper .gantt__gridline[data-major] {
-  stroke: var(--ink-soft);
-  stroke-dasharray: none;
+.plain .gantt__gridline[data-major] {
+  stroke: var(--bar-fill);
 }
 
-.paper .gantt__today {
-  stroke: var(--accent);
-  stroke-width: 2;
-  stroke-dasharray: 6 4;
+.plain .gantt__today {
+  stroke: var(--ink);
+  stroke-width: 1;
   pointer-events: none;
 }
 
 /* ---- Bars (SVG). State is on the group as `stroke`, which the track inherits ---- */
 
-.paper .gantt__bar {
-  stroke: var(--ink);
-  stroke-width: 1.5;
+.plain .gantt__bar {
+  stroke: none;
+  stroke-width: 2;
   cursor: grab;
 }
 
-.paper .gantt__bar:is([data-readonly], [data-locked]) {
+.plain .gantt__bar:is([data-readonly], [data-locked]) {
   cursor: pointer;
 }
 
@@ -262,26 +250,24 @@
  * sheet, which defines that property on every chart.)
  */
 /* The stroke of a bar is painted by `rect.gantt__bar-border`, over the progress: once is enough. */
-.paper .gantt__bar-track {
+.plain .gantt__bar-track {
   fill: var(--bar-fill);
   stroke: none;
 }
 
-.paper .gantt__bar-milestone {
-  fill: var(--accent);
+.plain .gantt__bar-milestone {
+  fill: var(--ink);
 }
 
 /* Where the task should be by now (`display.expectedProgress`): fainter than the progress. */
-.paper .gantt__bar-expected {
-  fill: var(--accent);
-  fill-opacity: 0.15;
+.plain .gantt__bar-expected {
+  fill: var(--ink-soft);
   stroke: none;
 }
 
-/* Progress is a wash of the accent over the track, so the label stays readable on both. */
-.paper .gantt__bar-progress {
-  fill: var(--accent);
-  fill-opacity: 0.4;
+/* What is done is ink, what is left is grey: the labels are beside the bars, never on them. */
+.plain .gantt__bar-progress {
+  fill: var(--ink);
   stroke: none;
 }
 
@@ -290,7 +276,7 @@
  * events here, so a press on one beside its bar reaches what is under it; the shipped sheet gives
  * `pointer-events: auto` to a label beside its bar, so that hovering it opens the tooltip.
  */
-.paper .gantt__bar-label {
+.plain .gantt__bar-label {
   fill: var(--ink);
   color: var(--ink);
   stroke: none;
@@ -303,50 +289,66 @@
  * To place a custom label by its width the renderer puts `data-measure` on its wrapper for the
  * moment it reads it; without this rule a custom label is placed by an estimate.
  */
-.paper .gantt__bar-label-content[data-measure] {
+.plain .gantt__bar-label-content[data-measure] {
   width: max-content;
 }
 
-.paper .gantt__bar:is([data-hovered], :hover) {
-  stroke-width: 2.5;
+/* A group is named in bold: its bar is drawn as every other. */
+.plain .gantt__bar[data-group] .gantt__bar-label {
+  font-weight: 600;
 }
 
-.paper .gantt__bar[data-locked] {
-  stroke-dasharray: 5 3;
+/* Work nobody may change any more steps back. */
+.plain .gantt__bar[data-locked] .gantt__bar-progress {
+  fill: var(--ink-soft);
 }
 
-.paper .gantt__bar[data-invalid] {
-  stroke: var(--ink-soft);
-  stroke-dasharray: 2 3;
-  opacity: 0.6;
+.plain .gantt__bar[data-locked] .gantt__bar-label {
+  fill: var(--ink-soft);
+  color: var(--ink-soft);
 }
 
-.paper .gantt__bar[data-conflict] {
-  stroke: var(--accent);
-  stroke-width: 3;
-  stroke-dasharray: none;
+.plain .gantt__bar[data-invalid] {
+  opacity: 0.4;
 }
 
-/* After invalid and conflict, which it must beat. */
-.paper .gantt__bar[data-selected] {
-  stroke: var(--accent);
-  stroke-width: 3;
+.plain .gantt__bar[data-conflict] :is(.gantt__bar-track, .gantt__bar-progress) {
+  fill: var(--alert);
 }
 
-.paper .gantt__bar:is([data-dragging], [data-resizing]) {
+.plain .gantt__bar[data-conflict] .gantt__bar-track {
+  fill-opacity: 0.4;
+}
+
+.plain .gantt__bar[data-conflict] .gantt__bar-label {
+  fill: var(--alert);
+  color: var(--alert);
+}
+
+/* After conflict, which it must beat. */
+.plain .gantt__bar[data-selected] :is(.gantt__bar-progress, .gantt__bar-milestone) {
+  fill: var(--accent);
+}
+
+.plain .gantt__bar[data-selected] .gantt__bar-label {
+  fill: var(--accent);
+  color: var(--accent);
+}
+
+.plain .gantt__bar:is([data-dragging], [data-resizing]) {
   opacity: 0.8;
 }
 
-.paper .gantt__bar[data-dragging] {
+.plain .gantt__bar[data-dragging] {
   cursor: grabbing;
 }
 
-.paper .gantt__bar[data-resizing] {
+.plain .gantt__bar[data-resizing] {
   cursor: ew-resize;
 }
 
 /* A bar that may be moved takes the whole touch (the renderer cancels it where CSS cannot). */
-.paper .gantt__bar[data-movable] > :not(.gantt__bar-label, .gantt__toggle) {
+.plain .gantt__bar[data-movable] > :not(.gantt__bar-label, .gantt__toggle) {
   touch-action: none;
 }
 
@@ -354,25 +356,30 @@
  * The chevron on the bar of a group (`display.groupToggle`): a hit area as tall as the bar, which
  * must take the pointer, and a line for the chevron. A press on it opens or shuts the group.
  */
-.paper .gantt__toggle {
+.plain .gantt__toggle {
   color: var(--ink);
   cursor: pointer;
 }
 
-.paper .gantt__toggle-hit {
+/* On the bar it is drawn in the colour of the page: the bar is ink. */
+.plain .gantt__toggle[data-placement='inside'] {
+  color: var(--page);
+}
+
+.plain .gantt__toggle-hit {
   fill: currentcolor;
   fill-opacity: 0;
   pointer-events: all;
 }
 
-.paper .gantt__toggle:hover .gantt__toggle-hit {
+.plain .gantt__toggle:hover .gantt__toggle-hit {
   fill-opacity: 0.18;
 }
 
-.paper .gantt__toggle-icon {
+.plain .gantt__toggle-icon {
   fill: none;
   stroke: currentcolor;
-  stroke-width: 2;
+  stroke-width: 1.5;
   pointer-events: none;
 }
 
@@ -380,7 +387,7 @@
  * While the chevron is held at the edge of the view, the renderer marks the label it lies over and
  * says where the chevron ends: the label is cut there.
  */
-.paper .gantt__bar-label[data-clipped] {
+.plain .gantt__bar-label[data-clipped] {
   clip-path: inset(0 0 0 var(--gantt-bar-label-clip, 0px)) view-box;
 }
 
@@ -390,29 +397,29 @@
  * pointer. Both are always in the DOM; the marks show while their bar is hovered, selected or
  * dragged.
  */
-.paper .gantt__handle {
+.plain .gantt__handle {
   fill: transparent;
   stroke: none;
   touch-action: none;
 }
 
-.paper .gantt__grip,
-.paper .gantt__link-handle {
+.plain .gantt__grip,
+.plain .gantt__link-handle {
   opacity: 0;
   transition: opacity 120ms ease;
 }
 
-.paper .gantt__grip {
+.plain .gantt__grip {
   fill: var(--ink);
   stroke: none;
   pointer-events: none;
 }
 
-.paper .gantt__handle[data-handle^='resize'] {
+.plain .gantt__handle[data-handle^='resize'] {
   cursor: ew-resize;
 }
 
-.paper .gantt__handle[data-handle='progress'] {
+.plain .gantt__handle[data-handle='progress'] {
   cursor: col-resize;
 }
 
@@ -420,65 +427,64 @@
  * No `x`, `width` or `height` here: the renderer draws the sizes (SVG attributes). The corners are
  * the sheet's: 6 px on a 12 px handle is a circle, as the default sheet draws it.
  */
-.paper .gantt__link-handle {
+.plain .gantt__link-handle {
   touch-action: none;
   rx: 6px;
-  fill: var(--paper);
+  fill: var(--page);
   stroke: var(--ink);
-  stroke-width: 2;
+  stroke-width: 1.5;
   cursor: crosshair;
 }
 
-.paper
+.plain
   .gantt__bar:is([data-hovered], [data-selected], [data-dragging], [data-resizing], :hover)
   :is(.gantt__grip, .gantt__link-handle) {
   opacity: 1;
 }
 
 /* The handle under the pointer, or being dragged. */
-.paper :is(.gantt__grip, .gantt__link-handle)[data-active] {
+.plain :is(.gantt__grip, .gantt__link-handle)[data-active] {
   fill: var(--accent);
 }
 
 /* ---- Links (SVG): the group carries the colour and the width, the paths inherit them ---- */
 
-.paper .gantt__link {
+.plain .gantt__link {
   color: var(--ink-soft);
-  stroke-width: 1.5;
+  stroke-width: 1;
 }
 
-.paper .gantt__link:hover {
+.plain .gantt__link:hover {
   color: var(--accent);
 }
 
-.paper .gantt__link[data-selected] {
+.plain .gantt__link[data-selected] {
   color: var(--accent);
   stroke-width: 2.5;
 }
 
-.paper .gantt__link:is([data-conflict], [data-cycle]) {
-  color: var(--accent);
+.plain .gantt__link:is([data-conflict], [data-cycle]) {
+  color: var(--alert);
 }
 
-.paper .gantt__link-path {
+.plain .gantt__link-path {
   fill: none;
   stroke: currentcolor;
-  stroke-dasharray: 4 3;
   pointer-events: none;
 }
 
-.paper .gantt__link[data-cycle] .gantt__link-path {
+.plain .gantt__link[data-cycle] .gantt__link-path {
   stroke-dasharray: 1 3;
 }
 
-.paper .gantt__link-arrow {
+.plain .gantt__link-arrow {
   fill: currentcolor;
   stroke: currentcolor;
   pointer-events: none;
 }
 
 /* REQUIRED: the wide, invisible path that catches clicks on a thin link. */
-.paper .gantt__link-hit {
+.plain .gantt__link-hit {
   fill: none;
   stroke: transparent;
   stroke-width: 12px;
@@ -488,23 +494,23 @@
 
 /* ---- Overlay: the link being drawn never takes the pointer ---- */
 
-.paper .gantt__overlay {
+.plain .gantt__overlay {
   pointer-events: none;
 }
 
-.paper .gantt__link-preview {
+.plain .gantt__link-preview {
   fill: none;
   stroke: var(--accent);
   stroke-width: 2;
   stroke-dasharray: 5 4;
 }
 
-.paper .gantt__link-preview[data-valid]:not([data-valid='false']) {
+.plain .gantt__link-preview[data-valid]:not([data-valid='false']) {
   stroke: var(--ink);
 }
 
 /* REQUIRED with `keyboard.announce` or `keyboard.edit`: said by a screen reader, not seen. */
-.paper .gantt__live {
+.plain .gantt__live {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -519,81 +525,81 @@
  */
 
 /* REQUIRED: the parts are for the keyboard; the handles under them stay for the pointer. */
-.paper .gantt__parts {
+.plain .gantt__parts {
   pointer-events: none;
 }
 
-.paper .gantt__bar[data-parts] :is(.gantt__grip, .gantt__link-handle) {
+.plain .gantt__bar[data-parts] :is(.gantt__grip, .gantt__link-handle) {
   opacity: 0;
 }
 
-.paper .gantt__part:is(rect, circle) {
-  fill: var(--paper);
+.plain .gantt__part:is(rect, circle) {
+  fill: var(--page);
   stroke: var(--ink);
   stroke-width: 2;
 }
 
 /* REQUIRED: the focusable copy of a link's path is seen only while it has the focus. */
-.paper .gantt__part[data-part='link'] {
+.plain .gantt__part[data-part='link'] {
   fill: none;
   stroke: transparent;
   stroke-width: 3;
 }
 
-.paper .gantt__part:is(rect, circle):focus-visible {
+.plain .gantt__part:is(rect, circle):focus-visible {
   fill: var(--accent);
   stroke: var(--accent);
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 
-.paper .gantt__part[data-part='link']:focus-visible {
+.plain .gantt__part[data-part='link']:focus-visible {
   stroke: var(--accent);
   outline: none;
 }
 
 /* The task a link being made would go to. */
-.paper .gantt__link-target {
+.plain .gantt__link-target {
   fill: none;
   stroke: var(--ink);
   stroke-width: 2;
 }
 
-.paper .gantt__link-target[data-refused] {
+.plain .gantt__link-target[data-refused] {
   stroke: var(--accent);
   stroke-dasharray: 2 3;
 }
 
 /* ---- The cursor of a gesture: the renderer sets `data-cursor` on the root while one lasts ---- */
 
-.paper .gantt[data-cursor] * {
+.plain .gantt[data-cursor] * {
   cursor: inherit;
 }
 
-.paper .gantt[data-cursor='grabbing'] {
+.plain .gantt[data-cursor='grabbing'] {
   cursor: grabbing;
 }
 
-.paper .gantt[data-cursor='ew-resize'] {
+.plain .gantt[data-cursor='ew-resize'] {
   cursor: ew-resize;
 }
 
-.paper .gantt[data-cursor='crosshair'] {
+.plain .gantt[data-cursor='crosshair'] {
   cursor: crosshair;
 }
 
-.paper .gantt[data-cursor='not-allowed'] {
+.plain .gantt[data-cursor='not-allowed'] {
   cursor: not-allowed;
 }
 
-.paper .gantt[data-cursor='pointer'] {
+.plain .gantt[data-cursor='pointer'] {
   cursor: pointer;
 }
 
 /* ---- The button back to tasks (`display.backToTasks`, on by default) ---- */
 
 /* REQUIRED: the renderer places it with two custom properties, in px from the chart's corner. */
-.paper .gantt__back {
+.plain .gantt__back {
   position: absolute;
   top: var(--gantt-back-button-y, 50%);
   left: var(--gantt-back-button-x, 0);
@@ -604,26 +610,25 @@
   font: inherit;
   white-space: nowrap;
   color: var(--ink);
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  box-shadow: 3px 3px 0 var(--ink);
+  background: var(--page);
+  border: 1px solid var(--ink);
   cursor: pointer;
   transform: translate(10px, -50%);
 }
 
-.paper .gantt__back[data-side='end'] {
+.plain .gantt__back[data-side='end'] {
   flex-direction: row-reverse;
   transform: translate(calc(-100% - 10px), -50%);
 }
 
-.paper .gantt__back[hidden] {
+.plain .gantt__back[hidden] {
   display: none;
 }
 
 /* ---- Popovers: the tooltip and the link menu ---- */
 
 /* REQUIRED: the renderer moves a popover with two custom properties, in px from the layer's corner. */
-.paper .gantt__popover {
+.plain .gantt__popover {
   position: absolute;
   inset: 0 auto auto 0;
   box-sizing: border-box;
@@ -631,52 +636,49 @@
   max-width: min(300px, 100%);
   padding: 6px 10px;
   overflow-wrap: anywhere;
-  background: var(--paper);
+  background: var(--page);
   color: var(--ink);
-  border: 2px solid var(--ink);
-  box-shadow: 4px 4px 0 var(--ink);
+  border: 1px solid var(--ink);
   transform: translate(var(--gantt-popover-x, 0), var(--gantt-popover-y, 0));
 }
 
-.paper .gantt__popover[data-interactive] {
+.plain .gantt__popover[data-interactive] {
   pointer-events: auto;
 }
 
-.paper .gantt__popover-title {
-  font-weight: 700;
-  letter-spacing: 0.04em;
+.plain .gantt__popover-title {
+  font-weight: 600;
 }
 
-.paper .gantt__popover-subtitle,
-.paper .gantt__popover-details {
+.plain .gantt__popover-subtitle,
+.plain .gantt__popover-details {
   color: var(--ink-soft);
 }
 
-.paper .gantt__popover-actions {
+.plain .gantt__popover-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-block-start: 6px;
 }
 
-.paper .gantt__popover[data-kind='link'] .gantt__popover-actions {
+.plain .gantt__popover[data-kind='link'] .gantt__popover-actions {
   flex-direction: column;
 }
 
-.paper .gantt__popover-action {
+.plain .gantt__popover-action {
   padding: 0;
   font: inherit;
   text-align: start;
   color: var(--accent);
   background: none;
   border: 0;
-  border-block-end: 1px dashed currentcolor;
   border-radius: 0;
   cursor: pointer;
 }
 
-.paper .gantt__popover-action:is(:hover, :focus-visible) {
+.plain .gantt__popover-action:is(:hover, :focus-visible) {
   background: var(--accent);
-  color: var(--paper);
+  color: var(--page);
   outline: none;
 }
