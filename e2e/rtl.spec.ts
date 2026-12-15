@@ -29,7 +29,9 @@ interface Hook {
   getTask(id: string): { start: Date } | undefined;
   setOptions(options: object): void;
 }
-interface Win { __gantt: Hook }
+interface Win {
+  __gantt: Hook;
+}
 
 function watchErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -283,6 +285,59 @@ for (const renderer of RENDERERS) {
       });
       await expect.poll(() => logicalLeft(page)).toBeGreaterThan(1100);
       await expect.poll(() => logicalLeft(page)).toBeLessThan(1300);
+    });
+
+    test(`FR-I18N-3, FR-SCROLL-4: the button back to tasks is at the right when the tasks are earlier, and leads back (${renderer.name})`, async ({
+      page,
+    }) => {
+      const errors = watchErrors(page);
+      await open(page, renderer, { list: '0' });
+      const button = page.getByRole('button', { name: 'Back to tasks' });
+      await expect(button).toHaveCount(0);
+      // Far to the later dates: the way the page's own scroller goes, more negative.
+      await scroller(page).evaluate((element) => {
+        element.scrollTo({ left: -1_000_000, behavior: 'instant' });
+      });
+      await expect(button).toBeVisible();
+      await expect(button).toHaveAttribute('data-side', 'start');
+      const box = (await button.boundingBox())!;
+      const chart = (await scroller(page).boundingBox())!;
+      expect(box.x + box.width).toBeLessThanOrEqual(chart.x + chart.width + 1);
+      expect(box.x).toBeGreaterThan(chart.x + chart.width / 2);
+
+      await button.click();
+      await expect(button).toBeHidden();
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const view = document.querySelector('.gantt__scroller')!.getBoundingClientRect();
+            return [...document.querySelectorAll('.gantt__bar-track')].some((node) => {
+              const rect = node.getBoundingClientRect();
+              return rect.right > view.left && rect.left < view.right;
+            });
+          }),
+        )
+        .toBe(true);
+      expect(errors).toEqual([]);
+    });
+
+    test(`FR-I18N-3, FR-TIP-1: the tooltip of a bar opens over it, inside the chart (${renderer.name})`, async ({
+      page,
+    }) => {
+      const errors = watchErrors(page);
+      await open(page, renderer, { list: '0' });
+      await track(page, 't2').hover();
+      const tooltip = page.locator('.gantt__popover[role="tooltip"]');
+      await expect(tooltip).toBeVisible();
+      const popover = (await tooltip.boundingBox())!;
+      const target = (await track(page, 't2').boundingBox())!;
+      const chart = (await scroller(page).boundingBox())!;
+      // Inside the chart, and over the bar's horizontal reach.
+      expect(popover.x).toBeGreaterThanOrEqual(chart.x - 1);
+      expect(popover.x + popover.width).toBeLessThanOrEqual(chart.x + chart.width + 1);
+      expect(popover.x).toBeLessThan(target.x + target.width);
+      expect(popover.x + popover.width).toBeGreaterThan(target.x);
+      expect(errors).toEqual([]);
     });
 
     test(`FR-I18N-3, FR-API-3: switching direction at run time turns the chart over and keeps the date at the start edge (${renderer.name})`, async ({
