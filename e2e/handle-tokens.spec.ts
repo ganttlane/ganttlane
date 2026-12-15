@@ -72,13 +72,13 @@ test.describe('handle tokens (FR-EDIT-1, FR-THEME-7)', () => {
     const end = await shape(grip(page, 'resize-end'));
     expect(end.width).toBe(3);
     expect(Number.parseFloat(end.rx)).toBe(1.5);
-    // 2 px between what is seen: half of the bar's 1 px outline and of the mark's 2 px line are in it.
-    expect(end.x - (await endOf(page))).toBe(3.5);
+    // 3 px between what is seen: half of the bar's 1 px outline and of the mark's 2 px line are in it.
+    expect(end.x - (await endOf(page))).toBe(4.5);
     await shown(grip(page, 'resize-end'));
     const link = await shape(bar(page, 'a').locator('.gantt__link-handle[data-side="end"]'));
     expect(link.width).toBe(12);
     expect(Number.parseFloat(link.rx)).toBe(6);
-    expect(link.x - 1 - (end.x + end.width + 1)).toBe(2);
+    expect(link.x - 1 - (end.x + end.width + 1)).toBe(3);
 
     // The marks are beside the bar, never over its body.
     expect(problems.list).toEqual([]);
@@ -146,17 +146,28 @@ test.describe('handle tokens (FR-EDIT-1, FR-THEME-7)', () => {
       locator.evaluate((rect) => getComputedStyle(rect).fill);
     const [end, progress] = [grip(page, 'resize-end'), grip(page, 'progress')];
     const quiet = await fill(end);
-    const line = await end.evaluate((rect) => getComputedStyle(rect).stroke);
-    expect(quiet).not.toBe(line);
+    const line = (locator: Locator): Promise<string> =>
+      locator.evaluate((rect) => getComputedStyle(rect).stroke);
+    // At rest the line has the colour of the links; in use it is all in the colour of the text.
+    const text = await bar(page, 'a').evaluate((node) => {
+      const probe = node.closest('.gantt')!.appendChild(document.createElement('i'));
+      probe.style.color = 'var(--gantt-foreground-color)';
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    });
+    expect(await line(end)).not.toBe(text);
+    expect(quiet).not.toBe(await line(end));
 
     const at = centre(await boxOf(end));
     await page.mouse.move(at.x, at.y);
-    await expect.poll(() => fill(end)).toBe(line);
+    await expect.poll(() => fill(end)).toBe(text);
+    await expect.poll(() => line(end)).toBe(text);
     expect(await fill(progress)).toBe(quiet);
     const bullet = linkHandle(page, 'a', 'end');
     const there = centre(await boxOf(bullet));
     await page.mouse.move(there.x, there.y);
-    await expect.poll(() => fill(bullet)).toBe(line);
+    await expect.poll(() => fill(bullet)).toBe(text);
     await expect.poll(() => fill(end)).toBe(quiet);
     expect(problems.list).toEqual([]);
   });
@@ -164,7 +175,7 @@ test.describe('handle tokens (FR-EDIT-1, FR-THEME-7)', () => {
   test('FR-THEME-7: a link handle is found where the theme moves it', async ({ page }) => {
     const problems = watchPage(page);
     await openEdit(page, LINKED);
-    await theme(page, '--gantt-link-handle-gap: 16.5px; --gantt-link-handle-size: 10px;');
+    await theme(page, '--gantt-link-handle-gap: 15.5px; --gantt-link-handle-size: 10px;');
     await bar(page, 'a').hover();
 
     const look = await shape(linkHandle(page, 'a', 'end'));

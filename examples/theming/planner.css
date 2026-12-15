@@ -48,7 +48,7 @@
   --gantt-header-current-color: transparent;
   --gantt-header-current-text-color: var(--pl-ink);
   --gantt-header-current-font-weight: 700;
-  --gantt-header-range-color: color-mix(in srgb, var(--pl-focus) 10%, transparent);
+  --gantt-header-range-color: var(--pl-pick);
 
   --gantt-grid-line-color: var(--pl-rule);
   --gantt-grid-major-line-color: var(--pl-major);

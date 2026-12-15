@@ -1677,7 +1677,7 @@
     );
     background: var(
       --gantt-control-destructive-hover-background-color,
-      color-mix(in srgb, var(--gantt-bar-conflict-color) 14%, var(--gantt-popover-background-color))
+      color-mix(in srgb, var(--gantt-bar-conflict-color) 10%, var(--gantt-popover-background-color))
     );
   }
 
