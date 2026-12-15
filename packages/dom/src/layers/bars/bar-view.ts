@@ -610,6 +610,10 @@ function release(view: BarView): void {
  * Draws the toggle of a group: a hit area as tall as the bar and a chevron, which points right
  * for a group that is shut and down for one that is open. It has no focus and no name of its own:
  * the bar says `aria-expanded`, and the toggle is for the pointer.
+ *
+ * It is a small drawing in an HTML element, which the browser can hold at the edge of the view
+ * (`createHoldAtEdge`). The `foreignObject` around it covers the whole way the toggle goes, as it
+ * clips what is in it, so it takes no pointer: only the hit area does.
  */
 function drawToggle(view: BarView, env: BarEnv, item: BarItem): void {
   const { toggle, bar } = item;
@@ -628,6 +632,8 @@ function drawToggle(view: BarView, env: BarEnv, item: BarItem): void {
     const hit = createSvg(env.document, 'rect', {
       class: 'gantt__toggle-hit',
       fill: 'transparent',
+      width: TOGGLE_WIDTH,
+      'pointer-events': 'all',
     });
     const icon = createSvg(env.document, 'path', {
       class: 'gantt__toggle-icon',
@@ -638,24 +644,38 @@ function drawToggle(view: BarView, env: BarEnv, item: BarItem): void {
       'stroke-linecap': 'round',
       'stroke-linejoin': 'round',
     });
+    const drawing = createSvg(env.document, 'svg', { width: TOGGLE_WIDTH }, hit, icon);
+    // Inline, as it must hold without our stylesheet: an inline box would stand on a line of text.
+    drawing.style.display = 'block';
+    const holder = createHtml(env.document, 'div', {}, drawing);
+    holder.style.width = px(TOGGLE_WIDTH);
     return createSvg(
       env.document,
       'g',
       { class: 'gantt__toggle', 'aria-hidden': 'true', stroke: 'none' },
-      hit,
-      icon,
+      createSvg(env.document, 'foreignObject', { 'pointer-events': 'none' }, holder),
     );
   });
   setAttrs(group, {
     'data-open': toggle.open,
     'data-placement': toggle.inside ? 'inside' : 'outside',
   });
-  const [hit, icon] = group.children as unknown as [SVGElement, SVGElement];
-  const left = hold ? toggle.home : toggle.x;
-  if (hold) view.hold ??= hold(group, toggle.home, toggle.reach);
-  setAttrs(hit, { x: left, y: bar.y, width: TOGGLE_WIDTH, height: bar.height });
-  const x = left + TOGGLE_WIDTH / 2;
-  const y = bar.y + bar.height / 2;
+  const room = group.firstChild as SVGForeignObjectElement;
+  const holder = room.firstChild as HTMLDivElement;
+  const drawing = holder.firstChild as SVGSVGElement;
+  const [hit, icon] = drawing.children as unknown as [SVGElement, SVGElement];
+  if (hold) view.hold ??= hold(holder, toggle.home, toggle.reach);
+  const { height } = bar;
+  setAttrs(room, {
+    x: hold ? toggle.home : toggle.x,
+    y: bar.y,
+    width: TOGGLE_WIDTH + (hold ? toggle.reach : 0),
+    height,
+  });
+  setAttrs(drawing, { height });
+  setAttrs(hit, { height });
+  const x = TOGGLE_WIDTH / 2;
+  const y = height / 2;
   setAttrs(icon, {
     d: toggle.open
       ? `M${String(x - 4.5)},${String(y - 2.5)}L${String(x)},${String(y + 2.5)}L${String(x + 4.5)},${String(y - 2.5)}`

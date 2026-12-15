@@ -668,8 +668,9 @@ div.gantt[data-theme][data-height]
           foreignObject.gantt__bar-label[data-placement][data-stuck][data-clipped]    (custom label: instead of the text)
             div.gantt__bar-label-content
           g.gantt__toggle[data-open][data-placement][aria-hidden]       (the bar of a group, with display.groupToggle)
-            rect.gantt__toggle-hit
-            path.gantt__toggle-icon
+            foreignObject › div › svg                 (what holds it at the edge of the view: no classes, nothing to style)
+              rect.gantt__toggle-hit
+              path.gantt__toggle-icon
           rect.gantt__handle[data-handle]               (the zone the pointer finds: transparent)
           rect.gantt__grip[data-grip][data-active]                   (its mark: narrow, takes no pointer)
           rect.gantt__link-handle[data-side]

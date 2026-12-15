@@ -2,6 +2,7 @@ import { createGanttCore, type GanttCore, type Task } from '@ganttlane/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createLayerHarness } from '../../testing';
+import { createHoldAtEdge } from './edge-hold';
 import { createBarsLayer } from './index';
 
 const cleanups: (() => void)[] = [];
@@ -90,12 +91,22 @@ function setup(display: Display = {}): Setup {
   };
 }
 
-/** The hit area of a toggle: where a press on it lands. */
+/** The hit area of a toggle: where a press on it lands, in the coordinates of the chart's drawing. */
 const hitOf = (toggle: SVGElement): Record<'x' | 'y' | 'width' | 'height', number> => {
+  const room = toggle.querySelector('foreignObject')!;
   const hit = toggle.querySelector('.gantt__toggle-hit')!;
-  const read = (name: string): number => Number(hit.getAttribute(name));
-  return { x: read('x'), y: read('y'), width: read('width'), height: read('height') };
+  const read = (node: Element, name: string): number => Number(node.getAttribute(name));
+  return {
+    x: read(room, 'x'),
+    y: read(room, 'y'),
+    width: read(hit, 'width'),
+    height: read(hit, 'height'),
+  };
 };
+
+/** What of a toggle the browser moves: the HTML element its drawing is in. */
+const holderOf = (toggle: SVGElement): HTMLElement =>
+  toggle.querySelector<HTMLElement>('foreignObject > div')!;
 
 describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
   it('FR-ROW-8: a group has one, as tall as its bar; a task without children has none', () => {
@@ -210,6 +221,9 @@ describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
     expect(icon.getAttribute('fill')).toBe('none');
     expect(icon.getAttribute('stroke')).toBe('currentColor');
     expect(icon.getAttribute('stroke-dasharray')).toBe('none');
+    // The room it is held in lies over the bar and takes no press from it: the hit area alone does.
+    expect(group.querySelector('foreignObject')!.getAttribute('pointer-events')).toBe('none');
+    expect(group.querySelector('.gantt__toggle-hit')!.getAttribute('pointer-events')).toBe('all');
   });
 
   describe('while the start of the bar is scrolled out of view', () => {
@@ -312,25 +326,46 @@ describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
       const { x, width } = chart.core.getBarRect('wide')!;
       chart.scrollTo(x - 50);
       const toggle = chart.toggle('wide')!;
-      const held = alive().filter((one) => one.element === toggle);
+      const holder = holderOf(toggle);
+      const held = alive().filter((one) => one.element === holder);
       expect(held).toHaveLength(1);
       expect(held[0]!.frames.transform).toEqual([
-        'translateX(0)',
+        'translateX(0px)',
         `translateX(${String(width - 22)}px)`,
       ]);
+      // A pixel at a time, half a pixel early: where the browser rounds the scroll.
       expect(held[0]!.options).toMatchObject({
-        rangeStart: `${String(x)}px`,
-        rangeEnd: `${String(x + width - 22)}px`,
+        rangeStart: `${String(x - 0.5)}px`,
+        rangeEnd: `${String(x + width - 22 - 0.5)}px`,
+        easing: `steps(${String(width - 22)})`,
         fill: 'both',
       });
+      // What is in a foreignObject is clipped to it: it covers the whole way.
+      expect(Number(toggle.querySelector('foreignObject')!.getAttribute('width'))).toBe(width);
 
       chart.scrollTo(x + 200);
       expect(hitOf(toggle).x).toBe(x);
-      expect(alive().filter((one) => one.element === toggle)).toEqual(held);
+      expect(alive().filter((one) => one.element === holder)).toEqual(held);
       // The label is cut where the toggle is seen.
       expect(chart.label('wide').style.getPropertyValue('--gantt-bar-label-clip')).toBe(
         `${String(x + 222)}px`,
       );
+    });
+
+    it('FR-ROW-8: on a dense screen it moves by device pixels, from a whole one, wherever the bar starts', () => {
+      vi.stubGlobal('devicePixelRatio', 2);
+      const hold = createHoldAtEdge(document.createElement('div'))!;
+      hold(document.createElement('div'), 100.3, 50);
+      const { frames, options } = alive()[0]!;
+      const at = (frames.transform as string[]).map((value) => Number.parseFloat(value.slice(11)));
+      // 100.3 px is 200.6 device pixels: from the 201st to the 300th.
+      expect(at[0]).toBeCloseTo(0.2);
+      expect(at[1]).toBeCloseTo(49.7);
+      expect(options).toMatchObject({
+        rangeStart: '100.25px',
+        rangeEnd: '149.75px',
+        easing: 'steps(99)',
+      });
     });
 
     it('FR-ROW-8: a bar far from the edge has none, and none outlives the toggle or the chart', () => {
@@ -338,13 +373,14 @@ describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
       const { x } = chart.core.getBarRect('wide')!;
       chart.scrollTo(x + 10);
       const toggle = chart.toggle('wide')!;
-      const has = (): boolean => alive().some((one) => one.element === toggle);
+      const holder = holderOf(toggle);
+      const has = (): boolean => alive().some((one) => one.element === holder);
       expect(has()).toBe(true);
-      expect(toggle.style.willChange).toBe('transform');
+      expect(holder.style.willChange).toBe('transform');
 
       chart.setDisplay({ groupToggle: false });
       expect(alive()).toEqual([]);
-      expect(toggle.style.willChange).toBe('');
+      expect(holder.style.willChange).toBe('');
 
       chart.setDisplay({ groupToggle: true });
       expect(alive().length).toBeGreaterThan(0);

@@ -629,8 +629,12 @@ describe('pointer input: the toggle of a group (FR-ROW-8)', () => {
     chart.scroller.scrollLeft = 1900;
     chart.frame();
     const toggle = chart.part('phase', '.gantt__toggle-hit');
-    const read = (name: string): number => Number(toggle.getAttribute(name));
-    const where = chart.at(read('x') + read('width') / 2, read('y') + read('height') / 2);
+    const room = chart.part('phase', '.gantt__toggle foreignObject');
+    const read = (node: Element, name: string): number => Number(node.getAttribute(name));
+    const where = chart.at(
+      read(room, 'x') + read(toggle, 'width') / 2,
+      read(room, 'y') + read(toggle, 'height') / 2,
+    );
     return { chart, toggle, where };
   }
 
