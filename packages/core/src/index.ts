@@ -120,6 +120,7 @@ export {
 export type {
   ConnectResult,
   DateRange,
+  DirectionOption,
   GanttCalendarOptions,
   GanttCore,
   GanttCoreOptions,
@@ -505,6 +506,7 @@ export {
   createFloatingAdapter,
   DEFAULT_GRANULARITY,
   fromDayKey,
+  getLocaleDirection,
   getLocaleWeek,
   isAligned,
   parseDateInput,

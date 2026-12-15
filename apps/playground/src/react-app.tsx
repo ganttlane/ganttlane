@@ -20,7 +20,8 @@
  * - **Event log.** What the chart reported, the newest on top.
  *
  * Query string (all optional): `fixture`, `mode` (`view` | `edit`, default `edit`), `theme`
- * (`auto` | `light` | `dark`), `locale` (`en` | `uk`), `slots=1` and, with it, `sticky=1` (the
+ * (`auto` | `light` | `dark`), `locale` (`en` | `uk`), `direction` (`ltr` | `rtl` | `auto`, default
+ * `ltr`), `slots=1` and, with it, `sticky=1` (the
  * labels inside the bars, held in view while scrolling sideways) or `labels` (`auto`: the labels
  * go where they fit; `text`: the same, each a string rather than an element; default: beside the
  * bars). `window.__ganttReact` is the
@@ -28,7 +29,7 @@
  *
  * Nothing here reads `window` while it renders: `/react-ssr/` renders this tree on a server.
  */
-import type { ThemeOption } from '@ganttlane/dom';
+import type { DirectionOption, ThemeOption } from '@ganttlane/dom';
 import type { Fixture, FixtureEntry, FixtureLink, FixtureTask } from '@ganttlane/fixtures';
 import { findFixture } from '@ganttlane/fixtures';
 import type {
@@ -76,6 +77,8 @@ export interface Settings {
   readonly mode: Mode;
   readonly theme: ThemeOption;
   readonly locale: Locale;
+  /** The direction the chart runs in (`direction`). */
+  readonly direction: DirectionOption;
   /** Whether the tooltip and the bar labels are React (`renderTooltip`, `renderBarLabel`). */
   readonly slots: boolean;
   /** With the slots: the labels go inside the bars and stay in view (`stickyBarLabels`). */
@@ -88,6 +91,7 @@ export type Labels = 'outside' | 'auto' | 'text';
 
 const THEMES: readonly ThemeOption[] = ['auto', 'light', 'dark'];
 const LOCALES: readonly Locale[] = ['en', 'uk'];
+const DIRECTIONS: readonly DirectionOption[] = ['ltr', 'rtl', 'auto'];
 const MODES: readonly Mode[] = ['edit', 'view'];
 const LABELS: readonly Labels[] = ['outside', 'auto', 'text'];
 
@@ -106,6 +110,7 @@ export function readSettings(search: string): Settings {
     mode: oneOf(MODES, params.get('mode'), 'edit'),
     theme: oneOf(THEMES, params.get('theme'), 'auto'),
     locale: oneOf(LOCALES, params.get('locale'), 'en'),
+    direction: oneOf(DIRECTIONS, params.get('direction'), 'ltr'),
     slots: params.get('slots') === '1',
     sticky: params.get('sticky') === '1',
     labels: oneOf(LABELS, params.get('labels'), 'outside'),
@@ -309,7 +314,7 @@ function FixtureView({ entry, settings, onSettings }: FixtureViewProps): ReactEl
   const chartRef = useRef<GanttHandle | null>(null);
   const [result, setResult] = useState('');
   const { lines, note } = useEventLog();
-  const { mode, theme, locale, slots, sticky, labels } = settings;
+  const { mode, theme, locale, direction, slots, sticky, labels } = settings;
 
   // The `ref` handle: for the page's controls, and `window.__ganttReact` for the e2e specs.
   const bind = useCallback((instance: GanttHandle | null): void => {
@@ -491,6 +496,7 @@ function FixtureView({ entry, settings, onSettings }: FixtureViewProps): ReactEl
           editing={mode === 'edit'}
           theme={theme}
           locale={locale}
+          direction={direction}
           // A prop that goes away goes back to its default: `en` has no pack.
           strings={locale === 'uk' ? UKRAINIAN : undefined}
           {...(slots && {

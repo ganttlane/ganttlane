@@ -14,8 +14,19 @@ import type { GanttInstance } from './types';
  * is scrolled out of view.
  */
 export interface GanttBarBox {
-  /** Distance from the container's left edge; negative when the bar is scrolled off to the left. */
+  /**
+   * Distance from the container's **left** edge, as CSS `left` wants it; negative when the bar is
+   * scrolled off to the left. In a chart that runs right to left this is the bar's left side on the
+   * screen, which is its end: `viewportWidth − inlineStart − width`. Same as `inlineStart` for a
+   * chart that runs left to right.
+   */
   readonly left: number;
+  /**
+   * Distance from the container's inline-start edge (its left edge, or its right edge in a chart
+   * that runs right to left) to the bar's start; negative when the bar is scrolled off before it.
+   * Use it with `inset-inline-start`, which puts an overlay at the same place for either direction.
+   */
+  readonly inlineStart: number;
   /** Distance from the container's top edge, the header included. */
   readonly top: number;
   /** The bar's width, `0` for a zero-length task; a milestone's diamond is `height` wide. */
@@ -103,7 +114,13 @@ function sameDraft(a: GanttBarDraft | undefined, b: GanttBarDraft | undefined): 
 /** Whether two boxes are the same place. */
 function sameBox(a: GanttBarBox | undefined, b: GanttBarBox | undefined): boolean {
   if (a === undefined || b === undefined) return a === b;
-  return a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height;
+  return (
+    a.left === b.left &&
+    a.inlineStart === b.inlineStart &&
+    a.top === b.top &&
+    a.width === b.width &&
+    a.height === b.height
+  );
 }
 
 /** Whether two bars tell the same. */
@@ -162,7 +179,13 @@ function barOf<TData>(
     isFocused: snapshot.focusedTask === id,
     box: measured
       ? {
-          left: rect.x - snapshot.timeline.scrollLeft,
+          left:
+            snapshot.timeline.scale.direction === 'rtl'
+              ? snapshot.timeline.viewportWidth -
+                (rect.x - snapshot.timeline.scrollLeft) -
+                rect.width
+              : rect.x - snapshot.timeline.scrollLeft,
+          inlineStart: rect.x - snapshot.timeline.scrollLeft,
           // With `layout.height: 'auto'` the page scrolls the chart, whose box moves with it, and
           // the snapshot's `scrollTop` is the page's offset: the bar does not move in its element.
           top: rect.y - (auto ? 0 : snapshot.scrollTop) + snapshot.layout.rows.headerHeight,

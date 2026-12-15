@@ -114,13 +114,14 @@ the [documentation site](https://ganttlane.github.io/ganttlane/).
   (three [example themes](examples/theming/README.md) to copy), classes of your own on every
   part ([Tailwind](examples/tailwind/README.md) included), an unstyled contract of stable
   classes and `data-*` attributes, tooltips, link menus and a context menu of bars with safe
-  content types, localisable strings, markers for deadlines and releases, a toolbar of its own entry,
+  content types, localisable strings, right-to-left charts with a mirrored time scale (`direction`,
+  [example](examples/right-to-left/README.md)), markers for deadlines and releases, a toolbar of its own entry,
   and `ReactNode` slots in React.
 - **Engineering.** Typed everywhere (`TData` flows from `task.data` to every handler), the caller's
   data is never mutated, bad data and options are issues (never a throw), every instance cleans up after
   itself, and React server rendering and StrictMode are supported.
 
-What is not there yet (right-to-left) is listed in each package's "Limits and roadmap".
+What is not there yet is listed in each package's "Limits and roadmap".
 
 ## Documentation
 
@@ -158,9 +159,9 @@ page: `/vanilla/`, `/edit/`, `/scroll/`, `/bench/`, `/task-list/`, `/toolbar/`, 
 
 The last two versions of Chrome, Edge, Firefox and Safari, and iOS Safari 16.4 or newer. Node 20 or
 newer for `@ganttlane/core`. React 18.3 and 19. ESM only. The sizes (minified and gzipped) are about
-62 kB for the core, 37 kB on top of it for the renderer and 10 kB more for the React bindings; the
-task list adds about 5.7 kB where it is used. The stylesheet is shipped as written, 62 kB or 13 kB
-gzipped; a build that minifies CSS brings it to about 39 kB, 6 kB gzipped. `pnpm size` has the
+62 kB for the core, 38 kB on top of it for the renderer and 10 kB more for the React bindings; the
+task list adds about 5.8 kB where it is used. The stylesheet is shipped as written, 65 kB or 14 kB
+gzipped; a build that minifies CSS brings it to about 40 kB, 6.4 kB gzipped. `pnpm size` has the
 current numbers.
 
 ## Development

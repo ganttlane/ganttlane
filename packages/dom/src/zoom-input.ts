@@ -1,7 +1,7 @@
 import type { DateTimeMs, GanttCore, ViewMode } from '@ganttlane/core';
 
 import type { ResolvedDisplay } from './display';
-import { listen, measureFrame } from './dom-utils';
+import { inlineX, listen, measureFrame } from './dom-utils';
 import { setAttr } from './shared';
 
 /** What the zoom gestures need from a core. Every `GanttCore` has it. */
@@ -63,8 +63,7 @@ export function mountZoomInput(options: ZoomInputOptions): () => void {
 
   /** The x of the viewport at a point of the page. */
   const viewX = (clientX: number): number => {
-    const frame = measureFrame(scroller);
-    return (clientX - frame.left) / frame.scaleX;
+    return inlineX(clientX, measureFrame(scroller));
   };
 
   /** Zooms to a scale within the limits of the gestures, keeping what is at `anchor`. */

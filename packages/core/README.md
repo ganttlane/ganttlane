@@ -35,6 +35,8 @@ Coming from frappe-gantt, or from a modified fork of it? See the [migration guid
   - [Dates, durations and time](#dates-durations-and-time)
   - [Granularity and alignment](#granularity-and-alignment)
   - [Work calendar](#work-calendar)
+  - [Weeks and the locale](#weeks-and-the-locale)
+  - [Direction](#direction)
   - [Hierarchy](#hierarchy)
   - [Scheduling and propagation](#scheduling-and-propagation)
   - [Controlled and uncontrolled data](#controlled-and-uncontrolled-data)
@@ -292,6 +294,26 @@ createGanttCore({
 ISO weeks run Monday to Sunday. A week that starts on another day shows the ISO week that holds
 most of its days: a Sunday week reads as the week of its Monday.
 
+### Direction
+
+`direction` says which way time runs on the screen: `'ltr'` (the default), `'rtl'`, or `'auto'`, which
+is `getLocaleDirection(locale)`: `'rtl'` for a language written in a right-to-left script (Arabic, Hebrew,
+Persian, Urdu, Pashto, Dhivehi and the like), `'ltr'` for the rest. It looks at the `locale` option
+only, never at the page or the browser, so a server and a browser agree. The resolved direction is
+`snapshot.timeline.scale.direction` (`'ltr'` or `'rtl'`, never `'auto'`).
+
+**The numbers do not mirror.** The core measures time from the chart's **inline-start** edge:
+`x = 0` is the left edge of a chart that runs left to right and the right edge of one that runs
+right to left, and a later date has a larger `x` in both. So `dateToX`, `xToDate`, bar boxes
+(`getBarRect`), link routes, `snapshot.timeline.scrollLeft`, `scrollTo*` and the `x` of a pointer
+input are the same numbers for `'ltr'` and `'rtl'`, and a task's dates stay ISO strings. Turning a
+chart over is the renderer's job (`@ganttlane/dom` mirrors what it draws and reads the pointer and the
+scroll back into these numbers). A renderer of your own does the same: put `x` at the right edge
+and count it leftwards when `scale.direction` is `'rtl'`.
+
+`getLocaleDirection(locale)` is exported for the cases that need the answer without a chart (a task list
+in your own markup, the `dir` of a page). It throws a `RangeError` for a tag that is not well formed.
+
 ### Hierarchy
 
 `parentId` makes a tree; rows come out in pre-order whatever the order of the input. `hierarchy.expandedKeys`
@@ -497,7 +519,7 @@ default is used.
 | `viewModes`    | `ViewMode[]` or `{ [id]: Partial<ViewMode> }`                                                              | presets          | A complete list (replaces the presets), or overrides merged over them; a new id adds a mode                                                                        |
 | `locale`       | BCP 47 tag                                                                                                 | `'en'`           | Formats header labels, and decides the week ([below](#weeks-and-the-locale)). Not the runtime's locale                                                             |
 | `weekStartsOn` | `0` … `6` \| `'locale'`                                                                                    | `'locale'`       | The first day of the week; see [Weeks and the locale](#weeks-and-the-locale)                                                                                       |
-| `direction`    | `'ltr'` \| `'rtl'`                                                                                         | `'ltr'`          | Stored only: mirroring is planned                                                                                                                                  |
+| `direction`    | `'ltr'` \| `'rtl'` \| `'auto'`                                                                             | `'ltr'`          | The way time runs on the screen; `'auto'` takes it from `locale` ([Direction](#direction))                                                                         |
 | `now`          | `() => DateInput`                                                                                          | the system clock | The source of "today" (tests, a server clock)                                                                                                                      |
 
 A **view mode** is `{ id, label?, unit, step?, pxPerDay, headers, majorLine?, minorLine?, snap?, padding? }`:
@@ -1050,7 +1072,6 @@ Limits you should know about today:
   planned for later.
 - **A task may span at most 10 years** (`too-long`).
 - **Rows have one height**, and a row holds one task.
-- `direction: 'rtl'` is stored but not mirrored.
 - Unknown option keys are ignored; only the development build warns about a top-level one, and keys
   inside a group are not looked at.
 - `fromFrappeGanttOptions` converts options, not tasks or event handlers, and does not know the
@@ -1059,7 +1080,7 @@ Limits you should know about today:
 The [API reference](https://ganttlane.github.io/ganttlane/api/) is generated from the TSDoc of the
 sources and is on the documentation site.
 
-Planned for 1.0: RTL. Later: zoned dates, working hours, baselines, critical path, rollup
+Planned for later: zoned dates, working hours, baselines, critical path, rollup
 of parent dates.
 
 ## License

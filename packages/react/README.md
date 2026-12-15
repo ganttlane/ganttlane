@@ -37,6 +37,7 @@ Coming from frappe-gantt, or from a modified fork of it? See the [migration guid
 - [The `ref` handle](#the-ref-handle)
 - [StrictMode, server rendering and hidden trees](#strictmode-server-rendering-and-hidden-trees)
 - [Theme and styling](#theme-and-styling)
+- [Right to left](#right-to-left)
 - [Accessibility](#accessibility)
 - [Browser and React support](#browser-and-react-support)
 - [Size](#size)
@@ -155,7 +156,8 @@ The data model, the scheduling rules and the edit flow are the core's; the short
 Every other option of [`createGantt`](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#options) is a prop with the same name, type and
 default: `calendar`, `scheduling`, `dates`, `layout` (with `height`), `timeline`, `scroll`, `locale`,
 `strings`, `classNames`, `theme`, `display`, `highlights`, `markers`, `tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip`,
-`editing`, `history`, `interaction`, `viewModes`, `now`, `direction`, and the `on<Event>` handlers.
+`editing`, `history`, `interaction`, `viewModes`, `now`, `direction` (`'ltr'`, `'rtl'` or `'auto'`: see
+[Right to left](#right-to-left)), and the `on<Event>` handlers.
 
 There is no `dataMode` prop: `tasks` makes the chart controlled and `defaultTasks` leaves it
 uncontrolled. The full lists, types and defaults of the options are in
@@ -772,14 +774,14 @@ isEqual?)` with that chart. **`<TaskList>`** takes it when it is given no `gantt
 For a panel, a popover or an editor that belongs to one task and goes with its bar. It returns
 `undefined` without an `id` and for an id the chart does not have, else:
 
-| Field        | Meaning                                                                                                                                                                                                                                                               |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `task`       | The `TaskRecord`, with the committed values                                                                                                                                                                                                                           |
-| `draft`      | `{ start, end, endExclusive, progress }`: what the chart shows while the bar is dragged, or a change of controlled data the owner has not applied yet; else `undefined`                                                                                               |
-| `isDragging` | The bar is being dragged, resized or its progress moved                                                                                                                                                                                                               |
-| `isSelected` | The task is selected                                                                                                                                                                                                                                                  |
-| `isFocused`  | The keyboard focus is on its bar or row                                                                                                                                                                                                                               |
-| `box`        | `{ left, top, width, height }` in px from the top left corner of the `GanttChart` element, the header included and the scroll taken off; `undefined` for a task with no bar on the screen (a placeholder, a collapsed row, a chart not measured yet, a server render) |
+| Field        | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `task`       | The `TaskRecord`, with the committed values                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `draft`      | `{ start, end, endExclusive, progress }`: what the chart shows while the bar is dragged, or a change of controlled data the owner has not applied yet; else `undefined`                                                                                                                                                                                                                                                                                                           |
+| `isDragging` | The bar is being dragged, resized or its progress moved                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `isSelected` | The task is selected                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `isFocused`  | The keyboard focus is on its bar or row                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `box`        | `{ left, inlineStart, top, width, height }` in px from the top left corner of the `GanttChart` element, the header included and the scroll taken off (`left` is the physical distance from the left edge, `inlineStart` the one from the inline-start edge: the right edge of a chart that runs right to left, see [Right to left](#right-to-left)); `undefined` for a task with no bar on the screen (a placeholder, a collapsed row, a chart not measured yet, a server render) |
 
 ```tsx
 function TaskPanel() {
@@ -981,6 +983,31 @@ attributes) in the `@ganttlane/dom` README. In short:
   `strings` prop; dates and numbers follow the `locale` prop. See
   [Locale and strings](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#locale-and-strings).
 
+## Right to left
+
+The `direction` prop is `'ltr'` (the default), `'rtl'` or `'auto'`; `'auto'` takes the direction from the
+`locale` prop with `getLocaleDirection` of `@ganttlane/core` (`'rtl'` for Arabic, Hebrew, Persian, Urdu and the
+like) and never from the page. A chart that runs right to left has its time scale mirrored (the first date at
+the right edge), and so have `<TaskList>` and `<Toolbar>`, which take the direction from the chart they
+belong to, and the arrow keys mean what they show. The prop is live: change it, or the `locale` with `'auto'`,
+and the chart turns over and keeps the date at its start edge. The
+[Right to left example](https://github.com/ganttlane/ganttlane/tree/main/examples/right-to-left) switches both with
+selects, and [`@ganttlane/dom`](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#right-to-left) lists
+what is mirrored.
+
+The numbers of the library stay logical: `x` is the distance from the **inline-start** edge, in both
+directions, so `getBarRect(id)` gives the same numbers for either. The `box` of `useGanttBar` has both:
+
+| Field             | Meaning                                                                      | Place an overlay with                                                       |
+| ----------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `box.left`        | The **physical** distance from the left edge of the `GanttChart` element     | `left: box.left`: right in both directions, whatever the `dir`              |
+| `box.inlineStart` | The **logical** distance from the inline-start edge (the right one when rtl) | `inset-inline-start: box.inlineStart`, in an element with the chart's `dir` |
+
+They are the same number in a chart that runs left to right, so code written for it goes on working. With
+`getBarRect` (not the hook) turn it yourself: the left edge on the screen of a right-to-left chart is
+`viewportWidth − x − width`, with `x` less the scroll offset (`snapshot.timeline.scrollLeft`), and
+`viewportWidth` from `snapshot.timeline.viewportWidth`.
+
 ## Accessibility
 
 The chart is the vanilla chart, so its accessibility is that of
@@ -992,7 +1019,8 @@ the `strings.chartLabel` prop), tooltips with `role="tooltip"` and `aria-describ
 snap step, and says the result in a hidden live region (`keyboard.announce` adds the selection to
 what is said), and `keyboard={{ undo: true }}` with `history` makes Ctrl or Cmd + Z undo and Ctrl or
 Cmd + Shift + Z or Ctrl + Y redo. They are props like the others, off by default. With `barFocus` the
-bar of a group has `aria-expanded` and opens and shuts with `+`, `-`, Right and Left (the
+bar of a group has `aria-expanded` and opens and shuts with `+`, `-`, Right and Left (in a chart that runs right to left
+Left opens it and Right shuts it, as the chevron points; the
 `display.groupToggle` chevron, on by default). `F2` or `E` on a focused bar enters its parts: sliders
 for the edges and the progress, buttons for a new link and the links of the task (see
 [keyboard focus on the bars](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#keyboard-focus-on-the-bars)),
@@ -1034,7 +1062,7 @@ browser hydrates (`/react-ssr/`). What differs on 18.3:
 ## Size
 
 `@ganttlane/react` adds about 10 kB (min + gzip) to what an application already ships of
-`@ganttlane/core` and `@ganttlane/dom` (budget 10 kB), React excluded; about 7 kB with `<Gantt>`
+`@ganttlane/core` and `@ganttlane/dom` (budget 10.2 kB), React excluded; about 7 kB with `<Gantt>`
 alone.
 
 ## Limits and roadmap
@@ -1055,8 +1083,8 @@ Limits you should know about today:
   its first rows.
 - Controlled `tasks` need `onTasksChange` while editing is on (development warns), and a new array
   with equal contents ends a pending draft.
-- The limits of the renderer and the core apply too: left to right only, floating time without time zones,
-  and so on. See [`@ganttlane/dom`](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#limits-and-roadmap) and
+- The limits of the renderer and the core apply too: floating time without time zones, a working day of
+  24 hours, and so on. See [`@ganttlane/dom`](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#limits-and-roadmap) and
   [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#limits-and-roadmap).
 
 ## Examples

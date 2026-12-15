@@ -1,7 +1,8 @@
 /**
  * What the toolbar and markers pages share (`/toolbar/`, `/react-toolbar/`, plan step 7.9): the
  * tasks, the markers and the settings of the URL (`theme=dark`, `mode`, `row` for the header row
- * height, `first=1` for a marker at the start of a month).
+ * height, `first=1` for a marker at the start of a month, `direction=rtl` for a chart that runs
+ * right to left).
  */
 import type { MarkerInput, Task } from '@ganttlane/dom';
 
@@ -35,6 +36,7 @@ export const options = {
   now: () => '2026-03-09T12:00',
   timeline: { range: { start: day(1), end: '2026-04-10' } },
   ...(query.has('row') ? { layout: { headerRowHeight: Number(query.get('row')) } } : {}),
+  ...(query.get('direction') === 'rtl' ? { direction: 'rtl' as const } : {}),
 };
 
 export const viewMode = query.get('mode') ?? 'day';

@@ -9,6 +9,8 @@
 export { withClass } from './class-name';
 export type { CssVarName, CssVarValue, StyledElement } from './css-vars';
 export { px, setCssVar, setCssVars } from './css-vars';
+export type { StartEdge } from './direction';
+export { startEdgeOf } from './direction';
 export type { Attrs, AttrValue, DisposableNode } from './elements';
 export {
   CONTROLS,

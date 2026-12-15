@@ -457,10 +457,6 @@ function issue(
   });
 }
 
-/** An option that is planned for a later release and has no effect yet. */
-const unsupported = (path: string, value: unknown): OptionIssue =>
-  issue(path, value, undefined, 'unsupported-option');
-
 /** Checks a value against a rule; `undefined` is always fine (it means the default). */
 function test(path: string, value: unknown, rule: Rule, issues: OptionIssue[]): void {
   if (value !== undefined && !rule[0](value)) issues.push(issue(path, value, rule[1]));
@@ -519,7 +515,6 @@ const CHECKED = [
   'highlightTooltip',
   'classNames',
   'keyboard',
-  'direction',
   'onIssues',
 ] as const;
 
@@ -539,9 +534,6 @@ export const ISSUE_KEYS: readonly string[] = CHECKED.map((key) =>
  *
  * A part of `classNames` that does not exist is an `unknown-option`, a warning: in both builds,
  * as this package has one.
- *
- * Also reported as `unsupported-option` (reserved for a later release): `direction: 'rtl'`
- * (accepted, and drawn as `'ltr'`).
  *
  * @param source - Options or a patch of them.
  * @returns The issues by key.
@@ -563,8 +555,6 @@ export function checkVisual(source: Fields): ReadonlyMap<string, readonly Option
       }
     } else if (key === 'onIssues') {
       test(key, value, func, issues);
-    } else if (key === 'direction') {
-      if (value === 'rtl') issues.push(unsupported(key, value));
     } else {
       testGroup(key, value, GROUPS[key] ?? {}, issues);
       if (key === 'classNames' && isRecord(value)) {

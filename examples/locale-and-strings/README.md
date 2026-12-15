@@ -89,8 +89,9 @@ Ukrainian words writes the numbers the German way.
   `calendar.weekends` as numbers to fix them. A weekend is part of the
   [work calendar](../working-calendar-hourly/README.md): a new one changes working durations and
   shading, never the tasks.
-- **Not available yet: right-to-left.** `direction: 'rtl'` is accepted and reported as an
-  `unsupported-option`; the chart is always drawn left to right.
+- **Right to left is the `direction` option**, and `direction: 'auto'` takes it from the locale (`ar`,
+  `he`, `fa`, `ur`, … run right to left). It is a separate switch from the words; see the
+  [Right to left](../right-to-left/README.md) example.
 - **What is not a string:** task names and the labels of highlighted days and holidays (yours), the
   output of `tooltip.render`, `linkMenu.render` and `display.renderBarLabel` (also yours: they receive
   `locale` and can use `Intl` with it), and the messages of issues, which are for developers and

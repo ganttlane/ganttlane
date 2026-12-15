@@ -248,7 +248,8 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
   /** Whether the selection has taken the link of the menu that is open. */
   let linkSelected = false;
   /**
-   * The scroller's left edge in the page, measured when a day label needs it and kept until
+   * The scroller's inline-start edge in the page (its left edge, or its right edge when the chart
+   * runs right to left), measured when a day label needs it and kept until
    * something may have moved it: a scroll, a press, the pointer coming in, a new viewport.
    */
   let scrollerLeft: number | undefined;
@@ -512,8 +513,12 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
       const bar = snap.layout.getBarRect(id);
       if (bar === undefined) return origin;
       const scrolled = chartRoot.getAttribute('data-height') === 'auto' ? 0 : snap.scrollTop;
+      const start = bar.x - snap.timeline.scrollLeft;
       return {
-        x: origin.x + bar.x - snap.timeline.scrollLeft,
+        x:
+          chartRoot.getAttribute('dir') === 'rtl'
+            ? origin.x + origin.width - start - bar.width
+            : origin.x + start,
         y: origin.y + snap.layout.rows.headerHeight + bar.y - scrolled,
         width: bar.width,
         height: bar.height,
@@ -883,8 +888,9 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
       hit === null
         ? toDayKey(
             snap.header.scale.xToDate(
-              clientX -
-                (scrollerLeft ??= scroller.getBoundingClientRect().left) +
+              (chartRoot.getAttribute('dir') === 'rtl'
+                ? (scrollerLeft ??= scroller.getBoundingClientRect().right) - clientX
+                : clientX - (scrollerLeft ??= scroller.getBoundingClientRect().left)) +
                 snap.timeline.scrollLeft,
             ),
           )

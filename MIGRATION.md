@@ -297,7 +297,8 @@ the start goes down and the end up, so no time is lost), `'nearest'` or `'reject
 
 Every upstream option, grouped by what it does. "Default" is upstream's. Where a result is "not
 available yet", the option exists but is reserved: turning it on is reported as an
-`unsupported-option` issue and draws nothing.
+`unsupported-option` issue and draws nothing (no option is reserved at the moment: `direction: 'rtl'`
+runs a chart right to left since 0.x, see [Right to left](packages/dom/README.md#right-to-left)).
 
 ### Convert an options object with code
 
@@ -1433,7 +1434,6 @@ complete lists are in "Limits and roadmap" in the READMEs of
   the options of frappe-gantt, not its tasks (the converters above help) or its event handlers,
   whose arguments differ. No adapter for the extended fork's options is planned yet.
 - **`on_date_click` and `hover_on_date`.** There is no date-click event.
-- **Right-to-left charts:** planned for 1.0.
 - **A selector as the container** (it throws a `TypeError`), and a closed shadow root.
 - **Time zones and offsets.** Time is floating wall-clock time (zoned dates are planned for later). Working hours and
   shifts, per-task calendars, baselines, a critical path and rollup of parent dates are planned for

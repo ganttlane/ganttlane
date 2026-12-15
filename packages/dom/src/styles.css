@@ -25,8 +25,8 @@
    * (CSSOM, so a strict `style-src` CSP is fine); a stylesheet that replaces this one must size
    * `.gantt__header` and `.gantt__body` from them. The chart fills its container, or is
    * `--gantt-height` tall when the `height` option is a number. It is left to right whatever the
-   * page is: an RTL scroller counts `scrollLeft` down from zero, and the renderer's arithmetic
-   * is not made for that (a mirrored scale is planned with the `direction` option).
+   * page is, until the `direction` option says otherwise: the renderer then writes `dir="rtl"` on
+   * the root, and the rules of "RIGHT TO LEFT" below mirror the chart.
    */
   .gantt {
     position: relative;
@@ -693,12 +693,24 @@
    * the bar. `100%` is the label's own width, so one wider than its bar does not move: the upper
    * bound is then below zero, and `clamp` takes the lower.
    */
-  text.gantt__bar-label[data-stuck],
-  .gantt__bar-label[data-stuck] .gantt__bar-label-content > * {
-    translate: clamp(
+  text.gantt__bar-label[data-stuck] {
+    --_gantt-label-hold: clamp(
       0px,
       var(--gantt-bar-label-shift, 0px) - (var(--gantt-bar-label-room, 0px) - 100%) / 2,
       (var(--gantt-bar-label-room, 0px) - 100%) / 2
+    );
+    translate: var(--_gantt-label-hold);
+  }
+
+  /* A node is in a box that is turned back in a chart that runs right to left: it moves the other way. */
+  .gantt__bar-label[data-stuck] .gantt__bar-label-content > * {
+    translate: calc(
+      clamp(
+          0px,
+          var(--gantt-bar-label-shift, 0px) - (var(--gantt-bar-label-room, 0px) - 100%) / 2,
+          (var(--gantt-bar-label-room, 0px) - 100%) / 2
+        ) *
+        (1 - 2 * var(--_gantt-rtl, 0))
     );
   }
 
@@ -718,16 +730,19 @@
   }
 
   text.gantt__bar-label[data-clipped] {
+    /* The cut from the left of the box of a text that runs left to right ... */
+    --_gantt-label-cut-left: calc(
+      var(--gantt-bar-label-clip, 0px) - var(--gantt-bar-label-x, 0px) + 50% -
+        var(--_gantt-label-hold, 0px)
+    );
+    /* ... and from the right of one that is turned over (RIGHT TO LEFT), which is placed by `at`. */
+    --_gantt-label-cut-right: calc(
+      100% - var(--_gantt-label-at, 0px) - var(--_gantt-label-k, 1) * 100% -
+        var(--_gantt-label-hold, 0px) + var(--gantt-bar-label-clip, 0px)
+    );
     clip-path: inset(
-        0 0 0
-          calc(
-            var(--gantt-bar-label-clip, 0px) - var(--gantt-bar-label-x, 0px) + 50% -
-              clamp(
-                0px,
-                var(--gantt-bar-label-shift, 0px) - (var(--gantt-bar-label-room, 0px) - 100%) / 2,
-                (var(--gantt-bar-label-room, 0px) - 100%) / 2
-              )
-          )
+        0 calc(var(--_gantt-label-cut-right) * var(--_gantt-rtl, 0)) 0
+          calc(var(--_gantt-label-cut-left) * (1 - var(--_gantt-rtl, 0)))
       )
       fill-box;
   }
@@ -1417,11 +1432,17 @@
     border-width: 0 var(--gantt-task-list-toggle-line-width, 2px)
       var(--gantt-task-list-toggle-line-width, 2px) 0;
     opacity: var(--gantt-task-list-toggle-opacity, 0.7);
-    transform: translate(25%, 0) rotate(-45deg) scale(0.9);
+    /* A shut group points to where its rows read on: right, or left when the list is `rtl`. */
+    transform: translate(calc(25% * (1 - 2 * var(--_gantt-rtl, 0))), 0)
+      rotate(calc(-45deg + 180deg * var(--_gantt-rtl, 0))) scale(0.9);
   }
 
   .gantt-task-list__row[aria-expanded='true'] .gantt-task-list__toggle::before {
     transform: translate(0, -25%) rotate(45deg) scale(0.9);
+  }
+
+  .gantt-task-list[dir='rtl'] {
+    --_gantt-rtl: 1;
   }
 
   .gantt-task-list__splitter {
@@ -1479,7 +1500,7 @@
     content: '';
     position: absolute;
     inset-block: 0;
-    left: calc(var(--gantt-marker-width, var(--gantt-today-width)) / -2);
+    inset-inline-start: calc(var(--gantt-marker-width, var(--gantt-today-width)) / -2);
     width: var(--gantt-marker-width, var(--gantt-today-width));
     background: var(--gantt-marker-color, var(--gantt-link-selected-color));
   }
@@ -1487,7 +1508,7 @@
   .gantt__marker-label {
     position: absolute;
     top: 0;
-    left: 0;
+    inset-inline-start: 0;
     box-sizing: border-box;
     width: max-content;
     max-width: var(--gantt-marker-room, 0);
@@ -1496,7 +1517,9 @@
     overflow: hidden;
     border: 1px solid var(--gantt-marker-color, var(--gantt-link-selected-color));
     border-inline-start: 0;
-    border-radius: 0 var(--gantt-marker-label-radius, 3px) var(--gantt-marker-label-radius, 3px) 0;
+    border-radius: 0;
+    border-start-end-radius: var(--gantt-marker-label-radius, 3px);
+    border-end-end-radius: var(--gantt-marker-label-radius, 3px);
     background: var(--gantt-marker-label-background-color, var(--gantt-background-color));
     color: var(--gantt-marker-label-text-color, var(--gantt-foreground-color));
     font-size: var(--gantt-marker-label-font-size, 11px);
@@ -1522,9 +1545,11 @@
   .gantt__marker-flag[data-side='start'] > .gantt__marker-label {
     border-inline: 0 solid var(--gantt-marker-color, var(--gantt-link-selected-color));
     border-inline-start-width: 1px;
-    right: 0;
-    left: auto;
-    border-radius: var(--gantt-marker-label-radius, 3px) 0 0 var(--gantt-marker-label-radius, 3px);
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    border-radius: 0;
+    border-start-start-radius: var(--gantt-marker-label-radius, 3px);
+    border-end-start-radius: var(--gantt-marker-label-radius, 3px);
   }
 
   /* No room for a word: the line says it alone, and the text stays for a screen reader. */
@@ -1761,7 +1786,7 @@
   .gantt__back {
     position: absolute;
     top: var(--gantt-back-button-y, 50%);
-    left: var(--gantt-back-button-x, 0px);
+    inset-inline-start: var(--gantt-back-button-x, 0px);
     z-index: 2;
     display: inline-flex;
     gap: 6px;
@@ -1788,7 +1813,11 @@
     border-radius: var(--gantt-back-button-radius, var(--gantt-control-radius, 999px));
     box-shadow: var(--gantt-back-button-shadow, 0 2px 8px var(--gantt-popover-shadow-color));
     cursor: pointer;
-    transform: translate(var(--gantt-back-button-inset, 10px), -50%);
+    /* Away from the edge it stands at: `1` to the right, `-1` to the left (RIGHT TO LEFT). */
+    transform: translate(
+      calc((1 - 2 * var(--_gantt-rtl, 0)) * var(--gantt-back-button-inset, 10px)),
+      -50%
+    );
   }
 
   .gantt__back[hidden] {
@@ -1797,7 +1826,10 @@
 
   .gantt__back[data-side='end'] {
     flex-direction: row-reverse;
-    transform: translate(calc(-100% - var(--gantt-back-button-inset, 10px)), -50%);
+    transform: translate(
+      calc((1 - 2 * var(--_gantt-rtl, 0)) * (-100% - var(--gantt-back-button-inset, 10px))),
+      -50%
+    );
   }
 
   .gantt__back:hover {
@@ -1821,6 +1853,43 @@
     .gantt__back {
       min-height: 44px;
     }
+  }
+
+  /*
+   * RIGHT TO LEFT (`direction: 'rtl'`, or `'auto'` with a right-to-left locale). The renderer
+   * writes `dir="rtl"` on the root, the scroller and the pin, and everything is placed as in a
+   * chart that runs left to right, from the inline-start edge, which is the right one now: the
+   * header and the markers are HTML and follow `direction`; the drawing is one SVG and is turned
+   * over as a whole, so that a clip, a grip or the done part of a bar, all of which are cut from
+   * the start, follow it. What is writing is turned back, each on its own box: the text of a
+   * label and the HTML node of a custom one. A plain SVG text is `direction: ltr` (an anchor means the same in both),
+   * `unicode-bidi: plaintext` lets a label in Arabic or Hebrew run the way it reads.
+   */
+  .gantt[dir='rtl'] {
+    --_gantt-rtl: 1;
+    direction: rtl;
+  }
+
+  .gantt[dir='rtl'] .gantt__body {
+    direction: ltr;
+    transform: scaleX(-1);
+  }
+
+  .gantt[dir='rtl'] text.gantt__bar-label {
+    unicode-bidi: plaintext;
+    /* The text starts at x = 0 (a browser puts the origin of a turn at the text's own corner, not
+       always where it is on the drawing), is turned about that corner and moved to where its
+       anchor is: `at`, less the text's width for one that ends there (`k` of it). */
+    transform: scaleX(-1);
+    transform-box: fill-box;
+    transform-origin: 0 0;
+    translate: calc(
+      var(--_gantt-label-at, 0px) + var(--_gantt-label-k, 1) * 100% + var(--_gantt-label-hold, 0px)
+    );
+  }
+
+  .gantt[dir='rtl'] .gantt__bar-label-content {
+    transform: scaleX(-1);
   }
 
   /* MOTION: the last rule of the sheet, so it beats every transition above. */

@@ -456,6 +456,7 @@ export function mountRenderer<TCore extends RendererCore>(
       if (strings !== renderedStrings) skeleton.setLabel(strings.chartLabel);
       renderedStrings = strings;
 
+      skeleton.setDirection(snapshot.timeline.scale.direction);
       // Size first: a scroll position beyond the old content would be clamped.
       skeleton.setExtent({
         width: snapshot.contentWidth,

@@ -13,6 +13,7 @@ export type { OptionIssue, OptionIssueCode } from './options';
 export type {
   ConnectResult,
   DateRange,
+  DirectionOption,
   GanttCalendarOptions,
   GanttCore,
   GanttCoreOptions,

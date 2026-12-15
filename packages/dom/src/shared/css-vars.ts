@@ -1,5 +1,5 @@
-/** Name of a gantt CSS custom property. All of them carry the `--gantt-` prefix. */
-export type CssVarName = `--gantt-${string}`;
+/** Name of a gantt CSS custom property: `--gantt-*` for the public ones, `--_gantt-*` for the renderer's own. */
+export type CssVarName = `--gantt-${string}` | `--_gantt-${string}`;
 
 /**
  * A custom property value: a string as it is, a number as unitless text (`--gantt-scale: 1.5`),
@@ -25,7 +25,7 @@ export function px(value: number): string {
  * allowed under a strict `style-src` CSP. Writes only when the value changed.
  *
  * @param element - HTML or SVG element.
- * @param name - Property name, `--gantt-*`.
+ * @param name - Property name, `--gantt-*`, or `--_gantt-*` for one the stylesheet keeps to itself.
  * @param value - New value, see {@link CssVarValue}.
  */
 export function setCssVar(element: StyledElement, name: CssVarName, value: CssVarValue): void {

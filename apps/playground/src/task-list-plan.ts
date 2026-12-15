@@ -6,6 +6,9 @@
  * - `height`: `fixed` (default, the chart scrolls itself) or `auto` (one box scrolls both);
  * - `tasks`: how many tasks, in groups of ten (default 60);
  * - `theme`: the chart's theme (default `light`);
+ * - `direction`: `rtl` or `auto` (default `ltr`): the chart runs right to left, and so does the box
+ *   it and its list stand in (`dir` on it), which puts the list on the right; `auto` takes it from
+ *   `locale`, which `locale=ar` sets (default `en`);
  * - `list=0`: the chart alone, to compare;
  * - `barFocus=1`: bars take the keyboard focus (`keyboard.barFocus`);
  * - `multiple=1`: Ctrl or Cmd adds to the selection (`selection.multiple`);
@@ -25,6 +28,8 @@ export interface PlanSettings {
   readonly height: 'fixed' | 'auto';
   readonly count: number;
   readonly theme: 'light' | 'dark';
+  readonly direction: 'ltr' | 'rtl' | 'auto';
+  readonly locale: string;
   readonly list: boolean;
   readonly barFocus: boolean;
   readonly multiple: boolean;
@@ -52,6 +57,10 @@ export function planSettings(search: string): PlanSettings {
     height: params.get('height') === 'auto' ? 'auto' : 'fixed',
     count: Number(params.get('tasks') ?? 60),
     theme: params.get('theme') === 'dark' ? 'dark' : 'light',
+    direction: ['rtl', 'auto'].includes(params.get('direction') ?? '')
+      ? (params.get('direction') as 'rtl' | 'auto')
+      : 'ltr',
+    locale: params.get('locale') ?? 'en',
     list: params.get('list') !== '0',
     barFocus: params.get('barFocus') === '1',
     multiple: params.get('multiple') === '1',

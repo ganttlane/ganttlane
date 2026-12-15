@@ -15,7 +15,7 @@ import {
 
 import type { Announcer } from './announce';
 import type { ResolvedDisplay } from './display';
-import { intersectRects, listen, placePopover, viewportRect } from './dom-utils';
+import { inlineKey, intersectRects, listen, placePopover, viewportRect } from './dom-utils';
 import { letterOf } from './history-keys';
 import {
   createHtml,
@@ -630,7 +630,7 @@ export function mountBarParts(options: BarPartsOptions): BarParts {
   /** A key of a link being made. `false` leaves it to the keys of the parts. */
   const pickKey = (event: KeyboardEvent): boolean => {
     if (picking === undefined) return false;
-    const { key } = event;
+    const key = inlineKey(event.key, core.getSnapshot().timeline.scale.direction);
     if (key === 'Tab') {
       cancel();
       return false;
@@ -670,8 +670,11 @@ export function mountBarParts(options: BarPartsOptions): BarParts {
   const keydown = (event: KeyboardEvent, node: Element): void => {
     const task = id;
     if (task === undefined || event.ctrlKey || event.metaKey || event.altKey) return;
-    const { key } = event;
-    if (core.getSnapshot().feedback.phase !== 'idle') return;
+    const snapshot = core.getSnapshot();
+    // The arrows point the way they are drawn: the left one is "later" in a chart that runs
+    // right to left.
+    const key = inlineKey(event.key, snapshot.timeline.scale.direction);
+    if (snapshot.feedback.phase !== 'idle') return;
     const stop = (): void => {
       event.preventDefault();
       event.stopPropagation();

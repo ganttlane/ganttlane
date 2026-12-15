@@ -820,20 +820,19 @@ describe('createGantt: the renderer’s options are validated (FR-DATA-4)', () =
     expect(gantt.getIssues().options).toEqual([]);
   });
 
-  it('FR-DATA-4: values planned for a later release are unsupported-option issues', () => {
+  it("FR-I18N-3: direction 'rtl' and 'auto' are options, not unsupported-option issues", () => {
     const { gantt, mounted } = chart({
       direction: 'rtl',
       tooltip: { trigger: 'focus' },
     });
 
-    const found = gantt.getIssues().options;
-    expect(found.map((item) => [item.code, item.path])).toEqual([
-      ['unsupported-option', 'direction'],
-    ]);
-    // Accepted all the same: 'rtl' is stored (drawn left to right).
+    expect(gantt.getIssues().options).toEqual([]);
     expect(gantt.core.getSnapshot().timeline.scale.direction).toBe('rtl');
     expect(mounted.display.tooltip).toEqual({ trigger: 'focus' });
     expect(chart({ direction: 'ltr' }).gantt.getIssues().options).toEqual([]);
+    const auto = chart({ direction: 'auto', locale: 'ar' }).gantt;
+    expect(auto.getIssues().options).toEqual([]);
+    expect(auto.core.getSnapshot().timeline.scale.direction).toBe('rtl');
   });
 
   it('FR-DATA-4: an invalid direction is reported once, by the core', () => {

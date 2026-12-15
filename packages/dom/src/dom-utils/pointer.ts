@@ -7,6 +7,8 @@ import type {
   TaskPart,
 } from '@ganttlane/core';
 
+import { isInlineRtl } from './inline-scroll';
+
 /**
  * Where the scrolled content of a chart lies on the page, measured once when a press starts
  * (`measureFrame`) and reused for the whole gesture: reading it again on every move would force
@@ -29,6 +31,11 @@ export interface PointerFrame {
   readonly scaleX: number;
   /** The same vertically. */
   readonly scaleY: number;
+  /**
+   * `true` when the chart runs right to left: its content starts at the right edge of the box
+   * (`left + width * scaleX`), not at `left`. Left out when it runs left to right.
+   */
+  readonly rtl?: boolean;
   /**
    * Client y of the bottom edge of the sticky header: where the rows that are visible begin. It
    * is not `top` plus the header's height, because the header sticks to the page when a chart of
@@ -77,6 +84,7 @@ export function measureFrame(scroller: HTMLElement, header?: Element | null): Po
     scaleX,
     scaleY,
     bodyTop: header?.getBoundingClientRect().bottom ?? top,
+    ...(isInlineRtl(scroller) && { rtl: true }),
   };
 }
 
@@ -109,6 +117,20 @@ export function pointerOutsideBody(event: PointerEvent, frame: PointerFrame): bo
   return (
     pointerOnScrollbar(event, frame) || event.clientX < frame.left || event.clientY < frame.bodyTop
   );
+}
+
+/**
+ * The distance of a point of the page from the chart's inline-start edge, in CSS px of the chart:
+ * from the left edge of a left-to-right chart, from the right edge of a right-to-left one.
+ *
+ * @param clientX - A client x.
+ * @param frame - The scroller's {@link measureFrame}.
+ * @returns The distance, negative before the edge.
+ */
+export function inlineX(clientX: number, frame: PointerFrame): number {
+  return frame.rtl === true
+    ? (frame.left + frame.width * frame.scaleX - clientX) / frame.scaleX
+    : (clientX - frame.left) / frame.scaleX;
 }
 
 export const modifiersOf = (event: MouseEvent | KeyboardEvent): InteractionModifiers => ({
@@ -145,7 +167,7 @@ export function pointerInput(
   return {
     type,
     pointerId: event.pointerId,
-    x: (event.clientX - frame.left) / frame.scaleX + scroll.scrollLeft,
+    x: inlineX(event.clientX, frame) + scroll.scrollLeft,
     y: (event.clientY - frame.top) / frame.scaleY + scroll.scrollTop - scroll.headerHeight,
     time: event.timeStamp,
     button: event.button,

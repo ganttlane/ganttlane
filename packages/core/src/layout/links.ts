@@ -184,7 +184,8 @@ interface Skeleton {
  * nothing is `NaN`. Bars that overlap each other may be crossed; any other route stays outside
  * both bars.
  *
- * Layout is left-to-right; mirroring for `'rtl'` is not available yet, like the time scale's.
+ * The layout is in the chart's logical `x` (later is further on, from the inline-start edge), so
+ * a route is the same for `'ltr'` and `'rtl'`: the renderer mirrors the drawing, not the route.
  *
  * @param input - Link type, source and target bars, options.
  * @returns The path, arrowhead, corner points and box, rounded to `0.5` px.

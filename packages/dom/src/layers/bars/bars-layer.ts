@@ -197,6 +197,7 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
         getTask: (id) => next.getTask(id),
         strings: next.strings,
         locale: 'en',
+        rtl: false,
         epoch: 0,
         errors: [],
       };
@@ -220,12 +221,14 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
       const { editing, handles } = snapshot;
       const { strings } = context;
       const { locale } = snapshot.header;
+      const rtl = snapshot.timeline.scale.direction === 'rtl';
       if (
         env.display !== display ||
         env.editing !== editing ||
         env.handles !== handles ||
         env.strings !== strings ||
-        env.locale !== locale
+        env.locale !== locale ||
+        env.rtl !== rtl
       ) {
         if (env.handles !== handles) {
           env.labelOptions = { handleReach: handles.linkOffset + handles.link };
@@ -240,6 +243,7 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
         env.handles = handles;
         env.strings = strings;
         env.locale = locale;
+        env.rtl = rtl;
         env.epoch++;
       }
 

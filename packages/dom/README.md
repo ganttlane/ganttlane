@@ -43,7 +43,7 @@ Coming from frappe-gantt, or from a modified fork of it? See the [migration guid
 - [Behaviour](#behaviour)
   - [Expected progress](#expected-progress), [sticky bar labels](#sticky-bar-labels), [group toggle](#group-toggle)
   - [Context menu](#context-menu), [keyboard focus on the bars](#keyboard-focus-on-the-bars)
-  - [Pointer input](#pointer-input)
+  - [Pointer input](#pointer-input), [right to left](#right-to-left)
   - [Scrolling](#scrolling), [back to tasks](#back-to-tasks), [initial scroll and `scrollTo*`](#initial-scroll-and-scrollto), [height](#height)
   - [Performance](#performance)
 - [Bindings and building blocks](#bindings-and-building-blocks)
@@ -110,10 +110,10 @@ from 1.0) takes fixes and never a breaking change.
   give no file.
 - **`dist/ganttlane.global.js`** is the readable build, with the full issue messages and the hints
   for old option names. Use it while you write the page or move from frappe-gantt.
-- **`dist/styles.min.css`** is `styles.css` minified (6.1 kB gzipped).
+- **`dist/styles.min.css`** is `styles.css` minified (6.4 kB gzipped).
 - **`dist/THIRD-PARTY-LICENSES.txt`** holds the licences of the code inside the scripts.
 - The files are not in `exports`: a bundler never picks them up, and `import '@ganttlane/dom'` is
-  unchanged. If you have a bundler, use the package: the script is about 330 kB (109 kB gzipped)
+  unchanged. If you have a bundler, use the package: the script is about 330 kB (110 kB gzipped)
   because it holds the whole library with its calendar, where frappe-gantt's file is 25.6 kB.
 - To load the package as a module instead, import it in a `<script type="module">` from
   `https://cdn.jsdelivr.net/npm/@ganttlane/dom@VERSION/+esm` (or `https://esm.sh/@ganttlane/dom@VERSION`).
@@ -259,7 +259,7 @@ the details are in [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/bl
 | Option                                                                                       | Goes to      | What it is                                                                                          |
 | -------------------------------------------------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------- |
 | `tasks`, `links`, `dataMode`, `dates`, `calendar`, `scheduling`, `hierarchy`                 | the core     | The data and the rules that schedule it                                                             |
-| `viewMode`, `viewModes`, `locale`, `now`, `timeline`, `zoom`, `scroll`, `direction`          | the core     | The view: scale, range, scrolling                                                                   |
+| `viewMode`, `viewModes`, `locale`, `now`, `timeline`, `zoom`, `scroll`                       | the core     | The view: scale, range, scrolling                                                                   |
 | `layout` (but `height`), `editing`, `selection`, `history`, `interaction`                    | the core     | Sizes, editing from the UI, undo, gestures                                                          |
 | `on<Event>`, `onBeforeTaskChange`, `onBeforeLinkCreate`                                      | the core     | One handler per event (see [Events](#events)); `gantt.on` adds more                                 |
 | `onIssues`                                                                                   | the chart    | Problems with the data and the options, the renderer's included (see [Issues](#issues)); a function |
@@ -268,7 +268,7 @@ the details are in [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/bl
 | `classNames`                                                                                 | the renderer | Classes of yours on the parts of the chart (see [Classes of your own](#classes-of-your-own))        |
 | `layout.height`                                                                              | the renderer | `'auto'`, a number of px, or the container's (see [Height](#height))                                |
 | `display`, `highlights`, `markers`, `tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip` | the renderer | Grid lines, today line, non-working days, bar labels, markers, … and popovers (see below)           |
-| `direction: 'rtl'`                                                                           | nobody yet   | Planned: accepted and reported as `unsupported-option`                                              |
+| `direction`                                                                                  | the core     | `'ltr'` (default), `'rtl'` or `'auto'` (from `locale`): see [Right to left](#right-to-left)         |
 | `renderer: { idPrefix, layers, frames }`                                                     | the renderer | How the renderer is mounted (stable ids, replacement layers, a frame source); at creation only      |
 
 The **core's options** (the first four rows) are listed with their types and defaults in
@@ -564,7 +564,7 @@ and the items of `highlights`. A highlight whose `id` is missing or repeats an e
 left out (`highlights[2]`, `highlights[2].id`); a field of the wrong kind (`dates` that is no
 array, a `range` without both ends, a `match` that is no function, a `label` that is neither a
 string nor a function, a `className` or `color` that is no string) is dropped and the highlight
-stays. A value planned for a later release (`direction: 'rtl'`) is an `unsupported-option`. All of it is
+stays. `unsupported-option` is reserved for a value that is planned for a later release (none is, at the moment). All of it is
 in `getIssues().options`, in what `setOptions` returns and in the `issues` event (`onIssues` or `gantt.on('issues', …)`,
 `source: 'options'`), which fires when the list changes, also when the chart is created. A
 listener that throws does not stop the others; its error goes to `onError` when the core's issues
@@ -1727,6 +1727,12 @@ On top of that:
   and for any wrapper you add around a label. `clip` cuts the same pixels without the side
   effect. The label itself may use `overflow: hidden; text-overflow: ellipsis`, as it is the
   sticky element, not a container of one.
+- **Right to left.** The renderer writes `dir="rtl"` on `.gantt`, `.gantt__scroller` and `.gantt__pin`
+  when the chart runs that way (and nothing when it runs left to right). `.gantt__body` is then turned
+  over as a whole (`transform: scaleX(-1)` with `direction: ltr`), the text of a bar label and
+  `.gantt__bar-label-content` are turned back (`scaleX(-1)` on their own box, with the
+  `--_gantt-label-*` custom properties the renderer writes on a label: private, not for you to
+  set), and the header cells and markers are placed by `right`.
 - `.gantt__body` is `display: block`, `--gantt-content-width` wide and `--gantt-body-height` tall.
   Positions and sizes inside it are SVG attributes; do not override them with CSS.
 - `.gantt__link-hit` needs `fill: none`, a transparent stroke, a wide `stroke-width` and
@@ -2047,6 +2053,61 @@ stylesheet or bar content keeps working as long as it keeps the unstyled contrac
 this (the adapter from DOM events to the core's input, the target resolver, the autoscroll loop)
 are exported from `@ganttlane/dom/dom-utils` for other renderers.
 
+### Right to left
+
+`direction: 'rtl'` runs time from the right edge to the left one: the first date is at the right edge
+and later dates go to the left. `direction: 'auto'` takes the direction from `locale` with
+`getLocaleDirection` of `@ganttlane/core` (`'rtl'` for Arabic, Hebrew, Persian, Urdu and the other
+languages written that way, `'ltr'` for the rest). It never reads the page's `dir` or the browser's
+language, so a server and a browser agree, and the default is `'ltr'`: a chart in a right-to-left page
+stays left to right until you ask. `setOptions({ direction })` or a new `locale` with `'auto'` turns a
+chart over at run time; it keeps the date that was at the start edge there, and draws it again in one frame.
+
+What is mirrored: the scale and the header (cells, today and the markers, with a label that ends at
+its line), the grid and the highlights, the bars with their progress, the expected progress, the
+handles and grips, the links and their arrows, the labels beside the bars and the sticky ones, the
+group toggle, the "Back to tasks" button and its arrow, the
+[task list](#task-list) (its toggles, indent, columns and splitter) and the [toolbar](#toolbar). A
+label that runs in Arabic or Hebrew is laid out the way it reads. The tooltip and the menus are placed
+by the page position of what they belong to, so they need no mirroring. What does not change: the data
+(ISO dates, ids), the order of the rows, and the numbers of the core.
+
+- **Keys mean what the arrow shows.** `ArrowLeft` goes to a later date and `ArrowRight` to an earlier one: on
+  the scroller (it scrolls to the left for later dates), with `keyboard.edit` on a focused bar (Left is
+  later), on the toolbar and on the task list (`ArrowRight` shuts a group and `ArrowLeft` opens it,
+  as the toggle points). `Home` and `End` still mean the start and the end of the chart.
+- **Pointer and wheel.** A drag to the left moves a bar to a later date, the drag autoscroll goes to the
+  side the pointer is at, and the wheel and a pinch keep the date under the pointer.
+- **Where the chart is.** The scroller counts `scrollLeft` from the right edge in a right-to-left
+  chart, and a browser makes it negative. Read and write it through `inlineScrollOf(scroller)` and
+  `scrollInlineTo(scroller, left)` of `@ganttlane/dom/dom-utils`, which count from the start edge in both;
+  `isInlineRtl(scroller)` says which way a scroller runs, and `inlineKey(key, direction)` turns an arrow key
+  into the one a chart that runs left to right would have (for a keyboard handler of your own).
+  `onScroll`, `scrollToDate`, `scrollToTask`, `scrollToToday` and `snapshot.timeline.scrollLeft` do
+  already: they are the same numbers for either direction.
+- **Placing something over the chart.** The numbers of the library are logical: `x` is the distance from the
+  **inline-start** edge, which is the right one in a right-to-left chart, and a later date has a larger `x` in both. So
+  `getBarRect(id)` gives `x` from that edge, and `left: bar.x` would put an overlay at the wrong
+  side of a right-to-left chart. For a left to right chart nothing changes. For both directions: give the
+  overlay the chart's `dir` (`dir="rtl"` when the chart runs that way) and place it with
+  `inset-inline-start: <x − scrollLeft>px` (`snapshot.timeline.scrollLeft`), which then counts from the
+  right in a right-to-left chart. Or turn the number yourself: `left = viewportWidth − x − width`
+  (`snapshot.timeline.viewportWidth`). In React `useGanttBar(id).box` has both: **`box.left`** is the
+  physical distance from the left edge, as CSS `left` wants it (an overlay with `left: box.left` is right in
+  both directions, with no `dir` needed), and **`box.inlineStart`** is the logical one, for
+  `inset-inline-start` on an element that has the chart's `dir`. The two are the same number in a chart that
+  runs left to right.
+- **The markup.** A chart that runs right to left has `dir="rtl"` on `.gantt`, `.gantt__scroller` and
+  `.gantt__pin`; a chart left to right has no `dir` at all (so its DOM is the one it always was). The header
+  and the markers are HTML and are placed with `right` instead of `left`. The drawing, `svg.gantt__body`, is one
+  SVG that the stylesheet turns over (`transform: scaleX(-1)`), so that a clip, a grip and the
+  done part of a bar, which are all cut from the start, follow it; the text of a label and the node of
+  a custom label are turned back on their own. A replacement stylesheet has to do the same (see
+  [Unstyled contract](#unstyled-contract)); write your own CSS with the logical properties
+  (`margin-inline-start`, `inset-inline-end`, `text-align: start`), which follow the direction.
+- **Where it differs.** The page's own `dir` is not looked at. In Firefox the cut of a clipped label under
+  the held toggle of a group can be off by about 2 px (its text box starts a little before the glyphs).
+
 ### Scrolling
 
 The scroller (`div.gantt__scroller`) is the only scroll container, and the renderer is the only
@@ -2074,9 +2135,11 @@ thing that writes its position.
   what your `onRangeChange` or `onScroll` threw goes to `onError` when you have one, and to the
   host's unhandled-rejection channel (the console, your error tracker) when you have not.
   Compensation and extension go on working, handler or no handler.
-- **Left to right.** `.gantt` sets `direction: ltr` whatever the host page's `dir` is: an RTL
-  scroller counts `scrollLeft` from its right edge, down to negative numbers, which neither the
-  renderer nor the core expects. A mirrored scale is the planned `direction: 'rtl'`.
+- **The page's `dir` does not matter.** `.gantt` sets `direction: ltr` whatever the host page's
+  `dir` is, until the `direction` option says `'rtl'` (see [Right to left](#right-to-left)). A
+  right-to-left scroller counts `scrollLeft` from its right edge, down to negative numbers: the
+  renderer reads and writes it through `inlineScrollOf` and `scrollInlineTo` of
+  `@ganttlane/dom/dom-utils`, which count from the start edge of the chart, `0` and up, in both.
 - **Moving the scroller yourself** (your own autoscroll, a keyboard shortcut): use
   `scrollByInstant(scroller, { left, top })` from `@ganttlane/dom/dom-utils`. It is relative to
   where the scroller is now and instant; a write from a position you remembered would undo a
@@ -2291,11 +2354,11 @@ input is tested in Chromium only, and iOS momentum scrolling is not tested autom
 
 ## Size
 
-Minified and gzipped, the JavaScript of this package is about 37 kB on top of
+Minified and gzipped, the JavaScript of this package is about 38 kB on top of
 [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 62 kB for the part `createGantt` uses.
-The [task list](#task-list), a subpath of its own, adds about 5.7 kB when you import it. The [toolbar](#toolbar) is a subpath of its own too.
-The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 62 kB, which is
-13 kB gzipped. A build that minifies your CSS brings it to about 39 kB, 6 kB gzipped.
+The [task list](#task-list), a subpath of its own, adds about 5.8 kB when you import it. The [toolbar](#toolbar) is a subpath of its own too.
+The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 65 kB, which is
+14 kB gzipped. A build that minifies your CSS brings it to about 40 kB, 6.4 kB gzipped.
 `pnpm size` in the repository checks the budgets, `pnpm size:report --package dom` breaks the
 package down by layer, and `pnpm bench` measures the performance numbers.
 
@@ -2309,8 +2372,6 @@ Limits you should know about today (what is planned for 1.0 is listed at the end
 - **A browser is needed.** `createGantt` draws into a DOM element: on a server import types only,
   or use `@ganttlane/core`. There is no server-rendered markup of the vanilla chart;
   `@ganttlane/react` renders its container on a server and draws the chart after hydration.
-- **Left to right only.** `.gantt` sets `direction: ltr` whatever the page says; `direction: 'rtl'`
-  is reported as unsupported.
 - **There is no** Shift + click range.
 - **Zoom keeps the view mode's units:** far out the header cells get narrow and their labels are
   left out; `setViewMode` changes the units.
@@ -2321,8 +2382,6 @@ Limits you should know about today (what is planned for 1.0 is listed at the end
 - The core's limits apply: floating time without time zones, a working day is 24 hours, `granularity`
   divides a day, a task spans at most 10 years (see
   [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#limits-and-roadmap)).
-
-Planned for 1.0: right-to-left charts.
 
 The generated [API reference](https://ganttlane.github.io/ganttlane/api/) is not on that list: it
 exists, on the [documentation site](https://ganttlane.github.io/ganttlane/), next to the guides and

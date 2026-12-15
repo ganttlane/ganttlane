@@ -19,6 +19,7 @@
  * | read-only, and editing at runtime | FR-EDIT-7 | lifecycle |
  * | infinite timeline | FR-TL-2, FR-TL-3 | renderer |
  * | hover tooltip | FR-TIP-1, FR-TIP-2 | renderer |
+ * | right-to-left chart (draw, switch, drag, resize, progress, link) | FR-I18N-3 | lifecycle, renderer |
  *
  * The tier says where a journey runs besides the vanilla chart: see `Tier` in `journey.ts`, and
  * the matrix in `playwright.config.ts`.
@@ -34,6 +35,12 @@ import {
 } from './chart';
 import { dragsBar, dragsProgress, editSession, linksTasks, resizesBar, undoRedo } from './editing';
 import type { Journey } from './journey';
+import {
+  dragsBarRightToLeft,
+  drawsRightToLeft,
+  editsPartsRightToLeft,
+  linksRightToLeft,
+} from './rtl';
 
 export type { ChartDriver } from './driver';
 export { reactDriver, vanillaDriver } from './driver';
@@ -55,4 +62,8 @@ export const JOURNEYS: readonly Journey[] = [
   readOnly,
   infiniteTimeline,
   hoverTooltip,
+  drawsRightToLeft,
+  dragsBarRightToLeft,
+  editsPartsRightToLeft,
+  linksRightToLeft,
 ];
