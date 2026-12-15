@@ -1,5 +1,182 @@
 # @ganttlane/dom
 
+## 0.8.0
+
+### Minor Changes
+
+- e624388: The resize, progress and link handles of a bar are redrawn, and their whole look is tokens.
+
+  - **New look.** A resize handle is a narrow mark beside the bar (3 px wide, as tall as the
+    bar, in the middle between the bar and the link handle), no longer a strip inside its edge, so the ends of the bar body are for dragging the
+    whole bar. The progress handle is the same width, 14 px tall, centred on the bar's bottom border
+    at the end of the done part, drawn above the label and moved down off the label's line. It stays in its row: where
+    there is little room under the bar, it is shorter. The link handles sit further out than before
+    (16 px, they were 10). All of them show on hover, selection and drag, as
+    before, and the keyboard knobs of `F2` match them. A bar widened by `zoom.minBarWidth` still has
+    no resize or progress handle.
+  - **Two nodes per handle.** `rect.gantt__handle[data-handle]` is the zone the pointer finds
+    (transparent, at least 8 px wide, no dead gap between the bar and a link handle);
+    `rect.gantt__grip[data-grip]` is the mark drawn in it and takes no pointer. A stylesheet of your
+    own needs a rule for `.gantt__grip`, and the rule that hid `.gantt__handle` until hover now hides
+    `.gantt__grip`.
+  - **Link handles and the progress knob are `rect`, not `circle`.** A circle is what the default
+    radius makes of them; `--gantt-link-handle-radius: 0` makes squares.
+  - **The handle in use is filled.** The one under the pointer, or being dragged, has `data-active` and
+    the colour of its line as its fill.
+  - **Tokens.** New optional tokens, none declared by the sheet: `--gantt-handle-size`,
+    `--gantt-handle-gap`, `--gantt-resize-handle-height`, `--gantt-progress-handle-height`,
+    `--gantt-progress-handle-offset`, `--gantt-handle-background-color`, `--gantt-handle-width`,
+    `--gantt-link-handle-size`, `--gantt-link-handle-radius`, `--gantt-link-handle-gap`,
+    `--gantt-handle-hover-color`, `--gantt-handle-hover-background-color`,
+    `--gantt-link-handle-hover-color` and `--gantt-link-handle-hover-background-color`. The two gaps are
+    between what is seen, lines included: `--gantt-handle-gap` (2 px) is both of them, unless
+    `--gantt-link-handle-gap` gives the second one.
+    `--gantt-handle-radius` now defaults to half the handle's width, and `0` makes square handles.
+    The Planner and Signal example themes use them for square handles.
+  - **`--gantt-handle-color` changes meaning.** It was the fill of the resize and progress handles
+    (a translucent white); it is now their line, and the fill is `--gantt-handle-background-color`.
+    The sheet no longer declares it, so unset it falls back to the link-handle colour. A theme that
+    set it to a fill colour sets `--gantt-handle-background-color` instead.
+  - **The renderer reads the size tokens** (lengths in `px`, or numbers) from the chart's computed
+    style, when it is mounted and at every `setOptions`, and gives them to the core as
+    `interaction.handles`, so the pointer finds a handle where the theme draws it. A size given in
+    `interaction.handles` wins over its token. After changing a class or a variable by hand, call
+    `gantt.setOptions({})`. A renderer made with `mountRenderer` alone, without `createGantt`, does
+    not read them.
+  - **Core.** `interaction.handles` takes `gripWidth`, `gripGap`, `gripLine`, `resizeHeight`, `progressHeight`,
+    `progressOffset` and `labelHeight`. The defaults of the old fields change: `resize` 10 (outside the
+    bar, it was 8 inside), `progress` 7 (was 6), `linkOffset` 16 (was 10). `BarGeometry` has
+    `clearance`, the room between a bar and the edge of its row. `barHandles` returns the
+    boxes as before with a new `grips` (type `BarGrips`), all of them plain boxes, and the link
+    handles are found by their box. A label beside the bar starts 6 px further out. A group's toggle no longer yields to a resize zone inside the bar.
+  - **Fewer pointer surprises.** A press on the edge of the bar body, which used to start a resize,
+    now moves the bar; a resize starts only from the handle beside it.
+
+- 4d88368: The handles, the progress, new links and the links of a task from the keyboard.
+
+  - **Parts of a bar.** With `keyboard.barFocus`, `F2` (or `E`) on a focused bar enters its parts and
+    `Tab` walks them: a `role="slider"` for the start, the end and the progress, a button for a new
+    link at each end and the links of the task. `Escape` goes back to the bar. A new link is chosen
+    with the arrows, all four types, with the checks and hooks of a link drawn with the pointer; a
+    link opens its menu with Enter and is removed with Delete. The live region says what happens.
+  - **Tooltip on focus.** With `keyboard.barFocus` the bar with the keyboard focus opens its tooltip
+    and `Escape` closes it, also with the default `tooltip.trigger: 'hover'`; `trigger: 'focus'` now
+    works. The arrows walk a link menu, and it closes when the selection changes.
+  - **Methods.** `nudge(id, 'progress', -1 | 1, { toLimit })` changes the progress with the reason
+    `'progress'`; `canConnect(link)` and `connect(link)` create a link with the permissions of the
+    user's gesture and resolve a `ConnectResult`.
+  - **Task list.** A list beside the chart no longer takes the focus back from a part of a bar or an
+    open popover when the chart draws again.
+  - **Strings.** `partsLabel`, `startHandle`, `endHandle`, `progressHandle`, `linkFromStart`,
+    `linkFromEnd`, `linkName`, `linkStarted`, `linkTarget`, `linkRefused`, `linkFailed`,
+    `linkCreated`, `linkRemoved` and `linkCancelled`: a chart with translated strings wants them.
+  - **Styling.** The parts are `g.gantt__parts` with `.gantt__part[data-part]`; the knobs follow the
+    link-handle and focus-ring tokens. A stylesheet of your own needs rules for them: without one
+    the focusable copy of a link's path is filled black.
+
+  A chart without `keyboard.barFocus` does not change.
+
+- be6d16a: A context menu of a bar, and a button back to the tasks.
+
+  - **Context menu.** `contextMenu.render` (React: `renderContextMenu`) gives a bar a menu of your
+    own items, opened by a right click, a long press and, on a focused bar, the ContextMenu key or
+    Shift + F10. Items can be grouped (`group`), `disabled` and `destructive`; the arrow keys walk
+    them. The bar is outlined while its menu is open (`data-menu-open`,
+    `--gantt-bar-menu-color`, `--gantt-bar-menu-width`). With `selection.onClick` opening the menu
+    also selects the task, unless the selection already holds it. Without the
+    option the browser's own menu opens, as before.
+  - **Back to tasks, on by default.** While no task of the rows in view is in the visible range, a
+    button now floats over the chart and scrolls back to the nearest of them.
+    `display: { backToTasks: false }` draws none. Its text is `strings.backToTasks`, so a chart with
+    translated strings wants the new key. A stylesheet of your own wants a rule for
+    `.gantt__back`: without one the button sits under the chart.
+  - **Styling.** The items and the button follow the `--gantt-control-*` tokens of the other
+    buttons; `--gantt-menu-*` and `--gantt-back-button-*` set them apart. A `disabled` action of any
+    popover takes no hover look, and is faded by `--gantt-control-disabled-opacity`.
+  - **`onScroll`** reports `range: { start, end }`, the dates in view.
+  - A hovered highlighted day no longer replaces a popover that stays open (a menu, a click tooltip).
+  - A link menu drawn as a `Node` or `{ html }` takes clicks, and a menu that closes on its own (its
+    link goes, the chart scrolls) gives the focus back instead of losing it.
+
+- 09c1779: The range of the hovered bar is highlighted in the last row of the header only (the days, in the day
+  view), no longer over the month above it. The renderer writes the `top` of `.gantt__header-range`; a
+  stylesheet that pins it to the top and bottom of the header needs no change.
+- 7236f89: Markers and a toolbar.
+
+  - **Markers:** the `markers` option (a prop in React) draws a line at a date with a label in the
+    header, for deadlines and releases.
+  - **Toolbar:** `createToolbar` of the new entry `@ganttlane/dom/toolbar` and `<Toolbar>` of
+    `@ganttlane/react` draw Today, a view mode switcher, zoom out and in, and fit.
+  - **Zoom steps:** `zoomIn()`, `zoomOut()`, `canZoomIn` and `canZoomOut`.
+  - `strings` gains `toolbarLabel` and `zoomToFit`, and `getAppearance()` returns the `strings` in use.
+
+  Breaking:
+
+  - The reserved `toolbar` option of `createGantt` and its `ToolbarOptions` type are gone (the option
+    drew nothing). `ToolbarOptions` is now the options of `createToolbar`, from
+    `@ganttlane/dom/toolbar`.
+  - `fromFrappeGanttOptions` no longer produces `toolbar: false`, and the `'unsupported'` reason is
+    gone: a switched-off `today_button` or `view_mode_select` is a note, a switched-on one is
+    `'manual'` and points to the toolbar entry.
+
+- a18badf: The chevron of a group no longer shakes at the start edge of the view while the chart scrolls, and
+  stands right at the edge, without the gap of 3 px. The browser holds it there with a scroll-driven
+  animation; a browser without them (Firefox for now) keeps the old way, where the chevron can trail a
+  fast scroll. For that the hit area and the chevron are now in a `foreignObject › div › svg` inside
+  `g.gantt__toggle`, with the classes they had: a stylesheet of your own needs no rule for it, unless
+  it selects them as children (`.gantt__toggle > .gantt__toggle-hit`).
+- ca1e32f: Every visible part of the default look can be changed with a token. The default look is the same.
+
+  - **New optional tokens** for type, header cells, today marker, grid lines, bars, group bars and
+    milestones, handles, links, popover, buttons and the task list. The full table is in the README of
+    `@ganttlane/dom`, section "Optional tokens". The stylesheet declares none of them: each is read with
+    its default where it is used, so it can be set on the chart or on any element above it, and no
+    existing token changes its name or its value.
+  - **A centred header label stays in view.** With `--gantt-header-cell-justify: center` the name of a
+    long month holds on to both edges of the chart, not only to the leading one.
+  - **`data-group` on the bar of a task with children**, so a stylesheet can give groups their own
+    look (`--gantt-group-bar-color` does it without one).
+  - **The radius of a bar can be set in CSS** with `--gantt-bar-radius`. It replaces the
+    `layout.barRadius` option and is capped at half the bar, so a large value makes pills. The renderer
+    writes `--gantt-bar-layout-radius` and `--gantt-bar-max-radius` on each bar rectangle for this; a
+    stylesheet of your own that copies the bar rules copies that `rx` / `ry` rule too. Row height and
+    bar height stay options, because layout and pointer handling depend on them.
+
+- 58009a2: **Breaking:** the first day of the week and the weekend now follow the `locale` option, and headers
+  can show ISO week numbers.
+
+  - `weekStartsOn`: a new option, `0` (Sunday) … `6` (Saturday) or `'locale'`, the default. With the
+    default `locale: 'en'` **weeks now start on Sunday**, not on Monday. `'en-GB'`, `'uk'` or `'de'`
+    keep Monday.
+  - `calendar.weekends` also takes `'locale'`, which is now the default of the chart. Saturday and
+    Sunday stay in most locales. In one with another weekend (`'he-IL'`, `'ar-EG'`) shading, working
+    durations and the dates derived from a task's `duration` change. No task is rewritten.
+  - A new `locale` can therefore change the calendar, which clears the undo history of an
+    uncontrolled chart.
+  - **To keep what the chart did before**, give the days:
+    `weekStartsOn: 1, calendar: { weekends: [0, 6] }`.
+  - `createWorkCalendar` and `createFloatingAdapter` have no locale and keep Saturday and Sunday, and
+    Monday.
+  - `getLocaleWeek(locale)` returns both days for your own code.
+  - `formatIsoWeek` is a header format for a week row of a custom view mode.
+  - The store of `createStore` has a new option, `defaultWeekends`, the weekend where
+    `calendar.weekends` is not given.
+
+### Patch Changes
+
+- a82b6b7: The border of a bar, and the outlines of a hovered, selected, invalid or conflicting one, are no
+  longer covered by the done part. They are now painted by a new `rect.gantt__bar-border` over the
+  track and the progress. A stylesheet that reads or overrides the stroke of `.gantt__bar-track` should
+  target `.gantt__bar-border` instead. A stylesheet that replaces the library's one should set
+  `stroke: none` on `.gantt__bar-track`, or the stroke is painted twice.
+- Updated dependencies [e624388]
+- Updated dependencies [4d88368]
+- Updated dependencies [be6d16a]
+- Updated dependencies [7236f89]
+- Updated dependencies [ca1e32f]
+- Updated dependencies [58009a2]
+  - @ganttlane/core@0.8.0
+
 ## 0.7.0
 
 ### Minor Changes
