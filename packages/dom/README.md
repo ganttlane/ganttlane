@@ -1480,8 +1480,9 @@ div.gantt[data-theme][data-height]
           foreignObject.gantt__bar-label[data-placement][data-stuck][data-clipped]    (custom label: instead of the text)
             div.gantt__bar-label-content
           g.gantt__toggle[data-open][data-placement][aria-hidden]    (a group's bar, with display.groupToggle)
-            rect.gantt__toggle-hit
-            path.gantt__toggle-icon
+            foreignObject › div › svg                 (what holds it at the edge of the view: no classes, nothing to style)
+              rect.gantt__toggle-hit
+              path.gantt__toggle-icon
           rect.gantt__handle[data-handle]             (the zone the pointer finds: transparent, wider than its mark)
           rect.gantt__grip[data-grip][data-active]    (its mark: narrow, takes no pointer)
           rect.gantt__link-handle[data-side][data-active]
@@ -1720,7 +1721,8 @@ and not all of them. It points right while the group is shut and down while it i
   (`display.stickyBarLabels`) is held past it, and any other label that scrolls under it is cut
   where the toggle ends. A toggle before a narrow bar scrolls with the bar.
 - **Steady while it scrolls.** The browser itself holds the toggle at the edge, with a scroll-driven
-  animation (`ScrollTimeline`), so it does not shake. Where a browser has none, as Firefox for
+  animation (`ScrollTimeline`), in whole device pixels, so it does not shake. That is why its
+  drawing is in an HTML element (`foreignObject › div › svg`). Where a browser has none, as Firefox for
   now, the chart moves it after each scroll, and it can trail the edge during a fast one.
 - **Pointer.** A click on it calls `toggle(id)`, so `onExpandedChange`, `hierarchy.expandedKeys`
   (the owner's state decides when the keys are controlled, as for any other change) and a

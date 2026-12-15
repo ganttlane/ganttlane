@@ -329,6 +329,83 @@ for (const renderer of RENDERERS) {
   });
 }
 
+test('FR-ROW-8: on a screen of two device pixels to a px the held toggle stands still in every frame that is painted', async ({
+  browserName,
+  playwright,
+  baseURL,
+}) => {
+  test.skip(browserName !== 'chromium', 'only Chromium hands out the frames it paints');
+  // A density of the browser itself. The `deviceScaleFactor` of a context only enlarges the picture:
+  // under it Chromium animates as on a plain screen, and a toggle that trails is not seen.
+  const browser = await playwright.chromium.launch({ args: ['--force-device-scale-factor=2'] });
+  try {
+    // The density of the project's device is for a fixed viewport: this page has the window's.
+    const page = await browser.newPage({
+      viewport: null,
+      deviceScaleFactor: undefined,
+      isMobile: undefined,
+      baseURL,
+    });
+    await open(page, RENDERERS[0]);
+    expect(await page.evaluate(() => devicePixelRatio)).toBe(2);
+    await page.addStyleTag({
+      content:
+        '.gantt__toggle-hit { fill: #f0f !important; fill-opacity: 1 !important } .gantt__toggle-icon { display: none }',
+    });
+    await scrollTo(page, 'fixed', 600, 2700);
+    const row = await toggleAt(page, 't20');
+    const view = (await page.locator('.gantt__scroller').boundingBox())!;
+
+    const cdp = await page.context().newCDPSession(page);
+    const frames: string[] = [];
+    cdp.on('Page.screencastFrame', ({ data, sessionId }) => {
+      frames.push(data);
+      void cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => undefined);
+    });
+    await cdp.send('Page.startScreencast', { format: 'png', everyNthFrame: 1 });
+    for (let step = 0; step < 40; step++) {
+      await cdp.send('Input.dispatchMouseEvent', {
+        type: 'mouseWheel',
+        x: view.x + view.width / 2,
+        y: view.y + view.height / 2,
+        deltaX: step < 20 ? 9.3 : -9.3,
+        deltaY: 0,
+      });
+    }
+    await expect.poll(() => frames.length).toBeGreaterThan(20);
+    await cdp.send('Page.stopScreencast');
+
+    // Where the toggle is in each frame, in device pixels from the edge of the view: `start/width`.
+    const seen = await page.evaluate(
+      async ({ pictures, y, left }) => {
+        const places = new Set<string>();
+        for (const picture of pictures) {
+          const image = new Image();
+          image.src = `data:image/png;base64,${picture}`;
+          await image.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = image.width;
+          canvas.height = 1;
+          const context = canvas.getContext('2d')!;
+          const ratio = image.width / innerWidth;
+          context.drawImage(image, 0, -Math.round(y * ratio));
+          const { data } = context.getImageData(0, 0, image.width, 1);
+          const pink: number[] = [];
+          for (let x = 0; x < image.width; x++) {
+            if (data[x * 4]! - data[x * 4 + 1]! > 120 && data[x * 4 + 2]! > 200) pink.push(x);
+          }
+          places.add(`${String((pink[0] ?? NaN) - left * ratio)}/${String(pink.length)}`);
+        }
+        return [...places];
+      },
+      { pictures: frames, y: row.y, left: view.x },
+    );
+    expect(seen).toEqual(['0/44']);
+  } finally {
+    await browser.close();
+  }
+});
+
 test.describe('the toggle of a group and the label of its bar', () => {
   /** "Design" (`group-2`) of the playground's sample plan: a group with a bar of 12 days. */
   const TASK = 'group-2';
