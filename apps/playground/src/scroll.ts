@@ -14,6 +14,7 @@
  * - `appcss=smooth`: adds an application stylesheet with `scroll-behavior: smooth` on the
  *   scroller, which the compensation of the infinite timeline has to be immune to;
  * - `dir=rtl`: the host page is right to left (`<html dir="rtl">`), which the chart has to ignore;
+ * - `direction=rtl|auto`: the chart itself runs right to left (FR-I18N-3);
  * - `wrap=x|scroll`: puts the chart in a wrapper, `x` with `overflow-x: auto` alone (it computes
  *   to `overflow-y: auto` too but grows with the chart and never scrolls), `scroll` with a height
  *   of 480 px, `overflow-y: auto` and 30 px of padding on top (a host that scrolls the chart);
@@ -147,6 +148,9 @@ const core = createGanttCore({
   ...(fixture.calendar && { calendar: fixture.calendar }),
   ...fixture.options,
   viewMode: text('view') ?? 'day',
+  ...(['rtl', 'auto'].includes(text('direction') ?? '') && {
+    direction: text('direction') as 'rtl' | 'auto',
+  }),
   ...(now !== undefined && { now: () => now }),
   timeline: {
     padding: '2w',
