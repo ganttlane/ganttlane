@@ -214,6 +214,13 @@ jobs:
       - name: Check the built site in a browser
         run: pnpm test:e2e:site
 
+      # What only a second major version brings: an archive of a release and the current site with
+      # it, composed as pages.yml composes them (two more builds of the site), and the version
+      # switcher between them. An archive is never built again, so it is checked before one is made.
+      - name: Check the archive of a release beside the current site
+        if: ${{ !cancelled() }}
+        run: pnpm test:e2e:versions
+
       - name: Upload Playwright report
         if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

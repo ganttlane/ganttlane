@@ -8,6 +8,8 @@ dist/
 .vite/
 # Astro (apps/site): generated types and the content cache
 .astro/
+# The composed site of the version switcher's tests (`e2e/site/versions-fixture.ts`).
+apps/site/.versions/
 # Pages the site generates each time Astro starts: the API reference (TypeDoc, `typedoc/options.ts`)
 # and the migration guide (from the root `MIGRATION.md`). `api/index.mdx` is hand-written.
 apps/site/src/content/docs/api/*

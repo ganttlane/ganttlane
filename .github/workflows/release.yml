@@ -8,6 +8,11 @@ name: Release
 # So `main` is always the last release: dev never publishes, and main never opens a version PR.
 # `id-token: write` (npm trusted publishing + provenance) is granted to the `publish` job only,
 # which builds nothing: it uploads the tarballs produced by `pack`.
+# After `publish`, `docs` builds the documentation site of this release as an archive and
+# `docs-upload` attaches it to the GitHub release of `@ganttlane/core` (`ganttlane-docs-v<major>.tar.gz`).
+# Once a newer major is out, pages.yml serves the last archive of this major under v<major>/.
+# npm is done by then, so a failure of these two jobs does not undo or block a release: re-run the
+# failed jobs.
 #
 # Runs on every push to dev and main and by hand, but does nothing unless the repository variable
 # RELEASE_ENABLED is 'true'. The repository is github.com/ganttlane/ganttlane (public: npm provenance
@@ -191,3 +196,75 @@ jobs:
         uses: changesets/action/publish@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           pack-dir-artifact-id: ${{ needs.pack.outputs.pack-dir-artifact-id }}
+
+  # The documentation of this version, for the site of later major versions: the site built to be
+  # served under v<major>/ (apps/site/src/lib/site-variant.ts), and packed. It is built once, here,
+  # and never again, so its live examples run the code of this version.
+  docs:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.pack.outputs.version }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # A tar that is the same for the same files: sorted names, no times and no owners. A hard
+      # link is stored as a file, as compose-site.ts takes files and folders only.
+      - name: Build and pack the documentation
+        id: pack
+        shell: bash
+        run: |
+          version=$(node -p "require('./packages/core/package.json').version")
+          major=${version%%.*}
+          GANTTLANE_SITE_ARCHIVE="v$major" pnpm site:build
+          tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --hard-dereference \
+            -C apps/site/dist -cf - . | gzip -n > "ganttlane-docs-v$major.tar.gz"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the archive for the upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-archive
+          path: ganttlane-docs-v*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          # A re-run of this job replaces what its first attempt left.
+          overwrite: true
+          retention-days: 14
+
+  # Only uploads: the one job with `contents: write` for the documentation builds nothing and
+  # checks nothing out.
+  docs-upload:
+    needs: docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read # read the artifact of this run
+      contents: write # add an asset to the release
+    steps:
+      - name: Attach the documentation to the release of core
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.docs.outputs.version }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name docs-archive --dir archive
+          gh release upload "@ganttlane/core@$VERSION" archive/*.tar.gz --clobber --repo "$GITHUB_REPOSITORY"

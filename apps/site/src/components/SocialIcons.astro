@@ -14,10 +14,17 @@
  *
  * `[data-site-version]` holds the version (`0.6.0`), the text of the link is `v0.6.0`: what the
  * site's tests look for.
+ *
+ * Beside the label is the switcher between versions of the documentation (`VersionSelect.astro`),
+ * where there is more than one: on the current site from the second major version, and always in
+ * the archive of an older one, whose changelog link leads to the tag of its release
+ * (`integrations/versions.ts`).
  */
 import Default from '@astrojs/starlight/components/SocialIcons.astro';
 
 import { version } from '../../../../packages/core/package.json';
+import { variant } from '../lib/site-variant';
+import VersionSelect from './VersionSelect.astro';
 
 const CHANGELOG = 'https://github.com/ganttlane/ganttlane/blob/main/packages/core/CHANGELOG.md';
 ---
@@ -25,6 +32,7 @@ const CHANGELOG = 'https://github.com/ganttlane/ganttlane/blob/main/packages/cor
 <a class="site-version" href={CHANGELOG} title="Changelog" data-site-version={version}
   >v{version}</a
 >
+{(variant.archive || variant.versions.length > 1) && <VersionSelect />}
 <Default {...Astro.props} />
 
 <style>

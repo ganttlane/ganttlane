@@ -212,6 +212,9 @@ form a fixed group and are always released together with the same version.
   [`release.yml`](.github/workflows/release.yml) does both: it keeps a "Version Packages" pull
   request up to date and, once that is merged, publishes through npm trusted publishing with
   provenance.
+- After publishing, the same workflow attaches the documentation site of the release to its
+  GitHub release. From 2.0 on, the documentation site serves the last one of each older major
+  version under `v<major>/`, with a switcher between them ([`pages.yml`](.github/workflows/pages.yml)).
 - Tarballs contain `dist`, `LICENSE`, `NOTICE` and a `package.json` whose `exports` drop the
   `@ganttlane/source` condition of the repository (`publishConfig.exports`). `scripts/pack-hooks.mjs`
   copies the legal files in on `prepack` and checks that `publishConfig.exports` stays in sync.

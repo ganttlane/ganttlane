@@ -8,7 +8,11 @@ const isCI = Boolean(process.env.CI);
 // the charts follow the site's theme. It is not part of the engine matrix below, and does not build
 // the playground (nor does the matrix build the site).
 const SITE = process.env.GANTTLANE_E2E_SITE === '1';
-const SITE_PORT = Number(process.env.GANTTLANE_E2E_SITE_PORT ?? 4321);
+// The site as it is published once a second major version is out: the current documentation with
+// the archive of an older one beside it (`pnpm test:e2e:versions`). It is a suite and a build of
+// its own, so that the site suite keeps checking the plain build.
+const VERSIONS = process.env.GANTTLANE_E2E_VERSIONS === '1';
+const SITE_PORT = Number(process.env.GANTTLANE_E2E_SITE_PORT ?? (VERSIONS ? 4322 : 4321));
 const SITE_URL = `http://localhost:${SITE_PORT}/ganttlane/`;
 // A server that already answers on the port is reused (a `vite preview` you left running keeps
 // the runs short). `pnpm bench` sets this: a stale build must never be what it measures.
@@ -70,30 +74,52 @@ export default defineConfig({
   // `github`: annotations on the pull request; `dot`: the log; `html`: the report a failed job uploads.
   reporter: isCI ? [['github'], ['dot'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: SITE ? SITE_URL : `http://localhost:${PORT}`,
+    baseURL: SITE || VERSIONS ? SITE_URL : `http://localhost:${PORT}`,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
   projects: SITE
-    ? [{ name: 'site', testMatch: 'site/**/*.spec.ts', use: { ...devices['Desktop Chrome'] } }]
-    : [
-        { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-        { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-        { name: 'webkit', use: { ...devices['Desktop Safari'] } },
-      ].map((project) => ({ ...project, testIgnore: 'site/**' })),
-  webServer: SITE
+    ? [
+        {
+          name: 'site',
+          testMatch: 'site/**/*.spec.ts',
+          testIgnore: 'site/versions.spec.ts',
+          use: { ...devices['Desktop Chrome'] },
+        },
+      ]
+    : VERSIONS
+      ? [
+          {
+            name: 'site-versions',
+            testMatch: 'site/versions.spec.ts',
+            use: { ...devices['Desktop Chrome'] },
+          },
+        ]
+      : [
+          { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+          { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+          { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+        ].map((project) => ({ ...project, testIgnore: 'site/**' })),
+  webServer: VERSIONS
     ? {
-        // `--ignore-lock`: `astro preview` otherwise detaches itself when it sees a coding agent
-        // (and keeps a lock file), which Playwright reads as a server that exited.
-        command: `pnpm site:build && pnpm --filter site preview --port ${SITE_PORT} --ignore-lock`,
+        command: `node e2e/site/versions-fixture.ts && pnpm --filter site preview --outDir .versions/dist --port ${SITE_PORT} --ignore-lock`,
         url: SITE_URL,
         reuseExistingServer,
-        timeout: 180_000,
+        timeout: 600_000,
       }
-    : {
-        command: `pnpm --filter playground build && pnpm --filter playground preview --port ${PORT} --strictPort`,
-        url: `http://localhost:${PORT}`,
-        reuseExistingServer,
-        timeout: 120_000,
-      },
+    : SITE
+      ? {
+          // `--ignore-lock`: `astro preview` otherwise detaches itself when it sees a coding agent
+          // (and keeps a lock file), which Playwright reads as a server that exited.
+          command: `pnpm site:build && pnpm --filter site preview --port ${SITE_PORT} --ignore-lock`,
+          url: SITE_URL,
+          reuseExistingServer,
+          timeout: 180_000,
+        }
+      : {
+          command: `pnpm --filter playground build && pnpm --filter playground preview --port ${PORT} --strictPort`,
+          url: `http://localhost:${PORT}`,
+          reuseExistingServer,
+          timeout: 120_000,
+        },
 });

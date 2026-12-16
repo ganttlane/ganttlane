@@ -1,0 +1,28 @@
+---
+/**
+ * The line an archive of a release has at the top of every page (`astro.config.ts` puts this in
+ * place of Starlight's `Banner` in an archive build only): which version this is, and the way to
+ * the current documentation. The search does not index it.
+ */
+import Default from '@astrojs/starlight/components/Banner.astro';
+
+import { variant } from '../lib/site-variant';
+import { ROOT } from '../lib/versions';
+---
+
+<p class="archive-banner" data-pagefind-ignore>
+  Documentation of an older version ({variant.version}). <a href={ROOT}>Current documentation</a>
+</p>
+<Default {...Astro.props} />
+
+<style>
+  .archive-banner {
+    margin: 0;
+    padding: 0.5rem var(--sl-content-pad-x);
+    border-bottom: 1px solid var(--sl-color-hairline);
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-sm);
+    text-align: center;
+    text-wrap: balance;
+  }
+</style>

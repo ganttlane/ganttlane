@@ -1,6 +1,6 @@
 {
   // Tooling project: config files that run in Node (eslint, vitest, playwright, tsdown, vite,
-  // dependency-cruiser, size-limit). Package sources are checked by each package's own
+  // dependency-cruiser, size-limit) and the scripts written in TypeScript. Package sources are checked by each package's own
   // tsconfig.json (`pnpm -r typecheck`), e2e specs by e2e/tsconfig.json.
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
@@ -16,6 +16,8 @@
     ".dependency-cruiser.ts",
     ".size-limit.ts",
     "packages/*/*.config.ts",
-    "apps/*/*.config.ts"
+    "apps/*/*.config.ts",
+    "scripts/*.ts",
+    "scripts/*.d.mts"
   ]
 }

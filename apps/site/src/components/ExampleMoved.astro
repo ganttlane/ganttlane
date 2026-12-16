@@ -1,4 +1,7 @@
 ---
+import { variant } from '../lib/site-variant';
+import { ROOT } from '../lib/versions';
+
 /**
  * The address an example had a page at, `/examples/<slug>/`: it leads to the example on the page
  * of its group. A script does it at once and carries a heading of the old page along (`#notes` is
@@ -16,7 +19,8 @@ interface Props {
 
 const { title, slug, page } = Astro.props;
 const target = `${page}#${slug}`;
-const canonical = new URL(target, Astro.site).href;
+// An archive has no `site`: it is not indexed, so it names no canonical address.
+const canonical = Astro.site && new URL(target, Astro.site).href;
 ---
 
 <html lang="en">
@@ -25,7 +29,7 @@ const canonical = new URL(target, Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{`${title} | ganttlane`}</title>
     <meta name="robots" content="noindex" />
-    <link rel="canonical" href={canonical} />
+    {canonical && <link rel="canonical" href={canonical} />}
     <script is:inline define:vars={{ page, slug }}>
       let id = location.hash.slice(1);
       try {
@@ -39,6 +43,13 @@ const canonical = new URL(target, Astro.site).href;
     <meta http-equiv="refresh" content={`0; url=${target}`} />
   </head>
   <body>
+    {
+      variant.archive && (
+        <p>
+          Documentation of an older version ({variant.version}). <a href={ROOT}>Current documentation</a>
+        </p>
+      )
+    }
     <p>This example is on the page of its group now: <a href={target}>{title}</a>.</p>
   </body>
 </html>
