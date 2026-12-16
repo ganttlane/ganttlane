@@ -172,6 +172,21 @@ test.describe('bar overlay: the pointer and the wheel', () => {
     expect(await measure('row-19')).toEqual(await measure(''));
   });
 
+  test('FR-REACT-6: with an auto height it is hidden once the page scrolls its bar under the header', async ({
+    page,
+  }) => {
+    await open(page, { height: 'auto' });
+    await stands(page, 'row-3');
+    const track = await boxOf(bar(page, 'row-3'));
+    // The bar at the top of the window, where the header of the chart stays.
+    await page.evaluate((top) => window.scrollBy({ top, behavior: 'instant' }), track.y - 5);
+    await expect(panel(page)).toBeHidden();
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    // The chart learns of the page's scroll a frame later.
+    await expect(panel(page)).toBeVisible();
+    await stands(page, 'row-3');
+  });
+
   test('FR-REACT-6: useGanttLink tells the hover and the selection of a link', async ({ page }) => {
     await open(page);
     const state = page.getByTestId('link-state');

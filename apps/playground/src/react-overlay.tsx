@@ -1,7 +1,7 @@
 /**
  * The overlay page (`/react-overlay/`, plan step 7.20a): `<GanttBarOverlay>` and `useGanttLink` in
  * a real browser, in `<StrictMode>`. Query parameters: `task` (the task the panel stands at;
- * empty for no panel), `placement`, `direction=rtl`.
+ * empty for no panel), `placement`, `direction=rtl`, `height=auto` (the page scrolls the chart).
  */
 import '@ganttlane/dom/styles.css';
 import './playground.css';
@@ -20,6 +20,7 @@ import { createRoot } from 'react-dom/client';
 const query = new URLSearchParams(location.search);
 const task = query.get('task') ?? 'row-3';
 const placement = (query.get('placement') ?? 'bottom') as GanttBarOverlayPlacement;
+const auto = query.get('height') === 'auto';
 const direction = query.get('direction') === 'rtl' ? ('rtl' as const) : ('ltr' as const);
 
 /** A day of March 2026 or after it, `n` days from its first. */
@@ -82,12 +83,13 @@ function Plan(): ReactElement {
       direction={direction}
       // A click selects, and one on nothing clears: what a press in the panel must not do.
       selection={{ onClick: true }}
+      layout={auto ? { height: 'auto' } : {}}
       timeline={{ range: { start: day(0), end: day(70) } }}
       scroll={{ initial: 'start', behavior: 'instant' }}
       now={() => '2026-03-09T12:00'}
     >
       <State />
-      <GanttChart className="overlay-chart" />
+      <GanttChart className={auto ? undefined : 'overlay-chart'} />
       <Panel />
     </GanttRoot>
   );

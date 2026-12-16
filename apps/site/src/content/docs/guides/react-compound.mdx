@@ -124,12 +124,14 @@ function TaskPanel() {
   typed in an input survives a short scroll away. A hidden element does not keep the keyboard focus.
   Another `task` starts anew, with a state of its own.
 - **It has no look.** It positions a `div`, and what is in it is yours. It takes the pointer: a press
-  in it starts no drag, selects nothing and does not clear the selection. To let clicks through, give
-  it `pointer-events: none`.
+  in it starts no drag, selects nothing and does not clear the selection; for an open menu or
+  tooltip of the chart it is a press outside, which closes it. To let clicks through, give it
+  `pointer-events: none`.
 - **The wheel over it scrolls the chart,** unless something of yours under the pointer scrolls by
   itself. A finger that moves on it does not scroll the chart.
-- **It never makes the chart scroll or grow.** It is cut at the chart's sides; under the last row and
-  above the first it reaches past the chart, over what is there.
+- **It never makes the chart scroll or grow.** It is cut at the chart's sides. Under the bottom row
+  and above the first it can reach past the chart, over what is there, and so lengthen a page or a
+  box around it that scrolls.
 - **Nothing on a server.** It is drawn once the chart is in the page.
 
 The function in `children` is not a component: put hooks in a component of your own that it renders.

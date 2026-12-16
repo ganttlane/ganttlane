@@ -205,8 +205,10 @@ function useHost(chart: object): HTMLElement | null {
  * It is hidden (kept mounted, so that an input inside keeps what was typed) while the bar is out of
  * view or under the header, while the task has no bar (a placeholder, a row under a collapsed
  * parent) and until the chart has been measured. What it holds starts anew for another `task`. A
- * press in it starts no drag, selects nothing and keeps the selection, and the wheel over it
- * scrolls the chart. It reaches past the chart's top and bottom, but is cut at its sides.
+ * press in it starts no drag, selects nothing and keeps the selection (it is a press outside an
+ * open menu or tooltip, which closes), and the wheel over it scrolls the chart. It is cut at the
+ * chart's sides, but reaches past its top and bottom, where it can lengthen a page or a box that
+ * scrolls.
  *
  * It has no look of its own: style it with `className` or `style`. The `div` takes the font and the
  * colour of the chart, and its content is as wide as it asks to be: give it a `width` or a

@@ -30,7 +30,7 @@ function Toolbar() {
   const canRedo = useGanttState(() => gantt.canRedo);
 
   return (
-    <div className="compound-toolbar" role="toolbar" aria-label={toolbar.label}>
+    <div className="compound-toolbar" role="group" aria-label={toolbar.label}>
       {toolbar.items.map((item) =>
         item.id === 'viewMode' ? (
           <label key={item.id}>

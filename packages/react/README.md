@@ -833,8 +833,9 @@ function TaskPanel() {
   it is hidden and stays mounted, so an input keeps its text (not the focus).
 - It has no look. A press in it starts no drag and changes no selection, and the wheel over it
   scrolls the chart (a finger moving on it does not).
-- It does not make the chart scroll or grow: it is cut at the chart's sides, and reaches past it
-  under the last row and above the first.
+- It does not make the chart scroll or grow: it is cut at the chart's sides. Under the bottom row
+  and above the first it can reach past the chart, and lengthen a page or a box that scrolls.
+- A press in it closes an open menu or tooltip of the chart, as a press outside does.
 - Nothing on a server.
 
 ### `useGanttLink(id, gantt?)`
