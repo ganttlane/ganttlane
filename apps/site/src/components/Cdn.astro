@@ -10,6 +10,7 @@
 import { Code } from '@astrojs/starlight/components';
 
 import pkg from '../../../../packages/dom/package.json';
+import { versionRange } from '../lib/install-commands';
 
 interface Props {
   code: string;
@@ -18,8 +19,7 @@ interface Props {
 
 const { code, lang = 'html' } = Astro.props;
 
-const [major = '0', minor = '0'] = pkg.version.split('.');
-const range = major === '0' ? `${major}.${minor}` : major;
+const range = versionRange(pkg.version);
 ---
 
 <Code code={code.replaceAll('{{range}}', range).replaceAll('{{exact}}', pkg.version)} lang={lang} />

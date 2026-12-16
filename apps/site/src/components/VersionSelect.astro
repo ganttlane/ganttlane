@@ -1,0 +1,35 @@
+---
+/**
+ * The switcher between the versions of the documentation, beside the version label
+ * (`SocialIcons.astro`, so in the header and in the menu of a narrow screen): Starlight's own
+ * select, as its theme select looks. It is drawn only where there is more than one version, and
+ * `src/lib/version-select.ts` does the rest.
+ *
+ * The current site draws the list it was built with. An archive cannot know the versions released
+ * after it: it offers itself and the current documentation until it has loaded `versions.json`.
+ */
+import Select from '@astrojs/starlight/components/Select.astro';
+
+import { variant } from '../lib/site-variant';
+import { versionChoices, VERSIONS_URL } from '../lib/versions';
+
+const base = import.meta.env.BASE_URL;
+const options = versionChoices(variant.versions, { major: variant.major, path: base });
+---
+
+{
+  /* The select's padding makes it a target a finger can hit; the margin takes it out of the height
+     of the row, which would push the theme select of the narrow menu out of line. Inline: a style
+     of the component would be in the CSS of the site that draws no switcher too. */
+}
+<ganttlane-version-select
+  style="display: flex; margin-block: -1rem"
+  data-base={base}
+  data-source={variant.archive ? VERSIONS_URL : undefined}
+>
+  <Select label="Version of the documentation" icon="open-book" width="6.25em" options={options} />
+</ganttlane-version-select>
+
+<script>
+  import '../lib/version-select';
+</script>

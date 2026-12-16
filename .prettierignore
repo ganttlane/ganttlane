@@ -6,6 +6,7 @@ CLAUDE.md
 pnpm-lock.yaml
 **/dist/
 .astro/
+.versions/
 coverage/
 test-results/
 playwright-report/

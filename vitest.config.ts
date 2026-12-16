@@ -106,14 +106,14 @@ export default defineConfig({
         },
       },
       {
-        // The build configuration of the files for a `<script>` tag (`tsdown.global.config.ts`):
-        // it builds them and reads the output, so Node and no DOM.
+        // The build configuration of the files for a `<script>` tag (`tsdown.global.config.ts`),
+        // which it builds and reads, and the scripts of `scripts/`: Node and no DOM.
         extends: true,
         test: {
           name: 'tooling',
           ...files,
           root: '.',
-          include: ['tsdown.global.test.ts'],
+          include: ['tsdown.global.test.ts', 'scripts/*.test.ts'],
           environment: 'node',
         },
       },

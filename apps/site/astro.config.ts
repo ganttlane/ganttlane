@@ -14,7 +14,10 @@ import { devRoot } from './integrations/dev-root.ts';
 import { exampleCode } from './integrations/example-code.ts';
 import { exampleStyles } from './integrations/example-styles.ts';
 import { migrationPage } from './integrations/migration-page.ts';
+import { versionedSite } from './integrations/versions.ts';
 import { groupSlug } from './src/lib/example-groups.ts';
+import { variant } from './src/lib/site-variant.ts';
+import { SITE_ORIGIN } from './src/lib/versions.ts';
 import { typeDocOptions } from './typedoc/options.ts';
 import { apiSidebar } from './typedoc/sidebar.ts';
 
@@ -118,10 +121,14 @@ const guidesSidebar = {
   ],
 };
 
-// https://ganttlane.github.io/ganttlane/ (GitHub Pages, project site: hence the base).
+const { archive, base } = variant;
+
+// https://ganttlane.github.io/ganttlane/ (GitHub Pages, project site: hence the base). An archive
+// of a release is the same site under `v<major>/` (`src/lib/site-variant.ts`).
 export default defineConfig({
-  site: 'https://ganttlane.github.io',
-  base: '/ganttlane/',
+  // An archive is not indexed: without `site` it has no sitemap and no canonical links.
+  ...(archive ? {} : { site: SITE_ORIGIN }),
+  base,
   integrations: [
     // Writes the Migration page from `MIGRATION.md` (before Starlight reads the content).
     migrationPage(),
@@ -142,12 +149,18 @@ export default defineConfig({
       head: [
         {
           tag: 'link',
-          attrs: { rel: 'apple-touch-icon', href: '/ganttlane/apple-touch-icon.png' },
+          attrs: { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png` },
         },
         { tag: 'script', content: SIDEBAR_SCRIPT },
+        ...(archive
+          ? [{ tag: 'meta' as const, attrs: { name: 'robots', content: 'noindex' } }]
+          : []),
       ],
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/ganttlane/ganttlane' }],
-      editLink: { baseUrl: 'https://github.com/ganttlane/ganttlane/edit/dev/apps/site/' },
+      // The pages of an archive are what a release said: there is nothing to edit.
+      ...(archive
+        ? {}
+        : { editLink: { baseUrl: 'https://github.com/ganttlane/ganttlane/edit/dev/apps/site/' } }),
       customCss: [
         './src/styles/accent.css',
         './src/styles/site.css',
@@ -164,6 +177,8 @@ export default defineConfig({
         PageSidebar: './src/components/PageSidebar.astro',
         // The version label (header, and the menu of a narrow screen).
         SocialIcons: './src/components/SocialIcons.astro',
+        // The line of an archive that says it is an older version.
+        ...(archive ? { Banner: './src/components/ArchiveBanner.astro' } : {}),
       },
       // The 404 page is `src/pages/404.astro`. Starlight's own route reads an entry `404` of the
       // docs collection, which `[...slug]` then renders a second time (a build warning).
@@ -190,6 +205,8 @@ export default defineConfig({
     exampleCode(),
     // The islands of the live demos (`src/components/ReactDemo.tsx`).
     react(),
+    // The list of versions, or the links of an archive. Last: it reads the finished pages.
+    versionedSite(),
   ],
   vite: {
     // For the `tailwind` example alone: it leaves a stylesheet that has no rule of Tailwind as it is.

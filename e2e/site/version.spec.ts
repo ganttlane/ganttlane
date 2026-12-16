@@ -93,3 +93,19 @@ test('NFR-A11Y-1: the label of the version has no accessibility violation, in ei
     ).toEqual([]);
   }
 });
+
+// The switcher and the banner of an archive come with a second major version
+// (`e2e/site/versions.spec.ts`): the plain build has neither.
+test('NFR-DX-1: with one version of the documentation there is no switcher and no banner', async ({
+  page,
+  request,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('guides/options/');
+  await expect(shown(page)).toHaveCount(1);
+  await expect(page.locator('ganttlane-version-select, .archive-banner')).toHaveCount(0);
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  expect(await (await request.get('versions.json')).json()).toEqual([
+    { major: Number(version.split('.')[0]), version, path: '/ganttlane/' },
+  ]);
+});

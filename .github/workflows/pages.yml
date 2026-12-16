@@ -3,6 +3,13 @@ name: Pages
 # Builds the documentation site (apps/site: Astro Starlight, with the live examples of examples/)
 # and deploys it to GitHub Pages at https://ganttlane.github.io/ganttlane/.
 #
+# The current documentation is built here, at the root. The documentation of each older major
+# version from 1.0 on is not built again: it is the archive that release.yml attached to the last
+# GitHub release of that major, put under v<major>/ by scripts/compose-site.ts. A missing archive
+# fails the run. While the current major is 1 or lower there is none, and nothing is downloaded.
+# release.yml attaches the archive of a release after it publishes, so this run may start before
+# the asset exists: that is fine, as it needs the archives of older majors only.
+#
 # Before the first deploy, once: in the repository, Settings > Pages > Build and deployment >
 # Source: "GitHub Actions". (The `github-pages` environment is created by the first run; add its
 # deployment branch rule, `main`, there if you want one.) Until then the `deploy` job fails and
@@ -15,6 +22,8 @@ on:
       - 'apps/site/**'
       - 'examples/**'
       - 'packages/**'
+      - 'scripts/compose-site.ts'
+      - 'scripts/spawn-command.mjs'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -53,9 +62,12 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # The packages are read from source (the `@ganttlane/source` export condition), so no
-      # package build comes first.
-      - name: Build the site
-        run: pnpm site:build
+      # package build comes first. `GH_TOKEN` is for `gh`, which reads the archives of older
+      # major versions from the releases of this repository.
+      - name: Build the site and add the archives of older versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/compose-site.ts
 
       - name: Upload the site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
