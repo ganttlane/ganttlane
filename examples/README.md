@@ -199,7 +199,12 @@ a comment and passes it itself:
 
 - Import the packages by name (`@ganttlane/dom`, `@ganttlane/core`, `@ganttlane/react`), never by
   path: the files are copied into projects. Files of the folder import each other as `./data`.
-- Neutral example vocabulary: Design, Build, Review, Launch, QA, Release, Backend, Frontend, Docs.
+- The plan has a neutral, everyday subject (an event, a move, a course, a building job), not the
+  one of its neighbours: the gallery shows the examples side by side.
+- A demo fills its window: in a flex column the chart takes the height that is left, never less
+  than a floor (the `style.cssText` of the chart in a `vanilla.ts` shows how), and the plan has rows
+  enough to reach its bottom, with every label readable as it opens. `e2e/site/fill.spec.ts` checks
+  this and names its exceptions.
 - Never `innerHTML` with data; set `textContent` or build nodes.
 - Link the folder from the table above (a test checks it).
 - A test mounts every `vanilla.ts` and renders every `react.tsx` in happy-dom (bars are drawn, the
