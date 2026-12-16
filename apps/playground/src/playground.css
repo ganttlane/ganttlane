@@ -160,3 +160,20 @@ ol.chart-status {
   min-width: 0;
   height: 100%;
 }
+
+/* The overlay page (`/react-overlay/`): a chart that scrolls both ways, and the panel at a bar. */
+.overlay-chart {
+  height: 320px;
+  border: 1px solid #d3d9e1;
+}
+
+.overlay-panel {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  width: max-content;
+  padding: 2px 4px;
+  font-size: 12px;
+  background: Canvas;
+  border: 1px solid #d3d9e1;
+}

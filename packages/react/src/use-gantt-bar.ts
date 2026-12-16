@@ -2,39 +2,11 @@ import { toDate } from '@ganttlane/core';
 import type { DateTimeMs, GanttSnapshot, TaskId, TaskPatch, TaskRecord } from '@ganttlane/dom';
 import { useState, useSyncExternalStore } from 'react';
 
+import { boxOf, DrawnSelection, type GanttBarBox, sameBox } from './bar-box';
 import { useChartOr } from './context';
-import { scrollerWidthOf } from './scroller-width';
 import type { GanttInstance } from './types';
 
-/**
- * Where a bar is drawn, in px from the top left corner of the chart, which fills its container:
- * the header is above `top: headerHeight`, and the scroll of the chart is taken off (with
- * `layout.height: 'auto'` the page scrolls it, and the bar does not move in its container), so a panel placed at
- * `left` / `top` in the container's coordinates follows the bar while the chart scrolls and
- * while the bar is dragged. It is outside `0 … width` / `0 … height` of the container when the bar
- * is scrolled out of view.
- */
-export interface GanttBarBox {
-  /**
-   * Distance from the container's **left** edge, as CSS `left` wants it; negative when the bar is
-   * scrolled off to the left. In a chart that runs right to left this is the bar's left side on the
-   * screen, which is its end, with the scrollbar that stands at the left there counted. Same as
-   * `inlineStart` for a chart that runs left to right.
-   */
-  readonly left: number;
-  /**
-   * Distance from the container's inline-start edge (its left edge, or its right edge in a chart
-   * that runs right to left) to the bar's start; negative when the bar is scrolled off before it.
-   * Use it with `inset-inline-start`, which puts an overlay at the same place for either direction.
-   */
-  readonly inlineStart: number;
-  /** Distance from the container's top edge, the header included. */
-  readonly top: number;
-  /** The bar's width, `0` for a zero-length task; a milestone's diamond is `height` wide. */
-  readonly width: number;
-  /** The bar's height. */
-  readonly height: number;
-}
+export type { GanttBarBox } from './bar-box';
 
 /**
  * The values the chart shows for a task in place of its own, as `Date`s, with the meaning the
@@ -112,18 +84,6 @@ function sameDraft(a: GanttBarDraft | undefined, b: GanttBarDraft | undefined): 
   );
 }
 
-/** Whether two boxes are the same place. */
-function sameBox(a: GanttBarBox | undefined, b: GanttBarBox | undefined): boolean {
-  if (a === undefined || b === undefined) return a === b;
-  return (
-    a.left === b.left &&
-    a.inlineStart === b.inlineStart &&
-    a.top === b.top &&
-    a.width === b.width &&
-    a.height === b.height
-  );
-}
-
 /** Whether two bars tell the same. */
 function sameBar<TData>(a: GanttBar<TData>, b: GanttBar<TData>): boolean {
   return (
@@ -136,49 +96,6 @@ function sameBar<TData>(a: GanttBar<TData>, b: GanttBar<TData>): boolean {
   );
 }
 
-/**
- * The last {@link GanttBar} one `useGanttBar` made, and the snapshot and task it was made for: what
- * `useSyncExternalStore` needs to be handed the same object while nothing a component can see has
- * changed. Like `Selection` of `useGanttState`, the bookkeeping is kept out of the component.
- */
-class BarSelection<TData> {
-  private snapshot: GanttSnapshot<TData> | undefined;
-  private id: TaskId | undefined;
-  private auto = false;
-  /** The viewport's width that `outer` was measured for. */
-  private inner = -1;
-  private outer = 0;
-  private bar: GanttBar<TData> | undefined;
-
-  read(gantt: GanttInstance<TData>, snapshot: GanttSnapshot<TData>, id: TaskId | undefined) {
-    const auto = gantt.getAppearance().height === 'auto';
-    if (this.snapshot === snapshot && this.id === id && this.auto === auto) return this.bar;
-    const next =
-      id === undefined ? undefined : barOf(gantt, snapshot, id, auto, this.width(gantt, snapshot));
-    const last = this.bar;
-    const same = next === last || (next !== undefined && last !== undefined && sameBar(next, last));
-    if (!same) this.bar = next;
-    this.snapshot = snapshot;
-    this.id = id;
-    this.auto = auto;
-    return this.bar;
-  }
-
-  /**
-   * The width a distance from the left edge is counted with in a chart that runs right to left. It
-   * is measured again only when the viewport's width changed, which a scrollbar that comes or
-   * goes changes too: a chart that scrolls reads no layout.
-   */
-  private width(gantt: GanttInstance<TData>, snapshot: GanttSnapshot<TData>): number {
-    const { scale, viewportWidth } = snapshot.timeline;
-    if (scale.direction === 'rtl' && this.inner !== viewportWidth) {
-      this.inner = viewportWidth;
-      this.outer = scrollerWidthOf(gantt);
-    }
-    return Math.max(this.outer, viewportWidth);
-  }
-}
-
 function barOf<TData>(
   gantt: GanttInstance<TData>,
   snapshot: GanttSnapshot<TData>,
@@ -189,29 +106,17 @@ function barOf<TData>(
   const task = gantt.getTask(id);
   if (task === undefined) return undefined;
   const rect = snapshot.layout.getBarRect(id);
-  const measured = rect !== undefined && snapshot.timeline.viewportWidth > 0;
   const { feedback } = snapshot;
-  const inlineStart = (rect?.x ?? 0) - snapshot.timeline.scrollLeft;
   return {
     task,
     draft: draftOf(snapshot, id, snapshot.state.draft?.patches.get(id)),
     isDragging: feedback.phase === 'dragging' && feedback.id === id,
     isSelected: snapshot.selection.tasks.includes(id),
     isFocused: snapshot.focusedTask === id,
-    box: measured
-      ? {
-          left:
-            snapshot.timeline.scale.direction === 'rtl'
-              ? width - inlineStart - rect.width
-              : inlineStart,
-          inlineStart,
-          // With `layout.height: 'auto'` the page scrolls the chart, whose box moves with it, and
-          // the snapshot's `scrollTop` is the page's offset: the bar does not move in its element.
-          top: rect.y - (auto ? 0 : snapshot.scrollTop) + snapshot.layout.rows.headerHeight,
-          width: rect.width,
-          height: rect.height,
-        }
-      : undefined,
+    box:
+      rect !== undefined && snapshot.timeline.viewportWidth > 0
+        ? boxOf(rect, snapshot, auto, width)
+        : undefined,
   };
 }
 
@@ -223,15 +128,15 @@ function barOf<TData>(
  * scrolls and the bar is dragged, so a component that uses it follows frame by frame: read the
  * selection alone with `useGanttState`.
  *
- * The chart is the one of the nearest {@link GanttRoot}, or the one you pass (a `useGantt`
- * instance). `TData` cannot be known from a context: name it, `useGanttBar<MyData>(id)`; it is
+ * The chart is the one of the nearest {@link GanttRoot} or slot, or the one you pass (a
+ * `useGantt` instance). `TData` cannot be known from a context: name it, `useGanttBar<MyData>(id)`; it is
  * inferred from an instance.
  *
  * @typeParam TData - Type of `task.data`.
  * @param id - The task; `undefined` for none (a panel that is closed), which gives `undefined`.
  * @param gantt - A chart from `useGantt`, instead of the context.
  * @returns The task's state, or `undefined` without an id or for an id the chart does not have.
- * @throws Without a `GanttRoot` and a chart.
+ * @throws Without a chart.
  *
  * @example
  * ```tsx
@@ -253,7 +158,7 @@ export function useGanttBar<TData = unknown>(
   gantt?: GanttInstance<TData>,
 ): GanttBar<TData> | undefined {
   const chart = useChartOr<GanttInstance<TData>>(gantt, 'useGanttBar');
-  const [memo] = useState(() => new BarSelection<TData>());
+  const [memo] = useState(() => new DrawnSelection(barOf<TData>, sameBar<TData>));
   const read = (): GanttBar<TData> | undefined => memo.read(chart, chart.getSnapshot(), id);
   return useSyncExternalStore(chart.subscribe, read, read);
 }

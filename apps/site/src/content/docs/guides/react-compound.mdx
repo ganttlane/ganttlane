@@ -1,6 +1,6 @@
 ---
 title: Composing a chart in React
-description: GanttRoot and GanttChart share one chart with the components around it, and useGanttBar follows one task, its draft values and its place on the screen.
+description: GanttRoot and GanttChart share one chart with the components around it. Put your own content at a bar, follow a task or a link, and draw your own toolbar.
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -25,12 +25,10 @@ export function Plan() {
       <Toolbar />
       <div style={{ display: 'flex', height: 480 }}>
         <TaskList />
-        <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
-          <GanttChart style={{ height: '100%' }} />
-          {/* Placed in this element: `box` is measured from the chart's corner. */}
-          <TaskPanel />
-        </div>
+        <GanttChart style={{ flex: 1, minWidth: 0 }} />
       </div>
+      {/* Drawn at the bar of its task, wherever it stands in the tree below the root. */}
+      <TaskPanel />
     </GanttRoot>
   );
 }
@@ -59,6 +57,11 @@ The components below the root read the chart with hooks that need no argument:
 | `useGanttContext()`       | The chart: the methods of `useGantt`'s instance (`select`, `undo`, `scrollToTask`, `edit.begin`, …) |
 | `useGanttState(selector)` | A slice of the chart's state, rendering again only when it changes                                  |
 | `useGanttBar(id)`         | One task: its record, draft values, selection, focus, and where its bar is drawn                    |
+| `useGanttLink(id)`        | One link: its record, the two tasks, selection, hover, and where it is drawn                        |
+| `useGanttToolbar()`       | What a toolbar needs: the controls, their names and actions, the view modes                         |
+
+The same hooks work in what the slots draw, `<Gantt>` included: see
+[In the slots of `<Gantt>`](#in-the-slots-of-gantt).
 
 ```tsx
 import { useGanttContext, useGanttState } from '@ganttlane/react';
@@ -75,18 +78,68 @@ function UndoButton() {
 ```
 
 `useGanttState(selector)` is `useGanttState(gantt, selector)` with the chart taken from the root;
-both forms work. Outside a `GanttRoot` these hooks throw a message that says so, unless you pass the
-chart yourself (`useGanttBar(id, gantt)`, `useGanttState(gantt, selector)`, `TaskList gantt`).
+both forms work. Outside a `GanttRoot` and outside the slots these hooks throw a message that says
+so, unless you pass the chart yourself (`useGanttBar(id, gantt)`, `useGanttState(gantt, selector)`,
+`TaskList gantt`).
 
 <Aside type="note">
   A context cannot know the type of `task.data`. `GanttRoot` infers it from its props; below it,
   name it: `useGanttContext<MyData>()`, `useGanttBar<MyData>(id)`, `useGanttState<MyData, T>(…)`.
 </Aside>
 
+## Your own content at a bar: `<GanttBarOverlay>`
+
+`<GanttBarOverlay task={id}>` puts what you give it beside the bar of a task: a panel, an editor, a
+row of buttons. It is placed for you, so the application needs no positioned wrapper and no
+arithmetic.
+
+```tsx
+import { GanttBarOverlay, useGanttState } from '@ganttlane/react';
+
+function TaskPanel() {
+  const id = useGanttState((snapshot) => snapshot.selection.tasks[0]);
+  return (
+    <GanttBarOverlay task={id} placement="bottom">
+      {({ task, draft }) => (
+        <aside className="panel">
+          {task.name}: {Math.round(draft?.progress ?? task.progress)}%
+        </aside>
+      )}
+    </GanttBarOverlay>
+  );
+}
+```
+
+| Prop                                           | Meaning                                                                               |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `task`                                         | The task whose bar it belongs to; `undefined` draws nothing                           |
+| `placement`                                    | `'bottom'` (default), `'top'`, `'start'` or `'end'`; start and end follow `direction` |
+| `offset`                                       | The gap to the bar in px; default `6`                                                 |
+| `children`                                     | A node, or a function of the `GanttBar` (what `useGanttBar` returns)                  |
+| `className`, `style`, `id`, `aria-*`, `data-*` | Go to the `div` around your content                                                   |
+| `gantt`                                        | A chart from `useGantt`; else the chart of the root                                   |
+
+- **It goes with the bar,** frame by frame, while the chart scrolls and the bar is dragged.
+- **While the bar is out of view or under the header it is hidden, and stays mounted,** so what is
+  typed in an input survives a short scroll away. A hidden element does not keep the keyboard focus.
+  Another `task` starts anew, with a state of its own.
+- **It has no look.** It positions a `div`, and what is in it is yours. It takes the pointer: a press
+  in it starts no drag, selects nothing and does not clear the selection; for an open menu or
+  tooltip of the chart it is a press outside, which closes it. To let clicks through, give it
+  `pointer-events: none`.
+- **The wheel over it scrolls the chart,** unless something of yours under the pointer scrolls by
+  itself. A finger that moves on it does not scroll the chart.
+- **It never makes the chart scroll or grow.** It is cut at the chart's sides. Under the bottom row
+  and above the first it can reach past the chart, over what is there, and so lengthen a page or a
+  box around it that scrolls.
+- **Nothing on a server.** It is drawn once the chart is in the page.
+
+The function in `children` is not a component: put hooks in a component of your own that it renders.
+
 ## Following one task: `useGanttBar`
 
-`useGanttBar(id)` is for a panel, a popover or an editor that belongs to one task and goes with its
-bar. It returns `undefined` for no id (a closed panel) and for an id the chart does not have, and
+`useGanttBar(id)` is what `<GanttBarOverlay>` is built on: for content that goes somewhere else than
+beside the bar, or that draws something of its own from where the bar is. It returns `undefined` for no id (a closed panel) and for an id the chart does not have, and
 else:
 
 | Field        | Meaning                                                                                                                                                     |
@@ -121,13 +174,103 @@ function TaskPanel() {
 - **`box` is `undefined`** for a task with no bar on the screen: a placeholder, a row under a
   collapsed parent, a task without dates, and a chart that has not been measured yet (on a server
   and before the first layout). It is outside the element when the bar is scrolled out of view:
-  compare it with `snapshot.timeline.viewportWidth` and `snapshot.viewportHeight` to hide the panel,
-  as the example does.
+  compare it with `snapshot.timeline.viewportWidth` and `snapshot.viewportHeight` to hide what you
+  place by it (`<GanttBarOverlay>` does this).
 - **`box` is measured from the chart,** which fills the `GanttChart` element, so give that element no
   padding. With `layout.height: 'auto'` the page scrolls the chart and the bar does not move in its
   element, so `box` does not change when the page scrolls.
 - **`draft` is in dates,** with the meaning the fields of a `TaskRecord` have (`end` is the last day
   for day-precision tasks, `endExclusive` the end of the half-open interval).
+
+## Following one link: `useGanttLink`
+
+`useGanttLink(id)` is the same for one link. It returns `undefined` for no id and for an id the
+chart does not have, and else:
+
+| Field              | Meaning                                                                                       |
+| ------------------ | --------------------------------------------------------------------------------------------- |
+| `link`             | The `LinkRecord`: ends, type, lag, `editable`, and your `Link` in `link.model.link`           |
+| `source`, `target` | The `TaskRecord`s of the predecessor and the successor                                        |
+| `isSelected`       | The link is selected                                                                          |
+| `isHovered`        | The pointer is over the link                                                                  |
+| `box`              | The box of the line and its arrowhead, with the fields and the corner of `useGanttBar(…).box` |
+
+```tsx
+import { useGanttLink, useGanttState } from '@ganttlane/react';
+
+function LinkNote() {
+  const selected = useGanttState((snapshot) => snapshot.selection.link);
+  const link = useGanttLink(selected);
+  if (link === undefined) return null;
+  return (
+    <p>
+      {link.source.name} then {link.target.name}
+    </p>
+  );
+}
+```
+
+`box` is `undefined` for a link with no line: an end with no bar (a placeholder, a collapsed row, a
+task without dates), and before the chart is measured. It is given also while the line is out of view.
+
+## Your own toolbar: `useGanttToolbar`
+
+`<Toolbar>` draws buttons and a select with the class names of this package. To draw your own, with
+the components of your application, take what it is made of:
+
+```tsx
+import { useGanttToolbar } from '@ganttlane/react';
+
+function MyToolbar() {
+  const { items, viewModes, viewMode, setViewMode, label } = useGanttToolbar();
+  return (
+    <div role="group" aria-label={label}>
+      {items.map((item) =>
+        item.id === 'viewMode' ? (
+          <select key={item.id} value={viewMode} onChange={(e) => setViewMode(e.target.value)}>
+            {viewModes.map((mode) => (
+              <option key={mode.id} value={mode.id}>
+                {mode.label}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <button key={item.id} type="button" disabled={item.disabled} onClick={() => item.press()}>
+            {item.label}
+          </button>
+        ),
+      )}
+    </div>
+  );
+}
+```
+
+- **Options:** `items` and `viewModes`, as `<Toolbar>` takes them, and `gantt`.
+- **`items`** are in order, each with its `id`, its name from the chart's `strings` and `locale`,
+  `disabled` and `press()`. The `'viewMode'` item is the place of the switcher: draw it with
+  `viewModes`, `viewMode` and `setViewMode`.
+- **`direction`** is the writing direction of the chart, for the order of your controls.
+- **Undo and redo are not among the items,** as in `<Toolbar>`: add them with `useGanttState(() =>
+gantt.canUndo)` and `gantt.undo()`.
+- The keyboard behaviour of a toolbar (one Tab stop, arrow keys) is that of your components. A
+  `role="toolbar"` promises it: use `role="group"` where you have none.
+
+## In the slots of `<Gantt>`
+
+What `renderTooltip`, `renderLinkMenu`, `renderContextMenu` and `renderBarLabel` draw sees the chart
+it belongs to, in `<Gantt>`, in `GanttRoot` and with `useGantt`:
+
+```tsx
+function Tooltip({ id }: { id: TaskId }) {
+  const bar = useGanttBar(id);
+  return <p>{bar?.isSelected ? 'Selected' : bar?.task.name}</p>;
+}
+
+<Gantt defaultTasks={tasks} renderTooltip={({ task }) => <Tooltip id={task.id} />} />;
+```
+
+A `<Gantt>` below a `GanttRoot` is a chart of its own: its slots see it, and the components outside
+them see the chart of the root.
 
 ## When to use which
 
@@ -136,14 +279,16 @@ function TaskPanel() {
 | A chart, and nothing else                           | `<Gantt>`                                                            |
 | To call methods from a parent                       | `<Gantt ref>`, see [the handle](../react/#the-ref-handle)            |
 | A chart with a toolbar, a list or a panel around it | `GanttRoot`, `GanttChart` and the hooks above                        |
+| Your own content at a bar                           | `<GanttBarOverlay>`                                                  |
+| Your own controls                                   | `useGanttToolbar`                                                    |
 | To place the container or the slots yourself        | `useGantt`: `setContainer` and `slots`, see [Hooks](../react/#hooks) |
 
-`<Gantt>` is unchanged by all of this, and an application that imports only `<Gantt>` does not ship
-the code of `GanttRoot`, `GanttChart` or `useGanttBar`. `<Gantt>` does not provide the context: a
-`<Gantt>` below a `GanttRoot` is a chart of its own, which the hooks do not see.
+An application that imports only `<Gantt>` does not ship the code of `GanttRoot`, `GanttChart`,
+`<GanttBarOverlay>` or these hooks. `<Gantt>` takes no `children`: the context reaches what its
+slots draw, and no other place.
 
 ## Related
 
-- Example: [GanttRoot and useGanttBar](../../examples/react/#react-compound).
+- Example: [GanttRoot and GanttBarOverlay](../../examples/react/#react-compound).
 - [React](../react/) for the props, the controlled state and the slots, and the
   [task list](../task-list/) for the list beside the chart.

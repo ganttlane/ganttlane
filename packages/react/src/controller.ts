@@ -14,7 +14,10 @@ import type {
   TaskTooltipContext,
 } from '@ganttlane/dom';
 import { createChart, type GanttChart } from '@ganttlane/dom/facade';
+import { createElement, type ReactElement } from 'react';
 
+import { containerChanged, rememberContainer } from './containers';
+import { GanttContext } from './context';
 import { isDev, warn } from './dev';
 import {
   CONTROLLED_KEYS,
@@ -26,7 +29,6 @@ import {
   modesOf,
   splitProps,
 } from './options';
-import { rememberContainer } from './scroller-width';
 import { createSlots, type SlotRenders } from './slots';
 import type { ExpandedKeys, GanttHandle, GanttInstance, GanttReactOptions } from './types';
 
@@ -227,7 +229,8 @@ function reportLater(errors: readonly unknown[]): void {
  * one stable function of its own for each, in the place of the vanilla `tooltip.render`,
  * `linkMenu.render` and `display.renderBarLabel` (`withSlots`), which asks `createSlots` for a
  * host node that React fills through a portal. The application's functions go to the slots
- * (`slots.update`) after every commit, so the latest one draws and the chart is told nothing.
+ * (`slots.update`) after every commit, so the latest one draws and the chart is told nothing. The
+ * portals are handed out inside `GanttContext`, so the content reaches its chart with the hooks.
  *
  * **Controlled groups.** A controlled value is pushed when the prop changes. When the chart
  * changes it by itself (an event the chart emits and the props did not cause), the application's
@@ -692,7 +695,10 @@ export function createController<TData>(
         queued.push(...carry.ended);
         carry = undefined;
       }
-      if (container !== null) chart.mount(container);
+      if (container !== null) {
+        chart.mount(container);
+        containerChanged(instance);
+      }
     } finally {
       gate = 'open';
     }
@@ -835,6 +841,7 @@ export function createController<TData>(
     container = element;
     if (element === null) chart.unmount();
     else if (!destroyed) chart.mount(element);
+    containerChanged(instance);
   };
 
   const subscribe = (watcher: () => void): (() => void) => {
@@ -889,19 +896,29 @@ export function createController<TData>(
     ),
   ) as GanttCore<TData>;
 
-  const instance = Object.freeze(
+  const instance: GanttInstance<TData> = Object.freeze(
     Object.defineProperties(
       delegate(chart.gantt, () => chart.gantt, ['destroy', 'core', 'on']),
       {
         core: { enumerable: true, value: core },
         on: { enumerable: true, value: listen((current) => current.gantt as Listening) },
         setContainer: { enumerable: true, value: setContainer },
-        slots: { enumerable: true, value: slots.element },
+        slots: { enumerable: true, get: () => provided },
         subscribe: { enumerable: true, value: subscribe },
         getSnapshot: { enumerable: true, value: () => chart.gantt.core.getSnapshot() },
       },
     ),
   ) as unknown as GanttInstance<TData>;
+
+  /**
+   * The portals of the slots with the chart in their context, so that the hooks work in what a
+   * slot draws: in `<Gantt>` as in a `GanttRoot`. The same element for the life of the chart.
+   */
+  const provided: ReactElement = createElement(
+    GanttContext.Provider,
+    { value: instance as unknown as GanttInstance },
+    slots.element,
+  );
 
   const handle = Object.freeze(
     Object.defineProperties(

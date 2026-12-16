@@ -64,6 +64,7 @@ describe('server rendering (no DOM at all)', () => {
       const imported = await import('./index');
       expect(Object.keys(imported).sort()).toEqual([
         'Gantt',
+        'GanttBarOverlay',
         'GanttChart',
         'GanttRoot',
         'TaskList',
@@ -72,7 +73,9 @@ describe('server rendering (no DOM at all)', () => {
         'useGantt',
         'useGanttBar',
         'useGanttContext',
+        'useGanttLink',
         'useGanttState',
+        'useGanttToolbar',
       ]);
     } finally {
       for (const name of browser) Reflect.deleteProperty(globalThis, name);

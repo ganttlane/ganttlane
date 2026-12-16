@@ -4,11 +4,11 @@
  *   .compound           the column of the two below
  *   .compound-toolbar   the toolbar above the chart (it reads the chart through the context)
  *   .compound-split     the list and the chart side by side
- *   .compound-chart     the chart's column: `position: relative`, so that the panel is placed in it
- *   .compound-panel     the panel that follows the selected bar
+ *   .compound-chart     the chart
+ *   .compound-overlay   the box `<GanttBarOverlay>` places under the selected bar
+ *   .compound-panel     the look of the panel in it
  *
- * The panel is placed with `left` and `top` from `useGanttBar(...).box`, which are px from the
- * top left corner of the element the chart is drawn into, the header included.
+ * The overlay is positioned by the component and has no look of its own.
  */
 
 /*
@@ -36,18 +36,16 @@
 }
 
 .compound-chart {
-  position: relative;
   flex: 1;
   min-width: 0;
 }
 
-.compound-chart > .compound-chart__gantt {
-  height: 100%;
+/* The panel only shows: a click goes to what is under it. */
+.compound-overlay {
+  pointer-events: none;
 }
 
 .compound-panel {
-  position: absolute;
-  z-index: 3;
   box-sizing: border-box;
   width: 200px;
   padding: 8px 10px;
@@ -55,7 +53,6 @@
     12px/1.4 system-ui,
     sans-serif;
   color: var(--gantt-popover-foreground-color);
-  pointer-events: none;
   background: var(--gantt-popover-background-color);
   border: 1px solid var(--gantt-popover-border-color);
   border-radius: 6px;

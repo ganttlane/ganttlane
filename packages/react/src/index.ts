@@ -1,7 +1,9 @@
 /**
  * React components and hooks for gantt charts built on `@ganttlane/core`: a `<Gantt>` component
  * (with a `ref` handle and `ReactNode` slots for the tooltip, the link menu and the bar label)
- * and the `useGantt` / `useGanttState` hooks, over the vanilla renderer of `@ganttlane/dom`.
+ * and the `useGantt` / `useGanttState` hooks, over the vanilla renderer of `@ganttlane/dom`, and
+ * the pieces to compose a chart with components of your own: `GanttRoot`, `GanttChart`,
+ * `TaskList`, `Toolbar`, `GanttBarOverlay`, `useGanttBar`, `useGanttLink`, `useGanttToolbar`.
  *
  * Everything here is client code: the built entry starts with `'use client'`, put there by the
  * `banner` of `tsdown.config.ts`. A directive written in this file would be dropped from the
@@ -14,6 +16,8 @@
 
 export { useGanttContext } from './context';
 export { Gantt } from './Gantt';
+export type { GanttBarOverlayPlacement, GanttBarOverlayProps } from './GanttBarOverlay';
+export { GanttBarOverlay } from './GanttBarOverlay';
 export type { GanttChartProps, GanttRootProps } from './GanttRoot';
 export { GanttChart, GanttRoot } from './GanttRoot';
 export type { SlotKind, SlotRender } from './slots';
@@ -35,7 +39,11 @@ export type {
 export { useGantt } from './use-gantt';
 export type { GanttBar, GanttBarBox, GanttBarDraft } from './use-gantt-bar';
 export { useGanttBar } from './use-gantt-bar';
+export type { GanttLink } from './use-gantt-link';
+export { useGanttLink } from './use-gantt-link';
 export { useGanttState } from './use-gantt-state';
+export type { GanttToolbar, GanttToolbarItem, GanttToolbarOptions } from './use-gantt-toolbar';
+export { useGanttToolbar } from './use-gantt-toolbar';
 export type {
   TaskListClassNames,
   TaskListColumnBase,
@@ -49,6 +57,7 @@ export type {
   ToolbarItem,
   ToolbarPart,
   ToolbarSharedOptions,
+  ToolbarViewMode,
 } from '@ganttlane/dom/toolbar';
 
 // What controlled data needs, `patchTasks`, and the types of the data you
