@@ -15,6 +15,15 @@ const groups = groupByCategory(
   sortExamples(entries.map((entry) => ({ ...entry.data, slug: entry.id }))),
 );
 const base = import.meta.env.BASE_URL;
+
+// `LinkCard` reads a description as HTML: what a README writes as text, a tag name like `<Toolbar>`
+// included, is escaped first, and then what it has in backticks is marked as code.
+const asHtml = (text: string): string =>
+  text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll(/`([^`]+)`/g, '<code>$1</code>');
 ---
 
 <StarlightPage
@@ -38,7 +47,7 @@ const base = import.meta.env.BASE_URL;
           {examples.map((example) => (
             <LinkCard
               title={example.title}
-              description={example.description}
+              description={asHtml(example.description)}
               href={exampleHref(base, category, example.slug)}
             />
           ))}

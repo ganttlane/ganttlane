@@ -145,6 +145,10 @@ test('NFR-DX-1: the gallery lists every example folder, and leads to it on the p
       slug,
     ).toContainText(title);
   }
+  // A description is shown as its README writes it: a tag name is text, backticks are code.
+  const cards = page.locator('.sl-link-card');
+  await expect(cards.filter({ hasText: 'createToolbar' })).toContainText('<Toolbar>');
+  await expect(cards.filter({ hasText: 'Right to left' }).locator('code')).toHaveText('direction');
   await page.locator(`.sl-link-card a[href="/ganttlane/${exampleUrl('highlights')}"]`).click();
   await expect(page).toHaveURL(/\/ganttlane\/examples\/time-scale\/#highlights$/);
   await expect(page.locator('h2#highlights')).toBeInViewport();
