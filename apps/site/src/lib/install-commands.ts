@@ -16,8 +16,8 @@ export function versionRange(version: string): string {
 
 /** A command of a package manager that installs, and the words after it, up to a comment. */
 const COMMAND = /\b(?:pnpm|npm|yarn|bun)(?: +-[\w-]+)* +(?:add|install|i)(?: +[\w@./:=-]+)+/g;
-/** A package of the library named without a version, or one of its files. */
-const UNPINNED = /@ganttlane\/(?:core|dom|react)(?![\w@/-]|\.\w)/g;
+/** A package of the library named without a version: any of the scope, not a file of one. */
+const UNPINNED = /@ganttlane\/[\w-]+(?![\w@/-]|\.\w)/g;
 
 /** The text with the packages of the library in its install commands pinned to a range. */
 export function pinInstalls(text: string, range: string): string {
@@ -31,7 +31,7 @@ export function pinInstalls(text: string, range: string): string {
 const ANY_COMMAND =
   /\b(?:npx|bunx|(?:pnpm|npm|yarn|bun)(?: +(?:--filter|--dir|--prefix|--cwd|-C|-F) +\S+| +-[\w=./-]+| +global)* +(?:add|install|i|update|up|upgrade|create|dlx|exec|x))(?: +["']?[\w@./:=^~-]+["']?)+/g;
 /** A package of the library without a version number: `@latest` is none either. */
-const NO_VERSION = /@ganttlane\/(?:core|dom|react)(?![\w/-]|\.\w|@[\^~]?\d)/;
+const NO_VERSION = /@ganttlane\/[\w-]+(?![\w/-]|\.\w|@[\^~]?\d)/;
 
 /** A tag, whose quoted values may hold `>`. */
 const TAG = /<\/?[a-zA-Z](?:"[^"]*"|'[^']*'|[^'">])*>/g;
@@ -63,8 +63,11 @@ export function unpinnedCommands(html: string): string[] {
       .replace(LINE_END, '$&\n')
       .replace(TAG, ''),
   );
+  // A command goes on after a backslash at the end of a line.
   return [seen, ...copied].flatMap((text) =>
-    (text.match(ANY_COMMAND) ?? []).filter((command) => NO_VERSION.test(command)),
+    (text.replace(/\\\n\s*/g, ' ').match(ANY_COMMAND) ?? []).filter((command) =>
+      NO_VERSION.test(command),
+    ),
   );
 }
 

@@ -34,6 +34,8 @@ describe('the pinning of the install commands', () => {
       'pnpm add @ganttlane/dom@1   # vanilla; brings @ganttlane/core',
     ],
     ['Run pnpm add @ganttlane/dom.', 'Run pnpm add @ganttlane/dom@1.'],
+    // A package the library does not have yet.
+    ['pnpm add @ganttlane/vue vue', 'pnpm add @ganttlane/vue@1 vue'],
   ])('writes the major version into "%s"', (command, pinned) => {
     expect(pinInstalls(command, '1')).toBe(pinned);
     // A second time changes nothing.
@@ -79,8 +81,13 @@ describe('the commands without a version that stop the build of an archive', () 
     'pnpm --filter web add @ganttlane/dom',
     'npm update @ganttlane/dom',
     'pnpm add @ganttlane/dom@latest',
+    'pnpm add @ganttlane/vue',
   ])('include "%s", which the pinning does not rewrite to a version', (command) => {
     expect(found(`<p>${command}</p>`)).toBe(1);
+  });
+
+  it('are found on the line that continues a command', () => {
+    expect(found('<button data-code="pnpm add react \\\u007f  @ganttlane/dom"></button>')).toBe(1);
   });
 
   it.each([
