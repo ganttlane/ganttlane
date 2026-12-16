@@ -46,14 +46,16 @@ describe('updateTask with { snap: true }, any dates (FR-SNAP-11)', () => {
               expect([after.start % HOUR, after.endExclusive % HOUR]).toEqual([0, 0]);
             }
           }
-          const task = gantt.getTask('a')!;
-          const begin = task.start!.getTime();
-          const end = task.endExclusive!.getTime();
-          expect(task.start!.getMinutes()).toBe(0);
-          expect(task.endExclusive!.getMinutes()).toBe(0);
-          expect(end - begin).toBeGreaterThanOrEqual(HOUR);
+          // The floating times, not the `Date`s of the record: an hour that the runtime zone skips
+          // in spring has both its edges at the same instant.
+          const { state } = gantt.getSnapshot();
+          const edges = state.derived.model.taskById.get('a')!.span!;
+          expect([edges.start % HOUR, edges.endExclusive % HOUR]).toEqual([0, 0]);
+          expect(edges.endExclusive - edges.start).toBeGreaterThanOrEqual(HOUR);
         },
       ),
+      // 2026-03-08, 02:00 to 03:00: New York skips this hour.
+      { examples: [['grid', '1h', 1, 8783, 6, undefined]] },
     );
   });
 });
