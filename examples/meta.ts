@@ -38,8 +38,8 @@ export const STANDARD_FILES: readonly string[] = [
 ];
 
 /**
- * The height of the window of a live demo, in px: one for every example, so that the windows (and
- * the thumbnails of the gallery) look alike. An example sets `height` only when it does not fit.
+ * The height of the window of a live demo, in px: one for every example, so that the windows look
+ * alike. An example sets `height` only when it does not fit.
  */
 export const DEFAULT_HEIGHT = 600;
 

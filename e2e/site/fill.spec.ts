@@ -4,10 +4,10 @@ import { examples, openExample } from './example';
 
 /**
  * A demo fills its window: the chart, or what stands under it, ends at the bottom of the window,
- * the rows of the chart reach its bottom, and no label is cut by a side of the chart. The gallery
- * shows the top of each window, so an example that leaves a gap looks unfinished there.
+ * the rows of the chart reach its bottom, and no label is cut by a side of the chart. A window with
+ * a gap, or with half of its chart empty, looks unfinished.
  *
- * Measured as the demo opens, on a desktop, with the clock of the thumbnails.
+ * Measured as the demo opens, on a desktop, with a fixed clock.
  */
 
 /** The examples that are not held to this, and why. */
