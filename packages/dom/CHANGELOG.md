@@ -1,5 +1,36 @@
 # @ganttlane/dom
 
+## 0.10.0
+
+### Minor Changes
+
+- b54cf43: Whole bars and header cells can be drawn by your own code.
+
+  - `display.renderBar` returns a node for a bar, in place of the drawn track and progress, and
+    `display.renderHeaderCell` a string or a node for a header cell, in place of its label. `null` leaves
+    the chart's own. The chart keeps the drag, the resize, the handles, the links, the selection, the
+    focus and the tooltip, and a button in a bar keeps its own press.
+  - In React they are the props `renderBar` and `renderHeaderCell`, which return a `ReactNode` with the
+    guarantees of the other slots: your context, kept state, errors in `onError`.
+  - A bar has three new classes with such content: `gantt__bar-hit`, `gantt__bar-content` (the part
+    `barContent` of `classNames`) and `gantt__bar-box`. A stylesheet of your own needs a rule for the last
+    two, see the unstyled contract in the README of `@ganttlane/dom`.
+  - In React a bar that enters or leaves the window no longer renders the labels of the others.
+
+- c46594e: **Breaking:** the look of the toolbar is a stylesheet of its own, and optional.
+
+  - `styles.css` no longer styles `createToolbar` and `<Toolbar>`. Add one import to keep their look:
+    `import '@ganttlane/dom/toolbar.css'`, or `import '@ganttlane/react/toolbar.css'` in React. On a page
+    without a bundler it is `dist/toolbar.min.css`, beside `dist/styles.min.css`. With it the toolbar is
+    drawn exactly as before.
+  - An application with buttons and selects of its own leaves the file out. The toolbar works the same
+    and has the same classes, attributes and `classNames`; its controls are the browser's until you style
+    them.
+
+### Patch Changes
+
+- @ganttlane/core@0.10.0
+
 ## 0.9.0
 
 ### Minor Changes
