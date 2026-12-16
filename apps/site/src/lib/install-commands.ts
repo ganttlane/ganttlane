@@ -1,6 +1,6 @@
 /**
  * The install commands of the library in the documentation of an older major version: they name it
- * (`pnpm add @ganttlane/dom@1`), since without a version a package manager installs the newest one.
+ * (`pnpm add @ganttlane/dom@<major>`), since without a version a package manager installs the newest one.
  * No import here: `ec.config.mjs` loads this file with Node as it is.
  */
 

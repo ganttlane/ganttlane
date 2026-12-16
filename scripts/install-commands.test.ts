@@ -10,6 +10,10 @@ import {
   versionRange,
 } from '../apps/site/src/lib/install-commands.ts';
 
+/** Ranges the tests pin to, whatever the version of the packages is. */
+const MAJOR = '1';
+const MINOR = '0.10';
+
 describe('the range of a version', () => {
   it.each([
     ['0.4.1', '0.4'],
@@ -24,20 +28,26 @@ describe('the range of a version', () => {
 
 describe('the pinning of the install commands', () => {
   it.each([
-    ['pnpm add @ganttlane/dom', 'pnpm add @ganttlane/dom@1'],
-    ['npm install @ganttlane/core', 'npm install @ganttlane/core@1'],
-    ['npm i -D @ganttlane/dom', 'npm i -D @ganttlane/dom@1'],
-    ['yarn add @ganttlane/react react react-dom', 'yarn add @ganttlane/react@1 react react-dom'],
-    ['bun add @ganttlane/dom @ganttlane/core', 'bun add @ganttlane/dom@1 @ganttlane/core@1'],
+    ['pnpm add @ganttlane/dom', `pnpm add @ganttlane/dom@${MAJOR}`],
+    ['npm install @ganttlane/core', `npm install @ganttlane/core@${MAJOR}`],
+    ['npm i -D @ganttlane/dom', `npm i -D @ganttlane/dom@${MAJOR}`],
+    [
+      'yarn add @ganttlane/react react react-dom',
+      `yarn add @ganttlane/react@${MAJOR} react react-dom`,
+    ],
+    [
+      'bun add @ganttlane/dom @ganttlane/core',
+      `bun add @ganttlane/dom@${MAJOR} @ganttlane/core@${MAJOR}`,
+    ],
     [
       'pnpm add @ganttlane/dom   # vanilla; brings @ganttlane/core',
-      'pnpm add @ganttlane/dom@1   # vanilla; brings @ganttlane/core',
+      `pnpm add @ganttlane/dom@${MAJOR}   # vanilla; brings @ganttlane/core`,
     ],
-    ['Run pnpm add @ganttlane/dom.', 'Run pnpm add @ganttlane/dom@1.'],
+    ['Run pnpm add @ganttlane/dom.', `Run pnpm add @ganttlane/dom@${MAJOR}.`],
     // A package the library does not have yet.
-    ['pnpm add @ganttlane/vue vue', 'pnpm add @ganttlane/vue@1 vue'],
+    ['pnpm add @ganttlane/vue vue', `pnpm add @ganttlane/vue@${MAJOR} vue`],
   ])('writes the major version into "%s"', (command, pinned) => {
-    expect(pinInstalls(command, '1')).toBe(pinned);
+    expect(pinInstalls(command, MAJOR)).toBe(pinned);
     // A second time changes nothing.
     expect(pinInstalls(pinned, '1')).toBe(pinned);
   });
@@ -48,9 +58,9 @@ describe('the pinning of the install commands', () => {
     'The chart is `@ganttlane/dom`; `npm install` brings `@ganttlane/core` with it.',
     '"@ganttlane/dom": "^1.0.0"',
     'pnpm add -D tailwindcss @tailwindcss/vite',
-    'pnpm add @ganttlane/dom@1.4.2',
+    `pnpm add @ganttlane/dom@${MAJOR}.4.2`,
   ])('leaves "%s" as it is', (text) => {
-    expect(pinInstalls(text, '1')).toBe(text);
+    expect(pinInstalls(text, MAJOR)).toBe(text);
   });
 });
 
@@ -91,11 +101,11 @@ describe('the commands without a version that stop the build of an archive', () 
   });
 
   it.each([
-    '<p>pnpm add @ganttlane/dom@1 # brings @ganttlane/core</p>',
-    '<p>npm install @ganttlane/react@0.10 react react-dom</p>',
+    `<p>pnpm add @ganttlane/dom@${MAJOR} # brings @ganttlane/core</p>`,
+    `<p>npm install @ganttlane/react@${MINOR} react react-dom</p>`,
     '<li>npm install</li><li>@ganttlane/core is the engine.</li>',
     "<p><code>import '@ganttlane/dom/styles.css';</code></p>",
-    '<button data-code="<script src=&#x22;a.js&#x22;></script>\u007fpnpm add @ganttlane/dom@1">',
+    `<button data-code="<script src=&#x22;a.js&#x22;></script>\u007fpnpm add @ganttlane/dom@${MAJOR}">`,
     '<script>const hint = "pnpm add @ganttlane/dom";</script>',
   ])('are not "%s"', (html) => {
     expect(found(html)).toBe(0);

@@ -32,8 +32,10 @@ import {
   unsafeNames,
 } from './compose-site.ts';
 
+const tagOf = (name: string, version: string): string => `@ganttlane/${name}@${version}`;
+
 const release = (version: string, more: Partial<Release> = {}): Release => ({
-  tag: `@ganttlane/core@${version}`,
+  tag: tagOf('core', version),
   draft: false,
   prerelease: false,
   ...more,
@@ -56,8 +58,8 @@ describe('the releases of the archives', () => {
       release('2.0.0'),
     ];
     expect(chooseReleases(releases, [2, 1])).toEqual([
-      { major: 2, version: '2.0.1', tag: '@ganttlane/core@2.0.1' },
-      { major: 1, version: '1.10.2', tag: '@ganttlane/core@1.10.2' },
+      { major: 2, version: '2.0.1', tag: tagOf('core', '2.0.1') },
+      { major: 1, version: '1.10.2', tag: tagOf('core', '1.10.2') },
     ]);
   });
 
@@ -67,7 +69,7 @@ describe('the releases of the archives', () => {
       release('1.1.0-next.0'),
       release('1.2.0', { prerelease: true }),
       release('1.3.0', { draft: true }),
-      { tag: '@ganttlane/dom@1.4.0', draft: false, prerelease: false },
+      { tag: tagOf('dom', '1.4.0'), draft: false, prerelease: false },
     ];
     expect(chooseReleases(releases, [1])[0]?.version).toBe('1.0.0');
   });
@@ -178,7 +180,7 @@ describe('unpacking and composing', () => {
         currentVersion: '2.0.0',
         build,
       }),
-    ).toThrow(`The release @ganttlane/core@1.4.2 has no asset ${assetName(1)}`);
+    ).toThrow(`The release ${tagOf('core', '1.4.2')} has no asset ${assetName(1)}`);
     expect(build).not.toHaveBeenCalled();
   });
 
