@@ -131,7 +131,13 @@ export const mountLarge: Mount = async (host) => {
   for (const button of host.querySelectorAll<HTMLButtonElement>('[data-task]')) {
     button.addEventListener(
       'click',
-      () => gantt.scrollToTask(button.dataset.task ?? '', { align: 'start', alignY: 'start' }),
+      () =>
+        gantt.scrollToTask(button.dataset.task ?? '', {
+          align: 'start',
+          alignY: 'start',
+          // At once: an animation over 140,000 px shows nothing but rows that fly by.
+          behavior: 'instant',
+        }),
       { signal },
     );
   }

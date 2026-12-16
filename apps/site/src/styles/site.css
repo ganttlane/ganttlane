@@ -154,12 +154,15 @@
   /* What a button is high: a line of text, the padding and the border. A date field keeps a line
      of its own inside, and a select in Safari draws its own box: both are held to this height. */
   --demo-control-height: calc(var(--sl-text-sm) * var(--sl-line-height) + 0.5rem + 2px);
+}
+
+:is(.demo__stage, .home) {
   /* The chevron of a select: a stroke, so a colour is written into it (the grey of the text of
      each theme, `--sl-color-gray-3`). */
   --demo-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23555962' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 6 4.5 4.5L12.5 6'/%3E%3C/svg%3E");
 }
 
-:root[data-theme='dark'] .demo__stage {
+:root[data-theme='dark'] :is(.demo__stage, .home) {
   --demo-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23888c96' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 6 4.5 4.5L12.5 6'/%3E%3C/svg%3E");
 }
 

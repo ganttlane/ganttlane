@@ -143,12 +143,14 @@ const GUIDES = [
   </section>
 
   <section class="home-themes" data-home-chart="themes" aria-labelledby="home-themes">
-    <div>
+    <div class="home-themes__head">
       <h2 id="home-themes">It can look like your product</h2>
       <p class="home-text">
         Colours, lines, corners and type are CSS custom properties. Default is what you start with,
         the other three are files to copy.
       </p>
+    </div>
+    <div class="home-themes__frame">
       <fieldset class="home-choice">
         <legend class="sr-only">Theme of the chart</legend>
         {
@@ -161,14 +163,14 @@ const GUIDES = [
           ))
         }
       </fieldset>
-      <a class="home-more" href={`${base}guides/theming/`}>Theming</a>
-    </div>
-    <div class="home-themes__stage">
-      <div data-part="plan" class="plan">
-        <div data-part="names"></div>
-        <div data-part="chart" class="plan__chart"></div>
+      <div class="home-themes__stage">
+        <div data-part="plan" class="plan">
+          <div data-part="names"></div>
+          <div data-part="chart" class="plan__chart"></div>
+        </div>
       </div>
     </div>
+    <a class="home-more" href={`${base}guides/theming/`}>Theming</a>
   </section>
 
   <section class="home-code" aria-labelledby="home-code">

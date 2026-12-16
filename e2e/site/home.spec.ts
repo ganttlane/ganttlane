@@ -144,7 +144,15 @@ test('NFR-DX-1: the large chart draws a few bars, and lets the wheel through unt
   await page.mouse.wheel(0, 120);
   await expect.poll(inside).toBeGreaterThan(0);
 
-  await large.getByRole('button', { name: 'End' }).click();
+  // At once, with no animation over the rows between: two frames after the press it is there.
+  const left = await large.getByRole('button', { name: 'End' }).evaluate(async (button) => {
+    const element = button.closest('section')?.querySelector('.gantt__scroller');
+    if (!(button instanceof HTMLElement) || !element) return Number.NaN;
+    button.click();
+    for (let frame = 0; frame < 2; frame++) await new Promise(requestAnimationFrame);
+    return element.scrollHeight - element.clientHeight - element.scrollTop;
+  });
+  expect(left).toBeLessThan(2);
   await expect(bar(large, 't10000')).toBeVisible();
   await expect(part(large, 'drawn')).toHaveText(/^\d{1,2}$/);
 });
