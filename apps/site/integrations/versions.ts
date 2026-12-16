@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 import type { AstroIntegration } from 'astro';
 
+import { unpinnedCommands } from '../src/lib/install-commands.ts';
 import { variant } from '../src/lib/site-variant.ts';
 import { archiveHref, BRANCH_LINK, VERSIONS_FILE } from '../src/lib/versions.ts';
 
@@ -20,8 +21,12 @@ const ADDRESS = /\s(?:href|src)="([^"]*)"/g;
  * An archive keeps its reader in its version: the pages link to files of the repository on `main`
  * and here and there name the public site in full, both by hand (the guides, the READMEs of the
  * examples) and from code (TypeDoc's source links, `readme.ts`, the migration page). Changing them
- * in the built pages covers every one of them, those written later included. The build stops if a
- * link to a branch is left, as an archive cannot be mended after it is published.
+ * in the built pages covers every one of them, those written later included.
+ *
+ * Its install commands name its major version, which `ec.config.mjs` writes into the code blocks.
+ *
+ * The build stops if a link to a branch or an install command without a version is left, as an
+ * archive cannot be mended after it is published.
  */
 export function versionedSite(): AstroIntegration {
   return {
@@ -44,6 +49,10 @@ export function versionedSite(): AstroIntegration {
           for (const [, address = ''] of kept.matchAll(ADDRESS)) {
             if (BRANCH_LINK.test(address))
               throw new Error(`${page}: a link to a branch, ${address}`);
+          }
+          const [command] = unpinnedCommands(kept);
+          if (command !== undefined) {
+            throw new Error(`${page}: an install command with no version, "${command}"`);
           }
           if (kept !== html) writeFileSync(`${root}${page}`, kept);
         }

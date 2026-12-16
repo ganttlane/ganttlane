@@ -14,7 +14,9 @@ import { exampleSection, exampleUrl, groups } from './example';
 const { version } = JSON.parse(
   readFileSync(`${import.meta.dirname}/../../packages/core/package.json`, 'utf8'),
 ) as { version: string };
-const major = Number(version.split('.')[0]);
+const [major = 0, minor = 0] = version.split('.').map(Number);
+/** The range the install commands of the archive name: the minor version too before 1.0. */
+const range = major === 0 ? `${major}.${minor}` : `${major}`;
 const newer = `${major + 1}.0.0`;
 
 const ROOT = '/ganttlane/';
@@ -53,6 +55,34 @@ async function arrivesAt(page: Page, expected: string): Promise<void> {
 }
 
 const banner = (page: Page) => page.locator('.archive-banner');
+
+/** The code block of a command, among those shown. */
+const block = (page: Page, command: string) =>
+  page.locator('.expressive-code').filter({ hasText: command, visible: true }).first();
+
+/** The block is shown with the command, and its copy button copies it. */
+async function offers(page: Page, command: string): Promise<void> {
+  const shown = block(page, command);
+  await expect(shown.locator('pre'), command).toContainText(command);
+  // The newlines of the copied code are U+007F.
+  const copied = await shown.locator('button[data-code]').getAttribute('data-code');
+  expect(copied?.split('\u007f').join('\n'), command).toContain(command);
+}
+
+/** The copied code of the page that has an install command naming a version of the library. */
+const pinnedCopies = async (page: Page): Promise<string[]> =>
+  (
+    await page
+      .locator('button[data-code]')
+      .evaluateAll((buttons) => buttons.map((button) => button.getAttribute('data-code') ?? ''))
+  ).filter((code) => /(?:pnpm add|npm install|yarn add|bun add) @ganttlane\/\w+@/.test(code));
+
+const MANAGERS = [
+  ['pnpm', 'pnpm add'],
+  ['npm', 'npm install'],
+  ['Yarn', 'yarn add'],
+  ['Bun', 'bun add'],
+] as const;
 
 test.describe('the archive of a release', () => {
   test('says on every kind of page that it is old, and is not indexed', async ({
@@ -96,6 +126,22 @@ test.describe('the archive of a release', () => {
       await expect(banner(page), at).toHaveCount(0);
       await expect(page.locator('meta[name="robots"]'), at).toHaveCount(0);
     }
+    // Its install commands install the newest release: no version in them.
+    await page.goto('');
+    await offers(page, 'pnpm add @ganttlane/dom');
+    await page.goto('getting-started/installation/');
+    for (const [manager, add] of MANAGERS) {
+      await page.getByRole('tab', { name: manager, exact: true }).first().click();
+      await offers(page, `${add} @ganttlane/dom`);
+    }
+    await page.goto(exampleUrl('basic'));
+    await offers(page, 'bun add @ganttlane/dom');
+    await page.goto('guides/migration/');
+    await offers(page, 'pnpm add @ganttlane/dom');
+    for (const at of ['', 'getting-started/installation/', 'guides/migration/']) {
+      await page.goto(at);
+      expect(await pinnedCopies(page), at).toEqual([]);
+    }
     await page.goto('guides/options/');
     await expect(page.locator(EDIT_LINK)).toBeVisible();
     expect(await (await request.get('versions.json')).json()).toEqual([
@@ -103,6 +149,44 @@ test.describe('the archive of a release', () => {
       { major, version, path: OLD },
     ]);
     expect(await (await request.get('sitemap-0.xml')).text()).not.toContain(OLD);
+    expect(errors).toEqual([]);
+  });
+
+  test('names its major version in every install command, shown and copied', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto(old());
+    for (const [name, packages] of [
+      ['Vanilla', `@ganttlane/dom@${range}`],
+      ['React', `@ganttlane/react@${range} react react-dom`],
+      ['Core only', `@ganttlane/core@${range}`],
+    ] as const) {
+      await page.getByRole('tab', { name, exact: true }).click();
+      await offers(page, `pnpm add ${packages}`);
+    }
+    expect(await pinnedCopies(page)).toHaveLength(3);
+
+    await page.goto(old('getting-started/installation/'));
+    for (const [manager, add] of MANAGERS) {
+      await page.getByRole('tab', { name: manager, exact: true }).first().click();
+      for (const [name, packages] of [
+        ['Vanilla', `@ganttlane/dom@${range}`],
+        ['React', `@ganttlane/react@${range} react react-dom`],
+        ['Core only', `@ganttlane/core@${range}`],
+      ] as const) {
+        await page.getByRole('tab', { name, exact: true }).first().click();
+        await offers(page, `${add} ${packages}`);
+      }
+    }
+
+    // The manager chosen last, Bun, is kept on the other pages.
+    await page.goto(old(exampleUrl('basic')));
+    await offers(page, `bun add @ganttlane/dom@${range}`);
+    await offers(page, `bun add @ganttlane/react@${range} react react-dom`);
+
+    // A block of the Markdown itself, without the tabs of the package managers.
+    await page.goto(old('guides/migration/'));
+    await offers(page, `pnpm add @ganttlane/dom@${range}`);
+    await offers(page, `pnpm add @ganttlane/react@${range} react react-dom`);
     expect(errors).toEqual([]);
   });
 
