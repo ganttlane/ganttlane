@@ -6,8 +6,10 @@ import type { AstroIntegration } from 'astro';
 import { variant } from '../src/lib/site-variant.ts';
 import { archiveHref, BRANCH_LINK, VERSIONS_FILE } from '../src/lib/versions.ts';
 
-/** The start of a link and its address. */
-const LINK = /(<a\b[^>]*?\shref=)"([^"]*)"/g;
+/** The start of a link or an image, and its address. */
+const LINK = /(<(?:a\b[^>]*?\shref|img\b[^>]*?\ssrc)=)"([^"]*)"/g;
+/** The address of any element. */
+const ADDRESS = /\s(?:href|src)="([^"]*)"/g;
 
 /**
  * Finishes the build for its place among the versions of the documentation (`src/lib/versions.ts`).
@@ -36,10 +38,13 @@ export function versionedSite(): AstroIntegration {
           const html = readFileSync(`${root}${page}`, 'utf8');
           const kept = html.replaceAll(LINK, (_, start: string, href: string) => {
             const to = archiveHref(href, variant);
-            if (BRANCH_LINK.test(to)) throw new Error(`${page}: a link to a branch, ${to}`);
             if (to !== href) count += 1;
             return `${start}"${to}"`;
           });
+          for (const [, address = ''] of kept.matchAll(ADDRESS)) {
+            if (BRANCH_LINK.test(address))
+              throw new Error(`${page}: a link to a branch, ${address}`);
+          }
           if (kept !== html) writeFileSync(`${root}${page}`, kept);
         }
         logger.info(`${count} links point into the archive or at the tag of ${variant.version}.`);

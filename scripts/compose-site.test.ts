@@ -246,6 +246,12 @@ describe('the archive build', () => {
     [`${tag}/tree/main/examples/basic`, `${tag}/tree/${archive.ref}/examples/basic`],
     [`${tag}/tree/main`, `${tag}/tree/${archive.ref}`],
     [`${tag}/blob/dev/MIGRATION.md`, `${tag}/blob/${archive.ref}/MIGRATION.md`],
+    [`${tag}/raw/refs/heads/main/a.png`, `${tag}/raw/${archive.ref}/a.png`],
+    [
+      'https://raw.githubusercontent.com/ganttlane/ganttlane/main/a.png',
+      `https://raw.githubusercontent.com/ganttlane/ganttlane/${archive.ref}/a.png`,
+    ],
+    [`${tag}/blob/maintenance/a.md`, `${tag}/blob/maintenance/a.md`],
     [`${tag}#the-playground`, `${tag}/tree/${archive.ref}#the-playground`],
     ['https://ganttlane.github.io/ganttlane/guides/task-list/', '/ganttlane/v1/guides/task-list/'],
     ['https://ganttlane.github.io/ganttlane', '/ganttlane/v1/'],

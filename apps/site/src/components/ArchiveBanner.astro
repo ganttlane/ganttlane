@@ -11,7 +11,7 @@ import { ROOT } from '../lib/versions';
 ---
 
 <p class="archive-banner" data-pagefind-ignore>
-  Documentation of an older version ({variant.version}). <a href={ROOT}>Current documentation</a>
+  Older version: {variant.version}. <a href={ROOT}>Current documentation</a>
 </p>
 <Default {...Astro.props} />
 
@@ -24,5 +24,9 @@ import { ROOT } from '../lib/versions';
     font-size: var(--sl-text-sm);
     text-align: center;
     text-wrap: balance;
+  }
+  /* Outside the content, a link has the browser's own colours, visited ones included. */
+  .archive-banner a {
+    color: var(--sl-color-text-accent);
   }
 </style>

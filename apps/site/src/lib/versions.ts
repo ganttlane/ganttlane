@@ -103,17 +103,22 @@ export function archiveHref(href: string, archive: { base: string; ref: string }
   const published = `${SITE_ORIGIN}${ROOT}`;
   if (href.startsWith(published)) return `${archive.base}${href.slice(published.length)}`;
   if (href === published.slice(0, -1)) return archive.base;
+  if (BRANCH.test(href)) {
+    return href.replace(BRANCH, (_match, start: string) => `${start}${archive.ref}`);
+  }
   if (!href.startsWith(REPOSITORY)) return href;
   const rest = href.slice(REPOSITORY.length);
   // A heading of the README, which the front page of the repository shows.
   if (rest.startsWith('#') || rest.startsWith('/#')) {
     return `${REPOSITORY}/tree/${archive.ref}${rest.slice(rest.indexOf('#'))}`;
   }
-  return href.replace(
-    /^(.*?\/ganttlane\/ganttlane\/(?:blob|tree)\/)(?:main|dev)(?=$|[/#?])/,
-    (_match, start: string) => `${start}${archive.ref}`,
-  );
+  return href;
 }
 
-/** A link to a branch of the repository, which an archive must not have. */
-export const BRANCH_LINK = /github\.com\/ganttlane\/ganttlane\/(?:blob|tree|edit)\/(?:main|dev)\b/;
+/** A file of the repository on a branch: its page, or the file itself. */
+const BRANCH =
+  /^(https:\/\/(?:github\.com\/ganttlane\/ganttlane\/(?:blob|tree|raw)|raw\.githubusercontent\.com\/ganttlane\/ganttlane)\/)(?:refs\/heads\/)?(?:main|dev)(?=$|[/#?])/;
+
+/** Any address of a branch of the repository, which an archive must not have. */
+export const BRANCH_LINK =
+  /(?:github\.com\/ganttlane\/ganttlane\/(?:blob|tree|raw|edit)|raw\.githubusercontent\.com\/ganttlane\/ganttlane)\/(?:refs\/heads\/)?(?:main|dev)\b/;

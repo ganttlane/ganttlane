@@ -71,7 +71,7 @@ test.describe('the archive of a release', () => {
     ]) {
       await page.goto(old(at));
       await expect(banner(page), at).toBeVisible();
-      await expect(banner(page), at).toContainText(`older version (${version})`);
+      await expect(banner(page), at).toContainText(`Older version: ${version}.`);
       await expect(banner(page).getByRole('link'), at).toHaveAttribute('href', ROOT);
       await expect(page.locator('meta[name="robots"]'), at).toHaveAttribute('content', 'noindex');
       await expect(page.locator(EDIT_LINK), at).toHaveCount(0);
@@ -80,7 +80,7 @@ test.describe('the archive of a release', () => {
     // The address an example had: a script leads away from it at once, so it is read as served.
     const moved = await (await request.get(old('examples/basic/'))).text();
     expect(moved).toContain('name="robots" content="noindex"');
-    expect(moved).toContain(`older version (${version})`);
+    expect(moved).toContain(`Older version: ${version}.`);
     expect((await request.get(old('sitemap-index.xml'))).status()).toBe(404);
     expect((await request.get(old('versions.json'))).status()).toBe(404);
 
@@ -120,7 +120,11 @@ test.describe('the archive of a release', () => {
         if (element === 'a' && address === ROOT) current += 1;
         else if (address.startsWith('/') && !address.startsWith(OLD))
           wrong.push(`${file}: ${address}`);
-        if (/ganttlane\.github\.io|ganttlane\/(?:blob|tree|edit)\/(?:main|dev)\b/.test(address)) {
+        if (
+          /ganttlane\.github\.io|ganttlane\/(?:(?:blob|tree|raw|edit)\/)?(?:refs\/heads\/)?(?:main|dev)\b/.test(
+            address,
+          )
+        ) {
           wrong.push(`${file}: ${address}`);
         }
         if (address.startsWith(`${REPOSITORY}/`) && address.includes(TAG)) tagged += 1;
@@ -333,6 +337,8 @@ test.describe('the version switcher', () => {
         at,
       ).toBe(true);
     }
+    // One line of text, on a screen as narrow as this.
+    expect((await banner(page).boundingBox())?.height).toBeLessThan(48);
     await page.getByRole('button', { name: 'Menu' }).click();
     await expect(switcher(page)).toHaveValue(OLD);
     // In line with the theme select, as the rest of the row is.
