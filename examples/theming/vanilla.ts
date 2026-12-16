@@ -19,6 +19,9 @@ const MODES: readonly ThemeOption[] = ['auto', 'light', 'dark'];
 
 export function mount(container: HTMLElement): () => void {
   const root = document.createElement('div');
+  // A column as tall as the page's box: the row of the list and the chart takes what is left
+  // (`.plan` in `styles.css`).
+  root.style.cssText = 'display: flex; flex-direction: column; height: 100%';
   const toolbar = document.createElement('div');
   toolbar.setAttribute('role', 'toolbar');
   // The element around the list and the chart. The theme is its class, `theme-<id>`, which the
@@ -33,7 +36,8 @@ export function mount(container: HTMLElement): () => void {
   root.append(toolbar, plan, status);
   container.append(root);
 
-  const gantt = createGantt(chart, { tasks, links, ...options });
+  // The sizes of the first theme of the select, `default`.
+  const gantt = createGantt(chart, { tasks, links, ...options, layout: themes[0].layout });
   const list = createTaskList(side, gantt, { columns, width: LIST_WIDTH });
 
   const controller = new AbortController();

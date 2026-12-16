@@ -29,10 +29,13 @@ export function mount(container: HTMLElement): () => void {
   const root = document.createElement('div');
   const toolbar = document.createElement('div');
   toolbar.setAttribute('role', 'toolbar');
+  // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+  // takes what the toolbar and the status line leave of the page's box, and never less than 320px.
+  root.style.cssText = 'display: flex; flex-direction: column; height: 100%';
   // The container of the chart. The look is its `data-look` attribute, which `styles.css` selects
   // on (`[data-look='violet'] .gantt`).
   const chart = document.createElement('div');
-  chart.style.height = '320px';
+  chart.style.cssText = 'flex: 1 0 320px; min-height: 0'; // scrolls, not grows to every row
   chart.dataset.look = 'library';
   const status = document.createElement('p');
   root.append(toolbar, chart, status);

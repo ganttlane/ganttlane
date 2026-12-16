@@ -19,7 +19,8 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): the plan of [Locale and strings](../locale-and-strings/README.md) with Arabic names.
+- [`data.ts`](data.ts): the plan of [Locale and strings](../locale-and-strings/README.md) with Arabic names, its
+  dates moved off the weekends of `ar`, `he` and `en`.
 - [`options.ts`](options.ts): `direction: 'auto'`, `locale: 'ar'`, and the lists of the two selects.
 - [`strings.ts`](strings.ts): `ar`, the texts the chart writes itself, in Arabic.
 - [`vanilla.ts`](vanilla.ts) and [`react.tsx`](react.tsx): the two selects, and a line that shows the

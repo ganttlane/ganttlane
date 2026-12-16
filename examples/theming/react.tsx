@@ -28,14 +28,14 @@ export default function Example() {
 
   // In React, `viewMode`, `tasks` and `links` are controlled props; the `default…` ones are where
   // an uncontrolled chart starts.
-  const { viewMode, layout, ...rest } = options;
+  const { viewMode, ...rest } = options;
   const gantt = useGantt({
     ...rest,
     defaultViewMode: viewMode,
     defaultTasks: tasks,
     defaultLinks: links,
     // The density has a second half that is not a token: the size of rows and bars.
-    layout: { ...layout, ...theme.layout },
+    layout: theme.layout,
     theme: mode,
   });
   // Destructured, which keeps `react-hooks/refs` quiet about the ref callback.
@@ -63,7 +63,9 @@ export default function Example() {
   }, []);
 
   return (
-    <div ref={root}>
+    // A column as tall as the page's box: the row of the list and the chart takes what is left
+    // (`.plan` in `styles.css`).
+    <div ref={root} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         <label>
           Style{' '}

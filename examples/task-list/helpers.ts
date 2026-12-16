@@ -11,9 +11,6 @@ export type Theme = (typeof THEMES)[number];
 export const HEIGHTS = ['fixed', 'auto'] as const;
 export type HeightMode = (typeof HEIGHTS)[number];
 
-/** The height of the chart when it scrolls itself; with `'auto'` the box around it does. */
-export const CHART_HEIGHT = 400;
-
 const dates = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
 
 /**

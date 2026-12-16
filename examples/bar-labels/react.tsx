@@ -51,7 +51,9 @@ export default function Example() {
   const { viewMode, ...rest } = options;
 
   return (
-    <>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+    // takes what the selects and the line under it leave, and never less than 390px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         <label>
           Placement{' '}
@@ -87,7 +89,7 @@ export default function Example() {
         </label>
       </div>
       <Gantt<Meta>
-        style={{ height: 390 }}
+        style={{ flex: '1 0 390px', minHeight: 0 }}
         defaultTasks={tasks}
         defaultLinks={links}
         defaultViewMode={viewMode}
@@ -99,6 +101,6 @@ export default function Example() {
         }
       />
       <p>{NOTES[content]}</p>
-    </>
+    </div>
   );
 }

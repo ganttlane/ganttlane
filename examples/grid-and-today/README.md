@@ -26,7 +26,7 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): seven tasks and five links around the fixed "today".
+- [`data.ts`](data.ts): eleven tasks of a conference and five links around the fixed "today".
 - [`options.ts`](options.ts): the `display` options, a fixed `now`, `layout`, the first scroll, and
   two `viewModes` overrides: major lines every second Monday, and none.
 - [`styles.css`](styles.css): the "violet, bold" look, as tokens, with its dark values.

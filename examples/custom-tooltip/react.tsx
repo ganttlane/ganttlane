@@ -34,7 +34,9 @@ export default function Example() {
   const [trigger, setTrigger] = useState<'hover' | 'click'>('click');
 
   return (
-    <>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+    // takes what the buttons and the line under it leave, and never less than 380px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         <button type="button" onClick={() => setTrigger('hover')}>
           Hover
@@ -44,7 +46,7 @@ export default function Example() {
         </button>
       </div>
       <Gantt
-        style={{ height: 380 }}
+        style={{ flex: '1 0 380px', minHeight: 0 }}
         defaultTasks={tasks}
         defaultLinks={links}
         {...options}
@@ -52,6 +54,6 @@ export default function Example() {
         renderTooltip={(context) => <TaskCard context={context} />}
       />
       <p>The tooltip opens on a {trigger}.</p>
-    </>
+    </div>
   );
 }

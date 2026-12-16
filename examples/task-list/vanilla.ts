@@ -5,7 +5,7 @@ import { createGantt } from '@ganttlane/dom';
 import { createTaskList } from '@ganttlane/dom/task-list';
 
 import { links, tasks } from './data';
-import { CHART_HEIGHT, columns, type HeightMode, HEIGHTS, THEMES, VIEW_MODES } from './helpers';
+import { columns, type HeightMode, HEIGHTS, THEMES, VIEW_MODES } from './helpers';
 import { options } from './options';
 
 export function mount(container: HTMLElement): () => void {
@@ -13,6 +13,9 @@ export function mount(container: HTMLElement): () => void {
   const { signal } = controller;
 
   const root = document.createElement('div');
+  // A column as tall as the page's box: the row of the list and the chart takes what is left
+  // (`.plan` in `styles.css`).
+  root.style.cssText = 'display: flex; flex-direction: column; height: 100%';
   const toolbar = document.createElement('div');
   toolbar.setAttribute('role', 'toolbar');
   const plan = document.createElement('div');
@@ -30,7 +33,6 @@ export function mount(container: HTMLElement): () => void {
     tasks,
     links,
     ...options,
-    layout: { ...options.layout, height: CHART_HEIGHT },
     onSelectionChange: (keys) => {
       const [id] = keys;
       status.textContent = id === undefined ? 'Nothing selected.' : `Selected: ${String(id)}.`;
@@ -79,7 +81,8 @@ export function mount(container: HTMLElement): () => void {
   addSelect('Theme', THEMES, 'auto', (theme) => gantt.setOptions({ theme }));
   addSelect<HeightMode>('Height', HEIGHTS, 'fixed', (mode) => {
     plan.dataset.height = mode;
-    gantt.setOptions({ layout: { height: mode === 'auto' ? 'auto' : CHART_HEIGHT } });
+    // `undefined` is the default: the chart fills its container and scrolls itself.
+    gantt.setOptions({ layout: { height: mode === 'auto' ? 'auto' : undefined } });
   });
 
   return () => {

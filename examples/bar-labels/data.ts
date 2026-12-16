@@ -6,7 +6,7 @@ export interface Meta {
 }
 
 // 2026-03-02 is a Monday. In the week view a day is 20 px wide, so a bar of five days is 100 px:
-// "Research" fits in its bar, "Accessibility audit" does not, and `display.barLabel: 'auto'`
+// "Research" fits in its bar, "Conservation checks" does not, and `display.barLabel: 'auto'`
 // puts each label where it fits.
 export const tasks: Task<Meta>[] = [
   {
@@ -18,8 +18,8 @@ export const tasks: Task<Meta>[] = [
     data: { owner: 'Ann' },
   },
   {
-    id: 'a11y',
-    name: 'Accessibility audit',
+    id: 'conservation',
+    name: 'Conservation checks',
     start: '2026-03-09',
     end: '2026-03-13',
     progress: 60,
@@ -27,59 +27,97 @@ export const tasks: Task<Meta>[] = [
   },
   {
     id: 'design',
-    name: 'Design system',
+    name: 'Exhibition design',
     start: '2026-03-12',
     end: '2026-03-20',
     progress: 45,
     data: { owner: 'Bo' },
   },
   {
-    id: 'icons',
-    name: 'Icons',
+    id: 'texts',
+    name: 'Wall texts',
     start: '2026-03-12',
     end: '2026-03-13',
     progress: 20,
     data: { owner: 'Bo' },
   },
   {
-    id: 'migrations',
-    name: 'Database migrations',
+    id: 'climate',
+    name: 'Climate control setup',
     start: '2026-03-16',
     end: '2026-03-20',
     progress: 80,
     data: { owner: 'Cy' },
   },
   {
-    id: 'frontend',
-    name: 'Frontend',
+    id: 'build',
+    name: 'Gallery build',
     start: '2026-03-16',
     end: '2026-03-23',
     progress: 30,
     data: { owner: 'Ann' },
   },
   {
-    id: 'docs',
-    name: 'Docs',
+    id: 'catalogue',
+    name: 'Catalogue',
     start: '2026-03-18',
     end: '2026-03-20',
     progress: 0,
     data: { owner: 'Di' },
   },
   {
-    id: 'security',
-    name: 'Security review',
+    id: 'lighting',
+    name: 'Lighting',
+    start: '2026-03-23',
+    end: '2026-03-25',
+    progress: 0,
+    data: { owner: 'Cy' },
+  },
+  {
+    id: 'hanging',
+    name: 'Artwork hanging',
     start: '2026-03-24',
     end: '2026-03-25',
     progress: 0,
     data: { owner: 'Cy' },
   },
-  { id: 'launch', name: 'Launch', type: 'milestone', start: '2026-03-26', data: { owner: 'Ann' } },
+  {
+    id: 'opening',
+    name: 'Opening night',
+    type: 'milestone',
+    start: '2026-03-26',
+    data: { owner: 'Ann' },
+  },
+  {
+    id: 'workshops',
+    name: 'School workshops',
+    start: '2026-03-27',
+    end: '2026-04-03',
+    progress: 0,
+    data: { owner: 'Di' },
+  },
+  {
+    id: 'survey',
+    name: 'Visitor survey',
+    start: '2026-03-27',
+    end: '2026-03-31',
+    progress: 0,
+    data: { owner: 'Bo' },
+  },
+  {
+    id: 'audio',
+    name: 'Audio tour',
+    start: '2026-03-30',
+    end: '2026-04-03',
+    progress: 0,
+    data: { owner: 'Ann' },
+  },
 ];
 
 export const links: Link[] = [
   { source: 'research', target: 'design' },
-  { source: 'design', target: 'frontend', type: 'SS' }, // start to start
-  { source: 'frontend', target: 'security' },
-  { source: 'docs', target: 'security', type: 'FF' }, // finish to finish
-  { source: 'security', target: 'launch' },
+  { source: 'design', target: 'build', type: 'SS' }, // start to start
+  { source: 'build', target: 'hanging' },
+  { source: 'catalogue', target: 'hanging', type: 'FF' }, // finish to finish
+  { source: 'hanging', target: 'opening' },
 ];

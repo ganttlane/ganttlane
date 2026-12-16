@@ -5,14 +5,14 @@ export interface Meta {
   status: 'done' | 'active' | 'late' | 'blocked' | 'review';
 }
 
-// 2026-03-02 is a Monday. Three phases with children, one status each, styled by CLASS: the
+// 2026-03-02 is a Monday. A marketing campaign in three phases with children, one status each, styled by CLASS: the
 // stylesheet (`styles.css`) turns `className` into the colour of the bar and `rowClassName` into a
 // tint of the whole row. A phase is a task like the others, with children.
 export const tasks: Task<Meta>[] = [
-  // ---- Discovery: finished ----
+  // ---- Strategy: finished ----
   {
-    id: 'discovery',
-    name: 'Discovery',
+    id: 'strategy',
+    name: 'Strategy',
     start: '2026-03-02',
     end: '2026-03-06',
     progress: 100,
@@ -20,9 +20,9 @@ export const tasks: Task<Meta>[] = [
     data: { status: 'done' },
   },
   {
-    id: 'interviews',
-    name: 'Interviews',
-    parentId: 'discovery',
+    id: 'audience',
+    name: 'Audience study',
+    parentId: 'strategy',
     start: '2026-03-02',
     end: '2026-03-03',
     progress: 100,
@@ -30,9 +30,9 @@ export const tasks: Task<Meta>[] = [
     data: { status: 'done' },
   },
   {
-    id: 'requirements',
-    name: 'Requirements',
-    parentId: 'discovery',
+    id: 'brief',
+    name: 'Creative brief',
+    parentId: 'strategy',
     start: '2026-03-04',
     end: '2026-03-06',
     progress: 100,
@@ -40,10 +40,10 @@ export const tasks: Task<Meta>[] = [
     data: { status: 'done' },
   },
 
-  // ---- Build: one task is late, one is blocked; their rows are tinted ----
+  // ---- Production: one task is late, one is blocked; their rows are tinted ----
   {
-    id: 'build',
-    name: 'Build',
+    id: 'production',
+    name: 'Production',
     start: '2026-03-09',
     end: '2026-03-24',
     progress: 45,
@@ -51,9 +51,9 @@ export const tasks: Task<Meta>[] = [
     data: { status: 'active' },
   },
   {
-    id: 'backend',
-    name: 'Backend',
-    parentId: 'build',
+    id: 'copy',
+    name: 'Ad copy',
+    parentId: 'production',
     start: '2026-03-09',
     end: '2026-03-18',
     progress: 70,
@@ -61,9 +61,9 @@ export const tasks: Task<Meta>[] = [
     data: { status: 'active' },
   },
   {
-    id: 'frontend',
-    name: 'Frontend',
-    parentId: 'build',
+    id: 'video',
+    name: 'Video shoot',
+    parentId: 'production',
     start: '2026-03-11',
     end: '2026-03-24',
     progress: 35,
@@ -72,9 +72,19 @@ export const tasks: Task<Meta>[] = [
     data: { status: 'late' },
   },
   {
-    id: 'integrations',
-    name: 'Integrations',
-    parentId: 'build',
+    id: 'landing',
+    name: 'Landing page',
+    parentId: 'production',
+    start: '2026-03-16',
+    end: '2026-03-24',
+    progress: 40,
+    className: 'is-active',
+    data: { status: 'active' },
+  },
+  {
+    id: 'media',
+    name: 'Media booking',
+    parentId: 'production',
     start: '2026-03-19',
     end: '2026-03-24',
     progress: 0,
@@ -83,20 +93,20 @@ export const tasks: Task<Meta>[] = [
     data: { status: 'blocked' },
   },
 
-  // ---- Release ----
+  // ---- Rollout ----
   {
-    id: 'release',
-    name: 'Release',
+    id: 'rollout',
+    name: 'Rollout',
     start: '2026-03-25',
-    end: '2026-03-27',
+    end: '2026-04-03',
     progress: 0,
     className: 'is-phase is-review',
     data: { status: 'review' },
   },
   {
-    id: 'qa',
-    name: 'QA',
-    parentId: 'release',
+    id: 'proofing',
+    name: 'Proofing',
+    parentId: 'rollout',
     start: '2026-03-25',
     end: '2026-03-26',
     progress: 50,
@@ -108,22 +118,32 @@ export const tasks: Task<Meta>[] = [
     data: { status: 'active' },
   },
   {
-    id: 'launch',
-    name: 'Launch',
-    parentId: 'release',
+    id: 'go-live',
+    name: 'Go live',
+    parentId: 'rollout',
     type: 'milestone',
     start: '2026-03-27',
+    className: 'is-review',
+    data: { status: 'review' },
+  },
+  {
+    id: 'social',
+    name: 'Social posts',
+    parentId: 'rollout',
+    start: '2026-03-30',
+    end: '2026-04-03',
+    progress: 0,
     className: 'is-review',
     data: { status: 'review' },
   },
 ];
 
 export const links: Link[] = [
-  { source: 'interviews', target: 'requirements' },
-  { source: 'requirements', target: 'backend' },
-  { source: 'backend', target: 'integrations' },
-  { source: 'integrations', target: 'qa' },
-  { source: 'qa', target: 'launch' },
+  { source: 'audience', target: 'brief' },
+  { source: 'brief', target: 'copy' },
+  { source: 'copy', target: 'media' },
+  { source: 'media', target: 'proofing' },
+  { source: 'proofing', target: 'go-live' },
 ];
 
 /** The colours of the statuses when they come from the data, not from a stylesheet. */
@@ -139,7 +159,7 @@ const COLOURS: Record<Meta['status'], { color: string; progressColor: string }> 
  * The same plan styled from the data instead: every task carries its own `color` and
  * `progressColor` (the renderer writes them as `--gantt-bar-color` and `--gantt-bar-progress-color`
  * on its bar), and no class. A colour is a value, so there is no theme to follow and no rule to
- * write, but there is also no row tint: `rowClassName` is the only way to style a row. (QA keeps
+ * write, but there is also no row tint: `rowClassName` is the only way to style a row. (Proofing keeps
  * the teal it sets for itself.)
  */
 export const coloured: Task<Meta>[] = tasks.map(({ className, rowClassName, ...task }) => ({

@@ -19,6 +19,10 @@ export const tasks: Task[] = [
     end: '2026-03-24',
     durationMode: 'working',
   },
+  // What follows the launch.
+  { id: 'training', name: 'Training', start: '2026-03-25', end: '2026-03-27' },
+  { id: 'support', name: 'Support handover', start: '2026-03-25', end: '2026-04-03' },
+  { id: 'retro', name: 'Retrospective', start: '2026-03-30', end: '2026-04-03' },
 ];
 
 export const links: Link[] = [
@@ -28,4 +32,6 @@ export const links: Link[] = [
   { source: 'review', target: 'docs', type: 'SS', lag: 3 },
   { source: 'review', target: 'launch' },
   { source: 'docs', target: 'launch' },
+  { source: 'launch', target: 'training' },
+  { source: 'launch', target: 'support' },
 ];

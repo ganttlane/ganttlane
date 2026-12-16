@@ -36,20 +36,20 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Options
 
-| Option                                 | Value                                            | What it does                                                                        |
-| -------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| `task.className`                       | `'is-done'`, `'is-phase is-active'`, …           | Added to the class of the bar (`g.gantt__bar`); several classes separated by spaces |
-| `task.rowClassName`                    | `'row-late'`, `'row-blocked'`                    | Added to the class of the task's row (`rect.gantt__row`)                            |
-| `task.color`, `task.progressColor`     | `'#0f9d8a'`, `'#0a6b5d'` (QA; all in `coloured`) | `--gantt-bar-color` and `--gantt-bar-progress-color` on the bar                     |
-| `display.rowStripes`                   | `'group'`; the select: `'row'`, `false`          | Zebra stripes: every other row, every other parent with its children, or none       |
-| `layout.rowHeight`, `layout.barHeight` | `34`, `20`                                       | Shorter rows than the default 48 and 30, so the whole plan is on the screen         |
-| `viewMode`                             | `'week'`                                         | The scale of the timeline (React: `defaultViewMode`)                                |
-| `scroll.initial`                       | `'first-task'`                                   | Opens on the plan                                                                   |
+| Option                                 | Value                                                  | What it does                                                                        |
+| -------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `task.className`                       | `'is-done'`, `'is-phase is-active'`, …                 | Added to the class of the bar (`g.gantt__bar`); several classes separated by spaces |
+| `task.rowClassName`                    | `'row-late'`, `'row-blocked'`                          | Added to the class of the task's row (`rect.gantt__row`)                            |
+| `task.color`, `task.progressColor`     | `'#0f9d8a'`, `'#0a6b5d'` (Proofing; all in `coloured`) | `--gantt-bar-color` and `--gantt-bar-progress-color` on the bar                     |
+| `display.rowStripes`                   | `'group'`; the select: `'row'`, `false`                | Zebra stripes: every other row, every other parent with its children, or none       |
+| `layout.rowHeight`, `layout.barHeight` | `34`, `20`                                             | Shorter rows than the default 48 and 30, so more of the plan is on the screen       |
+| `viewMode`                             | `'week'`                                               | The scale of the timeline (React: `defaultViewMode`)                                |
+| `scroll.initial`                       | `'first-task'`                                         | Opens on the plan                                                                   |
 
 ## What to try
 
 Choose "colours in the data": the bars keep their colours (they now come from `color`), but the red
-and grey row tints are gone, because a row can only be styled by a class. QA is teal in both
+and grey row tints are gone, because a row can only be styled by a class. Proofing is teal in both
 modes: its own `color` and `progressColor` win over its class. Switch **Row stripes** between
 `'group'`, `'row'` and `false`: with `'group'` the stripes follow the phases, with `'row'` they
 follow the rows. A tinted row paints over its stripe. Hover a bar and click an arrow, as in any

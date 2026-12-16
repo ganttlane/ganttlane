@@ -4,6 +4,11 @@
  */
 .plan {
   display: flex;
+  /* The chart and the list fill the row and scroll inside it, so the row needs a height. Here it
+     takes what the toolbar and the status line leave of the page's box, and never less than 402px:
+     400px for the chart, and the two borders. */
+  flex: 1 0 402px;
+  min-height: 0;
   border: 1px solid #d3d9e1;
 }
 
@@ -15,6 +20,5 @@
 
 /* `layout.height: 'auto'`: the chart is as tall as its rows, and this box scrolls both columns. */
 .plan[data-height='auto'] {
-  height: 400px;
   overflow-y: auto;
 }
