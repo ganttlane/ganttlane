@@ -80,7 +80,7 @@ export interface ListenerTracker {
   /**
    * Listeners added and not removed (by `removeEventListener` or an aborted `signal`), but those
    * of React DOM itself: on the container of a root made by {@link renderInto}, on the host of a
-   * slot (the container of a portal), and the document's `selectionchange`.
+   * slot or an overlay (the containers of portals), and the document's `selectionchange`.
    */
   alive(): { readonly target: EventTarget; readonly type: string }[];
   /** Puts the original methods back. */
@@ -163,6 +163,12 @@ export function trackListeners(): ListenerTracker {
         // The host of a slot is the container of a portal: React DOM listens on it too.
         .filter(
           (entry) => !(entry.target instanceof Element && entry.target.hasAttribute('data-slot')),
+        )
+        // The host of an overlay is one too; ours on it carry a signal, React's none.
+        .filter(
+          (entry) =>
+            entry.signal !== undefined ||
+            !(entry.target instanceof Element && entry.target.hasAttribute('data-gantt-overlay')),
         )
         .map(({ target, type }) => ({ target, type })),
     restore: () => {

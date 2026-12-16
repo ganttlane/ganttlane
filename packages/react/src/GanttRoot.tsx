@@ -19,15 +19,16 @@ export type GanttRootProps<TData = unknown> = GanttReactOptions<TData> & {
 
 /**
  * Makes a chart with {@link useGantt} and shares it with the components below, which reach it with
- * {@link useGanttContext}, `useGanttState(selector)`, `useGanttBar` and `TaskList`, without a prop
- * to hand it down. It draws no element of its own: put a {@link GanttChart} where the chart goes.
+ * {@link useGanttContext}, `useGanttState(selector)`, `useGanttBar`, `useGanttLink`,
+ * `useGanttToolbar`, `TaskList`, `Toolbar` and `GanttBarOverlay`, without a prop to hand it down. It draws no element of its own: put a {@link GanttChart} where the chart goes.
  *
  * It takes the options `<Gantt>` takes and behaves as it does (see `useGantt`): only what changed
  * reaches the chart, handlers are never stale, and StrictMode and a server render are fine. The
  * portals of the slots (`renderTooltip`, `renderLinkMenu`, `renderContextMenu`, `renderBarLabel`) are drawn inside the
  * root, so their content sees the root's context and can call `useGanttBar`.
  *
- * A `<Gantt>` below a root is a chart of its own and is not seen by the hooks.
+ * A `<Gantt>` below a root is a chart of its own: the hooks outside it see the root's chart, and
+ * the hooks in what its slots draw see its own.
  *
  * @typeParam TData - Type of `task.data`.
  * @param props - The options of the chart, and the `children`.

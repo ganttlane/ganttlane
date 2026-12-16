@@ -5,7 +5,7 @@ import { openExample } from './example';
 /**
  * The composition example (`examples/react-compound/`, React only) on the built site: a chart, a
  * task list, a toolbar and a panel that are separate components sharing one chart through
- * `GanttRoot`, and a panel that follows the selected bar (`useGanttBar`) while it is dragged,
+ * `GanttRoot`, and a panel that follows the selected bar (`<GanttBarOverlay>`) while it is dragged,
  * while the chart scrolls and while the scale changes.
  */
 
@@ -142,7 +142,7 @@ test.describe('the composition example', () => {
     await scroller.evaluate((element) => {
       element.scrollLeft = element.scrollWidth;
     });
-    await expect(pane.locator('.compound-panel')).toHaveCount(0);
+    await expect(pane.locator('.compound-panel')).toBeHidden();
     // And back: the panel is there again, under the bar.
     await scroller.evaluate((element, left) => {
       element.scrollLeft = left;

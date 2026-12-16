@@ -1,26 +1,16 @@
 import { inlineKey } from '@ganttlane/dom/dom-utils';
 import {
-  pressToolbarItem,
   toolbarClass,
   toolbarGroups,
   type ToolbarItem,
-  toolbarItems,
   toolbarMove,
   type ToolbarSharedOptions,
-  toolbarViewModes,
 } from '@ganttlane/dom/toolbar';
-import {
-  type CSSProperties,
-  type KeyboardEvent,
-  type ReactElement,
-  useCallback,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { type CSSProperties, type KeyboardEvent, type ReactElement, useState } from 'react';
 
 import { useChartOr } from './context';
 import type { GanttInstance } from './types';
-import { useGanttState } from './use-gantt-state';
+import { type GanttToolbarItem, useToolbarOf } from './use-gantt-toolbar';
 
 /**
  * The props of {@link Toolbar}.
@@ -42,7 +32,7 @@ export interface ToolbarProps<TData = unknown> extends ToolbarSharedOptions {
 }
 
 /**
- * A toolbar for a chart (for `@ganttlane/dom` it is `createToolbar`): a button that scrolls to
+ * A toolbar for a chart (the markup over {@link useGanttToolbar}; for `@ganttlane/dom` it is `createToolbar`): a button that scrolls to
  * today, a switcher of the view mode, buttons that zoom out and in one step and one that
  * fits every task. It is one tab stop; Left, Right, Home and End move between the controls. The
  * text is the chart's `strings`, the theme the chart's, and it renders on a server.
@@ -64,27 +54,9 @@ export interface ToolbarProps<TData = unknown> extends ToolbarSharedOptions {
 export function Toolbar<TData = unknown>(props: ToolbarProps<TData>): ReactElement {
   const gantt = useChartOr<GanttInstance<TData>>(props.gantt, 'Toolbar');
   const { classNames } = props;
-  const items = toolbarItems(props.items);
-
-  const listenTo = useCallback(
-    (listener: () => void) => {
-      // A chart that replaced an earlier one (a hidden `<Activity>`) publishes a snapshot.
-      const offAppearance = gantt.on('appearanceChange', listener);
-      const offSnapshot = gantt.subscribe(listener);
-      return () => {
-        offAppearance();
-        offSnapshot();
-      };
-    },
-    [gantt],
-  );
-  const appearance = useSyncExternalStore(listenTo, gantt.getAppearance, gantt.getAppearance);
-  const modes = useGanttState(gantt, (snapshot) => snapshot.state.settings.viewModes.modes);
-  const viewMode = useGanttState(gantt, (snapshot) => snapshot.viewMode);
-  const direction = useGanttState(gantt, (snapshot) => snapshot.timeline.scale.direction);
-  const canZoomIn = useGanttState(gantt, () => gantt.canZoomIn);
-  const canZoomOut = useGanttState(gantt, () => gantt.canZoomOut);
-  const { strings } = appearance;
+  const { toolbar, theme } = useToolbarOf(gantt, props);
+  const { direction } = toolbar;
+  const items = toolbar.items.map((item) => item.id);
 
   const [focused, setFocused] = useState<ToolbarItem>();
   const active = focused !== undefined && items.includes(focused) ? focused : items[0];
@@ -102,7 +74,7 @@ export function Toolbar<TData = unknown>(props: ToolbarProps<TData>): ReactEleme
     list[to]?.focus();
   };
 
-  const control = (item: ToolbarItem): ReactElement => {
+  const control = ({ id: item, label, disabled, press }: GanttToolbarItem): ReactElement => {
     const common = {
       'data-item': item,
       tabIndex: item === active ? 0 : -1,
@@ -116,13 +88,13 @@ export function Toolbar<TData = unknown>(props: ToolbarProps<TData>): ReactEleme
           {...common}
           key={item}
           className={toolbarClass('select', classNames)}
-          aria-label={strings.viewMode}
-          value={viewMode.id}
+          aria-label={label}
+          value={toolbar.viewMode}
           onChange={(event) => {
-            gantt.setViewMode(event.target.value);
+            toolbar.setViewMode(event.target.value);
           }}
         >
-          {toolbarViewModes(modes, viewMode, props.viewModes, strings).map((mode) => (
+          {toolbar.viewModes.map((mode) => (
             <option key={mode.id} value={mode.id}>
               {mode.label}
             </option>
@@ -131,21 +103,18 @@ export function Toolbar<TData = unknown>(props: ToolbarProps<TData>): ReactEleme
       );
     }
     const zoom = item === 'zoomIn' || item === 'zoomOut';
-    const can = item === 'zoomIn' ? canZoomIn : canZoomOut;
     return (
       <button
         {...common}
         key={item}
         type="button"
         className={toolbarClass('button', classNames)}
-        aria-label={zoom ? strings[item] : undefined}
-        title={zoom ? strings[item] : undefined}
-        aria-disabled={zoom && !can ? true : undefined}
-        onClick={() => {
-          pressToolbarItem(gantt, item);
-        }}
+        aria-label={zoom ? label : undefined}
+        title={zoom ? label : undefined}
+        aria-disabled={disabled ? true : undefined}
+        onClick={press}
       >
-        {zoom ? (item === 'zoomIn' ? '+' : '−') : strings[item]}
+        {zoom ? (item === 'zoomIn' ? '+' : '−') : label}
       </button>
     );
   };
@@ -157,21 +126,22 @@ export function Toolbar<TData = unknown>(props: ToolbarProps<TData>): ReactEleme
       id={props.id}
       className={`${toolbarClass('root', classNames)}${props.className === undefined ? '' : ` ${props.className}`}`}
       role="toolbar"
-      aria-label={strings.toolbarLabel}
-      data-theme={props.theme ?? appearance.theme}
+      aria-label={toolbar.label}
+      data-theme={props.theme ?? theme}
       dir={direction === 'rtl' ? 'rtl' : undefined}
       style={props.style}
       onKeyDown={move}
     >
-      {toolbarGroups(items).map((group) =>
-        group.length === 1 ? (
-          group.map(control)
+      {toolbarGroups(items).map((group) => {
+        const controls = toolbar.items.filter((each) => group.includes(each.id)).map(control);
+        return group.length === 1 ? (
+          controls
         ) : (
           <div key="zoom" className={toolbarClass('group', classNames)}>
-            {group.map(control)}
+            {controls}
           </div>
-        ),
-      )}
+        );
+      })}
     </div>
   );
 }

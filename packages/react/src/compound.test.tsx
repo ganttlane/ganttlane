@@ -249,7 +249,7 @@ describe('<GanttRoot> and <GanttChart>', () => {
     expect(document.querySelector('.gantt b')?.textContent).toBe('Alpha');
   });
 
-  it('FR-REACT-6: a <Gantt> below a root is a chart of its own, which the hooks do not see', async () => {
+  it('FR-REACT-6: a <Gantt> below a root is a chart of its own, which the hooks outside it do not see', async () => {
     const mine: Into = seenBar();
     await renderInto(
       <GanttRoot {...options({ defaultTasks: [TASKS[0]!] })}>
