@@ -76,6 +76,8 @@ bun add @ganttlane/react react react-dom
   is on by default) and would report TS2882 for a file it has no declarations for: the stylesheet
   subpath has an (empty) declaration file of its own, so `import '@ganttlane/react/styles.css'`
   type-checks as it is.
+- **The look of the [`Toolbar`](#toolbar) is a file of its own**, `@ganttlane/react/toolbar.css` (a copy
+  as well), and optional: leave it out to style the controls yourself.
 
 ## Quick start
 
@@ -734,6 +736,7 @@ it is drawn into:
 
 ```tsx
 import '@ganttlane/react/styles.css';
+import '@ganttlane/react/toolbar.css'; // optional: the look of the toolbar
 import { GanttChart, GanttRoot, TaskList, Toolbar } from '@ganttlane/react';
 
 export function Plan() {
@@ -874,6 +877,7 @@ elsewhere give it the instance of [`useGantt`](#hooks) as `gantt`. It renders on
 
 ```tsx
 import '@ganttlane/react/styles.css';
+import '@ganttlane/react/toolbar.css'; // optional: the look of the toolbar
 import { GanttChart, GanttRoot, Toolbar } from '@ganttlane/react';
 
 export function Plan() {
@@ -895,7 +899,8 @@ export function Plan() {
 | `classNames`               | Classes of yours on its parts: `root`, `group`, `button`, `select`                              |
 | `id`, `className`, `style` | Of its root                                                                                     |
 
-The text is the chart's `strings`. The zoom steps, the keyboard and the markup are those of the
+Without `toolbar.css` the controls are the browser's own, for your styles: `classNames` puts your
+classes on them. The text is the chart's `strings`. The zoom steps, the keyboard and the markup are those of the
 vanilla toolbar: see [its section](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#toolbar)
 in the README of `@ganttlane/dom`.
 

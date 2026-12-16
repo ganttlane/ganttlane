@@ -1,4 +1,5 @@
 import '@ganttlane/react/styles.css';
+import '@ganttlane/react/toolbar.css';
 
 import { GanttChart, GanttRoot, Toolbar } from '@ganttlane/react';
 

@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 
 import { HANDLE_TOKENS } from './handle-tokens';
 
-const css = readFileSync(`${import.meta.dirname}/styles.css`, 'utf8');
+/** `styles.css` draws the chart; `toolbar.css`, which an application may leave out, the toolbar. */
+const chartCss = readFileSync(`${import.meta.dirname}/styles.css`, 'utf8');
+const toolbarCss = readFileSync(`${import.meta.dirname}/toolbar.css`, 'utf8');
 const readme = readFileSync(`${import.meta.dirname}/../README.md`, 'utf8');
 
 // ---------------------------------------------------------------------------------------------
@@ -141,7 +143,7 @@ function specificity(selector: string): Specificity {
 }
 
 // ---------------------------------------------------------------------------------------------
-// The sheet and the contract it implements (README.md, "Unstyled contract").
+// The sheets, read as one, and the contract they implement (README.md, "Unstyled contract").
 // ---------------------------------------------------------------------------------------------
 
 const LAYER = '@layer gantt';
@@ -149,7 +151,7 @@ const DARK_QUERY = '@media (prefers-color-scheme: dark)';
 const REDUCED_MOTION = '@media (prefers-reduced-motion: reduce)';
 const SUPPORTS_COLOR_MIX = '@supports (color: color-mix(in srgb, red, blue))';
 
-const stripped = stripComments(css);
+const stripped = stripComments(`${toolbarCss}\n${chartCss}`);
 const sheet = parseBlocks(stripped);
 const rules = flatten(sheet);
 const selectorsOf = (rule: StyleRule): string[] => splitTopLevel(rule.selector, ',');
@@ -399,12 +401,24 @@ const UNSTYLED_ATTRIBUTES = [
 ];
 
 describe('styles.css: a plain sheet in @layer gantt', () => {
-  it('FR-THEME-3: every rule is inside the single `@layer gantt` block', () => {
-    expect(sheet.map((block) => (isGroup(block) ? block.prelude : block.selector))).toEqual([
-      LAYER,
-    ]);
+  it('FR-THEME-3: every rule is inside the single `@layer gantt` block of its file', () => {
+    for (const text of [chartCss, toolbarCss]) {
+      const blocks = parseBlocks(stripComments(text));
+      expect(blocks.map((block) => (isGroup(block) ? block.prelude : block.selector))).toEqual([
+        LAYER,
+      ]);
+    }
     expect(rules.length).toBeGreaterThan(50);
     expect(rules.every((rule) => rule.context[0] === LAYER)).toBe(true);
+  });
+
+  it('FR-UI-5: `toolbar.css` has the rules of the toolbar and nothing else, `styles.css` has none', () => {
+    const selectors = (text: string): string[] =>
+      flatten(parseBlocks(stripComments(text))).flatMap(selectorsOf);
+    expect(selectors(toolbarCss).length).toBeGreaterThan(0);
+    expect(selectors(toolbarCss).filter((name) => !name.startsWith('.gantt-toolbar'))).toEqual([]);
+    expect(selectors(chartCss).filter((name) => name.includes('gantt-toolbar'))).toEqual([]);
+    expect(stripComments(chartCss)).not.toContain('--gantt-toolbar-');
   });
 
   it('FR-THEME-3: nothing is `!important`', () => {

@@ -3,6 +3,7 @@
  * list. The settings are in `toolbar-plan.ts`; the hook for tests is `window.__gantt`.
  */
 import '@ganttlane/dom/styles.css';
+import '@ganttlane/dom/toolbar.css';
 import './playground.css';
 
 import { createGantt } from '@ganttlane/dom';

@@ -39,6 +39,10 @@
       "types": "./dist/styles.css.d.ts",
       "default": "./dist/styles.css"
     },
+    "./toolbar.css": {
+      "types": "./dist/toolbar.css.d.ts",
+      "default": "./dist/toolbar.css"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -81,6 +85,10 @@
       "./styles.css": {
         "types": "./dist/styles.css.d.ts",
         "default": "./dist/styles.css"
+      },
+      "./toolbar.css": {
+        "types": "./dist/toolbar.css.d.ts",
+        "default": "./dist/toolbar.css"
       },
       "./package.json": "./package.json"
     }

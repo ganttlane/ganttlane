@@ -79,6 +79,8 @@ bun add @ganttlane/dom
   TypeScript 6, which checks side-effect imports (`noUncheckedSideEffectImports` is on by default),
   `import '@ganttlane/dom/styles.css'` type-checks as it is: the subpath ships an (empty) declaration
   file. The CSS is in `@layer gantt`, so any style of your own wins without `!important`.
+- **The look of the [toolbar](#toolbar) is a file of its own**, `@ganttlane/dom/toolbar.css`, and optional:
+  import it as well for a ready-made toolbar, or leave it out and style the controls yourself.
 - Have the stylesheet **in effect before you mount**: the chart measures its container when it is
   created, and a stylesheet that is still loading (WebKit may run a module script first) gives it the
   unstyled layout to measure. A position the chart could not take for that reason is taken again
@@ -110,7 +112,8 @@ from 1.0) takes fixes and never a breaking change.
   give no file.
 - **`dist/ganttlane.global.js`** is the readable build, with the full issue messages and the hints
   for old option names. Use it while you write the page or move from frappe-gantt.
-- **`dist/styles.min.css`** is `styles.css` minified (6.4 kB gzipped).
+- **`dist/styles.min.css`** is `styles.css` minified (6.2 kB gzipped).
+- **`dist/toolbar.min.css`** is `toolbar.css`, the optional look of the [toolbar](#toolbar), minified.
 - **`dist/THIRD-PARTY-LICENSES.txt`** holds the licences of the code inside the scripts.
 - The files are not in `exports`: a bundler never picks them up, and `import '@ganttlane/dom'` is
   unchanged. If you have a bundler, use the package: the script is about 330 kB (110 kB gzipped)
@@ -884,9 +887,11 @@ createGantt(element, {
 
 `createToolbar`, a subpath of its own, draws a toolbar for a chart into an element of yours: a
 button that scrolls to today, a switcher of the view mode, buttons that zoom out and in one step,
-and one that fits every task. The stylesheet of the chart styles it.
+and one that fits every task.
 
 ```ts
+import '@ganttlane/dom/styles.css';
+import '@ganttlane/dom/toolbar.css'; // optional: the look of the toolbar
 import { createToolbar } from '@ganttlane/dom/toolbar';
 
 const toolbar = createToolbar(bar, gantt, { viewModes: ['day', 'week', 'month'] });
@@ -907,6 +912,10 @@ The options (`ToolbarOptions`):
   mode's scale; a button at an end is `aria-disabled` and keeps the focus. `gantt.zoomIn()`,
   `zoomOut()`, `canZoomIn` and `canZoomOut` give your own controls the same steps.
 - **Text** comes from the chart's `strings`. A view mode of yours shows its `label`, else its id.
+- **Looks** are optional. `toolbar.css` gives the controls the look of the chart, from its tokens, so it
+  goes with `styles.css`. Leave it out when your application has buttons and selects of its own: the
+  toolbar works the same, its controls are the browser's, and `classNames: { button: 'btn' }` or the
+  classes of the [unstyled contract](#unstyled-contract) put your styles on them.
 - **Keyboard:** the toolbar (`role="toolbar"`) is one tab stop; Left and Right move between the
   controls, Home and End go to the first and the last. The switcher keeps Up, Down, Home and End.
 
@@ -1492,7 +1501,8 @@ The items also read `--gantt-control-*`, below, which comes before the value nam
 | `--gantt-toolbar-height`     | `32px`                          | Height of its controls |
 | `--gantt-toolbar-gap`        | `6px`                           | Space between them     |
 
-Its buttons and its select also read the `--gantt-control-*` tokens above.
+These are read by `toolbar.css`, as are the `--gantt-control-*` tokens above for its buttons and its
+select. A toolbar without that file follows no token.
 
 #### Task list
 
@@ -1534,7 +1544,8 @@ all four.
 
 ## Unstyled contract
 
-You can skip `styles.css` and style the chart yourself, or use it and add to it. The
+You can skip `styles.css` and style the chart yourself, or use it and add to it; the same goes for
+`toolbar.css` and the toolbar. The
 DOM structure, the class names and the `data-*` attributes below are part of the public API: they
 change only in a major version. Everything else (the order of siblings inside a group, SVG
 geometry attributes such as `x`, `width` or `d`, ids) is an implementation detail.
@@ -2358,8 +2369,9 @@ input is tested in Chromium only, and iOS momentum scrolling is not tested autom
 Minified and gzipped, the JavaScript of this package is about 38 kB on top of
 [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 62 kB for the part `createGantt` uses.
 The [task list](#task-list), a subpath of its own, adds about 5.8 kB when you import it. The [toolbar](#toolbar) is a subpath of its own too.
-The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 65 kB, which is
-14 kB gzipped. A build that minifies your CSS brings it to about 40 kB, 6.4 kB gzipped.
+The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 63 kB, which is
+14 kB gzipped. A build that minifies your CSS brings it to about 38 kB, 6.2 kB gzipped. The optional
+`toolbar.css` is a small file beside it.
 `pnpm size` in the repository checks the budgets, `pnpm size:report --package dom` breaks the
 package down by layer, and `pnpm bench` measures the performance numbers.
 

@@ -11,10 +11,10 @@ import { themes } from './theming/options';
 const read = (path: string): string =>
   readFileSync(`${import.meta.dirname}/${path}`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-/** Every custom property the library's stylesheet declares or reads, or its renderer reads. */
+/** Every custom property the library's stylesheets declare or read, or its renderer reads. */
 const TOKENS = new Set(
-  [read('../packages/dom/src/styles.css'), read('../packages/dom/src/handle-tokens.ts')].flatMap(
-    (text) => text.match(/--gantt-[a-z0-9-]+/g) ?? [],
+  ['styles.css', 'toolbar.css', 'handle-tokens.ts'].flatMap(
+    (file) => read(`../packages/dom/src/${file}`).match(/--gantt-[a-z0-9-]+/g) ?? [],
   ),
 );
 

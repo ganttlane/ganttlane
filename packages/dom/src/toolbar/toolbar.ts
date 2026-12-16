@@ -30,7 +30,8 @@ export interface Toolbar {
  * Draws a toolbar for a chart in `container`: a button that scrolls to today, a switcher of the
  * view mode, buttons that zoom out and in one step and one that fits every task. It is one
  * tab stop; Left, Right, Home and End move between the controls. The text is the chart's
- * `strings`, the theme the chart's. The stylesheet of the chart styles it.
+ * `strings`, the theme the chart's. Its look is optional (`@ganttlane/dom/toolbar.css`): without it
+ * the controls are the browser's own, for the application to style.
  *
  * @typeParam TData - Type of `task.data`.
  * @param container - Element to draw into.
@@ -42,6 +43,7 @@ export interface Toolbar {
  * @example
  * ```ts
  * import '@ganttlane/dom/styles.css';
+ * import '@ganttlane/dom/toolbar.css';
  * import { createGantt } from '@ganttlane/dom';
  * import { createToolbar } from '@ganttlane/dom/toolbar';
  *

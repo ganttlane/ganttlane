@@ -368,15 +368,15 @@ something to keep in the application.
 
 ### Grid and display
 
-| Upstream                 | Default              | Now                        | Notes                                                                                                                                                                    |
-| ------------------------ | -------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `lines`                  | `'both'`             | `display.gridLines`        | The same four values: `'both'`, `'vertical'`, `'horizontal'`, `'none'`.                                                                                                  |
-| `auto_move_label`        | `false`              | `display.stickyBarLabels`  | A label that fits inside its bar stays at the start edge of the view while the bar scrolls out; the others scroll with the chart.                                        |
-| `show_expected_progress` | `false`              | `display.expectedProgress` | A band under the done part. Counted in whole data steps (with day data, today counts once it is over) and, per `durationMode`, in working time; the tooltip says it too. |
-| `today_button`           | `true`               | a toolbar beside the chart | `createToolbar` of `@ganttlane/dom/toolbar` (`<Toolbar>` in React) has a Today button; `items` picks the controls. A chart has no toolbar of its own.                    |
-| `view_mode_select`       | `false`              | a toolbar beside the chart | The same toolbar has a view mode select; `viewModes` picks what it offers.                                                                                               |
-| `date_format`            | `'YYYY-MM-DD HH:mm'` | removed                    | It never formatted what you see: it was the key of CSS classes and of the "today" lookup. Dates in the tooltip follow `locale`; header labels are `viewModes[].headers`. |
-| `hover_on_date`          | `false`              | removed                    | There is no date-click event (`on_date_click`). A hovered highlighted day shows its `label`: see `highlights`.                                                           |
+| Upstream                 | Default              | Now                        | Notes                                                                                                                                                                                      |
+| ------------------------ | -------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `lines`                  | `'both'`             | `display.gridLines`        | The same four values: `'both'`, `'vertical'`, `'horizontal'`, `'none'`.                                                                                                                    |
+| `auto_move_label`        | `false`              | `display.stickyBarLabels`  | A label that fits inside its bar stays at the start edge of the view while the bar scrolls out; the others scroll with the chart.                                                          |
+| `show_expected_progress` | `false`              | `display.expectedProgress` | A band under the done part. Counted in whole data steps (with day data, today counts once it is over) and, per `durationMode`, in working time; the tooltip says it too.                   |
+| `today_button`           | `true`               | a toolbar beside the chart | `createToolbar` of `@ganttlane/dom/toolbar` (`<Toolbar>` in React) has a Today button; `items` picks the controls. A chart has no toolbar of its own. Its look is optional: `toolbar.css`. |
+| `view_mode_select`       | `false`              | a toolbar beside the chart | The same toolbar has a view mode select; `viewModes` picks what it offers.                                                                                                                 |
+| `date_format`            | `'YYYY-MM-DD HH:mm'` | removed                    | It never formatted what you see: it was the key of CSS classes and of the "today" lookup. Dates in the tooltip follow `locale`; header labels are `viewModes[].headers`.                   |
+| `hover_on_date`          | `false`              | removed                    | There is no date-click event (`on_date_click`). A hovered highlighted day shows its `label`: see `highlights`.                                                                             |
 
 The today line is `display.today` (default `true`), and zebra rows are opt-in
 (`display.rowStripes: 'row'`).

@@ -42,5 +42,6 @@ pnpm add @ganttlane/react react react-dom   # React
   last; on the switcher Up, Down, Home and End stay the select's.
 - **Text** comes from the chart's `strings` (`today`, `viewMode`, `zoomIn`, `zoomOut`, `zoomToFit`,
   `toolbarLabel` and the names of the view modes).
-- **Looks** come from the stylesheet of the chart. Its buttons and select read the
+- **Looks** are in a file of their own, `toolbar.css`, and optional: without it the controls are the
+  browser's, for your own styles (`classNames` puts your classes on them). With it they read the
   `--gantt-control-*` custom properties, and `--gantt-toolbar-gap`, `-height` and `-text-color`.

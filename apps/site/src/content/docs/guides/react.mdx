@@ -36,7 +36,8 @@ slots, the handle, and the places where React's rules meet the chart's: StrictMo
 - **The stylesheet is a separate import**, once per page: `@ganttlane/react/styles.css`. It is a
   copy of `@ganttlane/dom/styles.css` that the build of this package makes byte for byte, so an app
   that installed only `@ganttlane/react` can import it. Import one of the two, not both. See
-  [Theming](../theming/) for the tokens and the unstyled contract.
+  [Theming](../theming/) for the tokens and the unstyled contract. The look of `<Toolbar>` is a second,
+  optional file, `@ganttlane/react/toolbar.css`: see [Toolbar](../toolbar/#toolbar).
 
 ## A first chart
 

@@ -106,6 +106,9 @@ import '@ganttlane/dom/styles.css'; // vanilla
 import '@ganttlane/react/styles.css'; // React
 ```
 
+If only the toolbar is bare, the missing file is `toolbar.css` of the same package: the look of the
+[toolbar](../toolbar/#toolbar) is optional and has an import of its own.
+
 **Cause 2: strict pnpm.** Strict pnpm (and Yarn Plug'n'Play) lets you import only the packages your
 own `package.json` lists. An app that installed only `@ganttlane/react` cannot reach
 `@ganttlane/dom`, which is the React package's dependency, not the app's own, so

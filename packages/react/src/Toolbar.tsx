@@ -46,6 +46,8 @@ export interface ToolbarProps<TData = unknown> extends ToolbarSharedOptions {
  * today, a switcher of the view mode, buttons that zoom out and in one step and one that
  * fits every task. It is one tab stop; Left, Right, Home and End move between the controls. The
  * text is the chart's `strings`, the theme the chart's, and it renders on a server.
+ * Its look is optional (`@ganttlane/react/toolbar.css`): without it the controls are the browser's
+ * own, for the application to style.
  *
  * @typeParam TData - Type of `task.data`.
  * @param props - The chart, the controls and the view modes offered.

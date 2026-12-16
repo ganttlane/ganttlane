@@ -1,4 +1,5 @@
 import '@ganttlane/dom/styles.css';
+import '@ganttlane/dom/toolbar.css';
 
 import { createGantt } from '@ganttlane/dom';
 import { createToolbar } from '@ganttlane/dom/toolbar';

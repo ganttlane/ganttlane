@@ -51,6 +51,7 @@ const SHIPPED_OUTSIDE_EXPORTS = {
     'dist/ganttlane.global.js',
     'dist/ganttlane.global.prod.js',
     'dist/styles.min.css',
+    'dist/toolbar.min.css',
     'dist/THIRD-PARTY-LICENSES.txt',
   ],
 };

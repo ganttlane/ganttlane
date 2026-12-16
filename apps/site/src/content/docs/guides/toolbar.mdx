@@ -14,6 +14,7 @@ The toolbar is a part of its own: an application with controls of its own does n
 
 ```ts
 import '@ganttlane/dom/styles.css';
+import '@ganttlane/dom/toolbar.css'; // optional: the look of the toolbar
 import { createGantt } from '@ganttlane/dom';
 import { createToolbar } from '@ganttlane/dom/toolbar';
 
@@ -26,6 +27,7 @@ Its options are the type `ToolbarOptions`. In React it is a component, which tak
 
 ```tsx
 import '@ganttlane/react/styles.css';
+import '@ganttlane/react/toolbar.css'; // optional: the look of the toolbar
 import { GanttChart, GanttRoot, Toolbar } from '@ganttlane/react';
 
 export function Plan() {
@@ -51,9 +53,14 @@ export function Plan() {
 - **Your own controls** get the same steps from `gantt.zoomIn()`, `gantt.zoomOut()`, `canZoomIn` and
   `canZoomOut`, beside `scrollToToday()`, `setViewMode()` and `zoomToFit()`
   (see [Methods](../methods/)).
+- **Looks** are optional. `toolbar.css` gives the controls the look of the chart, from its
+  [tokens](../theming/#buttons-and-menus), so it goes with `styles.css`. Leave it out when your
+  application has buttons and selects of its own: the toolbar works the same, and its controls are
+  the browser's until you style them. On a page without a bundler it is `dist/toolbar.min.css`,
+  beside `dist/styles.min.css`.
 - **Text** comes from the chart's `strings`: `today`, `viewMode`, `zoomIn`, `zoomOut`, `zoomToFit`,
   `toolbarLabel` and the names of the view modes. A view mode of yours shows its `label`.
-- **Classes:** `classNames: { button: 'btn' }` adds yours to the library's own (the types are
+- **Classes:** `classNames: { button: 'btn' }` adds yours to the library's own, so that your design system draws the controls (the types are
   `ToolbarClassNames` and `ToolbarPart`). A toolbar that you draw yourself gets the same `class` from
   `toolbarClass(part, classNames)` of `@ganttlane/dom/toolbar`. For Tailwind see [Theming](../theming/#tailwind-css).
 - **Keyboard:** the toolbar (`role="toolbar"`) is one tab stop. Left and Right move between the

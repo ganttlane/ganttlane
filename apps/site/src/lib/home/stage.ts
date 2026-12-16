@@ -32,11 +32,14 @@ export function addScopedCss(text: string, scope: string): CleanUp {
   };
 }
 
-/** The library's stylesheet, once for all the charts of the page. */
+/** The library's stylesheet and the one of its toolbar, once for all the charts of the page. */
 let library: Promise<CleanUp> | undefined;
 export function addLibraryCss(): Promise<CleanUp> {
-  library ??= import('@ganttlane/dom/styles.css?inline').then(({ default: text }) =>
-    addScopedCss(text, '[data-home-chart]'),
+  library ??= Promise.all([
+    import('@ganttlane/dom/styles.css?inline'),
+    import('@ganttlane/dom/toolbar.css?inline'),
+  ]).then((sheets) =>
+    addScopedCss(sheets.map((sheet) => sheet.default).join('\n'), '[data-home-chart]'),
   );
   return library;
 }

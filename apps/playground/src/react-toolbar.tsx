@@ -3,6 +3,7 @@
  * `<Toolbar>`, with the same settings and the same hook (`window.__gantt`), in `<StrictMode>`.
  */
 import '@ganttlane/dom/styles.css';
+import '@ganttlane/dom/toolbar.css';
 import './playground.css';
 
 import { GanttChart, GanttRoot, TaskList, Toolbar, useGanttContext } from '@ganttlane/react';

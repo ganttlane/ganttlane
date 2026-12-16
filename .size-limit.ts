@@ -21,7 +21,7 @@ import type { SizeLimitConfig } from 'size-limit';
  * (`/facade`, `/dom-utils`) and React for react), so the number is what the package adds to an app
  * that already ships those. dom is 37.87 kB of 38.5; its subpath `task-list` is 5.75 kB of 6
  * (ADR-031, raised for the cell navigation of 7.11); react is 10.11 kB of 10.5 (an app that imports
- * only `<Gantt>` ships 6.95 of it, see the entry below); the stylesheet is 13.91 kB of 15. The
+ * only `<Gantt>` ships 6.95 of it, see the entry below); the stylesheet is 13.69 kB of 15. The
  * subpath `toolbar` has an entry of its own below.
  * `pnpm size:report --package dom` breaks the dom number down by layer, shared helper and file
  * (plan step 4.5); `pnpm bench` prints every entry next to its limit with the performance numbers
@@ -178,6 +178,15 @@ const config: SizeLimitConfig = [
     path: 'packages/dom/dist/styles.min.css',
     rolldown: false,
     limit: '6.6 kB',
+    gzip: true,
+  },
+  {
+    // The optional look of the toolbar, as shipped (not minified). Not part of the budget above: an
+    // application that styles the controls itself, or has no toolbar, does not load it.
+    name: 'toolbar.css of @ganttlane/dom (optional)',
+    path: 'packages/dom/dist/toolbar.css',
+    rolldown: false,
+    limit: '1.2 kB',
     gzip: true,
   },
   {

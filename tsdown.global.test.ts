@@ -12,6 +12,7 @@ import {
   LICENSES_FILE,
   PRODUCTION_FILE,
   STYLESHEET_FILE,
+  TOOLBAR_STYLESHEET_FILE,
 } from './tsdown.global.config';
 
 /**
@@ -126,17 +127,26 @@ describe('the companions', () => {
     expect(manifest.unpkg).toBe(`./dist/${PRODUCTION_FILE}`);
     // The files stay out of `exports`, so a bundler never picks them up.
     const exported = JSON.stringify(manifest.exports);
-    for (const file of [DEVELOPMENT_FILE, PRODUCTION_FILE, STYLESHEET_FILE, LICENSES_FILE]) {
+    for (const file of [
+      DEVELOPMENT_FILE,
+      PRODUCTION_FILE,
+      STYLESHEET_FILE,
+      TOOLBAR_STYLESHEET_FILE,
+      LICENSES_FILE,
+    ]) {
       expect(exported).not.toContain(file);
     }
   });
 
-  it('NFR-PKG-2: the minified stylesheet is the same CSS, smaller', () => {
-    const source = readFileSync(join(import.meta.dirname, 'packages/dom/src/styles.css'), 'utf8');
-    const minified = read(STYLESHEET_FILE);
+  it.each([
+    ['styles.css', STYLESHEET_FILE],
+    ['toolbar.css', TOOLBAR_STYLESHEET_FILE],
+  ])('NFR-PKG-2: %s minified is the same CSS, smaller', (file, minifiedFile) => {
+    const source = readFileSync(join(import.meta.dirname, 'packages/dom/src', file), 'utf8');
+    const minified = read(minifiedFile);
     expect(minified.length).toBeLessThan(source.length / 1.5);
     expect(minified.startsWith('@layer gantt{')).toBe(true);
-    expect(minified).toContain('color-mix(');
+    if (source.includes('color-mix(')) expect(minified).toContain('color-mix(');
     expect(minified).not.toMatch(/url\(|@import/);
   });
 });

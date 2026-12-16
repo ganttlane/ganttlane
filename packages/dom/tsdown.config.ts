@@ -23,11 +23,13 @@ export default defineConfig([
     sourcemap: true,
     outputOptions,
     clean: true,
-    // The stylesheet and its declarations (`styles.css.d.ts`, the `types` condition of the subpath:
+    // The stylesheets and their declarations (`styles.css.d.ts`, the `types` condition of the subpath:
     // TypeScript 6 rejects a side-effect import it finds no declarations for, TS2882).
     copy: [
       { from: 'src/styles.css', to: 'dist' },
       { from: 'src/styles.css.d.ts', to: 'dist' },
+      { from: 'src/toolbar.css', to: 'dist' },
+      { from: 'src/toolbar.css.d.ts', to: 'dist' },
     ],
     publint: true,
     // Any warning (bundler, dts, publint) fails the build.

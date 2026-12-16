@@ -12,7 +12,8 @@ by following the unstyled contract: the class names and `data-*` attributes the 
 
 The same DOM and the same stylesheet draw the chart in vanilla code and in React, so everything
 here applies to both. In React the stylesheet is imported from `@ganttlane/react/styles.css` (a
-byte-for-byte copy of `@ganttlane/dom/styles.css`); import one of the two, never both.
+byte-for-byte copy of `@ganttlane/dom/styles.css`); import one of the two, never both. The
+[toolbar](../toolbar/#toolbar) has its look in a second file, `toolbar.css`, which is optional.
 
 ## The short version
 
@@ -181,6 +182,7 @@ Every button the library draws, in a tooltip, the link menu, the context menu, t
 [back to tasks](../options/#display) button, reads the same `--gantt-control-*` tokens, so one block
 restyles them all. `--gantt-menu-*`, `--gantt-toolbar-*` and `--gantt-back-button-*` set one of those
 parts apart from the rest: here the buttons are filled and the rows of the context menu are not.
+The toolbar reads the tokens through `toolbar.css`: one you style yourself follows none of them.
 
 ```css
 .gantt,
@@ -741,7 +743,8 @@ when it is created, and a stylesheet that is still loading gives it the unstyled
 
 The JavaScript never imports CSS. `@ganttlane/dom/styles.css` is a separate file that you import
 once per page, so bundlers, CSS-in-JS setups and plain `<link>` tags all work. You can use it as it
-is, add to it with your own rules, or leave it out and style the chart yourself. For the last two,
+is, add to it with your own rules, or leave it out and style the chart yourself; `toolbar.css` is the
+same for the toolbar. For the last two,
 the DOM structure, the class names and the `data-*` attributes below are part of the public API:
 they change only in a major version. Everything else (the order of siblings inside a group, SVG
 geometry attributes such as `x`, `width` or `d`, ids) is an implementation detail.

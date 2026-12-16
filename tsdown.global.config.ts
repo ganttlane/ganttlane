@@ -9,7 +9,7 @@ import { DEVELOPMENT_DEFINE, PRODUCTION_DEFINE } from './packages/core/define.co
 
 /**
  * The files for a plain `<script src>` and `<link>` (no bundler): two self-contained IIFE bundles
- * of `packages/dom/src/global.ts` that assign `Ganttlane`, and a minified stylesheet. They are shipped in the
+ * of `packages/dom/src/global.ts` that assign `Ganttlane`, and the minified stylesheets. They are shipped in the
  * tarball (`dist`) but are not in `exports`, so a bundler never picks them up; the `jsdelivr` and
  * `unpkg` fields of `package.json` point at the production one.
  *
@@ -17,6 +17,7 @@ import { DEVELOPMENT_DEFINE, PRODUCTION_DEFINE } from './packages/core/define.co
  *   option names (`__GANTTLANE_DEV__` is `true`), like `vue.global.js`.
  * - `ganttlane.global.prod.js`: production build, minified, short messages.
  * - `styles.min.css`: `styles.css` minified.
+ * - `toolbar.min.css`: `toolbar.css`, the optional look of the toolbar, minified.
  * - `THIRD-PARTY-LICENSES.txt`: the licences of the packages inlined into both bundles.
  *
  * The bundles are built from sources (the `@ganttlane/source` condition), so the build does not
@@ -27,6 +28,7 @@ export const GLOBAL_NAME = 'Ganttlane';
 export const DEVELOPMENT_FILE = 'ganttlane.global.js';
 export const PRODUCTION_FILE = 'ganttlane.global.prod.js';
 export const STYLESHEET_FILE = 'styles.min.css';
+export const TOOLBAR_STYLESHEET_FILE = 'toolbar.min.css';
 export const LICENSES_FILE = 'THIRD-PARTY-LICENSES.txt';
 
 /** The packages whose code the bundles inline besides our own. */
@@ -111,15 +113,20 @@ function banner(development: boolean): string {
   ].join('\n');
 }
 
-/** `build:done` hook of the first build: the minified stylesheet and the licences file. */
+/** `build:done` hook of the first build: the minified stylesheets and the licences file. */
 export const writeGlobalCompanions: TsdownHooks['build:done'] = ({ chunks }) => {
   const outDir = chunks[0]?.outDir;
   if (outDir === undefined) return;
   writeFileSync(join(outDir, LICENSES_FILE), thirdPartyLicenses());
-  const source = readFileSync(join(import.meta.dirname, 'packages/dom/src/styles.css'));
-  // No `targets`: the minifier must not rewrite `color-mix()` or `@layer` for older browsers.
-  const { code } = transform({ filename: 'styles.css', code: source, minify: true });
-  writeFileSync(join(outDir, STYLESHEET_FILE), code);
+  for (const [filename, minified] of [
+    ['styles.css', STYLESHEET_FILE],
+    ['toolbar.css', TOOLBAR_STYLESHEET_FILE],
+  ] as const) {
+    const source = readFileSync(join(import.meta.dirname, 'packages/dom/src', filename));
+    // No `targets`: the minifier must not rewrite `color-mix()` or `@layer` for older browsers.
+    const { code } = transform({ filename, code: source, minify: true });
+    writeFileSync(join(outDir, minified), code);
+  }
 };
 
 function bundle(name: string, development: boolean): UserConfig {

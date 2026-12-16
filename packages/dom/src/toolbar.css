@@ -1,0 +1,79 @@
+/*
+ * @ganttlane/dom look of the toolbar (`createToolbar` of `@ganttlane/dom/toolbar`, `<Toolbar>` of
+ * `@ganttlane/react`). Optional: without it the toolbar works the same and its controls are the
+ * browser's own, for the application to style through the classes of the "unstyled contract"
+ * (README.md) or `classNames`.
+ *
+ * - It goes with `styles.css`, which declares the tokens it reads on `.gantt-scope`, a class the
+ *   toolbar has: it stands beside the chart, so it cannot inherit them. Either may be loaded first.
+ * - It is in `@layer gantt` as well, so any application style (unlayered) wins.
+ */
+@layer gantt {
+  .gantt-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gantt-toolbar-gap, 6px);
+    align-items: center;
+    color: var(--gantt-toolbar-text-color, var(--gantt-foreground-color));
+    font-family: var(--gantt-font-family);
+    font-size: var(--gantt-font-size);
+    font-weight: var(--gantt-font-weight);
+    letter-spacing: var(--gantt-letter-spacing);
+  }
+
+  .gantt-toolbar__group {
+    display: flex;
+    gap: inherit;
+  }
+
+  /* The `--gantt-control-*` tokens are shared with the buttons the chart draws (`styles.css`). */
+  .gantt-toolbar__button,
+  .gantt-toolbar__select {
+    box-sizing: border-box;
+    height: var(--gantt-toolbar-height, 32px);
+    min-width: var(--gantt-toolbar-height, 32px);
+    margin: 0;
+    padding: var(--gantt-control-padding, 0 10px);
+    border: var(--gantt-control-border-width, var(--gantt-border-width)) solid
+      var(--gantt-control-border-color, var(--gantt-border-color));
+    border-radius: var(--gantt-control-radius, var(--gantt-popover-radius));
+    background: var(--gantt-control-background-color, var(--gantt-background-color));
+    color: var(
+      --gantt-control-text-color,
+      var(--gantt-toolbar-text-color, var(--gantt-foreground-color))
+    );
+    font: inherit;
+    font-weight: var(--gantt-control-font-weight);
+    letter-spacing: inherit;
+    cursor: pointer;
+  }
+
+  .gantt-toolbar__button:is([data-item='zoomIn'], [data-item='zoomOut']) {
+    padding: 0;
+    font-size: 1.35em;
+  }
+
+  .gantt-toolbar__button:hover:not([aria-disabled='true']),
+  .gantt-toolbar__select:hover {
+    color: var(
+      --gantt-control-hover-text-color,
+      var(
+        --gantt-control-text-color,
+        var(--gantt-toolbar-text-color, var(--gantt-foreground-color))
+      )
+    );
+    background: var(--gantt-control-hover-background-color, var(--gantt-header-background-color));
+  }
+
+  .gantt-toolbar__button[aria-disabled='true'] {
+    opacity: var(--gantt-control-disabled-opacity, 0.45);
+    cursor: default;
+  }
+
+  .gantt-toolbar__button:focus-visible,
+  .gantt-toolbar__select:focus-visible {
+    outline: var(--gantt-focus-ring-width) var(--gantt-focus-ring-style, solid)
+      var(--gantt-focus-ring-color);
+    outline-offset: 1px;
+  }
+}
