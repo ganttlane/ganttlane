@@ -37,7 +37,11 @@ export const STANDARD_FILES: readonly string[] = [
   'react.tsx',
 ];
 
-const DEFAULT_HEIGHT = 480;
+/**
+ * The height of the window of a live demo, in px: one for every example, so that the windows look
+ * alike. An example sets `height` only when it does not fit.
+ */
+export const DEFAULT_HEIGHT = 600;
 
 /**
  * Splits a Markdown file into its front matter and its body. The front matter is the flat

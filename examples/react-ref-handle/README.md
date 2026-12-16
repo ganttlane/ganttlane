@@ -3,7 +3,6 @@ title: The ref handle
 description: Every method of a chart from buttons, through the ref of the Gantt component - view mode, scrolling, selection, updates, undo and redo, and an edit session.
 category: React
 order: 610
-height: 520
 ---
 
 # The ref handle
@@ -19,7 +18,7 @@ pnpm add @ganttlane/react react react-dom
 
 ## Files
 
-- [`data.ts`](data.ts): nine tasks over seven weeks and the links between them.
+- [`data.ts`](data.ts): twelve tasks over seven weeks and the links between them.
 - [`options.ts`](options.ts): the view mode, `history` and the first scroll.
 - [`react.tsx`](react.tsx): the `ref`, a table of buttons (each is one call on the handle), a
   listener added with `on`.
@@ -37,12 +36,12 @@ pnpm add @ganttlane/react react react-dom
 ## What to try
 
 - **View.** _Week_ and _Month_ change the scale and keep the date at the centre in place. _Go to
-  Launch_ scrolls on both axes (the bar is below and to the right of the first screen).
+  Report_ scrolls on both axes (the bar is below and to the right of the first screen).
 - **Select.** _Select Design_ selects the task in code, and its bar is drawn selected. A click on an
   arrow selects a link instead (a click on a bar does not select a task). The second line under the
   buttons is a listener added with `on('selectionChange', …)`: it hears both, as `(tasks, link)`.
-- **Change.** _Design +10%_ is `updateTask` with a `progress`. _Build +1 week_ is `updateTask`
-  with a `start`: Build keeps its length and the tasks that follow it move along the links, so the
+- **Change.** _Design +10%_ is `updateTask` with a `progress`. _Pilot +1 week_ is `updateTask`
+  with a `start`: Pilot keeps its length and the tasks that follow it move along the links, so the
   status line counts more than one changed task. Both are recorded: _Undo_ and _Redo_ step through
   them, and say `empty` when there is nothing to step to.
 - **Edit session.** _Edit_ opens a session (`edit.begin()`). Drag some bars, then _Cancel_ puts

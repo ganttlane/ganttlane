@@ -3,7 +3,6 @@ title: Infinite timeline
 description: A timeline that grows as you scroll past its ends, with its threshold, step, longest span and bounds, and every change of its range reported by onRangeChange.
 category: Time scale
 order: 130
-height: 580
 ---
 
 # Infinite timeline
@@ -26,7 +25,7 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): ten tasks in one quarter, and their links.
+- [`data.ts`](data.ts): a season of a podcast, twelve tasks in one quarter, and their links.
 - [`options.ts`](options.ts): `timeline.infinite`, and the five settings the select offers.
 - [`helpers.ts`](helpers.ts): `describe`, which writes the status line.
 - [`vanilla.ts`](vanilla.ts): `onRangeChange`, `setOptions({ timeline })` and `scrollToDate`.
@@ -44,7 +43,7 @@ pnpm add @ganttlane/react react react-dom   # React
 | `onRangeChange`                 | a function                                 | Called with `{ start, end, reason }` whenever the range changes                     |
 | `viewMode`                      | `'week'`                                   | The scale of the timeline (React: `defaultViewMode`, as nothing here changes it)    |
 | `scroll.initial`                | `'first-task'`                             | Opens on the plan, with the empty timeline before it in reach                       |
-| `layout.rowHeight`, `barHeight` | `32`, `20`                                 | Compact rows, so that every task fits                                               |
+| `layout.rowHeight`, `barHeight` | `32`, `20`                                 | Compact rows: more of the plan in view                                              |
 
 The five settings of the select:
 

@@ -3,7 +3,6 @@ title: Progress
 description: Dragging the progress handle, what a resize does to the progress (progressAnchor), a colour of its own, and a boundary that skips the days off; with the progress events in the status line.
 category: Scheduling
 order: 270
-height: 510
 ---
 
 # Progress
@@ -22,43 +21,44 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): six tasks with their `progress`, `progressAnchor` and `progressColor`.
+- [`data.ts`](data.ts): nine tasks with their `progress`, `progressAnchor` and `progressColor`.
 - [`options.ts`](options.ts): `scheduling.skipNonWorkingDays.progress` and the day column.
 - [`helpers.ts`](helpers.ts): the sentences of the status line.
 - [`vanilla.ts`](vanilla.ts) and [`react.tsx`](react.tsx): the chart, a box and a reset button.
 
 ## Options
 
-| Option                                   | Value                       | What it does                                                                       |
-| ---------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------- |
-| `task.progress`                          | `0` to `100`                | How much of the bar is done                                                        |
-| `task.progressAnchor`                    | `'end'` on one _Build_      | What a resize keeps: the done part (`'start'`, default) or the remainder           |
-| `task.progressColor`                     | `'#e8590c'` on _Review_     | The colour of the done part (`--gantt-bar-progress-color`)                         |
-| `scheduling.skipNonWorkingDays.progress` | `true`                      | The handle skips the days off (default `true`; the box)                            |
-| `viewModes`                              | `{ day: { pxPerDay: 30 } }` | A narrower day column than the default 40 px, so that the plan fits                |
-| `scroll.initial`                         | `'first-task'`              | Opens on the plan; the default, `'today'`, is far from these dates                 |
-| `scroll.align`                           | `0.08`                      | A margin to the left of the first task (a fraction of the width), see the notes    |
-| `onTasksChange`                          | a function (in the example) | One `ChangeSet` per change; its `reason` is what the change was                    |
-| `onTaskProgressChange`                   | a function (in the example) | Called with the `TaskRecord` and the new progress of a task whose progress changed |
+| Option                                   | Value                          | What it does                                                                       |
+| ---------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------- |
+| `task.progress`                          | `0` to `100`                   | How much of the bar is done                                                        |
+| `task.progressAnchor`                    | `'end'` on one _Scanning_      | What a resize keeps: the done part (`'start'`, default) or the remainder           |
+| `task.progressColor`                     | `'#e8590c'` on _Photo repairs_ | The colour of the done part (`--gantt-bar-progress-color`)                         |
+| `scheduling.skipNonWorkingDays.progress` | `true`                         | The handle skips the days off (default `true`; the box)                            |
+| `viewModes`                              | `{ day: { pxPerDay: 30 } }`    | A narrower day column than the default 40 px, so that the plan fits                |
+| `scroll.initial`                         | `'first-task'`                 | Opens on the plan; the default, `'today'`, is far from these dates                 |
+| `scroll.align`                           | `0.08`                         | A margin to the left of the first task (a fraction of the width), see the notes    |
+| `onTasksChange`                          | a function (in the example)    | One `ChangeSet` per change; its `reason` is what the change was                    |
+| `onTaskProgressChange`                   | a function (in the example)    | Called with the `TaskRecord` and the new progress of a task whose progress changed |
 
 ## What to try
 
-- **Drag the progress handle** of _Design_, _Review_ or any bar: it appears at the foot of the done
-  part when you hover the bar. The status line says what the progress is now and the date the done
-  part reaches.
-- **Drag the right edge of both _Build_ bars** two days to the right. They had 50 % of 12 days done.
-  _Build · anchor start_ keeps the six days that are done, so the percentage drops (six of 14, 43 %).
-  _Build · anchor end_ keeps the six that are left, so the percentage rises (eight of 14, 57 %). Drag
-  the edge two days to the left and the two swap sides (60 % and 40 %).
+- **Drag the progress handle** of _Sorting_, _Photo repairs_ or any bar: it appears at the foot of
+  the done part when you hover the bar. The status line says what the progress is now and the date
+  the done part reaches.
+- **Drag the right edge of both _Scanning_ bars** two days to the right. They had 50 % of 12 days
+  done. _Scanning · anchor start_ keeps the six days that are done, so the percentage drops (six of
+  14, 43 %). _Scanning · anchor end_ keeps the six that are left, so the percentage rises (eight of
+  14, 57 %). Drag the edge two days to the left and the two swap sides (60 % and 40 %).
 - **Drag the left edge** of both and it is the other way around. The done part of the anchor
   `'start'` bar moves with its start edge, and that of the anchor `'end'` bar stays where it is.
 - **Move a bar.** The percentage is kept, and the status line says the progress is as it was
   (`onTaskProgressChange` is not called).
-- **Drag the handle of _Build · anchor start_ back to a weekday, and then forward onto the Sunday.**
-  With the box ticked the boundary jumps over the days off, to the Monday after them (58 %); with
-  it unticked it rests on the Sunday (50 %). Going the other way it would jump to the Saturday.
-- **Do the same with _QA_.** It counts working days, so its boundary never rests on a day off, with
-  the box ticked or not: it stops at the start of the weekend.
+- **Drag the handle of _Scanning · anchor start_ back to a weekday, and then forward onto the
+  Sunday.** With the box ticked the boundary jumps over the days off, to the Monday after them
+  (58 %); with it unticked it rests on the Sunday (50 %). Going the other way it would jump to the
+  Saturday.
+- **Do the same with _Spot checks_.** It counts working days, so its boundary never rests on a day
+  off, with the box ticked or not: it stops at the start of the weekend.
 
 ## Notes
 

@@ -60,10 +60,12 @@ export default function Example() {
   };
 
   return (
-    <>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here
+    // it takes what the status line leaves, and never less than 320px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <Gantt
         ref={chart}
-        style={{ height: 320 }}
+        style={{ flex: '1 0 320px', minHeight: 0 }}
         // In React `tasks`, `links` and `viewMode` are controlled props, and `defaultTasks`,
         // `defaultLinks` and `defaultViewMode` are where an uncontrolled chart starts.
         defaultTasks={tasks}
@@ -74,6 +76,6 @@ export default function Example() {
         renderContextMenu={(context) => <Menu context={context} onAction={act} />}
       />
       <p>{status}</p>
-    </>
+    </div>
   );
 }

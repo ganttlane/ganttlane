@@ -20,9 +20,12 @@ export function mount(container: HTMLElement): () => void {
   toolbar.setAttribute('role', 'toolbar');
   const actions = document.createElement('div');
   actions.setAttribute('role', 'toolbar');
-  // The chart fills its container and scrolls inside it, so the container needs a height.
+  // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+  // takes what the toolbars and the status line leave of the page's box, and never less than
+  // 400px.
+  root.style.cssText = 'display: flex; flex-direction: column; height: 100%';
   const chart = document.createElement('div');
-  chart.style.height = '400px';
+  chart.style.cssText = 'flex: 1 0 400px; min-height: 0'; // scrolls, not grows to every row
   const status = document.createElement('p');
   status.textContent = 'Scroll the chart, or press a button.';
   root.append(toolbar, actions, chart, status);
@@ -130,10 +133,10 @@ export function mount(container: HTMLElement): () => void {
   addButton('1 June', () => {
     gantt.scrollToDate('2026-06-01');
   });
-  addButton('Review', () => {
+  addButton('Route review', () => {
     gantt.scrollToTask('review');
   });
-  addButton('Retrospective', () => {
+  addButton('Debrief', () => {
     gantt.scrollToTask('retro');
   });
 

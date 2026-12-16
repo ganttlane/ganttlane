@@ -76,7 +76,9 @@ export default function Example() {
   };
 
   return (
-    <>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+    // takes what the toolbar and the status line leave, and never less than 360px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         <button
           type="button"
@@ -106,7 +108,7 @@ export default function Example() {
       </div>
       <Gantt
         ref={chart}
-        style={{ height: 360 }}
+        style={{ flex: '1 0 360px', minHeight: 0 }}
         // In React `tasks`, `links` and `viewMode` are controlled props, and `defaultTasks`,
         // `defaultLinks` and `defaultViewMode` are where an uncontrolled chart starts (there is
         // no `dataMode` prop).
@@ -134,6 +136,6 @@ export default function Example() {
         }}
       />
       <p>{status}</p>
-    </>
+    </div>
   );
 }

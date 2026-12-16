@@ -124,7 +124,7 @@ describe('NFR-DX-1: the front matter of an example', () => {
       description: 'One sentence.',
       category: 'Basics',
       order: 10,
-      height: 480,
+      height: 600,
       showsIssues: false,
       files: ['data.ts', 'options.ts', 'vanilla.ts', 'react.tsx'],
     });

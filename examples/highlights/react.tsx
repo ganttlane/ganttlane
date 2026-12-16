@@ -19,7 +19,9 @@ export default function Example() {
   const { viewMode, ...rest } = options;
 
   return (
-    <>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here
+    // it takes what the controls and the status line leave, and never less than 340px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         <label>
           Non-working days{' '}
@@ -68,8 +70,7 @@ export default function Example() {
         </label>
       </div>
       <Gantt
-        // The chart fills its container and scrolls inside it, so the container needs a height.
-        style={{ height: 340 }}
+        style={{ flex: '1 0 340px', minHeight: 0 }}
         // The chart owns the data (uncontrolled): these are where it starts.
         defaultTasks={tasks}
         defaultLinks={links}
@@ -81,6 +82,6 @@ export default function Example() {
         highlightTooltip={{ followCursor }}
       />
       <p>{describe({ nonWorkingDays, highlights, fridays, followCursor })}</p>
-    </>
+    </div>
   );
 }

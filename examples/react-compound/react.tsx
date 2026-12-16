@@ -112,12 +112,14 @@ export default function Example() {
 
   return (
     <GanttRoot {...rest} defaultViewMode={viewMode} defaultTasks={tasks} defaultLinks={links}>
-      <Toolbar />
-      <div className="compound-split">
-        <TaskList />
-        <div className="compound-chart">
-          <GanttChart className="compound-chart__gantt" />
-          <TaskPanel />
+      <div className="compound">
+        <Toolbar />
+        <div className="compound-split">
+          <TaskList />
+          <div className="compound-chart">
+            <GanttChart className="compound-chart__gantt" />
+            <TaskPanel />
+          </div>
         </div>
       </div>
     </GanttRoot>

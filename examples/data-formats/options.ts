@@ -18,7 +18,7 @@ export const options = {
   // after it, so that '2026-03-20' ends the task when 19 March is over. The checkbox flips it.
   dates: { endInclusive: true },
 
-  // Smaller rows, so that all fourteen fit. Labels go beside the bars.
+  // Smaller rows, so that all fifteen fit. Labels go beside the bars.
   layout: { rowHeight: 28, barHeight: 18 },
   display: { barLabel: 'outside' },
 

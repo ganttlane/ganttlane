@@ -1,6 +1,6 @@
 import type { Link, Task } from '@ganttlane/core';
 
-// A plan with five milestones and three placeholder rows. 2026-03-02 is a Monday.
+// A plan with four milestones and four placeholder rows. 2026-03-02 is a Monday.
 //   `type: 'milestone'`    a point in time, not a bar: it has a `start` and no length (an `end` or
 //                          a `duration` is ignored). It is drawn as a diamond.
 //   `type: 'placeholder'`  a row with no bar: its dates, if it has any, are ignored. It holds a
@@ -30,6 +30,9 @@ export const tasks: Task[] = [
   { id: 'backlog', name: 'Backlog', type: 'placeholder' },
   { id: 'hiring', name: 'Hiring', type: 'placeholder', parentId: 'backlog' },
   { id: 'support', name: 'Support rota', type: 'placeholder', parentId: 'backlog' },
+
+  // What follows the launch.
+  { id: 'follow-up', name: 'Follow-up', start: '2026-03-30', end: '2026-04-03' },
 ];
 
 // A milestone is linked like any task: it is the source of a link (what follows it) or its target
@@ -43,4 +46,5 @@ export const links: Link[] = [
   { source: 'beta', target: 'docs', lag: 2 },
   { source: 'marketing', target: 'release', lag: 1 },
   { source: 'docs', target: 'release', lag: 0 },
+  { source: 'release', target: 'follow-up', lag: 3 },
 ];

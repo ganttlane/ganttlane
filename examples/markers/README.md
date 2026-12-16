@@ -3,7 +3,6 @@ title: Markers
 description: Vertical lines at dates, each with a label, for deadlines, releases and freezes.
 category: Time scale
 order: 145
-height: 440
 ---
 
 # Markers
@@ -20,22 +19,23 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): six tasks in March, and their links.
-- [`options.ts`](options.ts): the markers.
+- [`data.ts`](data.ts): ten tasks that record an album, and their links.
+- [`options.ts`](options.ts): the markers, and the week view.
 - [`vanilla.ts`](vanilla.ts) and [`react.tsx`](react.tsx): a checkbox that takes the markers away
   and brings them back, with `setOptions` and a prop.
 
 ## Options
 
-| Option                | Value                            | What it does                                                                           |
-| --------------------- | -------------------------------- | -------------------------------------------------------------------------------------- |
-| `markers[].id`        | `'freeze'`, `'beta'`, `'launch'` | The name of a marker (required, and unique); it is `data-marker` on its line and label |
-| `markers[].date`      | `'2026-03-13'`                   | Where the line stands: a date, a date with a time, a `Date` or epoch ms                |
-| `markers[].edge`      | `'end'`                          | For a date without a time: the line stands where the day is over, not where it begins  |
-| `markers[].label`     | `'Code freeze'`                  | The text at the top of the line; without it the line stands alone                      |
-| `markers[].color`     | `'#7c3aed'`                      | The colour of the line and its label (the CSS custom property `--gantt-marker-color`)  |
-| `markers[].className` | a string                         | An extra class on the line and the label, for your own stylesheet                      |
-| `scroll.initial`      | `'first-task'`                   | Opens on the plan                                                                      |
+| Option                | Value                             | What it does                                                                           |
+| --------------------- | --------------------------------- | -------------------------------------------------------------------------------------- |
+| `markers[].id`        | `'freeze'`, `'wrap'`, `'release'` | The name of a marker (required, and unique); it is `data-marker` on its line and label |
+| `markers[].date`      | `'2026-03-13'`                    | Where the line stands: a date, a date with a time, a `Date` or epoch ms                |
+| `markers[].edge`      | `'end'`                           | For a date without a time: the line stands where the day is over, not where it begins  |
+| `markers[].label`     | `'Songs locked'`                  | The text at the top of the line; without it the line stands alone                      |
+| `markers[].color`     | `'#7c3aed'`                       | The colour of the line and its label (the CSS custom property `--gantt-marker-color`)  |
+| `markers[].className` | a string                          | An extra class on the line and the label, for your own stylesheet                      |
+| `viewMode`            | `'week'`                          | Weeks, so that every marker is in view (React: `defaultViewMode`)                      |
+| `scroll.initial`      | `'first-task'`                    | Opens on the plan                                                                      |
 
 ## Notes
 

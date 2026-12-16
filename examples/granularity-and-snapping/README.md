@@ -3,7 +3,6 @@ title: Granularity and snapping
 description: The data step (granularity), the step a drag snaps to in each view mode, what happens to a value that is not a multiple of the step (alignInput), and Alt to snap to the data step.
 category: Scheduling
 order: 250
-height: 610
 showsIssues: true
 ---
 
@@ -23,7 +22,8 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): six tasks timed to the quarter hour, and one (_Handoff_) that is not.
+- [`data.ts`](data.ts): a catering job, seven tasks timed to the quarter hour and one (_Handoff_)
+  that is not.
 - [`options.ts`](options.ts): `scheduling.granularity`, `scheduling.alignInput` and the view mode.
 - [`helpers.ts`](helpers.ts): the choices of the selects, and the sentences of the two status lines.
 - [`vanilla.ts`](vanilla.ts) and [`react.tsx`](react.tsx): the chart, three buttons and three selects.

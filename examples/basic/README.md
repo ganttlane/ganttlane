@@ -1,13 +1,13 @@
 ---
 title: Basic chart
-description: Four tasks, three links, two event handlers and a few methods, with the vanilla renderer and with React.
+description: Nine tasks, six links, two event handlers and a few methods, with the vanilla renderer and with React.
 category: Basics
 order: 10
 ---
 
 # Basic chart
 
-A chart with four tasks, three links and two event handlers, made with
+A chart with nine tasks, six links and two event handlers, made with
 [`@ganttlane/dom`](../../packages/dom/README.md) and, in React, with
 [`@ganttlane/react`](../../packages/react/README.md). The buttons above the chart call methods
 (`setViewMode`, `scrollToTask`) without recreating it.
@@ -45,7 +45,8 @@ step instead of the view mode's.
 
 - **The container needs a height.** The chart fills it and scrolls inside it. Give it one with CSS
   (`<div id="chart" style="height: 380px">`), with `style` or `className` on `<Gantt>`, or give the
-  chart its own with `layout.height`.
+  chart its own with `layout.height`. The example takes the height that is left: the chart is
+  `flex: 1 0 380px` with `min-height: 0` in a column of `height: 100%`, so it is 380px where the column has no height.
 - **Import the stylesheet once**: `@ganttlane/dom/styles.css`, or `@ganttlane/react/styles.css` in
   a React app (it is a copy, so an app that installed only `@ganttlane/react` can import it).
 - **Clean up.** `destroy()` removes every node, listener and timer the chart added, and is safe to
@@ -55,5 +56,5 @@ step instead of the view mode's.
   you pass, so the buttons here change it through state. Object props such as
   `scroll={{ initial: 'first-task' }}` may be written inline: they are compared by content.
 - **React: the methods.** Give the component a `ref` (`useRef<GanttHandle>(null)`, then
-  `ref.current?.scrollToTask('qa')`). To keep the data in your own state instead, see
+  `ref.current?.scrollToTask('rsvp')`). To keep the data in your own state instead, see
   [Controlled data](../controlled-data/README.md).

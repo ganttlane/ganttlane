@@ -15,14 +15,16 @@ export default function Example() {
   const { viewMode, ...rest } = options;
 
   return (
-    <>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+    // takes what the list of changes leaves of the page's box, and never less than 300px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <Gantt
         {...rest}
         defaultViewMode={viewMode}
         // `tasks` and `links` are controlled props: these are where the chart starts.
         defaultTasks={tasks}
         defaultLinks={links}
-        style={{ height: 300 }}
+        style={{ flex: '1 0 300px', minHeight: 0 }}
         // Every arrow key press that changed something, like a drag, arrives here once.
         onTasksChange={(changeSet) => {
           setReceived((before) => [line(changeSet), ...before]);
@@ -34,6 +36,6 @@ export default function Example() {
           <li key={received.length - index}>{text}</li>
         ))}
       </ol>
-    </>
+    </div>
   );
 }

@@ -24,7 +24,8 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): four tasks timed to the hour, and the links with their lags.
+- [`data.ts`](data.ts): nine tasks timed to the hour, four of them a chain from the code freeze to the
+  monitoring, and the links with their lags.
 - [`options.ts`](options.ts): the calendar, the scheduling rules, `display`, and two handlers.
 - [`helpers.ts`](helpers.ts): `describe`, which reads a task's computed record.
 - [`vanilla.ts`](vanilla.ts) and [`react.tsx`](react.tsx): the chart and the view mode buttons.

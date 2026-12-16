@@ -18,7 +18,9 @@ export default function Example() {
   const [status, setStatus] = useState(HINT);
 
   return (
-    <>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+    // takes what the buttons and the status line leave, and never less than 400px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         {VIEW_MODES.map((id) => (
           <button key={id} type="button" onClick={() => setViewMode(id)}>
@@ -30,7 +32,7 @@ export default function Example() {
         ref={chart}
         // The class is what `styles.css` hangs every rule on (`.plain .gantt__bar`, …).
         className="plain"
-        style={{ height: 400 }}
+        style={{ flex: '1 0 400px', minHeight: 0 }}
         // In React `tasks`, `links` and `viewMode` are controlled props and `defaultTasks` and
         // `defaultLinks` are where an uncontrolled chart starts (there is no `dataMode` prop).
         defaultTasks={tasks}
@@ -44,6 +46,6 @@ export default function Example() {
         }}
       />
       <p>{status}</p>
-    </>
+    </div>
   );
 }

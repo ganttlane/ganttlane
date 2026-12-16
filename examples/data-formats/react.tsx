@@ -18,7 +18,10 @@ export default function Example() {
   const [status, setStatus] = useState(HINT);
 
   return (
-    <>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+    // takes what the controls and the status line leave of the page's box, and never less than
+    // 470px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         <label>
           View{' '}
@@ -48,8 +51,7 @@ export default function Example() {
         </label>
       </div>
       <Gantt
-        // The chart fills its container and scrolls inside it, so the container needs a height.
-        style={{ height: 470 }}
+        style={{ flex: '1 0 470px', minHeight: 0 }}
         // The chart owns the data (uncontrolled): these are where it starts. `Meta`, the type of
         // `task.data`, is inferred from them and flows to every handler.
         defaultTasks={tasks}
@@ -67,6 +69,6 @@ export default function Example() {
         }}
       />
       <p>{status}</p>
-    </>
+    </div>
   );
 }

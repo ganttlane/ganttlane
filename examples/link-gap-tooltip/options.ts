@@ -14,7 +14,7 @@ export const options = {
     // The select above the chart changes it with `setOptions`.
     propagation: 'preserve-lag',
   },
-  // One column a week, a day is 20 px and a drag snaps to days: the whole plan fits.
+  // One column a week, a day is 20 px and a drag snaps to days: the plan fits across the chart.
   viewMode: 'week',
   scroll: { initial: 'first-task' },
 } satisfies Partial<GanttOptions>;

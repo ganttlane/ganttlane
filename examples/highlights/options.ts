@@ -24,7 +24,7 @@ export const HIGHLIGHTS: HighlightInput[] = [
   {
     id: 'freeze',
     range: { start: '2026-03-23', end: '2026-03-26' },
-    label: 'Code freeze',
+    label: 'Order freeze',
     color: '#e5484d',
   },
 ];
@@ -67,6 +67,6 @@ export const options = {
   // the cursor.
   highlightTooltip: { followCursor: false },
   scroll: { initial: 'first-task' },
-  // Compact rows, so that every task fits without scrolling down.
+  // Compact rows: more of the plan in view.
   layout: { rowHeight: 32, barHeight: 20 },
 } satisfies Partial<GanttOptions>;

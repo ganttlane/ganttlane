@@ -3,7 +3,7 @@ import type { EditRefusedPayload, Link, LinkRecord, LinkType, TaskId } from '@ga
 /** The types a link can have; the chart's default for new ones is `'FS'`. */
 export const LINK_TYPES: readonly LinkType[] = ['FS', 'SS', 'FF', 'SF'];
 
-/** `Design → API (FS)`: a link as a line of text, from its ends and its type. */
+/** `Garden plan → Paths (FS)`: a link as a line of text, from its ends and its type. */
 export function linkText(
   link: Pick<Link | LinkRecord, 'source' | 'target' | 'type'>,
   nameOf: (id: TaskId) => string,

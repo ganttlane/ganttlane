@@ -7,8 +7,8 @@ import type { Link, Task } from '@ganttlane/core';
 export const tasks: Task[] = [
   // Finished work is locked: the user cannot drag it, and propagation never moves it either.
   {
-    id: 'research',
-    name: 'Research',
+    id: 'survey',
+    name: 'Site survey',
     start: '2026-03-02',
     end: '2026-03-06',
     progress: 100,
@@ -16,34 +16,44 @@ export const tasks: Task[] = [
   },
   {
     id: 'design',
-    name: 'Design',
+    name: 'Load design',
     start: '2026-03-09',
     end: '2026-03-13',
     progress: 100,
     locked: true,
   },
-  { id: 'backend', name: 'Backend', start: '2026-03-16', end: '2026-03-27', progress: 40 },
-  { id: 'frontend', name: 'Frontend', start: '2026-03-16', end: '2026-03-25', progress: 25 },
-  // Agreed with another team: no dependency may be drawn to or from it.
   {
-    id: 'legal',
-    name: 'Legal review',
+    id: 'traffic',
+    name: 'Traffic diversion',
+    start: '2026-03-09',
+    end: '2026-03-20',
+    progress: 70,
+  },
+  { id: 'steel', name: 'Steel order', start: '2026-03-11', end: '2026-03-18', progress: 50 },
+  { id: 'piers', name: 'Pier repair', start: '2026-03-16', end: '2026-03-27', progress: 40 },
+  { id: 'deck', name: 'Deck repair', start: '2026-03-16', end: '2026-03-25', progress: 25 },
+  // Agreed with the river authority: no dependency may be drawn to or from it.
+  {
+    id: 'permit',
+    name: 'River permit',
     start: '2026-03-18',
     end: '2026-03-20',
     progress: 0,
     linkable: false,
   },
-  { id: 'docs', name: 'Docs', start: '2026-03-26', end: '2026-03-27', progress: 0 },
-  { id: 'qa', name: 'QA', start: '2026-03-30', end: '2026-03-31', progress: 0 },
-  { id: 'launch', name: 'Launch', type: 'milestone', start: '2026-04-01' },
+  { id: 'drains', name: 'Drainage', start: '2026-03-19', end: '2026-03-26', progress: 0 },
+  { id: 'bearings', name: 'Bearings', start: '2026-03-23', end: '2026-03-27', progress: 0 },
+  { id: 'railings', name: 'Railings', start: '2026-03-26', end: '2026-03-27', progress: 0 },
+  { id: 'load-test', name: 'Load test', start: '2026-03-30', end: '2026-03-30', progress: 0 },
+  { id: 'reopening', name: 'Reopening', type: 'milestone', start: '2026-03-31' },
 ];
 
 export const links: Link[] = [
-  { source: 'research', target: 'design' },
-  { source: 'design', target: 'backend' },
-  { source: 'design', target: 'frontend' },
-  { source: 'frontend', target: 'docs' },
-  { source: 'backend', target: 'qa' },
-  { source: 'docs', target: 'qa' },
-  { source: 'qa', target: 'launch' },
+  { source: 'survey', target: 'design' },
+  { source: 'design', target: 'piers' },
+  { source: 'design', target: 'deck' },
+  { source: 'deck', target: 'railings' },
+  { source: 'piers', target: 'load-test' },
+  { source: 'railings', target: 'load-test' },
+  { source: 'load-test', target: 'reopening' },
 ];

@@ -3,7 +3,6 @@ title: Unstyled
 description: A chart styled from scratch, without the default stylesheet, using only the documented classes, data attributes and custom properties.
 category: Customization
 order: 510
-height: 520
 ---
 
 # Unstyled
@@ -48,8 +47,8 @@ pnpm add @ganttlane/react react react-dom   # React
 Hover a bar: its handles appear (they are in the DOM always, at `opacity: 0`), and so does the range
 of the bar in the header. Drag a bar, the handles beside its ends or the one at its foot, or draw a link from the
 round handle. Click a bar to select it, which draws a thin line around it (a click on an empty place takes it away), and an arrow to open its menu; hover a bar for its tooltip.
-Docs starts on a Saturday, so its bar carries `data-conflict`; Design and its children are locked and
-are drawn in grey (`data-locked`). Switch the site's theme: the sheet has a dark variant,
+Volunteer day starts on a Saturday, so its bar carries `data-conflict`; Programme and its children
+are locked and are drawn in grey (`data-locked`). Switch the site's theme: the sheet has a dark variant,
 chosen by the `data-theme` attribute of the root.
 
 ## Notes

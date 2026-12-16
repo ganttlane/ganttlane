@@ -11,12 +11,12 @@ import { options } from './options';
 const NOTHING = 'Nothing is waiting for an answer.';
 
 export default function Example() {
-  // The rule of the task hook, and whether the link hook refuses links into Release.
+  // The rule of the task hook, and whether the link hook refuses links into Premiere.
   const [rule, setRule] = useState<Rule>('allow');
   const [refuse, setRefuse] = useState(true);
   // The lines of the status: what happened to the last action, in the order it happened.
   const [lines, setLines] = useState<readonly string[]>([
-    'Drag a bar, or its progress handle, and watch what the hook does. Link Docs or QA to Release.',
+    'Drag a bar, or its progress handle, and watch what the hook does. Link Posters to Premiere.',
   ]);
   // The question of a hook that answers later, and the function that settles its promise.
   const [waiting, setWaiting] = useState<{
@@ -77,7 +77,10 @@ export default function Example() {
   const busy = useGanttState(gantt, (snapshot) => snapshot.busy);
 
   return (
-    <>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+    // takes what the controls, the question and the status line leave of the page's box, and never
+    // less than 370px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         <label>
           onBeforeTaskChange:{' '}
@@ -95,7 +98,7 @@ export default function Example() {
         </label>
         <label>
           <input type="checkbox" checked={refuse} onChange={() => setRefuse(!refuse)} />{' '}
-          onBeforeLinkCreate refuses links into Release
+          onBeforeLinkCreate refuses links into Premiere
         </label>
         <span className="hooks-busy" data-busy={busy ? '' : undefined}>
           busy: {busy ? 'yes' : 'no'}
@@ -113,9 +116,9 @@ export default function Example() {
         </button>
       </div>
       {/* `useGantt` is <Gantt> without the `div`: you render the container, and the slots next to it. */}
-      <div ref={setContainer} style={{ height: 370 }} />
+      <div ref={setContainer} style={{ flex: '1 0 370px', minHeight: 0 }} />
       {slots}
       <p>{lines.join(' ')}</p>
-    </>
+    </div>
   );
 }

@@ -3,7 +3,6 @@ title: A large plan
 description: Up to ten thousand generated tasks with their links, a count selector, and the time the chart takes to put its first bars on the screen.
 category: Time scale
 order: 160
-height: 560
 ---
 
 # A large plan

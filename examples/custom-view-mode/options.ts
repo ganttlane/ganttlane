@@ -83,6 +83,6 @@ export const options = {
   },
   // Open on the first task: the default, 'today', is far from these dates.
   scroll: { initial: 'first-task' },
-  // Compact rows, so that every task fits without scrolling down.
+  // Compact rows: more of the plan in view.
   layout: { rowHeight: 34, barHeight: 22 },
 } satisfies Partial<GanttOptions>;

@@ -59,7 +59,9 @@ export default function Example() {
   const [look, setLook] = useState('library');
 
   return (
-    <>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+    // takes what the toolbar and the status line leave, and never less than 320px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         <Select label="Grid lines" value={gridLines} choices={GRID_LINES} onChange={setGridLines} />
         <Select
@@ -91,7 +93,7 @@ export default function Example() {
       </div>
       <Gantt
         ref={chart}
-        style={{ height: 320 }}
+        style={{ flex: '1 0 320px', minHeight: 0 }}
         // The look is an attribute of the container; `styles.css` selects `[data-look] .gantt`.
         data-look={look}
         // In React `tasks`, `links` and `viewMode` are controlled props, and `defaultTasks` and
@@ -114,6 +116,6 @@ export default function Example() {
         gridLines: {gridLines} · nonWorkingDays: {String(DAYS_OFF[daysOff])} · today:{' '}
         {String(today)} · major lines: {major}. Click a bar to select it.
       </p>
-    </>
+    </div>
   );
 }

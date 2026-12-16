@@ -23,7 +23,9 @@ export default function Example() {
 
   return (
     // `.statuses` holds the palette of `styles.css` and keeps its rules to this chart.
-    <div className="statuses">
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+    // takes what the selects, the legend and the status line leave, and never less than 420px.
+    <div className="statuses" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         <label>
           Style from{' '}
@@ -64,7 +66,7 @@ export default function Example() {
       </ul>
       <Gantt<Meta>
         ref={chart}
-        style={{ height: 420 }}
+        style={{ flex: '1 0 420px', minHeight: 0 }}
         defaultTasks={tasks}
         defaultLinks={links}
         defaultViewMode={viewMode}

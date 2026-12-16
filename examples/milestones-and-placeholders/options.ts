@@ -3,8 +3,8 @@ import type { GanttOptions } from '@ganttlane/dom';
 export const options = {
   // Every day is a working day, so a milestone on a Saturday is not a conflict.
   calendar: { weekends: [] },
-  // Compact rows, so that all twelve show.
-  layout: { rowHeight: 34, barHeight: 22 },
+  // Compact rows, so that all thirteen show.
+  layout: { rowHeight: 33, barHeight: 22 },
   // One column a week: the whole plan fits.
   viewMode: 'week',
   scroll: {

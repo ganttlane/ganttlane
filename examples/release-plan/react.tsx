@@ -15,7 +15,9 @@ export default function Example() {
   const { hierarchy, ...rest } = options;
 
   return (
-    <>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+    // takes what the buttons leave of the page's box, and never less than 420px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         <button type="button" onClick={() => chart.current?.expandAll()}>
           Expand all
@@ -26,13 +28,13 @@ export default function Example() {
       </div>
       <Gantt<Meta>
         ref={chart}
-        style={{ height: 420 }}
+        style={{ flex: '1 0 420px', minHeight: 0 }}
         defaultTasks={tasks}
         defaultLinks={links}
         {...rest}
         hierarchy={{ moveChildren: hierarchy.moveChildren }}
         defaultExpandedKeys={hierarchy.expandedKeys}
       />
-    </>
+    </div>
   );
 }

@@ -3,7 +3,6 @@ title: Layout and sizes
 description: Row, bar, corner and header sizes with live sliders, and a chart of a fixed height next to one that is as tall as its rows.
 category: Time scale
 order: 150
-height: 540
 ---
 
 # Layout and sizes

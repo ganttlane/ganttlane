@@ -24,7 +24,9 @@ export default function Example() {
   };
 
   return (
-    <>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here
+    // it takes what the toolbar and the status line leave, and never less than 470px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         <label>
           View mode{' '}
@@ -50,8 +52,7 @@ export default function Example() {
       </div>
       <Gantt
         ref={chart}
-        // The chart fills its container and scrolls inside it, so the container needs a height.
-        style={{ height: 470 }}
+        style={{ flex: '1 0 470px', minHeight: 0 }}
         // The chart owns the data (uncontrolled): these are where it starts.
         defaultTasks={tasks}
         defaultLinks={links}
@@ -67,6 +68,6 @@ export default function Example() {
         }}
       />
       <p>{status}</p>
-    </>
+    </div>
   );
 }

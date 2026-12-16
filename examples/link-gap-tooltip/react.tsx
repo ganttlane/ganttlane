@@ -45,7 +45,9 @@ export default function Example() {
   );
 
   return (
-    <>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+    // takes what the select and the line under it leave, and never less than 390px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         <label>
           Propagation{' '}
@@ -61,7 +63,7 @@ export default function Example() {
       </div>
       <Gantt
         ref={chart}
-        style={{ height: 390 }}
+        style={{ flex: '1 0 390px', minHeight: 0 }}
         defaultTasks={tasks}
         defaultLinks={links}
         {...options}
@@ -80,6 +82,6 @@ export default function Example() {
         )}
       />
       <p>Hover Build, then drag it: the rows follow the bar.</p>
-    </>
+    </div>
   );
 }

@@ -18,9 +18,11 @@ export function mount(container: HTMLElement): () => void {
   const root = document.createElement('div');
   const toolbar = document.createElement('div');
   toolbar.setAttribute('role', 'toolbar');
-  // The chart fills its container and scrolls inside it, so the container needs a height.
+  // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+  // takes what the buttons and the two lines under the chart leave of the page's box, and never less than 370px.
+  root.style.cssText = 'display: flex; flex-direction: column; height: 100%';
   const chart = document.createElement('div');
-  chart.style.height = '370px';
+  chart.style.cssText = 'flex: 1 0 370px; min-height: 0'; // scrolls, not grows to every row
   // The first line says what the options do now, the second what the last drag did.
   const info = document.createElement('p');
   const status = document.createElement('p');

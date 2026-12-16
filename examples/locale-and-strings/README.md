@@ -3,7 +3,6 @@ title: Locale and strings
 description: Switch the locale of the chart (header, dates and numbers), take the first day of the week and the weekend from it, and override every text it writes with the strings option.
 category: Customization
 order: 560
-height: 540
 ---
 
 # Locale and strings
@@ -24,8 +23,8 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): six tasks that last 1, 3, 12, 5 and 2 working days (and a milestone), so the
-  tooltip meets the plural forms of a language.
+- [`data.ts`](data.ts): a film shoot, with tasks that last 1, 2, 3, 5, 10 and 12 working days
+  (and a milestone), so the tooltip meets the plural forms of a language.
 - [`options.ts`](options.ts): `locale`, the first scroll, and the lists of the locale and week
   selects.
 - [`strings.ts`](strings.ts): `uk`, a **full** Ukrainian `strings` object, with the plural rules of
@@ -53,7 +52,7 @@ The keys of `strings`, with their English default and what they are used for:
 | `expectedProgress(percent, locale)`                                        | `40% expected`                              | After the progress, with `display.expectedProgress`           |
 | `workingDays(days, locale)`                                                | `1 working day`, `2.5 working days`         | The length line of the task tooltip                           |
 | `dateRange(from, to, locale)`                                              | `Mar 2, 2026 – Mar 6, 2026`                 | The dates line of the task tooltip                            |
-| `linkTitle(source, target, locale)`                                        | `Design → Build`                            | The title of the link menu                                    |
+| `linkTitle(source, target, locale)`                                        | `Casting → Rough cut`                       | The title of the link menu                                    |
 | `removeLink`                                                               | `Remove dependency`                         | The action of the link menu                                   |
 | `today`, `zoomIn`, `zoomOut`, `viewMode`                                   | `Today`, `Zoom in`, `Zoom out`, `View mode` | The toolbar: reserved, nothing draws it yet                   |
 | `hour`, `quarterDay`, `halfDay`, `day`, `week`, `month`, `quarter`, `year` | `Hour`, `Quarter day`, … `Year`             | The names of the view modes: reserved, nothing draws them yet |
@@ -67,7 +66,7 @@ English (Egypt) on Saturday, and Friday and Saturday are shaded. Choose "Monday,
 Week select and the locale no longer moves them. The bars stay where they are.
 Hover a bar: the words of the tooltip are still English. Choose the Ukrainian
 strings: the tooltip, the link menu (click an arrow), and the `aria-label` in the status line speak
-Ukrainian. Hover Brief ("1 робочий день"), Design ("3 робочі дні") and Docs ("5 робочих днів"): the
+Ukrainian. Hover Script lock ("1 робочий день"), Casting ("3 робочі дні") and Second unit ("5 робочих днів"): the
 word for "day" changes with the number, which is what `Intl.PluralRules` is for. Choose the third set: only two strings
 change, and the rest stay English, whatever you chose before. Then mix them: locale `de` with
 Ukrainian words writes the numbers the German way.

@@ -8,9 +8,11 @@ import { options } from './options';
 
 export function mount(container: HTMLElement): () => void {
   const root = document.createElement('div');
-  // The chart fills its container and scrolls inside it, so the container needs a height.
+  // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+  // takes what the status line leaves of the page's box, and never less than 320px.
+  root.style.cssText = 'display: flex; flex-direction: column; height: 100%';
   const chart = document.createElement('div');
-  chart.style.height = '320px';
+  chart.style.cssText = 'flex: 1 0 320px; min-height: 0'; // scrolls, not grows to every row
   const status = document.createElement('p');
   status.textContent = 'Right click a bar, or rest a finger on it.';
   root.append(chart, status);

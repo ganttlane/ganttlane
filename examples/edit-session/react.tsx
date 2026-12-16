@@ -75,7 +75,10 @@ export default function Example() {
   };
 
   return (
-    <>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+    // takes what the buttons and the status line leave of the page's box, and never less than
+    // 360px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         {editing ? (
           <>
@@ -112,9 +115,9 @@ export default function Example() {
         </label>
       </div>
       {/* `useGantt` is <Gantt> without the `div`: you render the container, and the slots next to it. */}
-      <div ref={setContainer} style={{ height: 360 }} />
+      <div ref={setContainer} style={{ flex: '1 0 360px', minHeight: 0 }} />
       {slots}
       <p>{status}</p>
-    </>
+    </div>
   );
 }

@@ -1,8 +1,5 @@
 import type { GanttOptions, GanttRow } from '@ganttlane/dom';
 
-/** The height of the chart in px: the nine rows of the plan fit in it in every theme. */
-export const CHART_HEIGHT = 450;
-
 /** The width of the task list in px. */
 export const LIST_WIDTH = 220;
 
@@ -13,10 +10,9 @@ export const options = {
   // A fixed "today", so that the today line is on the plan whenever you read this. An application
   // leaves `now` out: the chart then uses the clock.
   now: () => '2026-03-18',
-  viewMode: 'day',
+  viewMode: 'week',
   // A click on a bar selects it, and a click on empty space clears the selection.
   selection: { onClick: true },
-  layout: { height: CHART_HEIGHT },
   scroll: { initial: 'first-task' },
 } satisfies Partial<GanttOptions>;
 
@@ -38,7 +34,7 @@ export const columns = [
  * The size of rows and bars is not a token: it is the `layout` option, because the renderer needs
  * the numbers to place every bar. So a theme of another density has two halves, its stylesheet
  * and these sizes. `default` has the library's colours in rows a little tighter than its own 48
- * and 30 px, so that the whole plan is in view.
+ * and 30 px, so that more of the plan is in view.
  */
 const sizes = {
   default: { rowHeight: 40, barHeight: 24, headerRowHeight: [45, 30] },

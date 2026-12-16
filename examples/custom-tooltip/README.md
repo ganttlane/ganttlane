@@ -34,7 +34,7 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): three tasks, two links.
+- [`data.ts`](data.ts): nine tasks of an office move, six links.
 - [`options.ts`](options.ts): `tooltip.trigger`, `delay` and `placement`, and the first scroll.
 - [`vanilla.ts`](vanilla.ts): two `tooltip.render` functions (text sections, a DOM node) and the
   buttons that swap them with `setOptions`.

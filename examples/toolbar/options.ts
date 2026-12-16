@@ -8,5 +8,7 @@ export const toolbarOptions = {
 } satisfies ToolbarOptions;
 
 export const options = {
+  // Weeks, so that the whole plan is in view. The switcher changes it.
+  viewMode: 'week',
   scroll: { initial: 'first-task' },
 } satisfies Partial<GanttOptions>;

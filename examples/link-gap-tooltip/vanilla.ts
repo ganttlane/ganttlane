@@ -22,7 +22,10 @@ export function mount(container: HTMLElement): () => void {
   const toolbar = document.createElement('div');
   toolbar.setAttribute('role', 'toolbar');
   const chart = document.createElement('div');
-  chart.style.height = '390px';
+  // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+  // takes what the select and the line under it leave of the page's box, and never less than 390px.
+  root.style.cssText = 'display: flex; flex-direction: column; height: 100%';
+  chart.style.cssText = 'flex: 1 0 390px; min-height: 0'; // scrolls, not grows to every row
   const status = document.createElement('p');
   status.textContent = 'Hover Build, then drag it: the rows follow the bar.';
   root.append(toolbar, chart, status);

@@ -3,7 +3,6 @@ title: Scrolling and today
 description: Where the chart opens, how code scrolls it to today, a date or a task, the today marker, and the visible range reported as you scroll.
 category: Time scale
 order: 120
-height: 560
 ---
 
 # Scrolling and today
@@ -22,7 +21,7 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): fourteen tasks from February to July, with links.
+- [`data.ts`](data.ts): fourteen tasks that organise a cycling tour, from February to July, with links.
 - [`options.ts`](options.ts): `scroll`, the pinned `now`, `display.today`, and what the selects offer.
 - [`helpers.ts`](helpers.ts): `describe`, which writes the status line.
 - [`vanilla.ts`](vanilla.ts): `scrollTo*`, `setOptions({ scroll })`, `on('scroll')`, and a new chart when
@@ -46,9 +45,9 @@ pnpm add @ganttlane/react react react-dom   # React
 The chart opens on **today** (15 April, the red line), centred. Pick another **Opens at** and the
 chart is made again: **first-task** puts the earliest start in the middle, **start** and **end** put
 the left or the right end of the timeline at the edge of the chart (whatever the alignment), and the
-last choice is a date, 1 June. Then press the buttons and watch the line under the chart: **Review** scrolls to its
+last choice is a date, 1 June. Then press the buttons and watch the line under the chart: **Route review** scrolls to its
 bar and to its row, because `scrollToTask` moves both axes. Set **Align** to `end` and press
-**Review** again: its bar ends at the right edge and its row is the last one in view. Set
+**Route review** again: its bar ends at the right edge and its row is the last one in view. Set
 **Behavior** to `instant` and the scroll jumps instead of gliding. Uncheck **Today marker** and the
 line and the header marker go away.
 

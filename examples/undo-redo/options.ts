@@ -10,6 +10,6 @@ export const options = {
   keyboard: { barFocus: true, undo: true },
   viewMode: 'week',
   scroll: { initial: 'first-task' },
-  // Smaller rows, so that all seven tasks are in view at once.
+  // Smaller rows, so that the whole plan is in view at once.
   layout: { rowHeight: 36, barHeight: 24 },
 } satisfies Partial<GanttOptions>;

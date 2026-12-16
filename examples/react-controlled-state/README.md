@@ -48,11 +48,11 @@ pnpm add @ganttlane/react react react-dom
 
 ## What to try
 
-- **Drag a bar** and watch the inspector. Drag Design: the change set holds Design, its two
+- **Drag a bar** and watch the inspector. Drag Programme: the change set holds Programme, its two
   children and everything that follows along the links, and `patchTasks` writes all seven into
-  your tasks. They keep the shape they had: an ISO string stays an ISO string, Visuals keeps its
-  `duration` and only its start changes, the epoch numbers of Backend stay numbers, and the
-  `Date`s of Frontend stay `Date`s.
+  your tasks. They keep the shape they had: an ISO string stays an ISO string, Menus keeps its
+  `duration` and only its start changes, the epoch numbers of Tents stay numbers, and the
+  `Date`s of Field kitchen stay `Date`s.
 - **Click a bar.** `onTaskClick` puts the task in `selectedKeys`, and the chart draws it
   selected. Click a task in the inspector's list instead: the state changes from outside the chart
   and the chart follows.

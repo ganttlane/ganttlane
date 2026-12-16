@@ -14,11 +14,14 @@ export function mount(container: HTMLElement): () => void {
   const root = document.createElement('div');
   const toolbar = document.createElement('div');
   toolbar.setAttribute('role', 'toolbar');
-  // The chart fills its container and scrolls inside it, so the container needs a height. The
-  // class is what `styles.css` hangs every rule on (`.plain .gantt__bar`, …).
+  // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+  // takes what the buttons and the status line leave of the page's box, and never less than 400px.
+  root.style.cssText = 'display: flex; flex-direction: column; height: 100%';
+  // The class of the chart's container is what `styles.css` hangs every rule on
+  // (`.plain .gantt__bar`, …).
   const chart = document.createElement('div');
   chart.className = 'plain';
-  chart.style.height = '400px';
+  chart.style.cssText = 'flex: 1 0 400px; min-height: 0'; // scrolls, not grows to every row
   const status = document.createElement('p');
   status.textContent = HINT;
   root.append(toolbar, chart, status);

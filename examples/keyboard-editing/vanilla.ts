@@ -11,8 +11,11 @@ const line = (changeSet: ChangeSet): string =>
 
 export function mount(container: HTMLElement): () => void {
   const root = document.createElement('div');
+  // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+  // takes what the list of changes leaves of the page's box, and never less than 300px.
+  root.style.cssText = 'display: flex; flex-direction: column; height: 100%';
   const chart = document.createElement('div');
-  chart.style.height = '300px';
+  chart.style.cssText = 'flex: 1 0 300px; min-height: 0'; // scrolls, not grows to every row
   const heading = document.createElement('p');
   heading.textContent = 'onTasksChange received:';
   const list = document.createElement('ol');

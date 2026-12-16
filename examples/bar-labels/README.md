@@ -3,7 +3,6 @@ title: Bar labels
 description: Where a bar's label goes (inside, outside, automatic or none) and what it says, as text, a DOM node, a disposable node or a React element, for example an avatar and a name.
 category: Customization
 order: 530
-height: 520
 ---
 
 # Bar labels
@@ -30,7 +29,7 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): nine tasks with an `owner` in their `data`, and bars of different widths, so
+- [`data.ts`](data.ts): thirteen tasks of a museum exhibition with an `owner` in their `data`, and bars of different widths, so
   that `'auto'` has something to decide.
 - [`options.ts`](options.ts): `display.barLabel`, row and bar heights, the first scroll.
 - [`styles.css`](styles.css): the avatar and the name inside a label.
@@ -51,8 +50,8 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## What to try
 
-Leave the placement on `auto` and look at the chart: "Research" is inside its bar, "Accessibility
-audit" and "Database migrations" are beside theirs, because the text does not fit in five days.
+Leave the placement on `auto` and look at the chart: "Research" is inside its bar, "Conservation
+checks" and "Climate control setup" are beside theirs, because the text does not fit in five days.
 Choose `inside`: they are clipped to the bar. Choose `outside` and `none`. Hover a label that is
 beside its bar: the task's tooltip opens, as it does over the bar, so a bar too small to aim at is
 reached by its name. Then change the content: a string (name and progress), a DOM node with an

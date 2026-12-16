@@ -20,6 +20,9 @@
 .task-list-demo {
   container: task-list-demo / inline-size;
   color-scheme: light;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .task-list-demo:has(.gantt[data-theme='dark']) {
@@ -44,7 +47,10 @@
 /* THE BOX THAT SCROLLS. */
 .task-list-scroller {
   position: relative;
-  height: 400px;
+  /* The box scrolls its rows, so it needs a height. Here it takes what the toolbar and the status
+     line leave of the page's box, and never less than 400px. */
+  flex: 1 0 400px;
+  min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
   border: 1px solid var(--task-list-border, #d3d9e1);

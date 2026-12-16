@@ -13,7 +13,9 @@ export default function Example() {
   const { viewMode, ...rest } = options;
 
   return (
-    <div>
+    // The chart and the list fill their row and scroll inside it, so the row needs a height. Here
+    // it takes what the select leaves of the page's box, and never less than 20rem.
+    <div className="flex h-full flex-col">
       <div role="toolbar">
         <label>
           Bars{' '}
@@ -24,7 +26,7 @@ export default function Example() {
           </select>
         </label>
       </div>
-      <div className="flex h-80 border-y border-stone-400 dark:border-stone-600">
+      <div className="flex min-h-0 flex-[1_0_20rem] border-y border-stone-400 dark:border-stone-600">
         <GanttRoot
           {...rest}
           defaultTasks={tasks}

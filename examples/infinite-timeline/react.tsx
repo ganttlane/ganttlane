@@ -22,7 +22,9 @@ export default function Example() {
   const infinite = SETTINGS.find((candidate) => candidate.id === setting)?.infinite ?? false;
 
   return (
-    <>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here
+    // it takes what the toolbars and the status line leave, and never less than 400px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         <label>
           timeline.infinite:{' '}
@@ -72,8 +74,7 @@ export default function Example() {
       </div>
       <Gantt
         ref={chart}
-        // The chart fills its container and scrolls inside it, so the container needs a height.
-        style={{ height: 400 }}
+        style={{ flex: '1 0 400px', minHeight: 0 }}
         // The chart owns the data (uncontrolled): these are where it starts.
         defaultTasks={tasks}
         defaultLinks={links}
@@ -89,6 +90,6 @@ export default function Example() {
         }}
       />
       <p>{status}</p>
-    </>
+    </div>
   );
 }

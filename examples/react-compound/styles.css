@@ -1,6 +1,7 @@
 /*
  * The pieces of the composition, each a component of the example's own:
  *
+ *   .compound           the column of the two below
  *   .compound-toolbar   the toolbar above the chart (it reads the chart through the context)
  *   .compound-split     the list and the chart side by side
  *   .compound-chart     the chart's column: `position: relative`, so that the panel is placed in it
@@ -9,6 +10,16 @@
  * The panel is placed with `left` and `top` from `useGanttBar(...).box`, which are px from the
  * top left corner of the element the chart is drawn into, the header included.
  */
+
+/*
+ * The chart fills its container and scrolls inside it, so the container needs a height. Here it
+ * takes what the toolbar leaves of the page's box, and never less than 360px.
+ */
+.compound {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
 
 .compound-toolbar {
   display: flex;
@@ -20,7 +31,8 @@
 
 .compound-split {
   display: flex;
-  height: 360px;
+  flex: 1 0 360px; /* scrolls, not grows to every row */
+  min-height: 0;
 }
 
 .compound-chart {

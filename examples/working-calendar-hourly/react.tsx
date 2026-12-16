@@ -15,7 +15,9 @@ export default function Example() {
   const [status, setStatus] = useState('Drag Code freeze: QA keeps its gap, and Monitor its lag.');
 
   return (
-    <>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here
+    // it takes what the buttons and the status line leave of the page's box, and never less than 380px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         {VIEW_MODES.map((id) => (
           <button key={id} type="button" onClick={() => setViewMode(id)}>
@@ -25,7 +27,7 @@ export default function Example() {
       </div>
       <Gantt
         ref={chart}
-        style={{ height: 380 }}
+        style={{ flex: '1 0 380px', minHeight: 0 }}
         defaultTasks={tasks}
         defaultLinks={links}
         {...options}
@@ -36,6 +38,6 @@ export default function Example() {
         }}
       />
       <p>{status}</p>
-    </>
+    </div>
   );
 }

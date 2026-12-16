@@ -3,7 +3,6 @@ title: Task list
 description: The built-in list of tasks beside the chart, with columns, toggles, a splitter, selection, hover, the keyboard and scrolling kept in sync.
 category: Customization
 order: 585
-height: 570
 ---
 
 # Task list
@@ -32,14 +31,14 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Options
 
-| Option                                | Value                                         | What it does                                                                                  |
-| ------------------------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `columns`                             | `[{ id: 'name', … }, { id: 'dates', … }]`     | The columns of the list; the first is the tree column, with the indent and the toggle         |
-| `selection.onClick`                   | `true`                                        | A click on a bar selects its task, and the list shows it; a click on an empty place clears it |
-| `layout.height`                       | `400`, or `'auto'` with the **Height** select | Who scrolls the rows: the chart, or the box around the list and the chart                     |
-| `layout.rowHeight`, `headerRowHeight` | `36`, `28`                                    | The sizes the list reads back, so that its rows line up                                       |
-| `display.rowStripes`                  | `'group'`                                     | Zebra stripes for each group, the same in the list                                            |
-| `theme`                               | `'auto'`                                      | The **Theme** select; the list follows the chart                                              |
+| Option                                | Value                                            | What it does                                                                                  |
+| ------------------------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `columns`                             | `[{ id: 'name', … }, { id: 'dates', … }]`        | The columns of the list; the first is the tree column, with the indent and the toggle         |
+| `selection.onClick`                   | `true`                                           | A click on a bar selects its task, and the list shows it; a click on an empty place clears it |
+| `layout.height`                       | left out, or `'auto'` with the **Height** select | Who scrolls the rows: the chart, filling the row beside the list, or the box around both      |
+| `layout.rowHeight`, `headerRowHeight` | `36`, `28`                                       | The sizes the list reads back, so that its rows line up                                       |
+| `display.rowStripes`                  | `'group'`                                        | Zebra stripes for each group, the same in the list                                            |
+| `theme`                               | `'auto'`                                         | The **Theme** select; the list follows the chart                                              |
 
 ## What to try
 

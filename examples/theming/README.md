@@ -3,7 +3,6 @@ title: Theming
 description: Three example themes made only of --gantt-* tokens, a dense working schedule, a desktop application and a game interface, each in light and dark, with the task list beside the chart.
 category: Customization
 order: 500
-height: 560
 ---
 
 # Theming
@@ -31,8 +30,8 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): two groups, their tasks, two milestones and six links, so that bars,
-  progress, links, rows, the list, days off and the today line all have something to colour.
+- [`data.ts`](data.ts): a website redesign: two groups, their tasks, two milestones, two tasks of their own
+  and six links, so that bars, progress, links, rows, the list, days off and the today line all have something to colour.
 - [`options.ts`](options.ts): `theme`, a fixed `now`, the columns of the list, and the `layout`
   sizes of the themes.
 - [`planner.css`](planner.css), [`native.css`](native.css), [`signal.css`](signal.css): the themes.
@@ -42,15 +41,15 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Options
 
-| Option                                             | Value                                                            | What it does                                                                    |
-| -------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `theme`                                            | `'auto'`, then your choice                                       | `data-theme` of the chart's root: `'light'`, `'dark'`, or `'auto'` (the system) |
-| `layout.rowHeight`, `barHeight`, `headerRowHeight` | per theme: from `26`, `16`, `[22, 20]` to `40`, `24`, `[45, 30]` | Geometry is an option, not a token; `setOptions` merges it field by field       |
-| `layout.height`                                    | `450`                                                            | The height of the chart                                                         |
-| `selection`                                        | `{ onClick: true }`                                              | A click selects a bar, so that the selected look can be seen                    |
-| `now`                                              | `() => '2026-03-18'`                                             | A fixed today, so the today line is on the plan. Leave it out in an application |
-| `viewMode`                                         | `'day'`                                                          | The scale of the timeline (React: `defaultViewMode`)                            |
-| `scroll.initial`                                   | `'first-task'`                                                   | Opens on the plan                                                               |
+| Option                                             | Value                                                            | What it does                                                                                 |
+| -------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `theme`                                            | `'auto'`, then your choice                                       | `data-theme` of the chart's root: `'light'`, `'dark'`, or `'auto'` (the system)              |
+| `layout.rowHeight`, `barHeight`, `headerRowHeight` | per theme: from `26`, `16`, `[22, 20]` to `40`, `24`, `[45, 30]` | Geometry is an option, not a token; `setOptions` merges it field by field                    |
+| `layout.height`                                    | left out                                                         | The chart fills the row it shares with the list: the space left, and never less than `450px` |
+| `selection`                                        | `{ onClick: true }`                                              | A click selects a bar, so that the selected look can be seen                                 |
+| `now`                                              | `() => '2026-03-18'`                                             | A fixed today, so the today line is on the plan. Leave it out in an application              |
+| `viewMode`                                         | `'week'`                                                         | The scale of the timeline (React: `defaultViewMode`)                                         |
+| `scroll.initial`                                   | `'first-task'`                                                   | Opens on the plan                                                                            |
 
 The whole table of tokens, with the value of each in light and dark, is in the
 [`@ganttlane/dom` README](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#tokens).

@@ -11,9 +11,11 @@ export function mount(container: HTMLElement): () => void {
   const root = document.createElement('div');
   const toolbar = document.createElement('div');
   toolbar.setAttribute('role', 'toolbar');
-  // The chart fills its container and scrolls inside it, so the container needs a height.
+  // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+  // takes what the buttons and the status line leave of the page's box, and never less than 380px.
+  root.style.cssText = 'display: flex; flex-direction: column; height: 100%';
   const chart = document.createElement('div');
-  chart.style.height = '380px';
+  chart.style.cssText = 'flex: 1 0 380px; min-height: 0'; // scrolls, not grows to every row
   const status = document.createElement('p');
   status.textContent = 'Click a bar, or drag it, its edges or the handle at its foot.';
   root.append(toolbar, chart, status);
@@ -43,7 +45,7 @@ export function mount(container: HTMLElement): () => void {
     toolbar.append(button);
   };
   for (const id of VIEW_MODES) addButton(id, () => gantt.setViewMode(id));
-  addButton('Go to QA', () => gantt.scrollToTask('qa'));
+  addButton('Go to RSVPs', () => gantt.scrollToTask('rsvp'));
 
   // When the page is done with the chart: removes every node, listener and timer it added.
   return () => {

@@ -3,7 +3,6 @@ title: Custom view modes
 description: A fortnight sprint view and a quarter view of your own, and overrides of the day and week presets, all from the viewModes option.
 category: Time scale
 order: 110
-height: 550
 ---
 
 # Custom view modes
@@ -28,7 +27,7 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): eight tasks that fill two-week sprints (one a milestone), three that run for months, and links.
+- [`data.ts`](data.ts): a season in a vineyard: ten tasks on two-week sprints (two of them milestones), three that run for months, and links.
 - [`options.ts`](options.ts): `viewModes`, with the two overrides and the two new modes.
 - [`helpers.ts`](helpers.ts): `describe`, the status line.
 - [`vanilla.ts`](vanilla.ts) and [`react.tsx`](react.tsx): the select and `onViewModeChange`.
@@ -65,7 +64,7 @@ the last day of the cell. It does its date arithmetic with the `adapter` it is g
 | `viewModes.sprint`              | a complete view mode             | A new mode: `unit: 'week'`, `step: 2`, three more fields below it           |
 | `viewModes.quarter`             | a complete view mode             | A new mode: `unit: 'quarter'`, which presets do not use                     |
 | `scroll.initial`                | `'first-task'`                   | Opens on the plan                                                           |
-| `layout.rowHeight`, `barHeight` | `34`, `22`                       | Compact rows, so that every task fits                                       |
+| `layout.rowHeight`, `barHeight` | `34`, `22`                       | Compact rows: more of the plan in view                                      |
 | `onViewModeChange`              | a function (in the example)      | Called with the `ViewMode` that is now in use                               |
 
 ## What to try

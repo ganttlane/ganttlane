@@ -43,7 +43,9 @@ export default function Example() {
   }, []);
 
   return (
-    <div ref={root}>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+    // takes what the selects and the status line leave, and never less than 360px.
+    <div ref={root} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         <label>
           Locale{' '}
@@ -87,7 +89,7 @@ export default function Example() {
         </label>
       </div>
       <Gantt
-        style={{ height: 360 }}
+        style={{ flex: '1 0 360px', minHeight: 0 }}
         // In React `tasks`, `links` and `viewMode` are controlled props, and `defaultTasks` and
         // `defaultLinks` are where an uncontrolled chart starts (there is no `dataMode` prop).
         defaultTasks={tasks}

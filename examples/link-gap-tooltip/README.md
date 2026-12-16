@@ -3,7 +3,6 @@ title: Link gaps in a tooltip
 description: A tooltip with one row for each predecessor of a task, saying how far the task sits from it, measured between the bars and true during a drag.
 category: Customization
 order: 545
-height: 489
 ---
 
 # Link gaps in a tooltip
@@ -21,7 +20,7 @@ pnpm add @ganttlane/react @ganttlane/core react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): six tasks and six links, with a task that has two predecessors and each kind
+- [`data.ts`](data.ts): nine tasks and eight links, with a task that has two predecessors and each kind
   of row: after, before, no gap, start to start, working days.
 - [`options.ts`](options.ts): `tooltip.delay` and `placement`, `scheduling.propagation`, the first
   scroll.

@@ -16,8 +16,11 @@ export function mount(container: HTMLElement): () => void {
   const refuseLabel = document.createElement('label');
   refuseLabel.append(refuse, ' The server refuses the save');
   toolbar.append(refuseLabel);
+  // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+  // takes what the checkbox and the status line leave of the page's box, and never less than 380px.
+  root.style.cssText = 'display: flex; flex-direction: column; height: 100%';
   const chart = document.createElement('div');
-  chart.style.height = '380px';
+  chart.style.cssText = 'flex: 1 0 380px; min-height: 0'; // scrolls, not grows to every row
   const status = document.createElement('p');
   status.textContent = 'Drag a bar: the change is saved, or refused if you tick the box.';
   root.append(toolbar, chart, status);

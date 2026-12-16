@@ -11,8 +11,8 @@ export const options = {
     // The pin of a child that has `followParent` and no `parentAnchor` of its own: 'SS' (the
     // default), 'FF', 'FS', 'SF', or two of them. The second select changes it.
     childAnchor: 'FF',
-    // The phases that are open: 'all' (the default) or their ids. Build is open, Plan and Launch
-    // are shut; the chevron on a phase's bar, `expand`, `collapse`, `expandAll` and `collapseAll`
+    // The phases that are open: 'all' (the default) or their ids. Build is open, the others are
+    // shut; the chevron on a phase's bar, `expand`, `collapse`, `expandAll` and `collapseAll`
     // change it later.
     expandedKeys: ['build'],
   },

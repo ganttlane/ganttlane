@@ -5,15 +5,7 @@ import { TaskList, useGantt, useGanttState } from '@ganttlane/react';
 import { useState } from 'react';
 
 import { links, tasks } from './data';
-import {
-  CHART_HEIGHT,
-  columns,
-  type HeightMode,
-  HEIGHTS,
-  type Theme,
-  THEMES,
-  VIEW_MODES,
-} from './helpers';
+import { columns, type HeightMode, HEIGHTS, type Theme, THEMES, VIEW_MODES } from './helpers';
 import { options } from './options';
 
 export default function Example() {
@@ -33,7 +25,8 @@ export default function Example() {
     defaultTasks: tasks,
     defaultLinks: links,
     // In React the props are the truth: the height and the theme are state, passed from here.
-    layout: { ...layout, height: height === 'auto' ? 'auto' : CHART_HEIGHT },
+    // Left out (`undefined`), the chart fills its container and scrolls itself.
+    layout: { ...layout, height: height === 'auto' ? 'auto' : undefined },
     theme,
     onSelectionChange: ([id]) => {
       setStatus(id === undefined ? 'Nothing selected.' : `Selected: ${String(id)}.`);
@@ -44,7 +37,9 @@ export default function Example() {
   const mode = useGanttState(gantt, (snapshot) => snapshot.viewMode.id);
 
   return (
-    <div>
+    // A column as tall as the page's box: the row of the list and the chart takes what is left
+    // (`.plan` in `styles.css`).
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         <button type="button" onClick={() => gantt.expandAll()}>
           Expand all

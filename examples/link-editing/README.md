@@ -3,7 +3,6 @@ title: Link editing
 description: Draw dependencies by dragging or by click-click, remove them from the menu of a link, turn it all off with editing.links, and hear about each with onLinkCreate and onLinkDelete.
 category: Editing
 order: 410
-height: 500
 ---
 
 # Link editing
@@ -21,38 +20,38 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): eight tasks and six links; one link has `editable: false`.
+- [`data.ts`](data.ts): eleven tasks and six links; one link has `editable: false`.
 - [`options.ts`](options.ts): `editing.links`, the type of the links the user draws, the layout.
 - [`helpers.ts`](helpers.ts): the lines of the status, and the four link types.
 - [`vanilla.ts`](vanilla.ts) and [`react.tsx`](react.tsx): the handlers, the checkbox for `editing.links` and the select for the type of new links.
 
 ## Options
 
-| Option                           | Value                       | What it does                                                                      |
-| -------------------------------- | --------------------------- | --------------------------------------------------------------------------------- |
-| `editing.links`                  | `true`, toggled by the box  | Draw links from the handles and remove them from the menu; `false` turns both off |
-| `scheduling.defaultLinkType`     | `'FS'`, set by the select   | The type of a link the user draws: `'FS'`, `'SS'`, `'FF'` or `'SF'`               |
-| `link.editable`                  | `false` on QA to Launch     | The menu of that link does not offer to remove it                                 |
-| `onLinkCreate`                   | a function (in the example) | `(link, id)`: a link was drawn, or added by `addLink`                             |
-| `onLinkDelete`                   | a function (in the example) | `(record)`: a link was removed, from the menu or by `removeLink`                  |
-| `onLinkClick`                    | a function (in the example) | `(record, event)`: the arrow of a link was clicked; the link is now selected      |
-| `onEditRefused`                  | a function (in the example) | A link that was not drawn, with the `reason`                                      |
-| `viewMode`                       | `'week'`                    | The scale of the timeline (React: `defaultViewMode`)                              |
-| `scroll.initial`                 | `'first-task'`              | Opens on the plan                                                                 |
-| `layout.rowHeight`, `.barHeight` | `36`, `24`                  | Smaller rows, so that every task is in view                                       |
+| Option                           | Value                           | What it does                                                                      |
+| -------------------------------- | ------------------------------- | --------------------------------------------------------------------------------- |
+| `editing.links`                  | `true`, toggled by the box      | Draw links from the handles and remove them from the menu; `false` turns both off |
+| `scheduling.defaultLinkType`     | `'FS'`, set by the select       | The type of a link the user draws: `'FS'`, `'SS'`, `'FF'` or `'SF'`               |
+| `link.editable`                  | `false` on Planting to Open day | The menu of that link does not offer to remove it                                 |
+| `onLinkCreate`                   | a function (in the example)     | `(link, id)`: a link was drawn, or added by `addLink`                             |
+| `onLinkDelete`                   | a function (in the example)     | `(record)`: a link was removed, from the menu or by `removeLink`                  |
+| `onLinkClick`                    | a function (in the example)     | `(record, event)`: the arrow of a link was clicked; the link is now selected      |
+| `onEditRefused`                  | a function (in the example)     | A link that was not drawn, with the `reason`                                      |
+| `viewMode`                       | `'week'`                        | The scale of the timeline (React: `defaultViewMode`)                              |
+| `scroll.initial`                 | `'first-task'`                  | Opens on the plan                                                                 |
+| `layout.rowHeight`, `.barHeight` | `36`, `24`                      | Smaller rows, so that every task is in view                                       |
 
 ## What to try
 
-- **Draw by dragging.** Hover Docs: a round handle shows on each side of the bar. Press the one at
-  the right end, drag onto QA and let go: `Created Docs → QA (FS)`. Nothing moves; a link without a
-  `lag` keeps the gap it has.
+- **Draw by dragging.** Hover Plant order: a round handle shows on each side of the bar. Press the
+  one at the right end, drag onto Planting and let go: `Created Plant order → Planting (FS)`.
+  Nothing moves; a link without a `lag` keeps the gap it has.
 - **Draw by clicking twice.** Click the handle (the link is now armed and follows the pointer),
   then click the target bar. `Escape`, a click on empty space or a click outside the chart cancels it.
-- **Remove.** Click the arrow of a link and choose _Remove dependency_. The arrow from QA to Launch
-  has `editable: false`: it is selected, and its menu has nothing to offer.
-- **Be refused.** Draw a link from a bar onto itself (`self`), onto a task it already points
-  at (`duplicate`), and from Launch back to Design (`cycle`: Design leads to Launch through the
-  chain). Nothing is created, and the line under the chart says why.
+- **Remove.** Click the arrow of a link and choose _Remove dependency_. The arrow from Planting to
+  Open day has `editable: false`: it is selected, and its menu has nothing to offer.
+- **Be refused.** Draw a link from a bar onto itself (`self`), onto a task it already points at
+  (`duplicate`), and from Open day back to Garden plan (`cycle`: Garden plan leads to Open day
+  through the chain). Nothing is created, and the line under the chart says why.
 - **Change the type.** Pick `SS` in the select and draw another link: it is a start-to-start link,
   drawn from the start of the source to the start of the target. A link of another type between
   the same two tasks is not a duplicate.

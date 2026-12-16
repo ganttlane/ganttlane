@@ -1,30 +1,32 @@
 import type { Link, Task } from '@ganttlane/core';
 
-// The team works in two-week sprints that start on a Monday: sprint 5 is 9 to 20 March, sprint 6
-// 23 March to 3 April, and so on. Most tasks fill whole sprints; the three long ones (a platform
-// programme, a marketing push and hiring) are what the quarter view is for.
+// A season in a vineyard, planned in two-week sprints that start on a Monday: sprint 5 is 9 to 20
+// March, sprint 6 23 March to 3 April, and so on. Most tasks fill whole sprints; the three long ones
+// (the upkeep of the vines, the cellar door season and the hiring of pickers) are what the quarter
+// view is for.
 export const tasks: Task[] = [
-  { id: 'discovery', name: 'Discovery', start: '2026-03-09', end: '2026-03-20', progress: 100 },
-  { id: 'design', name: 'Design', start: '2026-03-23', end: '2026-04-03', progress: 100 },
-  { id: 'backend', name: 'Backend', start: '2026-04-06', end: '2026-04-17', progress: 70 },
-  { id: 'frontend', name: 'Frontend', start: '2026-04-06', end: '2026-05-01', progress: 40 },
-  { id: 'docs', name: 'Docs', start: '2026-04-20', end: '2026-05-01', progress: 10 },
-  { id: 'review', name: 'Review', start: '2026-05-04', end: '2026-05-15' },
-  { id: 'qa', name: 'QA', start: '2026-05-18', end: '2026-05-29' },
-  { id: 'release', name: 'Release', type: 'milestone', start: '2026-06-01' },
+  { id: 'pruning', name: 'Pruning', start: '2026-03-09', end: '2026-03-20', progress: 100 },
+  { id: 'ties', name: 'Tying canes', start: '2026-03-23', end: '2026-04-03', progress: 70 },
+  { id: 'trellis', name: 'Trellis repairs', start: '2026-03-09', end: '2026-04-03', progress: 60 },
+  { id: 'budbreak', name: 'Bud break', type: 'milestone', start: '2026-04-06' },
+  { id: 'spraying', name: 'First spray', start: '2026-04-06', end: '2026-04-17' },
+  { id: 'bottling', name: 'Bottling', start: '2026-03-23', end: '2026-04-17', progress: 40 },
+  { id: 'shoots', name: 'Shoot thinning', start: '2026-04-20', end: '2026-05-01' },
+  { id: 'planting', name: 'New vines', start: '2026-04-06', end: '2026-05-01', progress: 10 },
+  { id: 'wires', name: 'Canopy wires', start: '2026-05-04', end: '2026-05-15' },
+  { id: 'harvest', name: 'Harvest', type: 'milestone', start: '2026-09-07' },
 
-  { id: 'platform', name: 'Platform programme', start: '2026-03-09', end: '2026-07-10' },
-  { id: 'marketing', name: 'Marketing push', start: '2026-04-20', end: '2026-06-26' },
-  { id: 'hiring', name: 'Hiring', start: '2026-03-09', end: '2026-08-28', progress: 30 },
+  { id: 'upkeep', name: 'Vineyard upkeep', start: '2026-03-09', end: '2026-08-21', progress: 30 },
+  { id: 'tours', name: 'Cellar door season', start: '2026-04-20', end: '2026-09-04' },
+  { id: 'pickers', name: 'Hiring pickers', start: '2026-03-09', end: '2026-07-24', progress: 20 },
 ];
 
 export const links: Link[] = [
-  { source: 'discovery', target: 'design' },
-  { source: 'design', target: 'backend' },
-  { source: 'design', target: 'frontend' },
-  { source: 'backend', target: 'review' },
-  { source: 'frontend', target: 'review' },
-  { source: 'docs', target: 'review' },
-  { source: 'review', target: 'qa' },
-  { source: 'qa', target: 'release' },
+  { source: 'pruning', target: 'ties' },
+  { source: 'ties', target: 'budbreak' },
+  { source: 'ties', target: 'spraying' },
+  { source: 'trellis', target: 'planting' },
+  { source: 'spraying', target: 'shoots' },
+  { source: 'shoots', target: 'wires' },
+  { source: 'wires', target: 'harvest' },
 ];

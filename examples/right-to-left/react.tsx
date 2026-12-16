@@ -35,7 +35,9 @@ export default function Example() {
   }, []);
 
   return (
-    <div ref={root}>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+    // takes what the selects and the status line leave of the page's box, and never less than 360px.
+    <div ref={root} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         <label>
           Locale{' '}
@@ -62,7 +64,7 @@ export default function Example() {
         </label>
       </div>
       <Gantt
-        style={{ height: 360 }}
+        style={{ flex: '1 0 360px', minHeight: 0 }}
         defaultTasks={tasks}
         defaultLinks={links}
         {...options}

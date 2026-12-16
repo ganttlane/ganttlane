@@ -13,8 +13,12 @@ export function mount(container: HTMLElement): () => void {
   const root = document.createElement('div');
   const toolbar = document.createElement('div');
   toolbar.setAttribute('role', 'toolbar');
+  // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+  // takes what the checkboxes and the status line leave of the page's box, and never less than
+  // 370px.
+  root.style.cssText = 'display: flex; flex-direction: column; height: 100%';
   const chart = document.createElement('div');
-  chart.style.height = '370px';
+  chart.style.cssText = 'flex: 1 0 370px; min-height: 0'; // scrolls, not grows to every row
   const status = document.createElement('p');
   status.textContent = 'Drag a bar, an edge or a handle. What the chart refuses is reported here.';
   root.append(toolbar, chart, status);

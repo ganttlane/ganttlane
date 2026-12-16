@@ -33,10 +33,10 @@ const VIEW: Action[] = [
     },
   ]),
   [
-    'Go to Launch',
-    "scrollToTask('launch')",
+    'Go to Report',
+    "scrollToTask('report')",
     (handle) => {
-      handle.scrollToTask('launch', { align: 'center' });
+      handle.scrollToTask('report', { align: 'center' });
     },
   ],
   [
@@ -65,14 +65,14 @@ const CHANGES: Action[] = [
     },
   ],
   [
-    'Build +1 week',
-    "updateTask('build', { start })",
+    'Pilot +1 week',
+    "updateTask('pilot', { start })",
     async (handle) => {
-      const start = handle.getTask('build')?.start; // a `Date`: never mutate it
+      const start = handle.getTask('pilot')?.start; // a `Date`: never mutate it
       if (!start) return 'no such task';
       // Alone, a new `start` moves the task and keeps its length; its successors follow.
       const next = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7);
-      return summarize(await handle.updateTask('build', { start: next }));
+      return summarize(await handle.updateTask('pilot', { start: next }));
     },
   ],
   ['Undo', 'undo()', (handle) => handle.undo().status],
@@ -150,7 +150,9 @@ export default function Example() {
   const { viewMode, ...rest } = options;
 
   return (
-    <>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+    // takes what the buttons and the two lines leave of the page's box, and never less than 340px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <Buttons label="View, scrolling and selection" actions={VIEW} onRun={onRun} />
       <Buttons label="Changes, history and edit session" actions={CHANGES} onRun={onRun} />
       {/* What the last call returned, and what the listener heard: next to the buttons. */}
@@ -158,13 +160,12 @@ export default function Example() {
       <p>{heard}</p>
       <Gantt
         ref={chart}
-        // The chart fills its container and scrolls inside it, so the container needs a height.
-        style={{ height: 340, marginTop: '0.5rem' }}
+        style={{ flex: '1 0 340px', minHeight: 0 }}
         defaultTasks={tasks}
         defaultLinks={links}
         defaultViewMode={viewMode}
         {...rest}
       />
-    </>
+    </div>
   );
 }

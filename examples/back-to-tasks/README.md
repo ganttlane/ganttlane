@@ -3,7 +3,6 @@ title: Back to tasks
 description: The button the chart shows once no task is in view, pointing to where the tasks are and scrolling there.
 category: Time scale
 order: 125
-height: 420
 ---
 
 # Back to tasks
@@ -20,7 +19,7 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): two stretches of work, in March and in September.
+- [`data.ts`](data.ts): a sailing regatta, in two stretches of work: spring and September.
 - [`options.ts`](options.ts): the week view, the first scroll.
 - [`vanilla.ts`](vanilla.ts): `scrollToDate`, and `display.backToTasks` through `setOptions`.
 - [`react.tsx`](react.tsx): the same with the `ref` handle and the `display` prop.

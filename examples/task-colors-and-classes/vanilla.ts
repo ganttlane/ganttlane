@@ -13,6 +13,10 @@ export function mount(container: HTMLElement): () => void {
   // `.statuses` holds the palette of `styles.css` and keeps its rules to this chart.
   const root = document.createElement('div');
   root.className = 'statuses';
+  // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+  // takes what the selects, the legend and the status line leave of the page's box, and never less
+  // than 420px.
+  root.style.cssText = 'display: flex; flex-direction: column; height: 100%';
   const toolbar = document.createElement('div');
   toolbar.setAttribute('role', 'toolbar');
   const legend = document.createElement('ul');
@@ -24,7 +28,7 @@ export function mount(container: HTMLElement): () => void {
     legend.append(item);
   }
   const chart = document.createElement('div');
-  chart.style.height = '420px';
+  chart.style.cssText = 'flex: 1 0 420px; min-height: 0'; // scrolls, not grows to every row
   const status = document.createElement('p');
   root.append(toolbar, legend, chart, status);
   container.append(root);

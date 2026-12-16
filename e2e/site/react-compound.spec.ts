@@ -75,7 +75,7 @@ test.describe('the composition example', () => {
     const errors = watchErrors(page);
     const pane = await open(page);
     // The list drew the root's rows, and the toolbar's select shows the root's view mode.
-    await expect(pane.locator('.gantt-task-list__row')).toHaveCount(7);
+    await expect(pane.locator('.gantt-task-list__row')).toHaveCount(12);
     await expect(pane.getByRole('combobox')).toHaveValue('week');
     const panel = await select(page, pane, 'design');
     await expect(panel).toContainText('Design');
