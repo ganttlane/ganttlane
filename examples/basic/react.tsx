@@ -27,8 +27,8 @@ export default function Example() {
           </button>
         ))}
         {/* The ref is the chart's methods. */}
-        <button type="button" onClick={() => chart.current?.scrollToTask('qa')}>
-          Go to QA
+        <button type="button" onClick={() => chart.current?.scrollToTask('rsvp')}>
+          Go to RSVPs
         </button>
       </div>
       <Gantt

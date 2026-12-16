@@ -16,7 +16,7 @@ export function mount(container: HTMLElement): () => void {
   const chart = document.createElement('div');
   chart.style.cssText = 'flex: 1 0 440px; min-height: 0'; // scrolls, not grows to every row
   const status = document.createElement('p');
-  status.textContent = 'Drag Design, or one of its edges, and watch the nine tasks linked to it.';
+  status.textContent = 'Drag Sketch, or one of its edges, and watch the nine tasks linked to it.';
   root.append(toolbar, chart, status);
   container.append(root);
 

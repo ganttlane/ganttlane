@@ -25,7 +25,8 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): two groups, a release and its marketing, and their links. QA is `locked`.
+- [`data.ts`](data.ts): two groups, a pottery course and its promotion, and their links. Kiln firing
+  is `locked`.
 - [`options.ts`](options.ts): no weekends, the keyboard focus on bars, the first scroll.
 - [`helpers.ts`](helpers.ts): the items (`actionsFor`), shared by both flavours.
 - [`vanilla.ts`](vanilla.ts): `contextMenu.render` returning actions.
@@ -33,22 +34,23 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Options
 
-| Option               | Value              | What it does                                                              |
-| -------------------- | ------------------ | ------------------------------------------------------------------------- |
-| `contextMenu.render` | a function         | The content of the menu (vanilla); `null` leaves the browser's menu       |
-| `renderContextMenu`  | a function (React) | The same, returning a `ReactNode`; replaces `contextMenu.render`          |
-| `keyboard.barFocus`  | `true`             | Bars take the focus, so the ContextMenu key and Shift + F10 reach them    |
-| `task.locked`        | `true` on QA       | A task the user cannot change: every flag of `context.permissions` is off |
-| `calendar.weekends`  | `[]`               | No days off, so that a task moved by a week lands where it is put         |
-| `scroll.initial`     | `'first-task'`     | Opens on the plan                                                         |
+| Option               | Value                   | What it does                                                              |
+| -------------------- | ----------------------- | ------------------------------------------------------------------------- |
+| `contextMenu.render` | a function              | The content of the menu (vanilla); `null` leaves the browser's menu       |
+| `renderContextMenu`  | a function (React)      | The same, returning a `ReactNode`; replaces `contextMenu.render`          |
+| `keyboard.barFocus`  | `true`                  | Bars take the focus, so the ContextMenu key and Shift + F10 reach them    |
+| `task.locked`        | `true` on _Kiln firing_ | A task the user cannot change: every flag of `context.permissions` is off |
+| `calendar.weekends`  | `[]`                    | No days off, so that a task moved by a week lands where it is put         |
+| `scroll.initial`     | `'first-task'`          | Opens on the plan                                                         |
 
 ## What to try
 
-Right click Build: its menu opens, and the bar is outlined until it closes. "Mark as done" fills its progress, "Move a
-week later" moves it and what depends on it, "Remove its dependencies" takes its arrows away. Open
-the menu of QA: it is locked, so everything that would change it is disabled. By the keyboard, press
-Tab until a bar has the focus, then Shift + F10; the arrow keys walk the items, Enter chooses,
-Escape closes and gives the focus back to the bar. On a touch screen, rest a finger on a bar.
+Right click _Classes_: its menu opens, and the bar is outlined until it closes. "Mark as done" fills
+its progress, "Move a week later" moves it and what depends on it, "Remove its dependencies" takes
+its arrows away. Open the menu of _Kiln firing_: it is locked, so everything that would change it is
+disabled. By the keyboard, press Tab until a bar has the focus, then Shift + F10; the arrow keys
+walk the items, Enter chooses, Escape closes and gives the focus back to the bar. On a touch screen,
+rest a finger on a bar.
 
 ## Notes
 

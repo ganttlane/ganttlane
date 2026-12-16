@@ -45,7 +45,7 @@ export function mount(container: HTMLElement): () => void {
     toolbar.append(button);
   };
   for (const id of VIEW_MODES) addButton(id, () => gantt.setViewMode(id));
-  addButton('Go to QA', () => gantt.scrollToTask('qa'));
+  addButton('Go to RSVPs', () => gantt.scrollToTask('rsvp'));
 
   // When the page is done with the chart: removes every node, listener and timer it added.
   return () => {

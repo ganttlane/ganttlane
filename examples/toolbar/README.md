@@ -19,7 +19,7 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): ten tasks of a release in March, and their links.
+- [`data.ts`](data.ts): ten tasks of a beekeeper's spring, and their links.
 - [`options.ts`](options.ts): the options of the toolbar and of the chart.
 - [`vanilla.ts`](vanilla.ts) and [`react.tsx`](react.tsx): the toolbar above the chart.
 

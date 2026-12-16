@@ -56,5 +56,5 @@ step instead of the view mode's.
   you pass, so the buttons here change it through state. Object props such as
   `scroll={{ initial: 'first-task' }}` may be written inline: they are compared by content.
 - **React: the methods.** Give the component a `ref` (`useRef<GanttHandle>(null)`, then
-  `ref.current?.scrollToTask('qa')`). To keep the data in your own state instead, see
+  `ref.current?.scrollToTask('rsvp')`). To keep the data in your own state instead, see
   [Controlled data](../controlled-data/README.md).

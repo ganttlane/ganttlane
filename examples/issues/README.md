@@ -45,9 +45,9 @@ pnpm add @ganttlane/react react react-dom   # React
 - **Read the list.** The _Data_ section has the five problems of the plan, the _Options_ section the
   two of the options. Each item is the `code`, the `path` (or the task or link it belongs to), the
   `message`, and what you gave (`value`) and what the chart used instead (`suggested`).
-- **Look at the chart for what survived.** _Review_ and _QA_ have no bar: an error makes a task
-  invalid and its row empty. _Release_ is there, aligned to the day: a warning corrects a value and
-  keeps the task. The two links that form a cycle are drawn, dashed and red.
+- **Look at the chart for what survived.** _Band_ and _Games_ have no bar: an error makes a task
+  invalid and its row empty. _Food order_ is there, aligned to the day: a warning corrects a value
+  and keeps the task. The two links that form a cycle are drawn, dashed and red.
 - **Press _Fix the input_.** `setTasks`, `setLinks` and `setOptions` give the chart a clean plan; the
   chart reports the new lists with `onIssues` (the line under the chart), and both sections empty.
 - **Press _Break it again_** and the issues return.

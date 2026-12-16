@@ -14,7 +14,7 @@ export default function Example() {
   );
   const [radius, setRadius] = useState(options.display.linkCurveRadius);
   const [status, setStatus] = useState(
-    'Drag Design, or one of its edges, and watch the nine tasks linked to it.',
+    'Drag Sketch, or one of its edges, and watch the nine tasks linked to it.',
   );
 
   return (

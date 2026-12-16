@@ -23,7 +23,7 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): twelve tasks and six links.
+- [`data.ts`](data.ts): a board game in the making, twelve tasks and six links.
 - [`options.ts`](options.ts): `history` with its limit, `keyboard` (bars take the focus, the undo keys), the view mode, the first scroll and the layout.
 - [`helpers.ts`](helpers.ts): `undoAll`, and the lines of the status.
 - [`vanilla.ts`](vanilla.ts) and [`react.tsx`](react.tsx): the buttons, the select for the limit and the events.
@@ -51,8 +51,9 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## What to try
 
-- Drag API and UI, change a progress with the little handle, draw a link from Docs to Review. Each
-  is an entry, and the buttons turn on as soon as there is something to undo.
+- Drag _Playtests_ and _Card layout_, change a progress with the little handle, draw a link from
+  _Rulebook_ to _Sign-off_. Each is an entry, and the buttons turn on as soon as there is
+  something to undo.
 - Press **Undo**: the bar goes back, `onTasksChange` reports it with `reason: 'undo'`, and the
   call returns `undone`. **Redo** puts it back. Make a new change after an undo: `canRedo` goes
   false, because the redo entries no longer apply.

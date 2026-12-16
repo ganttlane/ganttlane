@@ -8,11 +8,11 @@ order: 200
 # Link types and lags
 
 A link joins an edge of one task (the source) to an edge of another (the target) and keeps them
-`lag` apart. There are four types, one for each pairing of edges. Here one task, _Design_, is the
+`lag` apart. There are four types, one for each pairing of edges. Here one task, _Sketch_, is the
 source of nine links: two of each type, one with a lag (a gap, positive) and one with a lead (a
-negative lag, an overlap), and one link that names neither a type nor a lag. Drag _Design_ and
-every target moves with it, each by its own rule. Two more tasks hang from targets, _Training_
-from _Support_ and _Onboarding_ from _Hiring_, and move when their sources do.
+negative lag, an overlap), and one link that names neither a type nor a lag. Drag _Sketch_ and
+every target moves with it, each by its own rule. Two more tasks hang from targets, _Repairs_
+from _Rinse_ and _Briefing_ from _Helpers_, and move when their sources do.
 
 ```sh
 pnpm add @ganttlane/dom                     # vanilla
@@ -21,7 +21,7 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): _Design_, its nine targets, two tasks that follow targets, and the links,
+- [`data.ts`](data.ts): _Sketch_, its nine targets, two tasks that follow targets, and the links,
   with the dates worked out in comments.
 - [`options.ts`](options.ts): the calendar, `scheduling.defaultLinkType`, `display.linkCurveRadius`.
 - [`helpers.ts`](helpers.ts): `describe`, which turns the `ChangeSet` of a drag into a sentence.
@@ -41,19 +41,19 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## What to try
 
-- **Drag _Design_ to the right.** All nine targets move by the same number of days: a link keeps its
-  lag whichever way the source goes. _Training_ and _Onboarding_ follow their sources, so the status
+- **Drag _Sketch_ to the right.** All nine targets move by the same number of days: a link keeps its
+  lag whichever way the source goes. _Repairs_ and _Briefing_ follow their sources, so the status
   line counts eleven tasks that followed.
-- **Drag the right edge of _Design_.** Only the targets that hang from its end move: the _FS_ ones
+- **Drag the right edge of _Sketch_.** Only the targets that hang from its end move: the _FS_ ones
   (their start) and the _FF_ ones (their end). The _SS_ and _SF_ ones stay, because they hang from
   its start.
-- **Drag the left edge of _Design_.** Now the _SS_ and _SF_ targets move (with _Training_ and
-  _Onboarding_ behind _Support_ and _Hiring_), and the _FS_ and _FF_ ones stay. A link on an edge
+- **Drag the left edge of _Sketch_.** Now the _SS_ and _SF_ targets move (with _Repairs_ and
+  _Briefing_ behind _Rinse_ and _Helpers_), and the _FS_ and _FF_ ones stay. A link on an edge
   that did not move does not move its target.
-- **Drag a target** (say _Build_) closer to _Design_ than its lag allows. A target is free to go
+- **Drag a target** (say _Scaffold_) closer to _Sketch_ than its lag allows. A target is free to go
   anywhere: nothing pushes it back, but the link turns red and the status line reports the conflict.
-  Drag _Design_ again and the link puts _Build_ back exactly where its lag says.
-- **Change the default link type.** _Review_ has a link with no `type` and no `lag`: it takes the
+  Drag _Sketch_ again and the link puts _Scaffold_ back exactly where its lag says.
+- **Change the default link type.** _Posters_ has a link with no `type` and no `lag`: it takes the
   type from the select, and the lag from the gap its two edges have now, so the arrow is redrawn
   and nothing moves until you drag.
 - **Change the corner radius** and watch the routes.
