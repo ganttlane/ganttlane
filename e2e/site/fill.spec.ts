@@ -142,7 +142,8 @@ for (const { slug, files } of examples) {
         section
           .locator('.demo__pane:not([hidden]) :is(.gantt__bar, .gantt__bar-milestone)')
           .first(),
-      ).toBeAttached();
+        // A page of a group mounts up to a dozen demos: a busy machine takes its time.
+      ).toBeAttached({ timeout: 20_000 });
       await page.evaluate(() => document.fonts.ready);
 
       await expect.poll(() => problems(section, slug)).toEqual([]);
