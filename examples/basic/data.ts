@@ -10,8 +10,8 @@ export const tasks: Task[] = [
   { id: 'qa', name: 'QA', start: '2026-03-23', duration: 5 },
   { id: 'guide', name: 'User guide', start: '2026-03-20', end: '2026-03-27' },
   { id: 'launch', name: 'Launch', type: 'milestone', start: '2026-03-30' },
-  { id: 'training', name: 'Training', start: '2026-03-30', duration: 3 },
-  { id: 'review', name: 'Review', start: '2026-04-02', end: '2026-04-03' },
+  { id: 'training', name: 'Training', start: '2026-03-30', duration: 2 },
+  { id: 'review', name: 'Review', start: '2026-04-01', end: '2026-04-03' },
 ];
 
 export const links: Link[] = [
