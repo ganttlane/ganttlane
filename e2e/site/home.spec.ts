@@ -90,6 +90,37 @@ test('NFR-DX-1: with "Ask me" on, the first chart waits for Accept or Refuse, by
   await expect.poll(async () => (await boxOf(bar(plan, 'walls'))).x).toBe(before + WEEK);
 });
 
+test('FR-UI-5: the toolbar of the first chart has the look of the buttons of the page', async ({
+  page,
+}) => {
+  await page.goto('');
+  const plan = await block(page, 'office');
+  const look = (element: Locator): Promise<readonly string[]> =>
+    element.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return [style.borderTopColor, style.borderRadius, style.backgroundColor, style.color];
+    });
+  const own = part(plan, 'nudge');
+  const controls = plan.getByRole('toolbar').locator('[data-item]');
+  await expect(controls).toHaveCount(5);
+  const expected = await look(own);
+  for (const control of await controls.all()) expect(await look(control)).toEqual(expected);
+
+  // In one row, and the arrow of the select is there under the pointer as well.
+  const tops = await controls.evaluateAll((nodes) =>
+    nodes.map((node) => Math.round(node.getBoundingClientRect().top)),
+  );
+  expect(new Set(tops).size).toBe(1);
+  const select = plan.getByRole('combobox');
+  await expect(select).toHaveCSS('background-image', /^url\(/);
+  await select.hover();
+  await expect(select).not.toHaveCSS('background-color', expected[2] ?? '');
+  await expect(select).toHaveCSS('background-image', /^url\(/);
+
+  await select.selectOption('month');
+  await expect(select).toHaveValue('month');
+});
+
 test('NFR-DX-1: the days off of the calendar block make its tasks longer', async ({ page }) => {
   await page.goto('');
   const calendar = await block(page, 'calendar');

@@ -140,6 +140,8 @@ export const mountOffice: Mount = async (host) => {
   const toolbar = createToolbar(part(host, 'toolbar', HTMLElement), gantt, {
     items: ['today', 'viewMode', 'zoomOut', 'zoomIn', 'zoomToFit'],
     viewModes: ['day', 'week', 'month'],
+    // No `toolbar.css` here: its controls are the buttons of the page.
+    classNames: { button: 'home-button', select: 'home-button' },
   });
   const tasks = wide
     ? createTaskList(part(host, 'names', HTMLElement), gantt, {
