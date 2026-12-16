@@ -22,7 +22,7 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): fifteen tasks in four groups, the `links` array, and `Meta`, the type of
+- [`data.ts`](data.ts): sixteen tasks in four groups, the `links` array, and `Meta`, the type of
   `task.data`.
 - [`options.ts`](options.ts): the granularity, `dates`, the size of the rows, and a tooltip that
   reads the typed `data`.
