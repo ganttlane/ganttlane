@@ -192,7 +192,7 @@ The options of `createGantt` are typed by
 [`GanttOptionsPatch<TData>`](../../api/ganttlane/dom/type-aliases/ganttoptionspatch/): the same keys,
 all optional, and no `renderer`. `TData` is the type of `task.data`. It is inferred from `tasks`
 and flows into the records and payloads of every handler and into `tooltip.render`,
-`linkMenu.render` and `display.renderBarLabel`.
+`linkMenu.render`, `display.renderBarLabel` and `display.renderBar`.
 
 ```ts
 import { createGantt, type GanttOptions, type GanttOptionsPatch } from '@ganttlane/dom';
@@ -221,15 +221,15 @@ Every option is a prop with the same name, type and default, and so is every `on
 `<Gantt>` works out what changed after each commit and gives `setOptions` only that. Five groups of
 options can be controlled by your state; the guide [React](../react/) has the details.
 
-| Vanilla                                                                             | React props                                                                                                                                   |
-| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tasks`, `dataMode`                                                                 | `tasks` (controlled) or `defaultTasks` (uncontrolled), with `onTasksChange`. There is no `dataMode` prop: `tasks` makes the chart controlled. |
-| `links`                                                                             | `links` or `defaultLinks`, with `onLinksChange`                                                                                               |
-| `viewMode`                                                                          | `viewMode` or `defaultViewMode`, with `onViewModeChange`                                                                                      |
-| `hierarchy.expandedKeys`                                                            | `expandedKeys` or `defaultExpandedKeys`, with `onExpandedChange`. The `hierarchy` prop has no `expandedKeys`.                                 |
-| selection (methods)                                                                 | `selectedKeys` or `defaultSelectedKeys`, with `onSelectionChange`                                                                             |
-| `tooltip.render`, `linkMenu.render`, `contextMenu.render`, `display.renderBarLabel` | `renderTooltip`, `renderLinkMenu`, `renderContextMenu`, `renderBarLabel`: functions that return a `ReactNode`                                 |
-| the container element                                                               | `className`, `style`, `id`, `aria-*` and `data-*` go to the container `div`                                                                   |
+| Vanilla                                                                                                                              | React props                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tasks`, `dataMode`                                                                                                                  | `tasks` (controlled) or `defaultTasks` (uncontrolled), with `onTasksChange`. There is no `dataMode` prop: `tasks` makes the chart controlled.  |
+| `links`                                                                                                                              | `links` or `defaultLinks`, with `onLinksChange`                                                                                                |
+| `viewMode`                                                                                                                           | `viewMode` or `defaultViewMode`, with `onViewModeChange`                                                                                       |
+| `hierarchy.expandedKeys`                                                                                                             | `expandedKeys` or `defaultExpandedKeys`, with `onExpandedChange`. The `hierarchy` prop has no `expandedKeys`.                                  |
+| selection (methods)                                                                                                                  | `selectedKeys` or `defaultSelectedKeys`, with `onSelectionChange`                                                                              |
+| `tooltip.render`, `linkMenu.render`, `contextMenu.render`, `display.renderBarLabel`, `display.renderBar`, `display.renderHeaderCell` | `renderTooltip`, `renderLinkMenu`, `renderContextMenu`, `renderBarLabel`, `renderBar`, `renderHeaderCell`: functions that return a `ReactNode` |
+| the container element                                                                                                                | `className`, `style`, `id`, `aria-*` and `data-*` go to the container `div`                                                                    |
 
 Option props are compared by content (arrays, plain objects and dates), so an inline
 `calendar={{ weekends: [0, 6] }}` costs nothing on a render where it did not change. Functions are
@@ -949,22 +949,24 @@ group is merged field by field with what was set before, and `undefined` puts a 
 default. The popovers (`tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip`) and the list `highlights` are
 **not** inside `display`: they are top-level options.
 
-| Option                         | Type                                                                 | Default       | What it does                                                                                                     |
-| ------------------------------ | -------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `display.gridLines`            | `'both' \| 'vertical' \| 'horizontal' \| 'none'`                     | `'both'`      | Which grid lines the body draws.                                                                                 |
-| `display.today`                | `boolean`                                                            | `true`        | The today line, and its marker and highlighted cell in the header.                                               |
-| `display.nonWorkingDays`       | `'fill' \| 'stripes' \| false`                                       | `'fill'`      | How days off (weekends, holidays) are shown: a fill, a striped pattern, or not at all.                           |
-| `display.highlights`           | `boolean`                                                            | `true`        | Whether the [highlights](#highlights) are drawn.                                                                 |
-| `display.rowStripes`           | `'row' \| 'group' \| false`                                          | `false`       | Zebra rows: by row, or by group (a parent with its children).                                                    |
-| `display.rowHover`             | `boolean`                                                            | `false`       | Lights the row under the pointer with the theme's colour. A [task list](../task-list/#the-row-hover) turns it on |
-| `display.barLabel`             | `'auto' \| 'inside' \| 'outside' \| 'none'`                          | `'auto'`      | Where a bar's label goes. `'auto'` puts it inside when it fits, else outside.                                    |
-| `display.renderBarLabel`       | `(context) => Node \| DisposableNode \| string \| null \| undefined` | the task name | Custom label content. `null` or `undefined` falls back to the name.                                              |
-| `display.headerRangeHighlight` | `boolean`                                                            | `true`        | Highlights the hovered bar's range in the last row of the header.                                                |
-| `display.linkCurveRadius`      | `number` (px)                                                        | `5`           | The largest corner radius of a link's route. Finite, `0` or more.                                                |
-| `display.stickyBarLabels`      | `boolean`                                                            | `false`       | A label inside its bar stays in view while the bar scrolls out at the start of the chart.                        |
-| `display.groupToggle`          | `boolean`                                                            | `true`        | A chevron on the bar of a group opens and shuts it, with a click or a key on the focused bar.                    |
-| `display.expectedProgress`     | `boolean`                                                            | `false`       | A band under the done part of each task bar shows where the task should be by now.                               |
-| `display.backToTasks`          | `boolean`                                                            | `true`        | A button over the chart while no task is in view; it scrolls to the nearest of them.                             |
+| Option                         | Type                                                                 | Default           | What it does                                                                                                     |
+| ------------------------------ | -------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `display.gridLines`            | `'both' \| 'vertical' \| 'horizontal' \| 'none'`                     | `'both'`          | Which grid lines the body draws.                                                                                 |
+| `display.today`                | `boolean`                                                            | `true`            | The today line, and its marker and highlighted cell in the header.                                               |
+| `display.nonWorkingDays`       | `'fill' \| 'stripes' \| false`                                       | `'fill'`          | How days off (weekends, holidays) are shown: a fill, a striped pattern, or not at all.                           |
+| `display.highlights`           | `boolean`                                                            | `true`            | Whether the [highlights](#highlights) are drawn.                                                                 |
+| `display.rowStripes`           | `'row' \| 'group' \| false`                                          | `false`           | Zebra rows: by row, or by group (a parent with its children).                                                    |
+| `display.rowHover`             | `boolean`                                                            | `false`           | Lights the row under the pointer with the theme's colour. A [task list](../task-list/#the-row-hover) turns it on |
+| `display.barLabel`             | `'auto' \| 'inside' \| 'outside' \| 'none'`                          | `'auto'`          | Where a bar's label goes. `'auto'` puts it inside when it fits, else outside.                                    |
+| `display.renderBarLabel`       | `(context) => Node \| DisposableNode \| string \| null \| undefined` | the task name     | Custom label content. `null` or `undefined` falls back to the name.                                              |
+| `display.renderBar`            | `(context) => Node \| DisposableNode \| null \| undefined`           | the chart's bar   | Content of yours for a whole bar. `null` or `undefined` leaves the chart's own.                                  |
+| `display.renderHeaderCell`     | `(context) => Node \| DisposableNode \| string \| null \| undefined` | the chart's label | Content of yours for a header cell. `null` or `undefined` leaves the chart's own label.                          |
+| `display.headerRangeHighlight` | `boolean`                                                            | `true`            | Highlights the hovered bar's range in the last row of the header.                                                |
+| `display.linkCurveRadius`      | `number` (px)                                                        | `5`               | The largest corner radius of a link's route. Finite, `0` or more.                                                |
+| `display.stickyBarLabels`      | `boolean`                                                            | `false`           | A label inside its bar stays in view while the bar scrolls out at the start of the chart.                        |
+| `display.groupToggle`          | `boolean`                                                            | `true`            | A chevron on the bar of a group opens and shuts it, with a click or a key on the focused bar.                    |
+| `display.expectedProgress`     | `boolean`                                                            | `false`           | A band under the done part of each task bar shows where the task should be by now.                               |
+| `display.backToTasks`          | `boolean`                                                            | `true`            | A button over the chart while no task is in view; it scrolls to the nearest of them.                             |
 
 **Notes**
 
@@ -976,6 +978,18 @@ default. The popovers (`tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip`)
   text and a `DisposableNode` as nothing. `'inside'` reads nothing. In React use the
   prop `renderBarLabel`: a string or a number it returns is text, a node is read after React has
   rendered it.
+- `renderBar` receives `{ id, name, task, progress, width, height, selected, dragging }` and fills the box
+  of the bar, in place of the track, the progress and the expected progress. The chart keeps the outline
+  of a state, the handles, the chevron of a group, the links, the tooltip, the focus and every gesture. It
+  is asked again when the task, its progress, `selected` or `dragging` changes, and not for a new size, so
+  a resize and a zoom keep the node: lay it out in CSS. Every kind of bar is asked for, milestones
+  (`task.type`) and groups too. A label that `barLabel` puts inside the bar gives way to the content, one
+  beside the bar is drawn. A press goes through the content to the bar, except on a control in it.
+- `renderHeaderCell` receives `{ row, unit, start, end, label }` (`end` is exclusive) and is asked when a
+  cell is made or its data changes, not while the chart scrolls. A string is inserted as text. The
+  content stays in view in a long cell as the chart's label does.
+- What either throws is reported, and the chart draws its own bar or label in that place. In React use
+  the props `renderBar` and `renderHeaderCell`.
 - A label drawn beside its bar (`data-placement="outside"`) is part of the bar for the pointer:
   hovering it opens the task's tooltip as hovering the bar does (with `tooltip.trigger: 'click'` a
   click does), and clicking it selects or focuses the task as a click on the bar does
@@ -1013,7 +1027,7 @@ default. The popovers (`tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip`)
 - `display` that is not an object, or `undefined`, puts every field back to its default. Keys of
   `display` that are not listed here, including `tooltip`, are ignored.
 
-Examples: [grid and today](../../examples/customization/#grid-and-today), [bar labels](../../examples/customization/#bar-labels),
+Examples: [grid and today](../../examples/customization/#grid-and-today), [bar labels](../../examples/customization/#bar-labels), [custom bars](../../examples/customization/#custom-bars),
 [task colors and classes](../../examples/customization/#task-colors-and-classes).
 
 ## Highlights

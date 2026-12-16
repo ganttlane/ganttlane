@@ -142,6 +142,11 @@ function sameList<T>(a: readonly T[], b: readonly T[]): boolean {
  *   end of the bar takes it away. A label outside its bar, one wider than its bar, a milestone's
  *   and a custom one that is not one element scroll with the chart. It follows
  *   `snapshot.timeline.scrollLeft`, so no layout is read.
+ * - **Content of the application** (`display.renderBar`): in place of the track, the expected and
+ *   the done part, or the diamond, `rect.gantt__bar-hit` (what the pointer finds, transparent) and
+ *   `foreignObject.gantt__bar-content > div.gantt__bar-box`, with the border over them. The box is
+ *   sized here, so the renderer is asked again for a new task, progress, selection or drag and not
+ *   for a new width.
  * - **Labels with a lifetime.** A document fragment from `renderBarLabel` can be shown once (its
  *   children move into the label), and a `DisposableNode` is disposed when its label is hidden,
  *   when the label's inputs change (the new content is made first), when the bar leaves the
@@ -358,7 +363,7 @@ export function createBarsLayer(options: BarsLayerOptions = {}): RendererLayer<L
         pin,
         now,
       };
-      throwCollected(env.errors.splice(0), 'Several bar labels failed to render');
+      throwCollected(env.errors.splice(0), 'Several bars or bar labels failed to render');
     },
 
     destroy(): void {

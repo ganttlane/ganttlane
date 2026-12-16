@@ -1,9 +1,11 @@
 import type {
+  BarContext,
   BarLabelContext,
   ContextMenuContext,
   Gantt as GanttApi,
   GanttOptions,
   GanttSnapshot,
+  HeaderCellContext,
   Link,
   LinkMenuContext,
   Task,
@@ -85,13 +87,14 @@ export interface GanttControlledProps<TData = unknown> {
 }
 
 /**
- * What the chart draws as React: the four places where the renderer has content of its own
- * (the task tooltip, the menu a click on a link opens, the context menu of a bar, a bar's label) take a function that
+ * What the chart draws as React: the places where the renderer has content of its own (the task
+ * tooltip, the menu a click on a link opens, the context menu of a bar, a bar's label, a whole bar,
+ * a header cell) take a function that
  * returns a `ReactNode`, drawn through a portal into the node the renderer shows. The content
  * is part of your tree, so it sees your context providers and your state.
  *
- * - **Called while rendering**, once for each tooltip, menu or label the chart is showing (one
- *   per visible bar for labels), as the body of a component of its own: it may use hooks, and it
+ * - **Called while rendering**, once for each tooltip, menu, label, bar or header cell the chart is
+ *   showing, as the body of a component of its own: it may use hooks, and it
  *   is called again when the context it was made for changes (another task, new previewed values
  *   while a bar is dragged, a new progress) and when you give a new function. A function that is
  *   new on every render costs the chart nothing: it is the latest one that is called, and the
@@ -99,7 +102,7 @@ export interface GanttControlledProps<TData = unknown> {
  *   component.
  * - **Nothing is drawn on a server**: the chart itself is drawn after hydration.
  * - **Not given**: the chart's own content, or the vanilla function of the options
- *   (`tooltip.render`, `linkMenu.render`, `display.renderBarLabel`), which these props
+ *   (`tooltip.render`, `linkMenu.render`, `display.renderBarLabel`, …), which these props
  *   replace when both are given.
  *
  * @typeParam TData - Type of `task.data`.
@@ -142,6 +145,29 @@ export interface GanttSlotProps<TData = unknown> {
    * keeps its own press.
    */
   readonly renderBarLabel?: ((context: BarLabelContext<TData>) => ReactNode) | undefined;
+  /**
+   * A whole bar (`display.renderBar` for React): what you render fills the box of the bar, in place
+   * of the drawn track and progress, and follows it through a drag, a resize and a zoom without
+   * being rendered again. The context says what renders it again (`BarContext`). Give it one root
+   * element, which is stretched to the box.
+   *
+   * **`null`** (also `undefined`, `false`, `''`, and a component that renders nothing) gives the
+   * chart's own bar. React answers after the chart has drawn and before the browser paints, so
+   * neither an empty bar nor a bar that changes its look is ever seen. It is judged each time
+   * your function runs: a component in it that later turns blank by a state of its own leaves the
+   * bar empty, so decide in the function, which may use hooks. A function that throws gives the
+   * chart's own bar too, and the error goes to `onError`.
+   *
+   * **Pointer.** As for the chart's own bar; only a control in it (a `button`, a link, an `input`)
+   * keeps its own press.
+   */
+  readonly renderBar?: ((context: BarContext<TData>) => ReactNode) | undefined;
+  /**
+   * A header cell (`display.renderHeaderCell` for React), in place of its label, which `null` (or
+   * an error) leaves as it is, as for `renderBar`. One is rendered for each cell of every header
+   * row in the drawn window; none is rendered again while the chart scrolls over it.
+   */
+  readonly renderHeaderCell?: ((context: HeaderCellContext) => ReactNode) | undefined;
 }
 
 /**
@@ -224,8 +250,8 @@ export interface GanttInstance<TData = unknown>
    */
   readonly setContainer: (element: HTMLElement | null) => void;
   /**
-   * The portals of the slots (`renderTooltip`, `renderLinkMenu`, `renderContextMenu`, `renderBarLabel`, see
-   * {@link GanttSlotProps}): render it in the component that calls `useGantt`, anywhere below the
+   * The portals of the slots (`renderTooltip`, `renderLinkMenu`, `renderContextMenu`, `renderBarLabel`,
+   * `renderBar`, `renderHeaderCell`, see {@link GanttSlotProps}): render it in the component that calls `useGantt`, anywhere below the
    * providers the slot content should see; `<Gantt>` does it for you. It is the same element for
    * the life of the component and draws again by itself, and it draws nothing while no slot is
    * showing and on a server.

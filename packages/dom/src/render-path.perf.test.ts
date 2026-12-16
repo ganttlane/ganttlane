@@ -3,11 +3,12 @@ import {
   type GanttCore,
   type GanttCoreOptions,
   type PointerInput,
+  type Task,
 } from '@ganttlane/core';
 import { generateFixture } from '@ganttlane/fixtures';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import type { DisplayOptions } from './display';
+import type { BarRenderer, DisplayOptions } from './display';
 import type { LayerName } from './layers/types';
 import { mountRenderer } from './renderer';
 import {
@@ -293,5 +294,114 @@ describe('render path, hourly view (10 000 generated tasks)', () => {
     expect(fling).toBeLessThan(FRAME_MS);
     expect(nodes).toBeLessThan(4000);
     chart.destroy();
+  });
+});
+
+/**
+ * `display.renderBar` and `display.renderHeaderCell` against the chart's own bars and cells: 10 000
+ * tasks, all of them in view sideways, so that a window of 100 rows draws 100 bars. The content is
+ * what an application would make: an element with two in it, its text and a width from the data.
+ */
+describe('custom bars and header cells (10 000 tasks, 100 bars in view)', () => {
+  const VIEW = { width: 1600, height: 100 * 48 };
+  const tasks: readonly Task[] = Array.from({ length: 10_000 }, (_, i) => ({
+    id: i,
+    name: `Task ${String(i)}`,
+    start: '2026-03-02',
+    end: `2026-03-${String(6 + (i % 10)).padStart(2, '0')}`,
+    progress: i % 100,
+  }));
+  const bar: BarRenderer = ({ name, progress }) => {
+    const root = document.createElement('div');
+    root.className = 'my-bar';
+    const done = document.createElement('i');
+    done.style.setProperty('width', `${String(progress)}%`);
+    const text = document.createElement('span');
+    text.textContent = name;
+    root.append(done, text);
+    return root;
+  };
+
+  function open(display: DisplayOptions): Chart {
+    const core = createGanttCore({ tasks, now: () => '2026-03-04' });
+    stubScrollerSize(VIEW.width, VIEW.height);
+    const container = createContainer();
+    const frames = createManualFrames();
+    const renderer = mountRenderer(container, core, { frames, display });
+    const scroller = container.querySelector<HTMLElement>('.gantt__scroller');
+    if (!scroller) throw new Error('no scroller');
+    return {
+      core,
+      scroller,
+      frames,
+      layerMs: new Map(),
+      destroy: () => {
+        renderer.destroy();
+        core.destroy();
+      },
+    };
+  }
+
+  /** A scroll down of two and a half rows a frame, and the steps of a drag. */
+  function times(display: DisplayOptions): { scroll: number; drag: number; resize: number } {
+    const chart = open(display);
+    const { core } = chart;
+    const left = core.getSnapshot().timeline.scrollLeft;
+    expect(document.querySelectorAll('.gantt__bar').length).toBeGreaterThanOrEqual(100);
+    const scroll = mean(600, (i) => scrollFrame(chart, left, i * 120));
+    scrollFrame(chart, left, 0);
+    const gesture = (part: 'body' | 'resize-end'): number => {
+      const { x, y, width, height } = core.getBarRect(3)!;
+      const at = { pointerId: 1, y: y + height / 2, time: 0 } as const;
+      const from = part === 'body' ? x + width / 2 : x + width;
+      core.send({ ...at, type: 'down', x: from, target: { kind: 'task', id: 3, part } });
+      const ms = mean(600, (i) => {
+        core.send({ ...at, type: 'move', x: from + 80 * (1 + (i % 2)) });
+        chart.frames.step();
+      });
+      core.send({ type: 'cancel', pointerId: 1 });
+      chart.frames.step();
+      return ms;
+    };
+    const result = { scroll, drag: gesture('body'), resize: gesture('resize-end') };
+    chart.destroy();
+    return result;
+  }
+
+  it('NFR-PERF-3, FR-BAR-5: a scroll and a drag with renderBar cost a fraction of a frame', async ({
+    annotate,
+  }) => {
+    const own = times({});
+    const custom = times({ renderBar: bar });
+    const ms = ({ scroll, drag, resize }: typeof own): string =>
+      `scroll ${scroll.toFixed(3)} ms, drag ${drag.toFixed(3)} ms, resize ${resize.toFixed(3)} ms`;
+    await annotate(`a frame with the chart's bars: ${ms(own)}; with renderBar: ${ms(custom)}`);
+    expect(custom.scroll).toBeLessThan(FRAME_MS / 4);
+    expect(custom.drag).toBeLessThan(FRAME_MS / 4);
+    expect(custom.resize).toBeLessThan(FRAME_MS / 4);
+  });
+
+  it('NFR-PERF-3, FR-SCALE-4: so does a scroll sideways with renderHeaderCell in the day view', async ({
+    annotate,
+  }) => {
+    const sideways = (display: DisplayOptions): number => {
+      const chart = open(display);
+      const left = chart.core.getSnapshot().timeline.scrollLeft;
+      const ms = mean(600, (i) => scrollFrame(chart, left + ((i * 60) % 6000), 0));
+      chart.destroy();
+      return ms;
+    };
+    const own = sideways({});
+    const custom = sideways({
+      renderHeaderCell: ({ label }) => {
+        const node = document.createElement('b');
+        node.textContent = label;
+        return node;
+      },
+    });
+    await annotate(
+      `a frame of a scroll sideways: ${own.toFixed(3)} ms with the chart's labels, ${custom.toFixed(3)} ms with renderHeaderCell`,
+    );
+    expect(custom).toBeLessThan(FRAME_MS / 4);
   });
 });

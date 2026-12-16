@@ -124,6 +124,17 @@ ol.chart-status {
   font-weight: 600;
 }
 
+/* A whole bar drawn by React (`/react/?bars=1`), and the same by `e2e/custom-bars.spec.ts`. */
+.custom-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  padding-inline: 28px 4px;
+  color: #1b2230;
+  white-space: nowrap;
+}
+
 /* The task list pages: the list and the chart side by side, or in one box that scrolls both. */
 .plan {
   display: flex;

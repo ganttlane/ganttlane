@@ -488,6 +488,10 @@ Other things that change the look of a bar:
 - **Labels.** `--gantt-bar-label-color` is the label inside the bar and
   `--gantt-bar-label-outside-color` the one next to it. Where the label goes is `display.barLabel`
   (`'auto'`, `'inside'`, `'outside'`, `'none'`); see the [bar labels example](../../examples/customization/#bar-labels).
+- **A look CSS cannot reach.** `display.renderBar` (`renderBar` in React) draws a whole bar with markup of
+  yours and `display.renderHeaderCell` a header cell, see the
+  [custom bars example](../../examples/customization/#custom-bars). The outline of a state stays the
+  chart's, and the state itself is on the bar's group: `.gantt__bar[data-selected] .my-bar`.
 - **Milestones** are drawn with `--gantt-bar-color` too (`.gantt__bar-milestone`).
 - **Highlights** take a `className` and a `color` of their own per entry of `highlights`.
 
@@ -533,15 +537,15 @@ gantt.setOptions({ classNames: { header: undefined } });
 The name of a part is the library's class without `gantt__`, in camelCase: `gantt__bar-progress` is
 `barProgress`. The [tree of the contract](#the-unstyled-contract) shows where each one is.
 
-| Where         | Parts                                                                                                                                                                       |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The chart     | `root` (`div.gantt`), `scroller`                                                                                                                                            |
-| The header    | `header`, `headerRow`, `headerCell`, `headerLabel`, `headerRange`, `todayMarker`, `markerFlag`, `markerLabel`                                                               |
-| The grid      | `row`, `rowHover`, `nonworkingDay`, `stripesLine`, `highlight`, `gridline`, `marker`, `today`                                                                               |
-| Links         | `link` (the group of one), `linkPath`, `linkArrow`, `linkPreview`, `linkTarget`, `linkLabel`                                                                                |
-| Bars          | `bar` (the group of one), `barTrack`, `barExpected`, `barProgress`, `barBorder`, `barMilestone`, `barLabel`, `toggle`, `toggleIcon`, `handle`, `grip`, `linkHandle`, `part` |
-| Popovers      | `popover`, `popoverTitle`, `popoverSubtitle`, `popoverDetails`, `popoverActions`, `popoverAction`, `popoverSeparator`                                                       |
-| Back to tasks | `back`, `backArrow`                                                                                                                                                         |
+| Where         | Parts                                                                                                                                                                                     |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The chart     | `root` (`div.gantt`), `scroller`                                                                                                                                                          |
+| The header    | `header`, `headerRow`, `headerCell`, `headerLabel`, `headerRange`, `todayMarker`, `markerFlag`, `markerLabel`                                                                             |
+| The grid      | `row`, `rowHover`, `nonworkingDay`, `stripesLine`, `highlight`, `gridline`, `marker`, `today`                                                                                             |
+| Links         | `link` (the group of one), `linkPath`, `linkArrow`, `linkPreview`, `linkTarget`, `linkLabel`                                                                                              |
+| Bars          | `bar` (the group of one), `barTrack`, `barExpected`, `barProgress`, `barBorder`, `barMilestone`, `barContent`, `barLabel`, `toggle`, `toggleIcon`, `handle`, `grip`, `linkHandle`, `part` |
+| Popovers      | `popover`, `popoverTitle`, `popoverSubtitle`, `popoverDetails`, `popoverActions`, `popoverAction`, `popoverSeparator`                                                                     |
+| Back to tasks | `back`, `backArrow`                                                                                                                                                                       |
 
 What only holds others (`gantt__grid`, `gantt__bars`, …) and what only takes the pointer
 (`gantt__link-hit`, `gantt__toggle-hit`) is no part. A change writes the new classes on the elements
@@ -786,6 +790,9 @@ div.gantt[data-theme][data-height]
           rect.gantt__bar-progress
           rect.gantt__bar-border                      (the border and the outlines of its states)
           polygon.gantt__bar-milestone                (a milestone instead of the rects)
+          rect.gantt__bar-hit                         (with display.renderBar, instead of the track, the progress and the milestone: takes the pointer)
+          foreignObject.gantt__bar-content            (with display.renderBar, under the border)
+            div.gantt__bar-box                        (holds your node)
           text.gantt__bar-label[data-placement][data-stuck][data-clipped]
           foreignObject.gantt__bar-label[data-placement][data-stuck][data-clipped]    (custom label: instead of the text)
             div.gantt__bar-label-content
@@ -932,6 +939,10 @@ On top of that, a replacement sheet must honour these rules:
   (`.gantt__bar-label[data-placement='outside'] .gantt__bar-label-content > * { flex-shrink: 0 }`).
   For `display.stickyBarLabels`, copy the rules of the shipped sheet that name `data-stuck`, or
   labels scroll with their bars.
+- The content of a whole bar (`display.renderBar`) lives in `.gantt__bar-box`, in a
+  `foreignObject.gantt__bar-content` as large as the bar, over `.gantt__bar-hit`, which takes the pointer
+  and the focus ring. Give the box `width: 100%; height: 100%; overflow: hidden` and a grid of one cell,
+  `.gantt__bar-content` `pointer-events: none` and the controls in it `pointer-events: auto`.
 - The toggle of a group (`g.gantt__toggle`, `display.groupToggle`) is drawn by the renderer, geometry
   and all, with fallbacks written as attributes (`stroke="none"` on the toggle, so that it takes no
   outline from a selected, invalid or conflicting bar, `fill="transparent"` on `.gantt__toggle-hit`,
@@ -962,7 +973,7 @@ invalid and conflict outlines, which beat the hover outline.
 
 - Examples: [theming](../../examples/customization/#theming), [Tailwind CSS](../../examples/customization/#tailwind), [unstyled](../../examples/customization/#unstyled), [task colours
   and classes](../../examples/customization/#task-colors-and-classes), [bar labels](../../examples/customization/#bar-labels),
-  [grid and today](../../examples/customization/#grid-and-today), [release plan](../../examples/plans/#release-plan).
+  [custom bars](../../examples/customization/#custom-bars), [grid and today](../../examples/customization/#grid-and-today), [release plan](../../examples/plans/#release-plan).
 - [Options](../options/) for the `layout`, `display` and `interaction` groups, and
   [Accessibility](../accessibility/) for focus, contrast and motion.
 - [React](../react/) for the `theme` prop and the stylesheet import, and

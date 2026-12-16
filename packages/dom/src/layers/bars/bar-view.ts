@@ -19,6 +19,8 @@ import {
 import {
   createHtml,
   createSvg,
+  type CustomContent,
+  customContentOf,
   type GanttClassNames,
   type GanttPart,
   partClass,
@@ -29,7 +31,7 @@ import {
   type SummaryStrings,
   taskSummary,
 } from '../../shared';
-import type { ResolvedDisplay } from '../types';
+import type { BarRenderer, ResolvedDisplay } from '../types';
 import type { EdgeHold, HoldAtEdge } from './edge-hold';
 import { type GroupToggle, labelRoomOf, TOGGLE_WIDTH } from './group-toggle';
 import { type LabelContent, resolveLabel } from './label';
@@ -130,7 +132,9 @@ type HandlePart =
 type Part =
   | 'track'
   | 'milestone'
+  | 'hit'
   | 'expected'
+  | 'content'
   | 'progress'
   | 'border'
   | 'text'
@@ -142,7 +146,9 @@ type Part =
 const SLOT = {
   track: 0,
   milestone: 0,
+  hit: 0,
   expected: 1,
+  content: 1,
   progress: 2,
   border: 3,
   text: 4,
@@ -244,6 +250,17 @@ const HANDLES: readonly HandleSpec[] = [
   },
 ];
 
+/** The answer of `display.renderBar` for a bar, with what it was asked about (the cache key). */
+interface CustomBar {
+  readonly renderer: BarRenderer;
+  readonly model: TaskModel;
+  readonly progress: number;
+  readonly selected: boolean;
+  readonly dragging: boolean;
+  /** `undefined` for the chart's own bar. */
+  readonly content: CustomContent | undefined;
+}
+
 /** A bar's view: its group, the parts created so far and what was last drawn. */
 export interface BarView {
   /** `g.gantt__bar`. */
@@ -260,6 +277,12 @@ export interface BarView {
   shown: LabelContent | undefined;
   /** `div.gantt__bar-label-content` inside the foreignObject, once that exists. */
   wrapper: HTMLDivElement | undefined;
+  /** What `display.renderBar` gave for the bar; `undefined` without the option. */
+  custom: CustomBar | undefined;
+  /** `div.gantt__bar-box` of the content of a whole bar, once that exists. */
+  box: HTMLDivElement | undefined;
+  /** The content in {@link BarView.box}. */
+  boxed: CustomContent | undefined;
   /** The inputs of the last draw: a view is skipped while they are all the same. */
   drawn: { readonly item: BarItem; readonly epoch: number } | undefined;
   /** The accessible name made last, with what it was made of. */
@@ -289,6 +312,9 @@ export function createBarView(document: Document): BarView {
     content: undefined,
     shown: undefined,
     wrapper: undefined,
+    custom: undefined,
+    box: undefined,
+    boxed: undefined,
     drawn: undefined,
     name: undefined,
   };
@@ -296,8 +322,8 @@ export function createBarView(document: Document): BarView {
 
 /**
  * Lets go of what a view holds when its bar has left the window and its nodes are dropped: its
- * label is no longer measured, its toggle no longer held, and a label that is a `DisposableNode` is disposed, so that its owner
- * can free it. A view is never reused for another task, so there is nothing else to reset: a bar
+ * label is no longer measured, its toggle no longer held, and a label or a content that is a
+ * `DisposableNode` is disposed, so that its owner can free it. A view is never reused for another task, so there is nothing else to reset: a bar
  * that enters the window gets nodes of its own, and the attribute the popover layer put on a
  * bar's group (`aria-describedby`, `data-menu-open`) goes with the group.
  *
@@ -307,9 +333,10 @@ export function createBarView(document: Document): BarView {
 export function releaseBarView(view: BarView, env: BarEnv): void {
   env.meter.unwatch(view);
   release(view);
-  const { content } = view;
-  view.content = undefined;
+  const { content, custom } = view;
+  view.content = view.custom = undefined;
   content?.dispose?.();
+  custom?.content?.dispose?.();
 }
 
 /**
@@ -388,12 +415,123 @@ function dropLabel(view: BarView): void {
 }
 
 /**
- * Draws the body of a bar: a rounded track with the expected part and then the done part on it,
+ * Asks `display.renderBar` for the content of a bar, when what it was asked about changed. The new
+ * content is made before the old one is let go, so that the two may share a node.
+ */
+function askContent(view: BarView, env: BarEnv, item: BarItem): void {
+  const { renderBar: renderer } = env.display;
+  const old = view.custom;
+  if (renderer === undefined) {
+    view.custom = undefined;
+  } else {
+    const { model, progress, flags, bar } = item;
+    const selected = (flags & BAR_FLAGS.selected) !== 0;
+    const dragging = (flags & (BAR_FLAGS.dragging | BAR_FLAGS.resizing)) !== 0;
+    if (
+      old?.renderer === renderer &&
+      old.model === model &&
+      old.progress === progress &&
+      old.selected === selected &&
+      old.dragging === dragging
+    ) {
+      return;
+    }
+    let answer: unknown;
+    try {
+      const { width, height } = bar;
+      const { id, name, task } = model;
+      answer = renderer({ id, name, task, progress, width, height, selected, dragging });
+    } catch (error) {
+      env.errors.push(error);
+    }
+    const content = customContentOf(answer, (changed) => {
+      const { drawn } = view;
+      if (view.custom?.content !== changed || drawn === undefined) return;
+      drawShape(view, env, drawn.item);
+      drawLabel(view, env, drawn.item);
+    });
+    view.custom = { renderer, model, progress, selected, dragging, content };
+  }
+  if (view.custom?.content === undefined && view.boxed !== undefined) {
+    view.box?.replaceChildren();
+    view.boxed = undefined;
+  }
+  old?.content?.dispose?.();
+}
+
+/** The content the application draws the bar with, `undefined` for the chart's own bar. */
+function shownContent(view: BarView): CustomContent | undefined {
+  const content = view.custom?.content;
+  return content?.empty === true ? undefined : content;
+}
+
+/**
+ * Draws a bar with the application's content: a hit area, for the pointer and the focus ring,
+ * since the content takes no pointer; the content, in a box the size of the bar; and over it the
+ * border, which shows the states of the bar.
+ */
+function drawContent(view: BarView, env: BarEnv, bar: BarGeometry, content: CustomContent): void {
+  const { x, y, width, height } = bar;
+  vacate(view, PROGRESS_SLOT);
+  const hit = place(view, 'hit', () =>
+    createSvg(env.document, 'rect', {
+      class: 'gantt__bar-hit',
+      fill: 'transparent',
+      stroke: 'none',
+      'pointer-events': 'all',
+    }),
+  );
+  setRect(hit, bar, width, bar.radius);
+  const box = place(view, 'content', () => {
+    view.box = createHtml(env.document, 'div', { class: 'gantt__bar-box' });
+    return createSvg(
+      env.document,
+      'foreignObject',
+      { class: partClass(env.classNames, 'barContent') },
+      view.box,
+    );
+  });
+  // A node the new content shares with the old (a framework's host) stays where it is: taking it
+  // out and putting it back loses the focus in it.
+  if (view.boxed !== content && view.box !== undefined) {
+    if (view.box.firstChild !== content.node || view.box.childNodes.length !== 1) {
+      view.box.replaceChildren(content.node);
+    }
+    view.boxed = content;
+  }
+  setAttrs(box, { x, y, width, height });
+  setRadius(box, bar, width);
+  drawBorder(view, env, bar);
+}
+
+/**
+ * Draws the border of a bar. Its stroke is centred on the edge, so it is drawn by a rect of its
+ * own, over the other parts: on the track they would cover its inner half. The two attributes keep
+ * it unseen where no stylesheet says so, since a rect is filled black by default.
+ */
+function drawBorder(view: BarView, env: BarEnv, bar: BarGeometry): void {
+  const border = place(view, 'border', () =>
+    createSvg(env.document, 'rect', {
+      class: partClass(env.classNames, 'barBorder'),
+      fill: 'none',
+      'pointer-events': 'none',
+    }),
+  );
+  setRect(border, bar, bar.width, bar.radius);
+}
+
+/**
+ * Draws the body of a bar: the application's content (`display.renderBar`), or a rounded track with the expected part and then the done part on it,
  * and the border over them, or a milestone diamond.
  */
 function drawShape(view: BarView, env: BarEnv, item: BarItem): void {
   const { bar, expectedWidth } = item;
   const { x, y, width, height } = bar;
+  const content = shownContent(view);
+  if (content !== undefined) {
+    drawContent(view, env, bar, content);
+    return;
+  }
   if (bar.kind === 'milestone') {
     // A task that became a milestone keeps its group.
     vacate(view, EXPECTED_SLOT);
@@ -428,17 +566,7 @@ function drawShape(view: BarView, env: BarEnv, item: BarItem): void {
   );
   setRect(progress, bar, bar.progressWidth, Math.min(bar.radius, bar.progressWidth / 2));
   setRest(progress, width - bar.progressWidth);
-  // The stroke of the bar is centred on its edge, so it is drawn by a rect of its own, over the
-  // parts above: on the track they would cover its inner half. The two attributes keep it unseen
-  // where no stylesheet says so, since a rect is filled black by default.
-  const border = place(view, 'border', () =>
-    createSvg(env.document, 'rect', {
-      class: partClass(env.classNames, 'barBorder'),
-      fill: 'none',
-      'pointer-events': 'none',
-    }),
-  );
-  setRect(border, bar, width, bar.radius);
+  drawBorder(view, env, bar);
 }
 
 /**
@@ -450,8 +578,13 @@ function drawShape(view: BarView, env: BarEnv, item: BarItem): void {
 function setRect(rect: SVGElement, bar: BarGeometry, width: number, radius: number): void {
   const { x, y, height } = bar;
   setAttrs(rect, { x, y, width, height, rx: radius, ry: radius });
-  setCssVar(rect, '--gantt-bar-layout-radius', px(bar.radius));
-  setCssVar(rect, '--gantt-bar-max-radius', px(Math.max(Math.min(width, height) / 2, 0)));
+  setRadius(rect, bar, width);
+}
+
+/** Tells the stylesheet the radius of a bar and the largest one a part of this width can take. */
+function setRadius(part: SVGElement, bar: BarGeometry, width: number): void {
+  setCssVar(part, '--gantt-bar-layout-radius', px(bar.radius));
+  setCssVar(part, '--gantt-bar-max-radius', px(Math.max(Math.min(width, bar.height) / 2, 0)));
 }
 
 /** How much of the bar is past one of its parts: the stylesheet cuts the part to the bar with it. */
@@ -479,6 +612,10 @@ function removeLabel(view: BarView, env: BarEnv): void {
 /**
  * Puts a label's content in its bar and places it by its width. A custom node whose width decides
  * something (any placement but `'inside'`) is left with the meter.
+ *
+ * A label that goes inside a bar with the application's content (`display.renderBar`) gives way to
+ * it: a plain text is not drawn, and a node, which has to be in the document to be read and to keep
+ * what its owner has in it, is there unseen.
  */
 function showLabel(view: BarView, env: BarEnv, item: BarItem, content: LabelContent): void {
   const { bar } = item;
@@ -491,7 +628,11 @@ function showLabel(view: BarView, env: BarEnv, item: BarItem, content: LabelCont
   // A toggle in the bar takes its start: the label is placed in what is left of it.
   const room = labelRoomOf(bar, item.toggle);
   const placement = placeLabel(room, width, mode, env.labelOptions);
-  if (placement === undefined || (node === undefined && text === '')) {
+  const covered = placement?.inside === true && shownContent(view) !== undefined;
+  if (
+    placement === undefined ||
+    (node === undefined && (text === '' || (covered && content.dispose === undefined)))
+  ) {
     removeLabel(view, env);
     return;
   }
@@ -564,7 +705,7 @@ function showLabel(view: BarView, env: BarEnv, item: BarItem, content: LabelCont
   // element by that element's width, so a node that is not one element stays.
   const hidden =
     placement.inside && (node === undefined || isOneElement(view.wrapper)) ? item.hidden : 0;
-  setAttrs(label, { 'data-stuck': hidden > 0 });
+  setAttrs(label, { 'data-stuck': hidden > 0, visibility: covered && 'hidden' });
   setCssVar(label, '--gantt-bar-label-shift', hidden > 0 ? px(hidden) : undefined);
   setCssVar(label, '--gantt-bar-label-room', hidden > 0 ? px(span) : undefined);
   // The toggle that is held at the edge of the view lies over the label that scrolls under it: the
@@ -880,6 +1021,7 @@ export function updateBarView(view: BarView, item: BarItem, env: BarEnv): void {
     '--gantt-bar-progress-color',
     typeof task.progressColor === 'string' ? task.progressColor : undefined,
   );
+  askContent(view, env, item);
   drawShape(view, env, item);
   drawLabel(view, env, item);
   drawToggle(view, env, item);

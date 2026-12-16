@@ -19,9 +19,9 @@ import type { SizeLimitConfig } from 'size-limit';
  * `@ganttlane/dom` and `@ganttlane/react` are "on top of what they are built on": the packages
  * below them are marked external via `ignore` (core for dom; core, dom with all its subpaths
  * (`/facade`, `/dom-utils`) and React for react), so the number is what the package adds to an app
- * that already ships those. dom is 37.87 kB of 38.5; its subpath `task-list` is 5.75 kB of 6
- * (ADR-031, raised for the cell navigation of 7.11); react is 10.11 kB of 10.5 (an app that imports
- * only `<Gantt>` ships 6.95 of it, see the entry below); the stylesheet is 13.69 kB of 15. The
+ * that already ships those. dom is 38.74 kB of 39.5; its subpath `task-list` is 5.75 kB of 6
+ * (ADR-031, raised for the cell navigation of 7.11); react is 10.33 kB of 11 (an app that imports
+ * only `<Gantt>` ships 7.18 of it, see the entry below); the stylesheet is 14 kB of 15. The
  * subpath `toolbar` has an entry of its own below.
  * `pnpm size:report --package dom` breaks the dom number down by layer, shared helper and file
  * (plan step 4.5); `pnpm bench` prints every entry next to its limit with the performance numbers
@@ -128,7 +128,7 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/dom (on top of core)',
     path: 'packages/dom/dist/index.js',
     ignore: ['@ganttlane/core'],
-    limit: '38.5 kB',
+    limit: '39.5 kB',
     gzip: true,
   },
   {
@@ -151,17 +151,17 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/react (on top of core and dom, without React)',
     path: 'packages/react/dist/index.js',
     ignore: ['@ganttlane/core', '@ganttlane/dom', ...REACT_EXTERNALS],
-    limit: '10.5 kB',
+    limit: '11 kB',
     gzip: true,
   },
   {
     // What an app that imports only `<Gantt>` pays: the compound components, `useGanttBar` and the
-    // context must not reach it. 6.95 kB measured; the limit is this entry's own.
+    // context must not reach it. 7.18 kB measured; the limit is this entry's own.
     name: '@ganttlane/react: Gantt only (on top of core and dom, without React)',
     path: 'packages/react/dist/index.js',
     import: '{ Gantt }',
     ignore: ['@ganttlane/core', '@ganttlane/dom', ...REACT_EXTERNALS],
-    limit: '7.2 kB',
+    limit: '7.5 kB',
     gzip: true,
   },
   {
@@ -196,7 +196,7 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/dom/dist/ganttlane.global.prod.js (everything, for a <script> tag)',
     path: 'packages/dom/dist/ganttlane.global.prod.js',
     rolldown: false,
-    limit: '111 kB',
+    limit: '112 kB',
     gzip: true,
   },
   {

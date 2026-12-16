@@ -542,6 +542,7 @@
    * height and width of the rect (`--gantt-bar-max-radius`), as the option is.
    */
   .gantt__bar-track,
+  .gantt__bar-hit,
   .gantt__bar-border {
     rx: min(var(--gantt-bar-radius, var(--gantt-bar-layout-radius)), var(--gantt-bar-max-radius));
     ry: min(var(--gantt-bar-radius, var(--gantt-bar-layout-radius)), var(--gantt-bar-max-radius));
@@ -628,8 +629,12 @@
     }
   }
 
-  /* A label is SVG text or HTML in a foreignObject, so it sets both `fill` and `color`. */
-  .gantt__bar-label {
+  /*
+   * A label is SVG text or HTML in a foreignObject, so it sets both `fill` and `color`. The content
+   * of the application for a whole bar (`renderBar`) is written as a label inside the bar is.
+   */
+  .gantt__bar-label,
+  .gantt__bar-content {
     fill: var(--gantt-bar-label-color);
     color: var(--gantt-bar-label-color);
     font-family: var(--gantt-bar-label-font-family);
@@ -687,6 +692,46 @@
   /* For the moment the renderer reads how wide a custom label is by itself. */
   .gantt__bar-label-content[data-measure] {
     width: max-content;
+  }
+
+  /*
+   * The content of the application for a whole bar (`renderBar`), in a foreignObject the size of the
+   * bar: one element in a grid of one cell, which stretches it to the box. It is cut to the shape
+   * the outline of the bar has. The presses go to the hit area under it, but for those on a control.
+   */
+  .gantt__bar-box {
+    box-sizing: border-box;
+    display: grid;
+    grid-template: 100% / 100%;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: min(
+      var(--gantt-bar-radius, var(--gantt-bar-layout-radius)),
+      var(--gantt-bar-max-radius)
+    );
+  }
+
+  .gantt__bar-content
+    :is(
+      a,
+      button,
+      input,
+      select,
+      textarea,
+      label,
+      summary,
+      [contenteditable],
+      [tabindex],
+      [role='button'],
+      [role='link'],
+      [role='checkbox'],
+      [role='switch'],
+      [role='menuitem'],
+      [role='tab'],
+      [role='option']
+    ) {
+    pointer-events: auto;
   }
 
   /*
@@ -1111,7 +1156,7 @@
   }
 
   /* An outline, beside the stroke that says a bar is selected, invalid or in conflict. */
-  .gantt__bar:focus-visible > :is(.gantt__bar-track, .gantt__bar-milestone) {
+  .gantt__bar:focus-visible > :is(.gantt__bar-track, .gantt__bar-milestone, .gantt__bar-hit) {
     outline: var(--gantt-focus-ring-width) var(--gantt-focus-ring-style, solid)
       var(--gantt-focus-ring-color);
     outline-offset: var(--gantt-focus-ring-width);
@@ -1203,7 +1248,7 @@
    * `touch-action` to SVG elements: there the renderer also cancels the `touchstart` of such a
    * touch.
    */
-  .gantt__bar[data-movable] > :not(.gantt__bar-label, .gantt__toggle) {
+  .gantt__bar[data-movable] > :not(.gantt__bar-label, .gantt__bar-content, .gantt__toggle) {
     touch-action: none;
   }
 
@@ -1818,8 +1863,13 @@
     );
   }
 
-  .gantt[dir='rtl'] .gantt__bar-label-content {
+  .gantt[dir='rtl'] :is(.gantt__bar-label-content, .gantt__bar-box) {
     transform: scaleX(-1);
+  }
+
+  /* The content of a whole bar starts where the bar does. */
+  .gantt[dir='rtl'] .gantt__bar-box {
+    direction: rtl;
   }
 
   /* MOTION: the last rule of the sheet, so it beats every transition above. */

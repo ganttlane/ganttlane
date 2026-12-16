@@ -58,6 +58,8 @@ const NOT_OPTIONS: ReadonlySet<string> = new Set([
   'renderLinkMenu',
   'renderContextMenu',
   'renderBarLabel',
+  'renderBar',
+  'renderHeaderCell',
   'className',
   'style',
 ]);

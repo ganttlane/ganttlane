@@ -1,0 +1,113 @@
+/*
+ * The content of a bar. The chart stretches it to the box of the bar and cuts it to its rounded
+ * shape, so it sets no size: a resize or a zoom changes the box and nothing is made again. It is a
+ * container, so what is in it can ask how wide the bar is.
+ */
+.trade-bar {
+  --trade: #64748b;
+
+  container-type: inline-size;
+  position: relative;
+  background: color-mix(in srgb, var(--trade) 16%, var(--gantt-background-color));
+  color: var(--gantt-bar-label-outside-color);
+}
+
+.trade-bar[data-trade='Carpentry'] {
+  --trade: #a16207;
+}
+
+.trade-bar[data-trade='Electrics'] {
+  --trade: #2563eb;
+}
+
+.trade-bar[data-trade='Plumbing'] {
+  --trade: #0f766e;
+}
+
+.trade-bar[data-trade='Finishing'] {
+  --trade: #9f1239;
+}
+
+/* The states of the bar are on its group, so they need no new content. */
+.gantt__bar[data-hovered] .trade-bar {
+  background: color-mix(in srgb, var(--trade) 24%, var(--gantt-background-color));
+}
+
+.trade-bar__body {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 0 8px 4px;
+}
+
+.trade-bar__text {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.trade-bar__name,
+.trade-bar__trade {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trade-bar__name {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.trade-bar__trade {
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* The progress, as a line along the bottom of the bar. */
+.trade-bar__done {
+  position: absolute;
+  inset: auto auto 0 0;
+  width: var(--done);
+  height: 4px;
+  background: var(--trade);
+}
+
+[dir='rtl'] .trade-bar__done {
+  inset: auto 0 0 auto;
+}
+
+.trade-bar button {
+  flex: none;
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, var(--trade) 60%, transparent);
+  border-radius: 3px;
+  background: var(--gantt-background-color);
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+/* A short bar keeps the name. */
+@container (width < 130px) {
+  .trade-bar button,
+  .trade-bar__trade {
+    display: none;
+  }
+}
+
+/* A week of the header: the chart's text, and how many trades are on site. */
+.trade-week {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.trade-week__count {
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.75;
+}

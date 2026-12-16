@@ -1,6 +1,6 @@
 import type { TaskModel } from '@ganttlane/core';
 
-import { disposableOf } from '../../shared';
+import { disposableOf, isNode } from '../../shared';
 import type { BarLabelRenderer } from '../types';
 
 /** Font size, in px, the default label estimate assumes: the size the default theme draws. */
@@ -119,13 +119,6 @@ export interface LabelContent {
   width: number;
   /** Whether {@link LabelContent.width} was read from the document. */
   measured: boolean;
-}
-
-/** Whether a value looks like a DOM node (works across documents, unlike `instanceof`). */
-function isNode(value: unknown): value is Node {
-  return (
-    typeof value === 'object' && value !== null && typeof (value as Node).nodeType === 'number'
-  );
 }
 
 /**

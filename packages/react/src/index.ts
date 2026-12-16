@@ -1,6 +1,6 @@
 /**
  * React components and hooks for gantt charts built on `@ganttlane/core`: a `<Gantt>` component
- * (with a `ref` handle and `ReactNode` slots for the tooltip, the link menu and the bar label)
+ * (with a `ref` handle and `ReactNode` slots for the tooltip, the menus, the bars and the header)
  * and the `useGantt` / `useGanttState` hooks, over the vanilla renderer of `@ganttlane/dom`.
  *
  * Everything here is client code: the built entry starts with `'use client'`, put there by the

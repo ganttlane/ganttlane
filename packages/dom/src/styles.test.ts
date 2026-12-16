@@ -254,6 +254,9 @@ const CONTRACT_CLASSES = [
   'gantt__bar-label',
   'gantt__bar-label-content',
   'gantt__bar-milestone',
+  'gantt__bar-hit',
+  'gantt__bar-content',
+  'gantt__bar-box',
   'gantt__toggle',
   'gantt__toggle-hit',
   'gantt__toggle-icon',
@@ -573,7 +576,8 @@ describe('styles.css: the unstyled contract', () => {
       }
     }
     // The ring is an outline, so it takes no stroke from the selection, nor from invalid or conflict.
-    const ring = '.gantt__bar:focus-visible > :is(.gantt__bar-track, .gantt__bar-milestone)';
+    const ring =
+      '.gantt__bar:focus-visible > :is(.gantt__bar-track, .gantt__bar-milestone, .gantt__bar-hit)';
     expect(valueOf(ring, 'outline')).toBe(FOCUS_RING);
     expect(valueOf('.gantt__bar:focus-visible', 'stroke')).toBeUndefined();
   });
@@ -588,8 +592,8 @@ describe('styles.css: the unstyled contract', () => {
       .filter((rule) => selectorsOf(rule).some((s) => /bar-|handle|toggle-hit/.test(s)))
       .flatMap((rule) => rule.declarations.map(({ property }) => [rule.selector, property]))
       .filter(([, property]) => geometry.has(property ?? ''))
-      // The HTML node of a custom label fills its box.
-      .filter(([selector]) => !selector?.includes('gantt__bar-label-content'));
+      // The HTML node of a custom label, or of a whole bar, fills its box.
+      .filter(([selector]) => !/gantt__bar-(label-content|box)/.test(selector ?? ''));
     expect(declared).toEqual([]);
     expect(readme).toMatch(/`interaction\.handles`/);
     expect(readme).toMatch(/`gantt\.setOptions\(\{\}\)`/);
@@ -704,7 +708,7 @@ describe('styles.css: interaction (plan step 4.7)', () => {
     // Nor on the toggle of a group, which a tap opens: a touch that starts there scrolls.
     expect(
       valueOf(
-        '.gantt__bar[data-movable] > :not(.gantt__bar-label, .gantt__toggle)',
+        '.gantt__bar[data-movable] > :not(.gantt__bar-label, .gantt__bar-content, .gantt__toggle)',
         'touch-action',
       ),
     ).toBe('none');

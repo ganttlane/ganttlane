@@ -98,7 +98,7 @@ only `@ganttlane/react`. `npm install`, `yarn add` and `bun add` take the same a
   the version you tested, e.g. `0.4`) sets the global `Ganttlane` (`Ganttlane.createGantt`,
   `Ganttlane.fromFrappeGanttOptions`, `Ganttlane.createTaskList`), and `dist/styles.min.css` next to
   it is the stylesheet for a `<link>`. `dist/ganttlane.global.js` is the readable build with the
-  hints for old option names, handy while you convert. It is about 330 kB (110 kB gzipped) against
+  hints for old option names, handy while you convert. It is about 330 kB (111 kB gzipped) against
   25.6 kB for `frappe-gantt.umd.js`, because the calendar and the schedule are inside; with a
   bundler the npm packages cost less. See
   [Without a bundler](packages/dom/README.md#without-a-bundler) for the exact version, SRI and the
@@ -186,7 +186,7 @@ What changes:
 | `color`                                                                    | `color`                                    | The bar's colour, written as `--gantt-bar-color` on the bar.                                                                                                                                                                                                                   |
 | `color_progress`                                                           | `progressColor`                            | The progress part's colour, written as `--gantt-bar-progress-color`.                                                                                                                                                                                                           |
 | `description`                                                              | `description`                              | Free text. The default tooltip does not draw it: read `context.task.task.description` in `tooltip.render`.                                                                                                                                                                     |
-| `thumbnail`                                                                | no field                                   | Put the image URL in `task.data` and draw it yourself with `display.renderBarLabel` (`renderBarLabel` in React).                                                                                                                                                               |
+| `thumbnail`                                                                | no field                                   | Put the image URL in `task.data` and draw it yourself with `display.renderBarLabel` or `display.renderBar` (`renderBarLabel` and `renderBar` in React).                                                                                                                        |
 | `invalid`                                                                  | no input                                   | A task the chart cannot use is reported as an issue (`TaskRecord.issues`) and drawn as a row without a bar (`data-invalid`). To get such a row on purpose set `type: 'placeholder'`.                                                                                           |
 | `_start`, `_end`, `_index`, `actual_duration`, … written into your objects | `TaskRecord`                               | Read-only, from `gantt.getTask(id)` or an event: `start`, `end`, `endExclusive`, `duration.workingDays`, `progressDate`, `issues`, `conflicts`, `rowIndex`, …                                                                                                                  |
 
@@ -705,7 +705,7 @@ createGantt(container, {
   `true`) are new. `linkMenu.render` is the menu a click on an arrow opens.
 - In React, `renderTooltip` returns a `ReactNode`. See
   [Tooltips, the link menu and day labels](packages/dom/README.md#tooltips-the-link-menu-and-day-labels)
-  and [Slots](packages/react/README.md#slots-tooltip-link-menu-and-bar-label-as-reactnode).
+  and [Slots](packages/react/README.md#slots-parts-of-the-chart-as-reactnode).
 
 ## CSS
 
@@ -1132,7 +1132,7 @@ has `followParent: true`; `parentAnchor` is not read for any other child).
 | `custom_class`                                                                                       | `className`                                                                                                                          | The fork's library did not read `classes` or `custom_row_class`: `className` and `rowClassName` work now.  |
 | `custom_row_class`                                                                                   | `rowClassName`                                                                                                                       |                                                                                                            |
 | `color`, `color_progress`                                                                            | `color`, `progressColor`                                                                                                             | The fork painted `color_progress` with `color` (a bug); here each does its own job.                        |
-| `thumbnail`                                                                                          | no field                                                                                                                             | Draw it from `task.data` with `display.renderBarLabel` (`renderBarLabel` in React).                        |
+| `thumbnail`                                                                                          | no field                                                                                                                             | Draw it from `task.data` with `display.renderBarLabel` or `display.renderBar`.                             |
 | any extra field of your own on the task                                                              | `data`                                                                                                                               | Typed with the `TData` argument and returned in every record and event as `record.task.data`.              |
 | `_start`, `_end`, `_duration`, `_actual_duration`, `_ignored_duration`, `_progress`, `_progress_end` | `TaskRecord`: `start`, `end`, `endExclusive`, `duration.calendarDays`, `.workingDays`, `.nonWorkingDays`, `progress`, `progressDate` | Read-only. They were written into your objects before; now they are on `getTask(id)` and in events.        |
 

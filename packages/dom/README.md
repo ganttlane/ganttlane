@@ -29,6 +29,7 @@ Coming from frappe-gantt, or from a modified fork of it? See the [migration guid
 - [Methods](#methods)
 - [Issues](#issues)
 - [Tooltips, the link menu and day labels](#tooltips-the-link-menu-and-day-labels)
+- [Custom bars and header cells](#custom-bars-and-header-cells)
 - [Task list](#task-list)
 - [Markers](#markers)
 - [Toolbar](#toolbar)
@@ -112,11 +113,11 @@ from 1.0) takes fixes and never a breaking change.
   give no file.
 - **`dist/ganttlane.global.js`** is the readable build, with the full issue messages and the hints
   for old option names. Use it while you write the page or move from frappe-gantt.
-- **`dist/styles.min.css`** is `styles.css` minified (6.2 kB gzipped).
+- **`dist/styles.min.css`** is `styles.css` minified (6.3 kB gzipped).
 - **`dist/toolbar.min.css`** is `toolbar.css`, the optional look of the [toolbar](#toolbar), minified.
 - **`dist/THIRD-PARTY-LICENSES.txt`** holds the licences of the code inside the scripts.
 - The files are not in `exports`: a bundler never picks them up, and `import '@ganttlane/dom'` is
-  unchanged. If you have a bundler, use the package: the script is about 330 kB (110 kB gzipped)
+  unchanged. If you have a bundler, use the package: the script is about 330 kB (111 kB gzipped)
   because it holds the whole library with its calendar, where frappe-gantt's file is 25.6 kB.
 - To load the package as a module instead, import it in a `<script type="module">` from
   `https://cdn.jsdelivr.net/npm/@ganttlane/dom@VERSION/+esm` (or `https://esm.sh/@ganttlane/dom@VERSION`).
@@ -302,7 +303,7 @@ ignored, your options, tasks and links are never mutated, and a value that canno
 throws: it is an issue, and its default is used.
 
 **`TData`** is the type of `task.data`. It flows through `tasks`, the records of every event and
-query, and the context of `tooltip.render`, `linkMenu.render` and `display.renderBarLabel`; without a
+query, and the context of `tooltip.render`, `linkMenu.render`, `display.renderBarLabel` and `display.renderBar`; without a
 type argument it is inferred from `tasks`.
 
 ### Renderer options
@@ -323,6 +324,8 @@ type argument it is inferred from `tasks`.
 | `display.rowStripes`           | `'row'` \| `'group'` \| `false`                                          | `false`                                                                                                                       | Zebra rows, per row or per group (a parent with its children)                                                          |
 | `display.barLabel`             | `'auto'` \| `'inside'` \| `'outside'` \| `'none'`                        | `'auto'`                                                                                                                      | Where the label goes; `'auto'` puts it inside when it fits, else outside                                               |
 | `display.renderBarLabel`       | `(context) => Node \| DisposableNode \| string \| null`                  | the name                                                                                                                      | Custom label content: [Tooltips](#tooltips-the-link-menu-and-day-labels) has the node rules                            |
+| `display.renderBar`            | `(context) => Node \| DisposableNode \| null`                            | the chart's bar                                                                                                               | Content of yours for a whole bar: [Custom bars and header cells](#custom-bars-and-header-cells)                        |
+| `display.renderHeaderCell`     | `(context) => Node \| DisposableNode \| string \| null`                  | the chart's label                                                                                                             | Content of yours for a header cell: [Custom bars and header cells](#custom-bars-and-header-cells)                      |
 | `display.headerRangeHighlight` | `boolean`                                                                | `true`                                                                                                                        | Highlights the hovered bar's range in the header                                                                       |
 | `display.linkCurveRadius`      | `number` (px)                                                            | `5`                                                                                                                           | The largest corner radius of an arrow                                                                                  |
 | `display.stickyBarLabels`      | `boolean`                                                                | `false`                                                                                                                       | Labels inside bars stay in view while scrolling sideways: [Sticky bar labels](#sticky-bar-labels)                      |
@@ -670,7 +673,8 @@ default, which an issue then suggests when it is a plain value):
   `attached` and `owns`): the node is disposed when the label is hidden (`barLabel: 'none'`), when
   its inputs change (the new label is made first, and a node it shares stays in the label), when the
   bar leaves the window and when the chart is destroyed, and is asked for again when the label comes
-  back. `@ganttlane/react` is built on this: its `ReactNode` slots are portals into such nodes.
+  back. A whole bar and a header cell take it too, see
+  [Custom bars and header cells](#custom-bars-and-header-cells). `@ganttlane/react` is built on this: its `ReactNode` slots are portals into such nodes.
 
   **Where a custom label goes.** `'auto'` compares the width of the label with the bar's. A string
   is estimated from its characters. A node, plain or with a lifetime, is read from the document
@@ -728,6 +732,66 @@ default, which an issue then suggests when it is a plain value):
   the chart is in, and a scroll of the chart is heard on the chart itself (a scroll event does
   not leave a shadow root). The stylesheet has to be adopted into the root; a page's styles do
   not reach into it. A closed shadow root is not supported.
+
+## Custom bars and header cells
+
+`display.renderBar` draws whole bars and `display.renderHeaderCell` fills header cells. Both take what
+the chart has, return a node (or a [`DisposableNode`](#tooltips-the-link-menu-and-day-labels), told
+once when the chart is done with it), and leave the chart's own in place for `null` and `undefined`:
+
+```ts
+createGantt(container, {
+  tasks,
+  display: {
+    renderBar: ({ task, name, progress }) => {
+      if (task.type === 'milestone') return null; // the chart's own diamond
+      const bar = document.createElement('div');
+      bar.className = 'my-bar';
+      bar.style.setProperty('--done', `${progress}%`);
+      bar.textContent = name;
+      return bar;
+    },
+    renderHeaderCell: ({ unit, label }) => (unit === 'month' ? label.toUpperCase() : null),
+  },
+});
+```
+
+**A bar.** The content fills the box of the bar, exactly its width by its height, in place of the
+track, the progress and the expected progress, and is cut to the rounded shape of the bar. Return one
+element: it is stretched to the box.
+
+- **The chart keeps** the bar's group with its `data-*` attributes and its focus, the outline of a state
+  (hovered, selected, invalid, in conflict), the handles, the chevron of a group, the links, the tooltip
+  and every gesture. Style the states from the group: `.gantt__bar[data-hovered] .my-bar { … }`.
+- **The pointer** goes through the content to the bar. A control in it (a `button`, a link, an `input`,
+  … the list is in [Pointer input](#pointer-input)) keeps its own press.
+- **The context** is `{ id, name, task, progress, width, height, selected, dragging }`. The function is
+  asked again when the task, its progress, `selected` or `dragging` changes, and for every bar when it is
+  another function. It is **not** asked for a new size: `width` and `height` are those of the moment it
+  was asked, and a resize or a zoom only changes the box. Lay the content out in CSS (`width: 100%`, a
+  grid, container queries). While an edge of a task with progress is dragged its progress changes with
+  the duration, so it is asked once for every snapped step.
+- **The label** that `barLabel` puts inside the bar gives way to the content; one it puts beside the bar
+  is drawn. With `'auto'` a bar too narrow for its name therefore still has the name beside it; `'none'`
+  draws none. `stickyBarLabels` holds labels, not your content.
+- **Every kind of bar is asked for**: a group, a milestone (`task.type`, a square box with the outline of
+  a box), a bar widened to be seen, an invalid task, one in conflict. The chevron of a group lies over
+  the start of the content: leave it room with
+  `.gantt__bar[data-group] .my-bar { padding-inline-start: 28px }`.
+- **Right to left** the content is not mirrored: its box has `direction: rtl`.
+
+**A header cell.** The context is `{ row, unit, start, end, label }`: the index of the header row and its
+unit, the dates of the cell (the end is exclusive) and the chart's own text. A string is inserted as
+text, never parsed; `''` leaves the cell empty. The function is asked when a cell is made and when its
+unit, dates or label change, not while the chart scrolls over it. The content is in the label's element,
+so it is held in view as the label of a long cell is (`data-sticky`), and the cell keeps `data-current`,
+`data-major` and its size.
+
+**Errors.** What either function throws is reported as an error of `renderBarLabel` is, the chart draws its
+own bar or label in that place, and the function is asked again only when its inputs change.
+
+**Cost.** One node is made for each bar or cell that enters the window, not for each task; a chart that
+uses neither does no more work than before.
 
 ## Task list
 
@@ -1109,18 +1173,18 @@ gantt.setOptions({ classNames: { header: undefined } }); // this part only; the 
 **The name of a part is the library's class without `gantt__`, in camelCase:** `gantt__bar-progress` is
 `barProgress`. The [tree of the DOM](#unstyled-contract) shows where each one is.
 
-| Where         | Parts                                                                                                                                                                       |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The chart     | `root` (`div.gantt`), `scroller`                                                                                                                                            |
-| The header    | `header`, `headerRow`, `headerCell`, `headerLabel`, `headerRange`, `todayMarker`, `markerFlag`, `markerLabel`                                                               |
-| The grid      | `row`, `rowHover`, `nonworkingDay`, `stripesLine`, `highlight`, `gridline`, `marker`, `today`                                                                               |
-| Links         | `link` (the group of one), `linkPath`, `linkArrow`, `linkPreview`, `linkTarget`, `linkLabel`                                                                                |
-| Bars          | `bar` (the group of one), `barTrack`, `barExpected`, `barProgress`, `barBorder`, `barMilestone`, `barLabel`, `toggle`, `toggleIcon`, `handle`, `grip`, `linkHandle`, `part` |
-| Popovers      | `popover`, `popoverTitle`, `popoverSubtitle`, `popoverDetails`, `popoverActions`, `popoverAction`, `popoverSeparator`                                                       |
-| Back to tasks | `back`, `backArrow`                                                                                                                                                         |
+| Where         | Parts                                                                                                                                                                                     |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The chart     | `root` (`div.gantt`), `scroller`                                                                                                                                                          |
+| The header    | `header`, `headerRow`, `headerCell`, `headerLabel`, `headerRange`, `todayMarker`, `markerFlag`, `markerLabel`                                                                             |
+| The grid      | `row`, `rowHover`, `nonworkingDay`, `stripesLine`, `highlight`, `gridline`, `marker`, `today`                                                                                             |
+| Links         | `link` (the group of one), `linkPath`, `linkArrow`, `linkPreview`, `linkTarget`, `linkLabel`                                                                                              |
+| Bars          | `bar` (the group of one), `barTrack`, `barExpected`, `barProgress`, `barBorder`, `barMilestone`, `barContent`, `barLabel`, `toggle`, `toggleIcon`, `handle`, `grip`, `linkHandle`, `part` |
+| Popovers      | `popover`, `popoverTitle`, `popoverSubtitle`, `popoverDetails`, `popoverActions`, `popoverAction`, `popoverSeparator`                                                                     |
+| Back to tasks | `back`, `backArrow`                                                                                                                                                                       |
 
 What only holds others (`gantt__grid`, `gantt__bars`, …) and what only takes the pointer
-(`gantt__link-hit`, `gantt__toggle-hit`) is no part. `setOptions` merges the map part by part, and
+(`gantt__link-hit`, `gantt__toggle-hit`, `gantt__bar-hit`) is no part. `setOptions` merges the map part by part, and
 writes the new classes on the elements that are there: nothing is drawn again, and an open tooltip,
 the scroll and the focus stay. A name that is no part is an `unknown-option` warning, in every build.
 The types are `GanttClassNames` and `GanttPart`.
@@ -1592,6 +1656,9 @@ div.gantt[data-theme][data-height]
           rect.gantt__bar-progress
           rect.gantt__bar-border                      (the border and the outlines of its states)
           polygon.gantt__bar-milestone                (a milestone instead of the rects)
+          rect.gantt__bar-hit                         (with display.renderBar, instead of the track, the progress and the milestone: takes the pointer)
+          foreignObject.gantt__bar-content            (with display.renderBar, under the border)
+            div.gantt__bar-box                        (holds your node)
           text.gantt__bar-label[data-placement][data-stuck][data-clipped]
           foreignObject.gantt__bar-label[data-placement][data-stuck][data-clipped]    (custom label: instead of the text)
             div.gantt__bar-label-content
@@ -1770,6 +1837,12 @@ On top of that:
   For `stickyBarLabels` the renderer only marks the label with `data-stuck` and writes
   `--gantt-bar-label-shift` and `--gantt-bar-label-room` on it; the rules of our sheet that name
   `data-stuck` move it. A sheet that replaces ours copies them, or labels scroll with their bars.
+- The content of a whole bar (`display.renderBar`) lives in `.gantt__bar-box`, in a
+  `foreignObject.gantt__bar-content` with the geometry of the bar, over `.gantt__bar-hit`, which takes the
+  pointer and the focus ring. A sheet that replaces ours makes the box fill it
+  (`width: 100%; height: 100%; overflow: hidden`, and a grid of one cell to stretch the node), gives
+  `.gantt__bar-content` `pointer-events: none` and its controls `pointer-events: auto`, and right to left
+  turns the box back as it does `.gantt__bar-label-content`.
 - The toggle of a group (`g.gantt__toggle`, see [Group toggle](#group-toggle)) is drawn by the
   renderer, geometry and all, with fallbacks written as attributes (`stroke="none"` on the toggle,
   so that it takes no outline from a selected, invalid or conflicting bar, `fill="transparent"` on
@@ -2011,7 +2084,8 @@ keyboard while a gesture runs:
   `input`, `select`, `textarea`, `label`, `summary`, `[contenteditable]`, or an element with a
   `tabindex` or the role of a button, link, checkbox, switch, menu item, tab or option) keeps its
   press: the chart neither selects nor drags (in a label inside a bar, give the control
-  `pointer-events: auto`). A `span` with a click handler and none of these is not one: the chart
+  `pointer-events: auto`; in the content of a whole bar it has it). The same goes for a control in a
+  header cell. A `span` with a click handler and none of these is not one: the chart
   holds the pointer for the press, so its click does not reach it. Make it a `button`.
 - **Toggles.** The chevron on the bar of a group (`g.gantt__toggle`, `display.groupToggle`) is a
   part of the bar too, `part: 'toggle'`: a click on it opens or shuts the group, and no selection,
@@ -2366,11 +2440,11 @@ input is tested in Chromium only, and iOS momentum scrolling is not tested autom
 
 ## Size
 
-Minified and gzipped, the JavaScript of this package is about 38 kB on top of
+Minified and gzipped, the JavaScript of this package is about 39 kB on top of
 [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 62 kB for the part `createGantt` uses.
 The [task list](#task-list), a subpath of its own, adds about 5.8 kB when you import it. The [toolbar](#toolbar) is a subpath of its own too.
-The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 63 kB, which is
-14 kB gzipped. A build that minifies your CSS brings it to about 38 kB, 6.2 kB gzipped. The optional
+The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 64 kB, which is
+14 kB gzipped. A build that minifies your CSS brings it to about 39 kB, 6.3 kB gzipped. The optional
 `toolbar.css` is a small file beside it.
 `pnpm size` in the repository checks the budgets, `pnpm size:report --package dom` breaks the
 package down by layer, and `pnpm bench` measures the performance numbers.

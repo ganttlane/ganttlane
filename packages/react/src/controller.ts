@@ -1,10 +1,12 @@
 import type {
+  BarContext,
   BarLabelContext,
   ContextMenuContext,
   GanttCore,
   GanttEventMap,
   GanttEventName,
   GanttOptions,
+  HeaderCellContext,
   Link,
   LinkMenuContext,
   LinkRecord,
@@ -140,6 +142,8 @@ function rendersOf(props: Fields): SlotRenders {
     linkMenu: pick(props.renderLinkMenu),
     contextMenu: pick(props.renderContextMenu),
     barLabel: pick(props.renderBarLabel),
+    bar: pick(props.renderBar),
+    headerCell: pick(props.renderHeaderCell),
   };
 }
 
@@ -182,6 +186,8 @@ const SLOT_PROPS = {
   linkMenu: 'renderLinkMenu',
   contextMenu: 'renderContextMenu',
   barLabel: 'renderBarLabel',
+  bar: 'renderBar',
+  headerCell: 'renderHeaderCell',
 } as const;
 
 /**
@@ -223,9 +229,10 @@ function reportLater(errors: readonly unknown[]): void {
  * `source: 'listener'` and the event's name, and without a listener of `error` outside the commit.
  * Where the core drives the chart (a click) it does that by itself.
  *
- * **Slots.** `renderTooltip`, `renderLinkMenu`, `renderContextMenu` and `renderBarLabel` are not options: the chart is given
- * one stable function of its own for each, in the place of the vanilla `tooltip.render`,
- * `linkMenu.render` and `display.renderBarLabel` (`withSlots`), which asks `createSlots` for a
+ * **Slots.** The slot props (`renderTooltip`, `renderLinkMenu`, `renderContextMenu`,
+ * `renderBarLabel`, `renderBar`, `renderHeaderCell`) are not options: the chart is given
+ * one stable function of its own for each, in the place of the vanilla one (`tooltip.render`,
+ * `linkMenu.render`, `display.renderBarLabel`, …; `withSlots`), which asks `createSlots` for a
  * host node that React fills through a portal. The application's functions go to the slots
  * (`slots.update`) after every commit, so the latest one draws and the chart is told nothing.
  *
@@ -263,7 +270,7 @@ export function createController<TData>(
 
   // ---- slots ----
 
-  // The four functions the renderer is given for a slot (stable: giving them again is no change).
+  // The functions the renderer is given for a slot (stable: giving them again is no change).
   // Each asks the slots for a host that React fills, whatever the application's function is now.
   // A slot function's error goes where a handler's does (`onError`, the `error` listeners, else
   // the host's rejection channel), named after the prop that threw. `report` is declared below;
@@ -283,6 +290,14 @@ export function createController<TData>(
     contextMenu: (context: ContextMenuContext<TData>) =>
       slots.acquire('contextMenu', context.task.id, context),
     barLabel: (context: BarLabelContext<TData>) => slots.acquire('barLabel', context.id, context),
+    bar: (context: BarContext<TData>) => slots.acquire('bar', context.id, context),
+    // A cell of another unit is another cell, whatever it starts with.
+    headerCell: (context: HeaderCellContext) =>
+      slots.acquire(
+        'headerCell',
+        `${context.row}:${context.unit}:${context.start.getTime()}`,
+        context,
+      ),
   };
   let destroyed = false;
   let pendingDestroy = false;
@@ -465,6 +480,8 @@ export function createController<TData>(
     place('renderLinkMenu', 'linkMenu', 'render', slotted.linkMenu);
     place('renderContextMenu', 'contextMenu', 'render', slotted.contextMenu);
     place('renderBarLabel', 'display', 'renderBarLabel', slotted.barLabel);
+    place('renderBar', 'display', 'renderBar', slotted.bar);
+    place('renderHeaderCell', 'display', 'renderHeaderCell', slotted.headerCell);
     return out;
   };
 

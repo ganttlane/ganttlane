@@ -1,24 +1,10 @@
-import {
-  type DependencyList,
-  type EffectCallback,
-  useEffect,
-  useLayoutEffect,
-  useReducer,
-  useState,
-} from 'react';
+import { useEffect, useReducer, useState } from 'react';
 
 import { type Controller, createController } from './controller';
+import { useIsomorphicLayoutEffect } from './layout-effect';
 import type { GanttInstance, GanttReactOptions } from './types';
 
-/**
- * `useLayoutEffect` where there is a DOM, `useEffect` (which a server never runs) where there is
- * none: React 18 warns about a layout effect on the server. Looked up when the hook runs, not
- * when the module loads: importing this package reads no global.
- */
-export function useIsomorphicLayoutEffect(effect: EffectCallback, deps?: DependencyList): void {
-  const useEffectOfHost = typeof document === 'undefined' ? useEffect : useLayoutEffect;
-  useEffectOfHost(effect, deps);
-}
+export { useIsomorphicLayoutEffect };
 
 const next = (count: number): number => count + 1;
 
@@ -48,8 +34,9 @@ const next = (count: number): number => count + 1;
  * - **One core, whichever core.** `instance.core` is the same object too, with its own `subscribe`
  *   and `on`; it stands for the core the chart has now, which is a new one after a hidden
  *   `<Activity>` shows the chart again.
- * - **Slots.** `renderTooltip`, `renderLinkMenu`, `renderContextMenu` and `renderBarLabel` give the chart's tooltip,
- *   link menu and bar labels as `ReactNode`s, see {@link GanttSlotProps}. React draws
+ * - **Slots.** `renderTooltip`, `renderLinkMenu`, `renderContextMenu`, `renderBarLabel`, `renderBar`
+ *   and `renderHeaderCell` give the chart's tooltip, menus, bar labels, bars and header cells as
+ *   `ReactNode`s, see {@link GanttSlotProps}. React draws
  *   them through portals that `instance.slots` holds, so render `instance.slots` next to the
  *   container, below the providers the content should see (`<Gantt>` does).
  *

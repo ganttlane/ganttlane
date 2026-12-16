@@ -7,12 +7,16 @@
 export type { Gantt, GanttAppearance, GanttChartEventMap } from './create-gantt';
 export { createGantt } from './create-gantt';
 export type {
+  BarContext,
   BarLabelContext,
   BarLabelOption,
   BarLabelRenderer,
+  BarRenderer,
   DisplayOptions,
   GridLinesOption,
   GroupKey,
+  HeaderCellContext,
+  HeaderCellRenderer,
   HighlightInput,
   MarkerInput,
   NonWorkingDaysOption,

@@ -51,6 +51,8 @@ const NOT_PARTS = [
   'gantt__toggle-hit',
   'gantt__link-hit',
   'gantt__bar-label-content',
+  'gantt__bar-hit',
+  'gantt__bar-box',
 ];
 
 let tracker: ListenerTracker;
@@ -172,6 +174,10 @@ const STATES: readonly ((fixture: Fixture) => void)[] = [
   },
   openMenu,
   startLink,
+  (fixture) => {
+    fixture.gantt.setOptions({ display: { renderBar: () => document.createElement('i') } });
+    fixture.frames.step();
+  },
   goAway,
 ];
 

@@ -6,7 +6,7 @@ description: How the chart stays smooth with thousands of tasks, what each packa
 import { Aside } from '@astrojs/starlight/components';
 
 A chart that draws only what is on screen stays smooth whether the plan has a hundred tasks or ten
-thousand, and a library that ships in about 113 kB (minified and gzipped, its dependencies and
+thousand, and a library that ships in about 114 kB (minified and gzipped, its dependencies and
 stylesheet included) does not weigh on a page. This guide explains how the renderer keeps its work proportional to what the
 viewer sees, what each package costs, the budgets the repository checks on every change, and how
 to take the same measurements yourself.
@@ -79,7 +79,8 @@ The library's budget is spent when your code is cheap too. A few rules of thumb:
 - **Tooltip and label content is built for what is shown.** A tooltip is built for the bar the
   pointer is on; build a text section or a small node, not a large tree. In React, each visible
   bar's label is one portal, so a bar label slot of a dozen components per bar multiplies by the
-  number of visible bars.
+  number of visible bars. The same goes for `renderBar` and `renderHeaderCell`, which are not asked
+  again while the chart scrolls, zooms or a bar is resized.
 - **Prefer a fixed height** (a container height, or `layout.height` as a number). With
   `layout.height: 'auto'` the chart is as tall as its rows and the page scrolls them; in that mode
   the host's scroll and resize handlers only set a flag, and the next frame reads a little geometry
@@ -113,23 +114,23 @@ an entry is over its **budget**:
 | `@ganttlane/core`, development build (`development` condition)        | 70.62 kB  | 71 kB   |
 | `@ganttlane/core/schema`                                              | 2.02 kB   | 2.5 kB  |
 | `@ganttlane/core/migrate`                                             | 3.24 kB   | 3.3 kB  |
-| `@ganttlane/dom`, on top of the core                                  | 37.87 kB  | 38.5 kB |
+| `@ganttlane/dom`, on top of the core                                  | 38.74 kB  | 39.5 kB |
 | `@ganttlane/dom/task-list`, on top of the core and dom                | 5.75 kB   | 6 kB    |
 | `@ganttlane/dom/toolbar`, on top of the core and dom                  | 2.47 kB   | 2.6 kB  |
-| `@ganttlane/react`, on top of the core and dom, without React         | 10.11 kB  | 10.5 kB |
-| `@ganttlane/react`, `<Gantt>` only                                    | 6.95 kB   | 7.2 kB  |
-| `@ganttlane/dom/styles.css` (`@ganttlane/react/styles.css` is a copy) | 13.69 kB  | 15 kB   |
-| `@ganttlane/dom/dist/styles.min.css`                                  | 6.19 kB   | 6.6 kB  |
-| `@ganttlane/dom/dist/ganttlane.global.prod.js`, for a `<script>` tag  | 109.89 kB | 111 kB  |
+| `@ganttlane/react`, on top of the core and dom, without React         | 10.33 kB  | 11 kB   |
+| `@ganttlane/react`, `<Gantt>` only                                    | 7.18 kB   | 7.5 kB  |
+| `@ganttlane/dom/styles.css` (`@ganttlane/react/styles.css` is a copy) | 14.00 kB  | 15 kB   |
+| `@ganttlane/dom/dist/styles.min.css`                                  | 6.33 kB   | 6.6 kB  |
+| `@ganttlane/dom/dist/ganttlane.global.prod.js`, for a `<script>` tag  | 110.75 kB | 112 kB  |
 
 The budgets leave room for the features still planned for 1.0, and come down to the measured sizes
 at that release.
 
 What an app ships is the sum of what it imports. A vanilla chart is `@ganttlane/dom` on top of the
-core: about 62 kB (the part `createGantt` uses) plus 38 kB plus the stylesheet, so about 113 kB
+core: about 62 kB (the part `createGantt` uses) plus 39 kB plus the stylesheet, so about 114 kB
 including CSS. A React chart adds about 7 kB for `<Gantt>` alone and 10 kB with the compound
-components, React itself excluded. The stylesheet is shipped as written, not minified: 63 kB,
-14 kB gzipped. A build that minifies your CSS brings it to about 38 kB, 6 kB gzipped.
+components, React itself excluded. The stylesheet is shipped as written, not minified: 64 kB,
+14 kB gzipped. A build that minifies your CSS brings it to about 39 kB, 6 kB gzipped.
 
 ### Single utilities tree-shake
 

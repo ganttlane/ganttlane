@@ -33,7 +33,7 @@ Coming from frappe-gantt, or from a modified fork of it? See the [migration guid
 - [Compound components: `GanttRoot`, `GanttChart` and `useGanttBar`](#compound-components-ganttroot-ganttchart-and-useganttbar)
 - [`TaskList`](#tasklist)
 - [`Toolbar`](#toolbar)
-- [Slots: tooltip, link menu and bar label as `ReactNode`](#slots-tooltip-link-menu-and-bar-label-as-reactnode)
+- [Slots: parts of the chart as `ReactNode`](#slots-parts-of-the-chart-as-reactnode)
 - [The `ref` handle](#the-ref-handle)
 - [StrictMode, server rendering and hidden trees](#strictmode-server-rendering-and-hidden-trees)
 - [Theme and styling](#theme-and-styling)
@@ -139,21 +139,23 @@ The data model, the scheduling rules and the edit flow are the core's; the short
 
 ## Props
 
-| Prop                                           | Type                            | Meaning                                                                                           |
-| ---------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `tasks` / `defaultTasks`                       | `Task<TData>[]`                 | The tasks: controlled / the start of an uncontrolled chart                                        |
-| `links` / `defaultLinks`                       | `Link[]`                        | The links, the same way                                                                           |
-| `viewMode` / `defaultViewMode`                 | `string` (a view mode id)       | The view mode                                                                                     |
-| `expandedKeys` / `defaultExpandedKeys`         | `'all'` \| `TaskId[]`           | The expanded parents (in place of `hierarchy.expandedKeys`)                                       |
-| `selectedKeys` / `defaultSelectedKeys`         | `TaskId[]`                      | The selected tasks                                                                                |
-| `onLinksChange`                                | `(links) => void`               | The links after one was drawn or removed (your `links` with the change applied)                   |
-| `renderTooltip`                                | `(context) => ReactNode`        | The tooltip of a task, as React: see [Slots](#slots-tooltip-link-menu-and-bar-label-as-reactnode) |
-| `renderLinkMenu`                               | `(context) => ReactNode`        | The menu a click on an arrow opens                                                                |
-| `renderContextMenu`                            | `(context) => ReactNode`        | The context menu of a task's bar                                                                  |
-| `renderBarLabel`                               | `(context) => ReactNode`        | The label of a bar                                                                                |
-| `hierarchy`                                    | `{ childAnchor, moveChildren }` | The `hierarchy` group without `expandedKeys`, which is a prop of its own                          |
-| `className`, `style`, `id`, `aria-*`, `data-*` | as React types them             | Go to the container `div`                                                                         |
-| `renderer`                                     | `{ idPrefix, layers, frames }`  | Read when the chart is created and never again                                                    |
+| Prop                                           | Type                            | Meaning                                                                              |
+| ---------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------ |
+| `tasks` / `defaultTasks`                       | `Task<TData>[]`                 | The tasks: controlled / the start of an uncontrolled chart                           |
+| `links` / `defaultLinks`                       | `Link[]`                        | The links, the same way                                                              |
+| `viewMode` / `defaultViewMode`                 | `string` (a view mode id)       | The view mode                                                                        |
+| `expandedKeys` / `defaultExpandedKeys`         | `'all'` \| `TaskId[]`           | The expanded parents (in place of `hierarchy.expandedKeys`)                          |
+| `selectedKeys` / `defaultSelectedKeys`         | `TaskId[]`                      | The selected tasks                                                                   |
+| `onLinksChange`                                | `(links) => void`               | The links after one was drawn or removed (your `links` with the change applied)      |
+| `renderTooltip`                                | `(context) => ReactNode`        | The tooltip of a task, as React: see [Slots](#slots-parts-of-the-chart-as-reactnode) |
+| `renderLinkMenu`                               | `(context) => ReactNode`        | The menu a click on an arrow opens                                                   |
+| `renderContextMenu`                            | `(context) => ReactNode`        | The context menu of a task's bar                                                     |
+| `renderBarLabel`                               | `(context) => ReactNode`        | The label of a bar                                                                   |
+| `renderBar`                                    | `(context) => ReactNode`        | A whole bar, in place of the drawn one                                               |
+| `renderHeaderCell`                             | `(context) => ReactNode`        | A header cell, in place of its label                                                 |
+| `hierarchy`                                    | `{ childAnchor, moveChildren }` | The `hierarchy` group without `expandedKeys`, which is a prop of its own             |
+| `className`, `style`, `id`, `aria-*`, `data-*` | as React types them             | Go to the container `div`                                                            |
+| `renderer`                                     | `{ idPrefix, layers, frames }`  | Read when the chart is created and never again                                       |
 
 Every other option of [`createGantt`](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#options) is a prop with the same name, type and
 default: `calendar`, `scheduling`, `dates`, `layout` (with `height`), `timeline`, `scroll`, `locale`,
@@ -179,7 +181,7 @@ changes costs what the same `setOptions` costs on the vanilla chart.
   its data is: `calendar={{ weekends: [0, 6] }}` or `tooltip={{ delay: 300 }}` on every render
   sends nothing. Arrays, plain objects and `Date`s are compared by their contents; **functions are
   compared by identity**, so an option object that holds a function (`tooltip.render`,
-  `display.renderBarLabel`, `calendar.isWorkingDay`, `linkMenu.render`, `now`) changes on every
+  `display.renderBarLabel`, `display.renderBar`, `calendar.isWorkingDay`, `linkMenu.render`, `now`) changes on every
   render unless the function is memoized (`useCallback`, or defined outside the component).
 - **Groups go field by field, the way `setOptions` merges them** (`calendar`, `dates`,
   `scheduling`, `hierarchy`, `layout`, `timeline`, `scroll`, `zoom`, `interaction`, `display`,
@@ -523,10 +525,10 @@ or array each time needs an `isEqual` (a shallow one), or the component renders 
 of the chart. `useGanttState` also takes a core made with `createGanttCore`. It has a server
 snapshot, so it works in a server render and hydrates.
 
-## Slots: tooltip, link menu and bar label as `ReactNode`
+## Slots: parts of the chart as `ReactNode`
 
-Four places of the chart have content of their own: the tooltip of a task, the menu a click on a
-link opens, the context menu of a bar, and a bar's label. Each takes a function that returns a `ReactNode`, which React draws
+Six places of the chart take content of yours: the tooltip of a task, the menu a click on a link opens,
+the context menu of a bar, a bar's label, a whole bar and a header cell. Each takes a function that returns a `ReactNode`, which React draws
 through a portal into the node the vanilla renderer shows there:
 
 ```tsx
@@ -556,12 +558,14 @@ export function Plan() {
 }
 ```
 
-| Prop                | Called with                            | Same as in `createGantt` |
-| ------------------- | -------------------------------------- | ------------------------ |
-| `renderTooltip`     | `TaskTooltipContext` (`api.hide()`)    | `tooltip.render`         |
-| `renderLinkMenu`    | `LinkMenuContext` (`remove()`)         | `linkMenu.render`        |
-| `renderContextMenu` | `ContextMenuContext` (`api.hide()`)    | `contextMenu.render`     |
-| `renderBarLabel`    | `BarLabelContext` (id, name, progress) | `display.renderBarLabel` |
+| Prop                | Called with                                                                | Same as in `createGantt`   |
+| ------------------- | -------------------------------------------------------------------------- | -------------------------- |
+| `renderTooltip`     | `TaskTooltipContext` (`api.hide()`)                                        | `tooltip.render`           |
+| `renderLinkMenu`    | `LinkMenuContext` (`remove()`)                                             | `linkMenu.render`          |
+| `renderContextMenu` | `ContextMenuContext` (`api.hide()`)                                        | `contextMenu.render`       |
+| `renderBarLabel`    | `BarLabelContext` (id, name, progress)                                     | `display.renderBarLabel`   |
+| `renderBar`         | `BarContext` (id, name, task, progress, width, height, selected, dragging) | `display.renderBar`        |
+| `renderHeaderCell`  | `HeaderCellContext` (row, unit, start, end, label)                         | `display.renderHeaderCell` |
 
 - **Your tree, your context.** The portals are rendered next to the container, so what is in them
   sees the providers above `<Gantt>` (theme, i18n, a store), reads your state and can use hooks:
@@ -616,6 +620,23 @@ export function Plan() {
   it move from one to the other. `'inside'` reads nothing (outside, the label does
   not clip). A tooltip is sized when it opens and is not measured again, so content whose size
   changes while it is open is not placed again.
+- **Whole bars and header cells.** `renderBar` fills the box of a bar, exactly its width by its height, in
+  place of the drawn track and progress; the chart keeps the outline of a state, the handles, the links,
+  the tooltip, the focus and every gesture. Give it one root element, which is stretched to the box, and
+  lay it out in CSS: a resize and a zoom change the box and render nothing. `renderHeaderCell` fills the
+  label of a header cell, which stays in view as the chart's does. A press goes through a bar's content
+  to the bar, except on a control in it (a `button`, a link, an `input`).
+- **`null` from `renderBar` and `renderHeaderCell`** (also `undefined`, `false`, `''`, and a component that
+  renders nothing) gives the chart's own bar or label, and so does a function that throws. React
+  answers in the same frame, before the browser paints, so no empty bar is ever seen. The answer is read
+  each time your function renders: a component in it that turns blank later by a state of its own leaves
+  the bar empty, so decide in the function, which may use hooks.
+- **The cost of React bars.** One portal per bar in the window, as for labels, and a bar that enters or
+  leaves the window renders no other. In a plan of 10 000 tasks with 102
+  bars in view (Chromium on a fast laptop), a step of a scroll takes 2.5 ms of the main thread instead
+  of 1.9, a jump to rows that were not in view at all 9.5 ms instead of 6.8, and a drag or a resize
+  costs the same. What you render in a bar comes on top: a heavy component per bar is multiplied by the
+  number of bars in view.
 - **Hooks in the function.** The function is called as the body of the slot's component, so it
   may use hooks, and they stay: **the same hooks in the same order** for as long as the function
   is the one the slot shows. A function that is new on every render (an inline arrow) is the same
@@ -1033,7 +1054,7 @@ for the edges and the progress, buttons for a new link and the links of the task
 and the focused bar opens its tooltip, `renderTooltip` included.
 
 What React adds: `id`, `aria-*` and `data-*` props go to the container `div`, and the content you
-draw through the [slots](#slots-tooltip-link-menu-and-bar-label-as-reactnode) is your React, so its
+draw through the [slots](#slots-parts-of-the-chart-as-reactnode) is your React, so its
 semantics, labels and focus behaviour are yours. A tooltip or menu that holds buttons or inputs is
 interactive (`tooltip.trigger: 'click'`, or a link menu): it takes pointer events, a link menu also
 moves the focus to its first button, and `Escape` or a press outside closes it. Give users who rely on
@@ -1068,7 +1089,7 @@ browser hydrates (`/react-ssr/`). What differs on 18.3:
 ## Size
 
 `@ganttlane/react` adds about 10 kB (min + gzip) to what an application already ships of
-`@ganttlane/core` and `@ganttlane/dom` (budget 10.5 kB), React excluded; about 7 kB with `<Gantt>`
+`@ganttlane/core` and `@ganttlane/dom` (budget 11 kB), React excluded; about 7 kB with `<Gantt>`
 alone.
 
 ## Limits and roadmap
@@ -1083,7 +1104,7 @@ Limits you should know about today:
   expanded parents, selection and zoom are carried over, but an open edit session ends as a Cancel
   and the undo history is cleared (see
   [StrictMode, server rendering and hidden trees](#strictmode-server-rendering-and-hidden-trees)).
-- Each visible bar's label is one portal. `display.barLabel: 'auto'` places a React element by its
+- Each visible bar's label, bar and header cell that a slot draws is one portal. `display.barLabel: 'auto'` places a React element by its
   width, read once React has rendered it; a string is text, placed by an estimate.
 - The server renders the container only; the chart is drawn after hydration. A `<TaskList>` renders
   its first rows.

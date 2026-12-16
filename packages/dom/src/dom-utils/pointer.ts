@@ -202,7 +202,8 @@ export const OUTSIDE_LABEL = '.gantt__bar-label[data-placement="outside"]';
  * What the DOM says is under the pointer, through the unstyled contract: a link or its hit path
  * (`[data-link-id]`, found with `closest`), or a part of a bar (`.gantt__bar[data-task-id]`; the
  * element's own `data-handle` or `data-side` tells the handle, anything else is the body). In a
- * bar's label (`.gantt__bar-label`) the content's own attributes say nothing: it is the label
+ * bar's label (`.gantt__bar-label`) and in the content of a whole bar (`.gantt__bar-content`) the
+ * content's own attributes say nothing: it is the label
  * when it is drawn outside the bar (`data-placement="outside"`), else the body. Anything in the
  * toggle of a group (`.gantt__toggle`) is the toggle. A row carries a `data-task-id` too, but it
  * is no bar.
@@ -221,8 +222,8 @@ export function hitTargetOf(
   element: Element | null,
   taskId: (raw: string) => TaskId | undefined,
 ): HitTarget | undefined {
-  // What an application draws in a label may carry attributes of the same names.
-  const label = element?.closest('.gantt__bar-label');
+  // What an application draws in a label or a bar may carry attributes of the same names.
+  const label = element?.closest('.gantt__bar-label,.gantt__bar-content');
   const link = label ? null : element?.closest('[data-link-id]')?.getAttribute('data-link-id');
   if (link !== null && link !== undefined) return { kind: 'link', id: link };
   const raw = element?.closest('.gantt__bar')?.getAttribute('data-task-id');

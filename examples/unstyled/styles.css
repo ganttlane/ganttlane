@@ -293,6 +293,24 @@
   width: max-content;
 }
 
+/* The content of a whole bar (`display.renderBar`) fills its box; a control in it takes the press. */
+.plain .gantt__bar-content {
+  color: var(--page);
+  pointer-events: none;
+}
+
+.plain .gantt__bar-box {
+  display: grid;
+  grid-template: 100% / 100%;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.plain .gantt__bar-content :is(a, button, input, select, textarea) {
+  pointer-events: auto;
+}
+
 /* A group is named in bold: its bar is drawn as every other. */
 .plain .gantt__bar[data-group] .gantt__bar-label {
   font-weight: 600;
@@ -354,7 +372,7 @@
 }
 
 /* A bar that may be moved takes the whole touch (the renderer cancels it where CSS cannot). */
-.plain .gantt__bar[data-movable] > :not(.gantt__bar-label, .gantt__toggle) {
+.plain .gantt__bar[data-movable] > :not(.gantt__bar-label, .gantt__bar-content, .gantt__toggle) {
   touch-action: none;
 }
 

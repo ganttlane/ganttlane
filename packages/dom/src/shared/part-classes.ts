@@ -40,6 +40,7 @@ export const PARTS = [
   'barProgress',
   'barBorder',
   'barMilestone',
+  'barContent',
   'barLabel',
   'toggle',
   'toggleIcon',

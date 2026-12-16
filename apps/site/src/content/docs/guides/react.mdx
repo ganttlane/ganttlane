@@ -106,6 +106,8 @@ React:
 | `renderLinkMenu`                               | `(context) => ReactNode`        | The menu a click on an arrow opens                                       |
 | `renderContextMenu`                            | `(context) => ReactNode`        | The context menu of a task's bar                                         |
 | `renderBarLabel`                               | `(context) => ReactNode`        | The label of a bar                                                       |
+| `renderBar`                                    | `(context) => ReactNode`        | A whole bar, in place of the drawn one                                   |
+| `renderHeaderCell`                             | `(context) => ReactNode`        | A header cell, in place of its label                                     |
 | `hierarchy`                                    | `{ childAnchor, moveChildren }` | The `hierarchy` group without `expandedKeys`, which is a prop of its own |
 | `className`, `style`, `id`, `aria-*`, `data-*` | as React types them             | Go to the container `div`                                                |
 | `renderer`                                     | `{ idPrefix, layers, frames }`  | Read when the chart is created and never again                           |
@@ -532,8 +534,8 @@ See the [hooks example](../../examples/react/#react-hooks) for both hooks togeth
 
 ## Slots
 
-Four places of the chart have content of their own: the tooltip of a task, the menu a click on a
-link opens, the context menu of a bar, and a bar's label. Each takes a function that returns a `ReactNode`, which React draws
+Six places of the chart take content of yours: the tooltip of a task, the menu a click on a link opens,
+the context menu of a bar, a bar's label, a whole bar and a header cell. Each takes a function that returns a `ReactNode`, which React draws
 through a portal into the node the vanilla renderer shows there.
 
 ```tsx
@@ -563,12 +565,14 @@ export function Plan() {
 }
 ```
 
-| Prop                | Called with                                                                    | Same as in `createGantt` |
-| ------------------- | ------------------------------------------------------------------------------ | ------------------------ |
-| `renderTooltip`     | [`TaskTooltipContext`](../../api/ganttlane/dom/interfaces/tasktooltipcontext/) | `tooltip.render`         |
-| `renderLinkMenu`    | [`LinkMenuContext`](../../api/ganttlane/dom/interfaces/linkmenucontext/)       | `linkMenu.render`        |
-| `renderContextMenu` | [`ContextMenuContext`](../../api/ganttlane/dom/interfaces/contextmenucontext/) | `contextMenu.render`     |
-| `renderBarLabel`    | [`BarLabelContext`](../../api/ganttlane/dom/interfaces/barlabelcontext/)       | `display.renderBarLabel` |
+| Prop                | Called with                                                                    | Same as in `createGantt`   |
+| ------------------- | ------------------------------------------------------------------------------ | -------------------------- |
+| `renderTooltip`     | [`TaskTooltipContext`](../../api/ganttlane/dom/interfaces/tasktooltipcontext/) | `tooltip.render`           |
+| `renderLinkMenu`    | [`LinkMenuContext`](../../api/ganttlane/dom/interfaces/linkmenucontext/)       | `linkMenu.render`          |
+| `renderContextMenu` | [`ContextMenuContext`](../../api/ganttlane/dom/interfaces/contextmenucontext/) | `contextMenu.render`       |
+| `renderBarLabel`    | [`BarLabelContext`](../../api/ganttlane/dom/interfaces/barlabelcontext/)       | `display.renderBarLabel`   |
+| `renderBar`         | [`BarContext`](../../api/ganttlane/dom/interfaces/barcontext/)                 | `display.renderBar`        |
+| `renderHeaderCell`  | [`HeaderCellContext`](../../api/ganttlane/dom/interfaces/headercellcontext/)   | `display.renderHeaderCell` |
 
 The contexts:
 
@@ -578,9 +582,12 @@ The contexts:
 | `LinkMenuContext`    | `link`, `source`, `target` (`TaskRecord`s), `canRemove`, `remove()`, `locale`, `api`                                                                                                                                                                                                    |
 | `ContextMenuContext` | `task`, `parent`, `predecessors`, `successors`, `permissions`, `selection`, `locale`, `api`                                                                                                                                                                                             |
 | `BarLabelContext`    | `id`, `name`, `task` (the `Task` as you gave it), `progress`                                                                                                                                                                                                                            |
+| `BarContext`         | `id`, `name`, `task`, `progress`, `width` and `height` (px, when it was made), `selected`, `dragging`                                                                                                                                                                                   |
+| `HeaderCellContext`  | `row`, `unit`, `start`, `end` (exclusive), `label` (the chart's own text)                                                                                                                                                                                                               |
 
 The vanilla functions (`tooltip.render`, `linkMenu.render`, `contextMenu.render`,
-`display.renderBarLabel`, returning a DOM node) still work. When both a slot prop and its vanilla option are given, the slot is used and
+`display.renderBarLabel`, `display.renderBar`, `display.renderHeaderCell`, returning a DOM node) still
+work. When both a slot prop and its vanilla option are given, the slot is used and
 development warns once.
 
 <Tabs syncKey="package">
@@ -655,6 +662,23 @@ has such a menu.
   inside the bar if it fits there and beside it if it does not; a label is never seen moving from
   the one to the other. `'inside'` reads nothing. A tooltip is sized when it opens
   and is not measured again.
+- **Whole bars and header cells.** `renderBar` fills the box of a bar, exactly its width by its height, in
+  place of the drawn track and progress; the chart keeps the outline of a state, the handles, the links,
+  the tooltip, the focus and every gesture. Give it one root element, which is stretched to the box, and
+  lay it out in CSS: a resize and a zoom change the box and render nothing. `renderHeaderCell` fills the
+  label of a header cell, which stays in view as the chart's does. A press goes through a bar's content
+  to the bar, except on a control in it (a `button`, a link, an `input`).
+- **`null` from `renderBar` and `renderHeaderCell`** (also `undefined`, `false`, `''`, and a component that
+  renders nothing) gives the chart's own bar or label, and so does a function that throws. React
+  answers in the same frame, before the browser paints, so no empty bar is ever seen. The answer is read
+  each time your function renders: a component in it that turns blank later by a state of its own leaves
+  the bar empty, so decide in the function, which may use hooks.
+- **The cost of React bars.** One portal per bar in the window, as for labels, and a bar that enters or
+  leaves the window renders no other. In a plan of 10 000 tasks with 102
+  bars in view (Chromium on a fast laptop), a step of a scroll takes 2.5 ms of the main thread instead
+  of 1.9, a jump to rows that were not in view at all 9.5 ms instead of 6.8, and a drag or a resize
+  costs the same. What you render in a bar comes on top: a heavy component per bar is multiplied by the
+  number of bars in view.
 - **One portal per visible label.** A label slot costs one portal for each bar in the window. The
   chart draws only the visible rows, so a long plan does not multiply it; see
   [Performance](../performance/) for the rest of what keeps the chart fast.
@@ -692,7 +716,7 @@ avoids all of it.
 ### Errors in a slot
 
 What a slot function throws while React renders its content does not unmount your app. It is caught
-around the slot: the tooltip or menu is hidden (`api.hide()`), a label draws nothing, and the error
+around the slot: the tooltip or menu is hidden (`api.hide()`), a label draws nothing, a bar or a header cell is the chart's own, and the error
 is reported to `onError`, as the errors of the vanilla functions are (to the page, with
 `reportError`, when there is no handler). The slot draws again when its context or its function
 changes. Errors in event handlers and effects inside your content are yours, as everywhere in React.

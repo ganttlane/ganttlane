@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Gantt } from './Gantt';
 import { cleanUpDocument, createManualFrames, renderInto, stubScrollerSize } from './testing';
-import type { GanttHandle } from './types';
+import type { GanttHandle, GanttProps } from './types';
 
 /**
  * Budgets of plan step 5.3 for the bar labels, which are the only slot that comes in numbers: one
@@ -182,5 +182,118 @@ describe('one label that changes among many (FR-REACT-4)', () => {
       `${String(BARS)} bars, one label changes a step: median ${react.toFixed(2)} ms with React labels, ${text.toFixed(2)} ms with text labels (target: under ${String(CHANGE_RATIO)} x the baseline + ${String(CHANGE_SLACK_MS)} ms)`,
     );
     expect(react).toBeLessThan(text * CHANGE_RATIO + CHANGE_SLACK_MS);
+  });
+});
+
+/**
+ * Whole bars and header cells as portals, against the chart's own: 10 000 tasks, 100 bars in view.
+ * A frame is the scroll or the pointer event, the renderer's draw and all React does for it.
+ */
+describe('whole bars and header cells as portals (FR-REACT-4)', () => {
+  /** A frame of a 60 Hz display; what is measured is JavaScript alone, so it is to be well under. */
+  const FRAME_MS = 16;
+  const tasks: readonly Task[] = Array.from({ length: 10_000 }, (_, i) => ({
+    id: i,
+    name: `Task ${String(i)}`,
+    start: '2026-03-02',
+    end: `2026-03-${String(6 + (i % 10)).padStart(2, '0')}`,
+    progress: i % 100,
+  }));
+  const slots: Pick<GanttProps, 'renderBar' | 'renderHeaderCell'> = {
+    renderBar: ({ name, progress }) => (
+      <div className="my-bar">
+        <i style={{ width: `${String(progress)}%` }} />
+        <Label name={name} />
+      </div>
+    ),
+    renderHeaderCell: ({ label }) => <Label name={label} />,
+  };
+
+  async function open(props: Partial<GanttProps>) {
+    stubScrollerSize(1600, 100 * 48);
+    const frames = createManualFrames();
+    const handle = createRef<GanttHandle>();
+    const view = await renderInto(
+      <Gantt
+        ref={handle}
+        defaultTasks={tasks}
+        now={() => '2026-03-04'}
+        renderer={{ frames }}
+        {...props}
+      />,
+    );
+    const { core } = handle.current!;
+    /**
+     * The mean time of a frame that `run` starts, without the first quarter (the warm-up): most
+     * frames of a scroll draw nothing new, so a median would not see the ones that do.
+     */
+    const time = async (count: number, run: (i: number) => void): Promise<number> => {
+      const steps: number[] = [];
+      for (let i = 0; i < count; i++) {
+        const begin = performance.now();
+        await act(async () => {
+          run(i);
+          frames.step();
+          await Promise.resolve();
+        });
+        if (i >= count / 4) steps.push(performance.now() - begin);
+      }
+      return steps.reduce((sum, ms) => sum + ms, 0) / steps.length;
+    };
+    return { view, core, time };
+  }
+
+  async function bars(props: Partial<GanttProps>) {
+    const { view, core, time } = await open(props);
+    expect(view.container.querySelectorAll('.gantt__bar').length).toBeGreaterThanOrEqual(100);
+    const left = core.getSnapshot().timeline.scrollLeft;
+    const scroll = await time(160, (i) => core.scroll({ left, top: i * 120 }));
+    const fling = await time(40, (i) => core.scroll({ left, top: 20_000 + i * 6000 }));
+    await time(1, () => core.scroll({ left, top: 0 }));
+    const { x, y, width, height } = core.getBarRect(3)!;
+    const at = { pointerId: 1, y: y + height / 2, time: 0 } as const;
+    core.send({
+      ...at,
+      type: 'down',
+      x: x + width / 2,
+      target: { kind: 'task', id: 3, part: 'body' },
+    });
+    const drag = await time(160, (i) => {
+      core.send({ ...at, type: 'move', x: x + width / 2 + 80 * (1 + (i % 2)) });
+    });
+    await view.unmount();
+    return { scroll, fling, drag };
+  }
+
+  it('NFR-PERF-3: a frame of a scroll down and of a drag with React bars', async ({ annotate }) => {
+    const own = await bars({});
+    const react = await bars({ renderBar: slots.renderBar });
+    const ms = ({ scroll, fling, drag }: typeof own): string =>
+      `scroll ${scroll.toFixed(2)} ms, a whole new window ${fling.toFixed(2)} ms, drag ${drag.toFixed(2)} ms`;
+    await annotate(`a frame with the chart's bars: ${ms(own)}; with React bars: ${ms(react)}`);
+    expect(mounted).toBe(0);
+    expect(react.scroll).toBeLessThan(FRAME_MS / 2);
+    expect(react.drag).toBeLessThan(FRAME_MS / 2);
+    expect(react.fling).toBeLessThan(FRAME_MS * 4);
+  });
+
+  it('NFR-PERF-3: a frame of a scroll sideways with React header cells in the day view', async ({
+    annotate,
+  }) => {
+    const sideways = async (props: Partial<GanttProps>): Promise<number> => {
+      const { view, core, time } = await open(props);
+      const { scrollLeft } = core.getSnapshot().timeline;
+      const ms = await time(160, (i) =>
+        core.scroll({ left: scrollLeft + ((i * 60) % 6000), top: 0 }),
+      );
+      await view.unmount();
+      return ms;
+    };
+    const own = await sideways({});
+    const react = await sideways({ renderHeaderCell: slots.renderHeaderCell });
+    await annotate(
+      `a frame of a scroll sideways: ${own.toFixed(2)} ms with the chart's labels, ${react.toFixed(2)} ms with React header cells`,
+    );
+    expect(react).toBeLessThan(FRAME_MS / 2);
   });
 });

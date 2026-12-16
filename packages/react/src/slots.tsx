@@ -4,17 +4,23 @@ import type { ReactElement, ReactNode } from 'react';
 import {
   Component,
   createElement,
+  memo,
   useCallback,
   useLayoutEffect,
   useRef,
+  useState,
   useSyncExternalStore,
 } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 
 import { warn } from './dev';
+import { useIsomorphicLayoutEffect } from './layout-effect';
 
-/** What a slot is for: the task tooltip, the link menu, a bar's menu, a bar's label. */
-export type SlotKind = 'tooltip' | 'linkMenu' | 'contextMenu' | 'barLabel';
+/**
+ * What a slot is for: the task tooltip, the link menu, a bar's menu, a bar's label, a whole bar, a
+ * header cell.
+ */
+export type SlotKind = 'tooltip' | 'linkMenu' | 'contextMenu' | 'barLabel' | 'bar' | 'headerCell';
 
 /**
  * What fills a slot: the context of its kind in, `ReactNode` out.
@@ -48,11 +54,28 @@ export type SlotRenders = Readonly<Partial<Record<SlotKind, SlotRender | undefin
  */
 const LABEL_TEXT = Symbol.for('ganttlane.label-text');
 
-/** What a label's slot renders, if it is a text, and who is to hear when that changes. */
-interface LabelText {
-  text: string | undefined;
-  listener: ((text: string | undefined) => void) | undefined;
+/**
+ * `@ganttlane/dom` reads this on the `DisposableNode` of a whole bar and of a header cell: a
+ * function that takes a listener and returns whether nothing is rendered now (`null`), for which
+ * the chart draws its own bar or label. Private to the two packages too.
+ */
+const CONTENT_EMPTY = Symbol.for('ganttlane.content-empty');
+
+/**
+ * What a slot says about what it rendered: the text of a label (`undefined` for markup), or whether
+ * a bar or a header cell has nothing in it.
+ */
+type Said = string | boolean | undefined;
+
+/** What the slot of a host said last, and who is to hear when that changes. */
+interface Report {
+  said: Said;
+  listener: ((said: Said) => void) | undefined;
 }
+
+/** The kinds drawn over the chart, one at a time: they are drawn at once and can be closed. */
+const isPopover = (kind: SlotKind): boolean =>
+  kind === 'tooltip' || kind === 'linkMenu' || kind === 'contextMenu';
 
 /**
  * Where an error of a slot function goes: the function threw while React rendered its content.
@@ -63,7 +86,7 @@ export type SlotReport = (error: unknown, kind: SlotKind) => void;
 
 /** One host the renderer shows, and what React is to put in it. */
 interface Entry {
-  /** `kind:id`: the host of one tooltip, one menu or one label, whatever its context. */
+  /** `kind:id`: the host of one tooltip, one menu, one label, …, whatever its context. */
   readonly key: string;
   readonly kind: SlotKind;
   /** The node the renderer holds; the portal's container. */
@@ -87,7 +110,7 @@ export interface Slots {
   /** Gives the functions of the latest props; the portals draw again when one is a new function. */
   update(renders: SlotRenders): void;
   /**
-   * The slot content of a tooltip, a link menu or a label, for the renderer to show
+   * The slot content of a tooltip, a menu, a label, a bar or a header cell, for the renderer to show
    * (`DisposableNode`): the host of `kind:id` (the one the renderer holds for it, if it holds one
    * already), with the content for `context` drawn into it by a portal, and a `dispose` that ends
    * the portal when the renderer is done with the host.
@@ -95,21 +118,21 @@ export interface Slots {
    * A tooltip or a menu is drawn when the renderer says its host is in the document and about to
    * be measured (`attached`, with `flushSync`: `autoFocus` and layout effects need the document),
    * and is judged blank by the renderer then. It names what its content renders in nested
-   * portals (`owns`), so that a press there is not a press outside. A label is drawn a microtask
-   * later, all the labels of a window in one update.
+   * portals (`owns`), so that a press there is not a press outside. The others are drawn a
+   * microtask later, all the labels, bars or cells of a window in one update.
    */
   acquire(kind: SlotKind, id: unknown, context: unknown): DisposableNode;
 }
 
-/** What `useSyncExternalStore` reads, and where an error goes. */
+/** What the portals read and listen to, and where an error goes. */
 interface Store {
   readonly subscribeKeys: (listener: () => void) => () => void;
   readonly getKeys: () => readonly string[];
   readonly subscribe: (key: string, listener: () => void) => () => void;
   readonly get: (key: string) => Entry | undefined;
   readonly report: SlotReport;
-  /** What the label of `key` rendered: its text, or `undefined` for markup and for nothing. */
-  readonly say: (key: string, text: string | undefined) => void;
+  /** What the slot of `key` rendered, for the renderer, see {@link Said}. */
+  readonly say: (key: string, said: Said) => void;
 }
 
 /** React's pointer from a DOM node to its fiber: this, and a random suffix (React 17 to 19). */
@@ -177,25 +200,27 @@ interface SlotProps {
   readonly entry: Entry;
   /** The popover kinds close their popover when what they draw becomes blank. */
   readonly hide: (() => void) | undefined;
-  /** A bar's label says what text it renders. */
   readonly say: Store['say'];
 }
 
 /**
- * Tells the chart what text a bar's label renders, once it is in the document. A component of its
- * own, so that no hook of ours follows those of the application's function.
+ * Tells the chart what a label, a bar or a header cell rendered, once it is in the host and before
+ * the browser paints: the text of a label, or whether there is anything in a bar or a cell (a
+ * component that renders `null` leaves nothing in it either). A component of its own, so that no
+ * hook of ours follows those of the application's function.
  */
-function Report({
-  id,
+function Teller({
+  entry,
   text,
   say,
 }: {
-  readonly id: string;
+  readonly entry: Entry;
   readonly text: string | undefined;
   readonly say: Store['say'];
 }): null {
   useLayoutEffect(() => {
-    say(id, text);
+    const { key, kind, host } = entry;
+    say(key, kind === 'barLabel' ? text : !host.hasChildNodes());
   });
   return null;
 }
@@ -205,7 +230,7 @@ function Report({
  * component (so it may use hooks, and is isolated from the other hosts).
  */
 function Slot({ entry, hide, say }: SlotProps): ReactNode {
-  const { key, kind, render, context, host } = entry;
+  const { kind, render, context, host } = entry;
   const first = useRef(true);
   // The first time is the renderer's to judge (it asks whether the host shows anything once the
   // content is drawn). Later, a popover whose content went blank has nothing to show: close it,
@@ -216,12 +241,12 @@ function Slot({ entry, hide, say }: SlotProps): ReactNode {
     first.current = false;
   });
   const output = render === undefined ? null : render(context as never);
-  if (kind !== 'barLabel') return output;
+  if (isPopover(kind)) return output;
   const text =
     typeof output === 'string' || typeof output === 'number' ? String(output) : undefined;
   return (
     <>
-      <Report id={key} text={text} say={say} />
+      <Teller entry={entry} text={text} say={say} />
       {output}
     </>
   );
@@ -242,7 +267,8 @@ interface GuardState {
 /**
  * Catches what the application's function throws while React renders its content, so that a
  * failing slot does not unmount the app's root. The error goes to `report`; a tooltip or a menu
- * is hidden (`api.hide()`), a label draws nothing. A slot that failed is drawn again when what it
+ * is hidden (`api.hide()`), a label draws nothing, and the chart draws its own bar or header label
+ * in place of one that failed. A slot that failed is drawn again when what it
  * was drawn from changes: its context, or its function.
  *
  * One failure is not reported at once: when the function is not the one that last drew without an
@@ -275,8 +301,8 @@ class Guard extends Component<GuardProps, GuardState> {
       // The application's handler failed: that is its own error, and still not ours to swallow.
       surfaceError(thrown, entry.kind);
     }
-    if (entry.kind === 'barLabel') this.props.say(entry.key, undefined);
-    else hideOf(entry.context)?.();
+    if (isPopover(entry.kind)) hideOf(entry.context)?.();
+    else this.props.say(entry.key, entry.kind === 'barLabel' ? undefined : true);
   }
 
   override componentDidMount(): void {
@@ -312,15 +338,24 @@ class Guard extends Component<GuardProps, GuardState> {
       <Slot
         key={this.state.attempt}
         entry={entry}
-        hide={entry.kind === 'barLabel' ? undefined : hideOf(entry.context)}
+        hide={isPopover(entry.kind) ? hideOf(entry.context) : undefined}
         say={this.props.say}
       />
     );
   }
 }
 
-/** The portal of one host: it draws again only when its own entry changes. */
-function HostPortal({ id, store }: { readonly id: string; readonly store: Store }): ReactNode {
+/**
+ * The portal of one host: it draws again only when its own entry changes. Memoized, so that a host
+ * that comes or goes while the chart scrolls does not draw the others again.
+ */
+const HostPortal = memo(function HostPortal({
+  id,
+  store,
+}: {
+  readonly id: string;
+  readonly store: Store;
+}): ReactNode {
   const subscribe = useCallback(
     (listener: () => void) => store.subscribe(id, listener),
     [store, id],
@@ -332,11 +367,23 @@ function HostPortal({ id, store }: { readonly id: string; readonly store: Store 
     <Guard key={entry.generation} entry={entry} report={store.report} say={store.say} />,
     entry.host,
   );
-}
+});
 
-/** The portals of a chart's slots: one per host, in the order the hosts were made. */
+/**
+ * The portals of a chart's slots: one per host, in the order the hosts were made. The list is
+ * followed from a layout effect, not with `useSyncExternalStore`, which starts to listen in a
+ * passive effect, possibly after the paint: the hosts of a chart made in the same commit must not
+ * wait for it.
+ */
 function Portals({ store }: { readonly store: Store }): ReactElement {
-  const keys = useSyncExternalStore(store.subscribeKeys, store.getKeys, store.getKeys);
+  const [keys, setKeys] = useState(store.getKeys);
+  useIsomorphicLayoutEffect(() => {
+    const read = (): void => {
+      setKeys(store.getKeys());
+    };
+    read();
+    return store.subscribeKeys(read);
+  }, [store]);
   return (
     <>
       {keys.map((key) => (
@@ -346,11 +393,11 @@ function Portals({ store }: { readonly store: Store }): ReactElement {
   );
 }
 
-const KINDS = ['tooltip', 'linkMenu', 'contextMenu', 'barLabel'] as const;
+const KINDS = ['tooltip', 'linkMenu', 'contextMenu', 'barLabel', 'bar', 'headerCell'] as const;
 
 /**
  * Makes the slots of a chart. The renderer (`@ganttlane/dom`) asks for a node for every tooltip,
- * link menu and bar label the application gave a `ReactNode` function for; the node is a host
+ * menu, bar label, bar and header cell the application gave a `ReactNode` function for; the node is a host
  * that React fills through a portal, so the content lives in the application's tree and sees its
  * context, state and providers. The registry of live hosts is the whole of the machinery:
  *
@@ -365,6 +412,9 @@ const KINDS = ['tooltip', 'linkMenu', 'contextMenu', 'barLabel'] as const;
  * - **Text labels.** A bar label that renders a string or a number tells the renderer, which draws
  *   it as text in place of the host (kept, so the function keeps running, and shown again once it
  *   renders markup).
+ * - **Nothing.** A bar or a header cell that renders nothing (`null`), or throws, tells the renderer
+ *   in the same commit, before the browser paints, and the chart draws its own in place of the
+ *   host, which is kept as a label's is.
  * - **Fresh.** The functions are the latest props' (`update`), called while rendering: a parent
  *   that renders again with new state gives a new function, and the portals draw again without
  *   the renderer being asked for anything.
@@ -391,6 +441,8 @@ export function createSlots(
     linkMenu: 0,
     contextMenu: 0,
     barLabel: 0,
+    bar: 0,
+    headerCell: 0,
   };
   let renders: SlotRenders = {};
   let keys: readonly string[] = [];
@@ -400,7 +452,7 @@ export function createSlots(
   let warned = false;
   const keyListeners = new Set<() => void>();
   const listeners = new Map<string, Set<() => void>>();
-  const labels = new Map<string, LabelText>();
+  const reports = new Map<string, Report>();
 
   /** Tells the list of hosts if it changed, then the hosts that did. */
   const flush = (): void => {
@@ -409,20 +461,24 @@ export function createSlots(
     keysChanged = false;
     const changed = [...touched];
     touched.clear();
-    if (listed) for (const listener of [...keyListeners]) listener();
+    if (listed) {
+      keys = [...entries.keys()];
+      for (const listener of [...keyListeners]) listener();
+    }
     for (const key of changed) for (const listener of [...(listeners.get(key) ?? [])]) listener();
   };
-  /** The labels of a whole window are one update, a microtask later. */
+  /** The labels, bars and cells of a whole window are one update, a microtask later. */
   const later = (): void => {
     if (scheduled) return;
     scheduled = true;
-    queueMicrotask(flush);
+    queueMicrotask(flushNow);
   };
   /**
-   * Draws what changed now. A popover is drawn when its host is in the document and about to be
-   * measured: that is the renderer's `attached`.
+   * Draws what changed now, before the browser paints. A popover is drawn when its host is in the
+   * document and about to be measured: that is the renderer's `attached`.
    */
   const flushNow = (): void => {
+    scheduled = false;
     if (!keysChanged && touched.size === 0) return;
     if (keyListeners.size === 0) flush();
     else flushSync(flush);
@@ -447,11 +503,11 @@ export function createSlots(
     },
     get: (key) => entries.get(key),
     report,
-    say(key, text) {
-      const label = labels.get(key);
-      if (label === undefined || label.text === text) return;
-      label.text = text;
-      label.listener?.(text);
+    say(key, said) {
+      const told = reports.get(key);
+      if (told === undefined || told.said === said) return;
+      told.said = said;
+      told.listener?.(said);
     },
   };
 
@@ -463,8 +519,7 @@ export function createSlots(
     }
     uses.delete(key);
     entries.delete(key);
-    labels.delete(key);
-    keys = [...entries.keys()];
+    reports.delete(key);
     keysChanged = true;
     touched.add(key);
     later();
@@ -505,6 +560,8 @@ export function createSlots(
       if (host === undefined) {
         host = (documentOf() ?? document).createElement('div');
         host.dataset.slot = kind;
+        // What is rendered is laid out by the bar or the cell itself: the host is no box of its own.
+        if (kind === 'bar' || kind === 'headerCell') host.style.display = 'contents';
       }
       entries.set(key, {
         key,
@@ -515,7 +572,7 @@ export function createSlots(
         generation: generations[kind],
       });
       uses.set(key, (uses.get(key) ?? 0) + 1);
-      const popover = kind !== 'barLabel';
+      const popover = isPopover(kind);
       // Labels are drawn when the chart is mounted, before the portals subscribe (an effect); a
       // tooltip or a menu is asked for by the user, long after. Nothing listening then is a chart
       // whose `instance.slots` is not rendered.
@@ -528,10 +585,7 @@ export function createSlots(
             'container; `<Gantt>` does it for you.',
         );
       }
-      if (known === undefined) {
-        keys = [...entries.keys()];
-        keysChanged = true;
-      }
+      if (known === undefined) keysChanged = true;
       touched.add(key);
       later();
       let disposed = false;
@@ -541,14 +595,19 @@ export function createSlots(
         release(key);
       };
       if (popover) return { node: host, dispose, attached: flushNow, owns: ownedBy(host) };
-      const label = labels.get(key) ?? { text: undefined, listener: undefined };
-      labels.set(key, label);
+      const label = kind === 'barLabel';
+      // A bar and a cell count as filled until they say otherwise, which they do before the paint.
+      const told: Report = reports.get(key) ?? {
+        said: label ? undefined : false,
+        listener: undefined,
+      };
+      reports.set(key, told);
       return {
         node: host,
         dispose,
-        [LABEL_TEXT]: (listener: (text: string | undefined) => void) => {
-          label.listener = listener;
-          return label.text;
+        [label ? LABEL_TEXT : CONTENT_EMPTY]: (listener: Report['listener']) => {
+          told.listener = listener;
+          return told.said;
         },
       };
     },

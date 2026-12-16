@@ -17,6 +17,9 @@
  *   labels are React, drawn through portals (step 5.3), in the context the page provides. The
  *   tooltip has an input that renames the task in the page's own (controlled) tasks, so that every
  *   keystroke makes the tooltip again: the input keeps the focus (the phase 5 review).
+ * - **React bars.** With `?bars=1` the bars are React (`renderBar`), with a button that counts, and so
+ *   are the cells of the top row of the header (`renderHeaderCell`). A milestone is the chart's own
+ *   (`null`).
  * - **Event log.** What the chart reported, the newest on top.
  *
  * Query string (all optional): `fixture`, `mode` (`view` | `edit`, default `edit`), `theme`
@@ -33,9 +36,11 @@ import type { DirectionOption, ThemeOption } from '@ganttlane/dom';
 import type { Fixture, FixtureEntry, FixtureLink, FixtureTask } from '@ganttlane/fixtures';
 import { findFixture } from '@ganttlane/fixtures';
 import type {
+  BarContext,
   BarLabelContext,
   ChangeSet,
   GanttHandle,
+  HeaderCellContext,
   Link,
   Task,
   TaskId,
@@ -85,6 +90,8 @@ export interface Settings {
   readonly sticky: boolean;
   /** With the slots: where the labels go, and whether they are strings. */
   readonly labels: Labels;
+  /** Whether the bars and the month cells of the header are React (`renderBar`, `renderHeaderCell`). */
+  readonly bars: boolean;
 }
 
 export type Labels = 'outside' | 'auto' | 'text';
@@ -114,6 +121,7 @@ export function readSettings(search: string): Settings {
     slots: params.get('slots') === '1',
     sticky: params.get('sticky') === '1',
     labels: oneOf(LABELS, params.get('labels'), 'outside'),
+    bars: params.get('bars') === '1',
   };
 }
 
@@ -206,6 +214,29 @@ function BarLabel({ context }: { context: BarLabelContext }): ReactElement {
     <span className="react-label" data-page={page}>
       ★ {context.name}
     </span>
+  );
+}
+
+/** A whole bar (`?bars=1`): the name, and a button with a state that the chart must not lose. */
+function Bar({ context }: { context: BarContext }): ReactElement {
+  const [clicks, setClicks] = useState(0);
+  const { name, progress, selected, dragging } = context;
+  return (
+    <div
+      className="custom-bar"
+      data-state={dragging ? 'dragging' : selected ? 'selected' : 'still'}
+      style={{ background: `linear-gradient(to right, #9db2d0 ${String(progress)}%, #dbe3ee 0)` }}
+    >
+      <button
+        type="button"
+        onClick={() => {
+          setClicks((count) => count + 1);
+        }}
+      >
+        {clicks}
+      </button>
+      <span>{name}</span>
+    </div>
   );
 }
 
@@ -314,7 +345,7 @@ function FixtureView({ entry, settings, onSettings }: FixtureViewProps): ReactEl
   const chartRef = useRef<GanttHandle | null>(null);
   const [result, setResult] = useState('');
   const { lines, note } = useEventLog();
-  const { mode, theme, locale, direction, slots, sticky, labels } = settings;
+  const { mode, theme, locale, direction, slots, sticky, labels, bars } = settings;
 
   // The `ref` handle: for the page's controls, and `window.__ganttReact` for the e2e specs.
   const bind = useCallback((instance: GanttHandle | null): void => {
@@ -511,6 +542,13 @@ function FixtureView({ entry, settings, onSettings }: FixtureViewProps): ReactEl
             ),
             renderBarLabel: (context: BarLabelContext) =>
               labels === 'text' ? `★ ${context.name}` : <BarLabel context={context} />,
+          })}
+          {...(bars && {
+            selection: { onClick: true },
+            renderBar: (context: BarContext) =>
+              context.task.type === 'milestone' ? null : <Bar context={context} />,
+            renderHeaderCell: ({ row, label }: HeaderCellContext) =>
+              row === 0 ? <b className="custom-cell">{label}</b> : null,
           })}
         />
         <ol className="chart-status" data-testid="react-events">

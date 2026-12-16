@@ -8,13 +8,21 @@ import type {
   TimeRange,
   ViewMode,
 } from '@ganttlane/core';
-import { gridLines, headerRows } from '@ganttlane/core';
+import { gridLines, headerRows, toDate } from '@ganttlane/core';
 
-import type { DrawnSpan, GanttClassNames, Reconciler, StartEdge } from '../../shared';
+import { throwCollected } from '../../dom-utils/errors';
+import type {
+  CustomContent,
+  DrawnSpan,
+  GanttClassNames,
+  Reconciler,
+  StartEdge,
+} from '../../shared';
 import {
   covers,
   createHtml,
   createReconciler,
+  customContentOf,
   partClass,
   px,
   same,
@@ -24,7 +32,13 @@ import {
   startEdgeOf,
   visibleTime,
 } from '../../shared';
-import type { LayerContext, LayerSlots, RendererLayer, ResolvedDisplay } from '../types';
+import type {
+  HeaderCellRenderer,
+  LayerContext,
+  LayerSlots,
+  RendererLayer,
+  ResolvedDisplay,
+} from '../types';
 import { createMarkerLabels } from './markers';
 
 /** One header cell to draw: a core `HeaderCell` clipped to the content, plus its major flag. */
@@ -42,11 +56,25 @@ interface CellItem {
   readonly major: boolean;
 }
 
+/** The answer of `display.renderHeaderCell` for a cell, with what it was asked about (the cache key). */
+interface CustomCell {
+  readonly renderer: HeaderCellRenderer;
+  readonly item: CellItem;
+  /** The node it gave; `undefined` for a text. */
+  readonly content: CustomContent | undefined;
+  /** The text it gave, `undefined` for the chart's own label. */
+  readonly text: string | undefined;
+}
+
 /** The nodes of a drawn cell. */
 interface CellView {
   readonly cell: HTMLDivElement;
   readonly label: HTMLSpanElement;
   readonly text: Text;
+  /** What `display.renderHeaderCell` gave for the cell; `undefined` without the option. */
+  custom: CustomCell | undefined;
+  /** What is in the label: {@link CellView.text}, or the node of the content. */
+  shown: Node;
   /** The inline-start offset (`left`, or `right` when the chart runs right to left) and `width` last written, in px (`NaN` before the first write). */
   left: number;
   width: number;
@@ -81,6 +109,7 @@ interface CellInputs {
   readonly header: HeaderContext;
   readonly heights: readonly number[];
   readonly contentWidth: number;
+  readonly render: HeaderCellRenderer | undefined;
 }
 
 /** What the labels of the markers were placed from. */
@@ -136,6 +165,12 @@ const NO_MAJORS: ReadonlySet<number> = new Set<number>();
  * left edge when its cell begins before it, and the one at the right edge when the theme centres
  * labels and the middle of its cell is past that edge.
  *
+ * **Content of the application** (`display.renderHeaderCell`) goes into the label's element in place
+ * of the text, so it is held in view as the text is. The function is asked when a cell is made and
+ * when its unit, dates or label change (a redraw that keeps the cell asks nothing); a
+ * `DisposableNode` is disposed when its cell goes or is asked for again (the new content is made
+ * first), and when the chart is destroyed. What it throws is thrown once the header is drawn.
+ *
  * **Geometry.** HTML elements get their geometry through the CSSOM (`style.setProperty`: no
  * style attribute text, so a strict `style-src` is fine), in px, and only when it changed:
  *
@@ -185,7 +220,7 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
 
   const rows = createReconciler<RowItem, number, RowView>(root, {
     key: (item) => item.index,
-    create: () => {
+    create: ({ index }) => {
       const row = createHtml(document, 'div', {
         class: partClass(context.display.classNames, 'headerRow'),
       });
@@ -194,8 +229,13 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
         create: (cell) => createCell(document, cell, context.display.classNames),
         update: (view, cell) => {
           updateCell(view, cell, edge);
+          fillCell(view, cell, index, context.display.renderHeaderCell, errors);
         },
         node: (view) => view.cell,
+        remove: (view) => {
+          view.custom?.content?.dispose?.();
+          view.custom = undefined;
+        },
       });
       return { row, cells, height: Number.NaN, items: [], sticky: [], current: undefined };
     },
@@ -212,6 +252,8 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
     },
   });
 
+  /** What `display.renderHeaderCell` threw, thrown by the layer once the header is drawn. */
+  const errors: unknown[] = [];
   /** The property that holds an offset from the inline-start edge now. */
   let edge: StartEdge = 'left';
   let range: HTMLDivElement | undefined;
@@ -369,6 +411,7 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
         header: snapshot.header,
         heights: snapshot.layoutOptions.headerRowHeights,
         contentWidth: snapshot.contentWidth,
+        render: display.renderHeaderCell,
       };
       const redraw = inputs === undefined || !same(inputs, wanted) || !covers(span, snapshot);
       if (redraw) {
@@ -398,6 +441,7 @@ function createInstance(context: LayerContext<LayerSlots['header']>): HeaderInst
         labels.sync(markers, header, contentWidth, heights);
         labelInputs = wantedLabels;
       }
+      throwCollected(errors.splice(0), 'Several header cells failed to render');
     },
     destroy(): void {
       rows.clear();
@@ -417,7 +461,16 @@ function createCell(document: Document, item: CellItem, names: GanttClassNames):
   const text = document.createTextNode(item.label);
   const label = createHtml(document, 'span', { class: partClass(names, 'headerLabel') }, text);
   const cell = createHtml(document, 'div', { class: partClass(names, 'headerCell') }, label);
-  return { cell, label, text, left: Number.NaN, width: Number.NaN, edge: 'left' };
+  return {
+    cell,
+    label,
+    text,
+    custom: undefined,
+    shown: text,
+    left: Number.NaN,
+    width: Number.NaN,
+    edge: 'left',
+  };
 }
 
 function updateCell(view: CellView, item: CellItem, edge: StartEdge): void {
@@ -432,7 +485,56 @@ function updateCell(view: CellView, item: CellItem, edge: StartEdge): void {
     setLength(view.cell, 'width', item.width);
     view.width = item.width;
   }
-  if (view.text.data !== item.label) view.text.data = item.label;
+}
+
+/**
+ * Fills the label of a cell: with what `display.renderHeaderCell` gives for it, asked when what the
+ * cell shows changed, or with the chart's own text.
+ */
+function fillCell(
+  view: CellView,
+  item: CellItem,
+  row: number,
+  renderer: HeaderCellRenderer | undefined,
+  errors: unknown[],
+): void {
+  const old = view.custom;
+  const last = old?.item;
+  if (renderer === undefined) {
+    view.custom = undefined;
+  } else if (
+    old?.renderer !== renderer ||
+    last?.unit !== item.unit ||
+    last.end !== item.end ||
+    last.label !== item.label
+  ) {
+    const { unit, start, end, label } = item;
+    let answer: unknown;
+    try {
+      answer = renderer({ row, unit, start: toDate(start), end: toDate(end), label });
+    } catch (error) {
+      errors.push(error);
+    }
+    const content = customContentOf(answer, () => {
+      showCell(view, item.label);
+    });
+    const text = typeof answer === 'string' ? answer : undefined;
+    view.custom = { renderer, item, content, text };
+  }
+  showCell(view, item.label);
+  // The new content is in place before the old one is let go, so the two may share a node.
+  if (old !== view.custom) old?.content?.dispose?.();
+}
+
+/** Puts the content of a cell, or its text, in its label. */
+function showCell(view: CellView, label: string): void {
+  const { content, text = label } = view.custom ?? {};
+  const wanted = content === undefined || content.empty ? view.text : content.node;
+  if (wanted === view.text && view.text.data !== text) view.text.data = text;
+  if (wanted !== view.shown) {
+    view.label.replaceChildren(wanted);
+    view.shown = wanted;
+  }
 }
 
 /** Writes an offset from the inline-start edge of the content (see {@link startEdgeOf}). */

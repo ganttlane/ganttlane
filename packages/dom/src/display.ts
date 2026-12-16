@@ -1,4 +1,4 @@
-import type { CalendarDay, DateInput, Task, TaskId } from '@ganttlane/core';
+import type { CalendarDay, DateInput, HeaderRowSpec, Task, TaskId } from '@ganttlane/core';
 
 import type {
   ContextMenuOptions,
@@ -71,6 +71,76 @@ export interface BarLabelContext<TData = unknown> {
  */
 export type BarLabelRenderer<TData = unknown> = (
   context: BarLabelContext<TData>,
+) => Node | DisposableNode | string | null | undefined;
+
+/**
+ * What {@link BarRenderer} is told about the bar it draws.
+ *
+ * **What asks again.** The renderer is asked again for a bar when `task`, `progress`, `selected` or
+ * `dragging` changes (and for every bar when the function is another one). `width` and `height` are
+ * the size of the bar when it was asked: a resize and a zoom ask nothing, they change the box the
+ * content is in. Size the content with CSS (`width: 100%`, flex, container queries).
+ *
+ * The same states, and the ones that are not here (hovered, locked, invalid, in conflict, a
+ * group), are `data-*` attributes of the bar's group, for CSS that asks the renderer nothing:
+ * `.gantt__bar[data-hovered] .my-bar { … }`.
+ *
+ * @typeParam TData - Type of `task.data`.
+ */
+export interface BarContext<TData = unknown> {
+  /** Task id. */
+  readonly id: TaskId;
+  /** Task name. */
+  readonly name: string;
+  /** The caller's task, as given. */
+  readonly task: Task<TData>;
+  /**
+   * Progress in percent, `0` … `100`; the previewed one while it is dragged, and while an edge is:
+   * what is done of a task stays done, so its share changes with the duration, a snapped step at a
+   * time.
+   */
+  readonly progress: number;
+  /** The width of the bar in px when the renderer was asked; it is not asked again for a new one. */
+  readonly width: number;
+  /** The height of the bar in px when the renderer was asked, see {@link BarContext.width}. */
+  readonly height: number;
+  /** Whether the task is selected. */
+  readonly selected: boolean;
+  /** Whether the bar is being moved or resized, or its progress dragged. */
+  readonly dragging: boolean;
+}
+
+/**
+ * Custom content for a whole bar: a node, a {@link DisposableNode} (a node that is told when the
+ * bar is done with it), or `null` / `undefined` for the chart's own bar, so that some tasks may have
+ * a bar of yours and the rest not.
+ *
+ * @typeParam TData - Type of `task.data`.
+ */
+export type BarRenderer<TData = unknown> = (
+  context: BarContext<TData>,
+) => Node | DisposableNode | null | undefined;
+
+/** What {@link HeaderCellRenderer} is told about the header cell it fills. */
+export interface HeaderCellContext {
+  /** The header row of the cell, `0` for the top one. */
+  readonly row: number;
+  /** The unit of that row (`'month'`, `'day'`, …). */
+  readonly unit: HeaderRowSpec['unit'];
+  /** First moment of the cell. */
+  readonly start: Date;
+  /** First moment after the cell. */
+  readonly end: Date;
+  /** The text the chart has for the cell, in its locale. */
+  readonly label: string;
+}
+
+/**
+ * Custom content for a header cell, in place of its label: a string (inserted as text, never
+ * parsed), a node, a {@link DisposableNode}, or `null` / `undefined` for the chart's own label.
+ */
+export type HeaderCellRenderer = (
+  context: HeaderCellContext,
 ) => Node | DisposableNode | string | null | undefined;
 
 /**
@@ -148,6 +218,36 @@ export interface DisplayOptions<TData = unknown> {
   readonly barLabel?: BarLabelOption | undefined;
   /** Custom bar label content. Default the task name. */
   readonly renderBarLabel?: BarLabelRenderer<TData> | undefined;
+  /**
+   * Content of yours for a whole bar, in place of the drawn track, progress and expected progress.
+   * Default the chart's own bar, which is also what a task gets when the function returns `null`,
+   * `undefined` or throws (the error is reported).
+   *
+   * **Box.** The content fills the box of the bar, exactly its width by its height, is cut to its
+   * rounded shape, and follows it through a drag, a resize and a zoom without being asked for again
+   * (see {@link BarContext}).
+   *
+   * **What stays the chart's.** The bar's group with its `data-*` attributes and focus, the outline
+   * of a state (hovered, selected, invalid, in conflict), the handles, the toggle of a group, the
+   * links, the tooltip and every gesture. The content is not in the way of the pointer; only a
+   * control in it (a `button`, a link, an `input`, …) keeps its own press.
+   *
+   * **Label.** A label `barLabel` puts inside the bar is not shown over your content; one it puts
+   * beside the bar is, so with `'auto'` a bar too narrow for its name has the name beside it.
+   *
+   * **Every kind of bar is asked for:** a group, a milestone (`task.type`, a square box), a
+   * bar widened to be seen, an invalid task and one in conflict. Return `null` for those the chart
+   * should draw.
+   */
+  readonly renderBar?: BarRenderer<TData> | undefined;
+  /**
+   * Content of yours for a header cell, in place of its label. Default the chart's own label, which
+   * is also what a cell gets when the function returns `null`, `undefined` or throws (the error is
+   * reported). It is asked for when a cell is made and when its unit, dates or label change, not
+   * when the chart scrolls over it. The content is in the label's element, so it is held in view
+   * as the label of a long cell is (`data-sticky`), and the cell keeps its `data-*` attributes.
+   */
+  readonly renderHeaderCell?: HeaderCellRenderer | undefined;
   /** Highlight a hovered bar's range in the last row of the header. Default `true`. */
   readonly headerRangeHighlight?: boolean | undefined;
   /** Largest corner radius of link routes, in px. Default `5`. */
@@ -254,6 +354,8 @@ export interface ResolvedDisplay {
   readonly zoomMax: number | undefined;
   readonly barLabel: BarLabelOption;
   readonly renderBarLabel: BarLabelRenderer | undefined;
+  readonly renderBar: BarRenderer | undefined;
+  readonly renderHeaderCell: HeaderCellRenderer | undefined;
   readonly headerRangeHighlight: boolean;
   readonly linkCurveRadius: number;
   readonly stickyBarLabels: boolean;
@@ -289,6 +391,8 @@ export const DISPLAY_DEFAULTS: ResolvedDisplay = Object.freeze({
   zoomMax: undefined,
   barLabel: 'auto',
   renderBarLabel: undefined,
+  renderBar: undefined,
+  renderHeaderCell: undefined,
   headerRangeHighlight: true,
   linkCurveRadius: 5,
   stickyBarLabels: false,
@@ -339,6 +443,8 @@ export const DISPLAY_RULES: Readonly<Record<PlainDisplayKey, Rule>> = {
   rowHover: flag(D.rowHover),
   barLabel: oneOf(D.barLabel, 'inside', 'outside', 'none'),
   renderBarLabel: func,
+  renderBar: func,
+  renderHeaderCell: func,
   headerRangeHighlight: flag(D.headerRangeHighlight),
   linkCurveRadius: size(D.linkCurveRadius),
   stickyBarLabels: flag(D.stickyBarLabels),

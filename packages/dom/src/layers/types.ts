@@ -27,10 +27,14 @@ export interface LayerSlots {
 }
 
 export type {
+  BarContext,
   BarLabelContext,
   BarLabelOption,
   BarLabelRenderer,
+  BarRenderer,
   GridLinesOption,
+  HeaderCellContext,
+  HeaderCellRenderer,
   HighlightInput,
   MarkerInput,
   NonWorkingDaysOption,
