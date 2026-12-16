@@ -14,8 +14,8 @@ export const tasks: Task[] = [
   { id: 'packing', name: 'Packing', start: '2026-03-16', end: '2026-03-23', progress: 25 },
   { id: 'passes', name: 'Door passes', start: '2026-03-20', end: '2026-03-24' },
   { id: 'move', name: 'Moving day', start: '2026-03-24', end: '2026-03-25' },
-  { id: 'unpacking', name: 'Unpacking', start: '2026-03-26', end: '2026-03-30' },
-  { id: 'opening', name: 'Office open', type: 'milestone', start: '2026-03-31' },
+  { id: 'unpacking', name: 'Unpacking', start: '2026-03-26', end: '2026-03-27' },
+  { id: 'opening', name: 'Office open', type: 'milestone', start: '2026-03-30' },
 ];
 
 export const links: Link[] = [

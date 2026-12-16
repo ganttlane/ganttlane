@@ -9,9 +9,9 @@ export const tasks: Task[] = [
   { id: 'swarm', name: 'Swarm watch', start: '2026-03-18', end: '2026-03-31', progress: 10 },
   { id: 'queens', name: 'New queens', start: '2026-03-23', end: '2026-03-27' },
   { id: 'paint', name: 'Hive painting', start: '2026-03-23', end: '2026-03-31' },
-  { id: 'supers', name: 'Honey supers', start: '2026-03-25', end: '2026-04-03' },
-  { id: 'jars', name: 'Jar order', start: '2026-03-30', end: '2026-04-06' },
-  { id: 'honey', name: 'First honey', type: 'milestone', start: '2026-04-07' },
+  { id: 'supers', name: 'Honey supers', start: '2026-03-23', end: '2026-03-27' },
+  { id: 'jars', name: 'Jar order', start: '2026-03-23', end: '2026-03-27' },
+  { id: 'honey', name: 'First honey', type: 'milestone', start: '2026-03-30' },
 ];
 
 export const links: Link[] = [

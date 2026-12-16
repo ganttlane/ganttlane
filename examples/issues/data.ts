@@ -16,7 +16,7 @@ export const tasks: Task[] = [
 
   // `misaligned` (warning): the data step is a day, and 10:30 is not a multiple of it. The task
   // is kept, and its start is aligned (`scheduling.alignInput`); `suggested` says to what.
-  { id: 'food', name: 'Food order', start: '2026-03-16T10:30', duration: 2 },
+  { id: 'food', name: 'Food order', start: '2026-03-10T10:30', duration: 2 },
 
   // Two tasks that wait for each other, see the links.
   { id: 'stalls', name: 'Stalls', start: '2026-03-09', end: '2026-03-11' },
@@ -44,7 +44,7 @@ export const fixedTasks: Task[] = [
   { id: 'posters', name: 'Posters', start: '2026-03-09', end: '2026-03-13' },
   { id: 'band', name: 'Band', start: '2026-03-16', end: '2026-03-18' },
   { id: 'games', name: 'Games', start: '2026-03-17', duration: 3 },
-  { id: 'food', name: 'Food order', start: '2026-03-16', duration: 2 },
+  { id: 'food', name: 'Food order', start: '2026-03-10', duration: 2 },
   { id: 'stalls', name: 'Stalls', start: '2026-03-09', end: '2026-03-11' },
   { id: 'layout', name: 'Layout', start: '2026-03-12', end: '2026-03-14' },
   { id: 'budget', name: 'Budget', start: '2026-03-02', end: '2026-03-06' },

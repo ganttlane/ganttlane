@@ -7,7 +7,7 @@ export const tasks: Task[] = [
   { id: 'guests', name: 'Guest booking', start: '2026-03-09', end: '2026-03-27', progress: 70 },
   { id: 'scripts', name: 'Episode scripts', start: '2026-03-16', end: '2026-04-03', progress: 50 },
   { id: 'artwork', name: 'Cover art', start: '2026-03-16', end: '2026-03-20', progress: 80 },
-  { id: 'recording', name: 'Recording', start: '2026-03-30', end: '2026-04-08' },
+  { id: 'recording', name: 'Recording', start: '2026-03-30', end: '2026-04-06' },
   { id: 'trailer', name: 'Trailer', start: '2026-03-23', end: '2026-03-30', progress: 20 },
   { id: 'pilot', name: 'Pilot edit', start: '2026-03-23', end: '2026-04-03', progress: 30 },
   { id: 'teaser', name: 'Trailer out', type: 'milestone', start: '2026-03-31' },
