@@ -9,6 +9,9 @@
  *   then the others), read with Vite's `?raw` and highlighted by Starlight's `Code`.
  * - A link to the folder on GitHub.
  *
+ * The code of every file but the first is marked with comments: the build takes it out of the page,
+ * and it is loaded when its tab is opened (`integrations/example-code.ts`, `src/lib/code-client.ts`).
+ *
  * `<Demo slug="basic" title="Basic chart" />`; `title` names the regions of the example (its
  * charts, and its files when they scroll sideways) for assistive technology, the page having
  * several examples (`src/lib/region-names.ts`); `height` is the stage's, in px; `code={false}`
@@ -107,12 +110,20 @@ const github = `https://github.com/ganttlane/ganttlane/tree/main/examples/${slug
         const text = sources[`${prefix}${file}`] ?? '';
         const lines = lineCount(text);
         const id = `fold-${slug}-${index}`;
+        const hidden = index > 0;
+        const block = (
+          <>
+            {hidden && <Fragment set:html={`<!--example-code ${lines}-->`} />}
+            <Code code={text} lang={language(file)} title={file} />
+            {hidden && <Fragment set:html="<!--/example-code-->" />}
+          </>
+        );
         return (
           <TabItem label={file}>
             {fold !== undefined && lines > fold + FOLD_SLACK ? (
               <div class="fold not-content" data-fold style={`--fold-lines: ${fold}`}>
                 <div class="fold__body" id={id}>
-                  <Code code={text} lang={language(file)} title={file} />
+                  {block}
                 </div>
                 <button
                   type="button"
@@ -129,7 +140,7 @@ const github = `https://github.com/ganttlane/ganttlane/tree/main/examples/${slug
                 </button>
               </div>
             ) : (
-              <Code code={text} lang={language(file)} title={file} />
+              block
             )}
           </TabItem>
         );
@@ -141,4 +152,5 @@ const github = `https://github.com/ganttlane/ganttlane/tree/main/examples/${slug
 <script>
   import '../lib/demo-client';
   import '../lib/fold-client';
+  import '../lib/code-client';
 </script>

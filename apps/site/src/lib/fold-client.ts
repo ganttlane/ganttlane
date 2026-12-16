@@ -30,13 +30,18 @@ for (const fold of document.querySelectorAll<HTMLElement>('[data-fold]')) {
       window.scrollBy({ top: button.getBoundingClientRect().top - before, behavior: 'instant' });
   });
 
-  const pre = fold.querySelector('pre');
-  pre?.addEventListener('scroll', () => {
-    const shift = pre.scrollTop;
-    if (shift === 0 || fold.hasAttribute('data-open')) return;
-    setOpen(fold, true);
-    window.scrollBy({ top: shift, behavior: 'instant' });
-  });
+  // On the fold, as the `<pre>` may come later (`code-client.ts`); `scroll` does not bubble.
+  fold.addEventListener(
+    'scroll',
+    ({ target }) => {
+      if (!(target instanceof HTMLPreElement)) return;
+      const shift = target.scrollTop;
+      if (shift === 0 || fold.hasAttribute('data-open')) return;
+      setOpen(fold, true);
+      window.scrollBy({ top: shift, behavior: 'instant' });
+    },
+    { capture: true },
+  );
 }
 
 /** The id the address points at: its hash, decoded when it can be. */

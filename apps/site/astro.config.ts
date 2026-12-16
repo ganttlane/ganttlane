@@ -11,6 +11,7 @@ import { readExamples } from '../../examples/discover.ts';
 import { groupByCategory } from '../../examples/meta.ts';
 import { exampleAliases } from '../../examples/resolve.ts';
 import { devRoot } from './integrations/dev-root.ts';
+import { exampleCode } from './integrations/example-code.ts';
 import { exampleStyles } from './integrations/example-styles.ts';
 import { migrationPage } from './integrations/migration-page.ts';
 import { groupSlug } from './src/lib/example-groups.ts';
@@ -184,6 +185,9 @@ export default defineConfig({
         typeDocSidebarGroup,
       ],
     }),
+    // Loads the hidden files of the examples when they are opened. After Starlight, whose search
+    // index is built from the whole pages.
+    exampleCode(),
     // The islands of the live demos (`src/components/ReactDemo.tsx`).
     react(),
   ],

@@ -93,6 +93,22 @@
   rotate: 180deg;
 }
 
+/* ---- A file whose code is not loaded yet (`src/lib/code-client.ts`) is as tall as it will be ---- */
+
+.expressive-code pre[data-code-src] {
+  height: calc(
+    2 * var(--ec-codePadBlk) + var(--code-lines) * var(--ec-codeLineHt) * var(--ec-codeFontSize)
+  );
+}
+
+.code-failed {
+  padding-inline: var(--ec-codePadInl);
+}
+
+.code-failed a {
+  color: var(--sl-color-text-accent);
+}
+
 /* Printed, or without JavaScript, a file is shown whole and the button is gone. */
 @media print, (scripting: none) {
   .fold:not([data-open]) .fold__body pre {
