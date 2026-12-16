@@ -15,7 +15,7 @@ export const options = {
     // 0 draws square corners.
     linkCurveRadius: 10,
   },
-  // Compact rows, so that all ten show.
+  // Compact rows, so that all twelve show.
   layout: { rowHeight: 36, barHeight: 22 },
   // Open on the plan; the default, 'today', is far from these dates.
   scroll: { initial: 'first-task' },

@@ -20,6 +20,10 @@ export const tasks: Task[] = [
   // Two tasks that wait for each other, see the links.
   { id: 'docs', name: 'Docs', start: '2026-03-09', end: '2026-03-11' },
   { id: 'marketing', name: 'Marketing', start: '2026-03-11', end: '2026-03-13' },
+
+  // Nothing wrong with these two.
+  { id: 'pricing', name: 'Pricing', start: '2026-03-02', end: '2026-03-06' },
+  { id: 'training', name: 'Training', start: '2026-03-09', end: '2026-03-13' },
 ];
 
 export const links: Link[] = [
@@ -30,6 +34,7 @@ export const links: Link[] = [
   // drawn, dashed and red, and scheduling ignores them.
   { source: 'docs', target: 'marketing' },
   { source: 'marketing', target: 'docs' },
+  { source: 'pricing', target: 'training' },
 ];
 
 // The same plan without the mistakes: what the button puts in.
@@ -41,10 +46,13 @@ export const fixedTasks: Task[] = [
   { id: 'release', name: 'Release', start: '2026-03-16', duration: 2 },
   { id: 'docs', name: 'Docs', start: '2026-03-09', end: '2026-03-11' },
   { id: 'marketing', name: 'Marketing', start: '2026-03-12', end: '2026-03-14' },
+  { id: 'pricing', name: 'Pricing', start: '2026-03-02', end: '2026-03-06' },
+  { id: 'training', name: 'Training', start: '2026-03-09', end: '2026-03-13' },
 ];
 
 export const fixedLinks: Link[] = [
   { source: 'design', target: 'build' },
   { source: 'build', target: 'review' },
   { source: 'docs', target: 'marketing' },
+  { source: 'pricing', target: 'training' },
 ];

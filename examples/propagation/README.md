@@ -21,7 +21,8 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): four tasks in a chain and a fifth beside it, and the links with their lags.
+- [`data.ts`](data.ts): four tasks in a chain and a fifth beside it, a second chain of three that no
+  edit of the first reaches, and the links with their lags.
 - [`options.ts`](options.ts): `scheduling.propagation`, the calendar and the view mode.
 - [`helpers.ts`](helpers.ts): `describe`, which turns a `ChangeSet` into a sentence, and the
   helpers for the buttons.

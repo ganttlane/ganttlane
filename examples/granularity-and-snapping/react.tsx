@@ -57,7 +57,9 @@ export default function Example() {
   const step = useGanttState(gantt, (snapshot) => snapshot.state.derived.snap.snap.move);
 
   return (
-    <>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here
+    // it takes what the buttons and the two lines under the chart leave of the page's box, and never less than 370px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         {VIEW_MODES.map((id) => (
           // `keepScroll: false` scrolls to the first task again, as when the chart opened; by
@@ -105,12 +107,12 @@ export default function Example() {
         </button>
       </div>
       {/* `useGantt` is <Gantt> without the `div`: you render the container, and the slots next to it. */}
-      <div ref={setContainer} style={{ height: 370 }} />
+      <div ref={setContainer} style={{ flex: '1 0 370px', minHeight: 0 }} />
       {slots}
       <p>
         Snap step: {stepName(step)}; with Alt: {granularity}. {describeIssues(issues, nameOf)}
       </p>
       <p>{status}</p>
-    </>
+    </div>
   );
 }

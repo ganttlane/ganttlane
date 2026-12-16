@@ -24,6 +24,8 @@ export const tasks: Task[] = [
     progressAnchor: 'end',
   },
 
+  { id: 'docs', name: 'Docs', start: '2026-03-11', end: '2026-03-19', progress: 70 },
+
   // The done part is painted in the task's own colour (`--gantt-bar-progress-color`).
   {
     id: 'review',
@@ -44,7 +46,9 @@ export const tasks: Task[] = [
     progress: 40,
   },
 
+  { id: 'translation', name: 'Translation', start: '2026-03-18', end: '2026-03-24', progress: 20 },
   { id: 'launch', name: 'Launch', start: '2026-03-23', end: '2026-03-27' },
+  { id: 'training', name: 'Training', start: '2026-03-23', end: '2026-03-27' },
 ];
 
 export const links: Link[] = [];

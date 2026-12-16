@@ -10,6 +10,7 @@ import type { Link, Task } from '@ganttlane/core';
 //   FF  the end of the source   to the end of the target
 //   SF  the start of the source to the end of the target
 // A task with an `end` ends on that day (inclusive); a task with a `duration` lasts that many days.
+// The last two hang from targets, not from Design: they move because their sources do.
 export const tasks: Task[] = [
   { id: 'design', name: 'Design', start: '2026-03-09', end: '2026-03-12' },
 
@@ -31,6 +32,10 @@ export const tasks: Task[] = [
 
   // No type and no lag: the type is `scheduling.defaultLinkType`, the lag the gap it has now.
   { id: 'review', name: 'Review · no type', start: '2026-03-15', duration: 3 },
+
+  // FS: each starts a day after its source ends.
+  { id: 'training', name: 'Training · after Support', start: '2026-03-08', duration: 4 },
+  { id: 'onboarding', name: 'Onboarding · after Hiring', start: '2026-03-12', duration: 5 },
 ];
 
 export const links: Link[] = [
@@ -43,4 +48,6 @@ export const links: Link[] = [
   { source: 'design', target: 'hiring', type: 'SF', lag: 2 },
   { source: 'design', target: 'support', type: 'SF', lag: -2 },
   { source: 'design', target: 'review' },
+  { source: 'support', target: 'training', type: 'FS', lag: 1 },
+  { source: 'hiring', target: 'onboarding', type: 'FS', lag: 1 },
 ];

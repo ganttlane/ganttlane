@@ -21,7 +21,7 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): six tasks with their `progress`, `progressAnchor` and `progressColor`.
+- [`data.ts`](data.ts): nine tasks with their `progress`, `progressAnchor` and `progressColor`.
 - [`options.ts`](options.ts): `scheduling.skipNonWorkingDays.progress` and the day column.
 - [`helpers.ts`](helpers.ts): the sentences of the status line.
 - [`vanilla.ts`](vanilla.ts) and [`react.tsx`](react.tsx): the chart, a box and a reset button.

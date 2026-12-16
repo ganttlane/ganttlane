@@ -22,7 +22,8 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): six tasks timed to the quarter hour, and one (_Handoff_) that is not.
+- [`data.ts`](data.ts): a catering job, seven tasks timed to the quarter hour and one (_Handoff_)
+  that is not.
 - [`options.ts`](options.ts): `scheduling.granularity`, `scheduling.alignInput` and the view mode.
 - [`helpers.ts`](helpers.ts): the choices of the selects, and the sentences of the two status lines.
 - [`vanilla.ts`](vanilla.ts) and [`react.tsx`](react.tsx): the chart, three buttons and three selects.

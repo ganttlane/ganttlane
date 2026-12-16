@@ -1,6 +1,6 @@
 import type { Link, Task } from '@ganttlane/core';
 
-// Three phases, each with children: `parentId` makes the tree, and the rows are the tasks in
+// Four phases, each with children: `parentId` makes the tree, and the rows are the tasks in
 // pre-order (a phase, then its children). 2026-03-02 is a Monday; a task with an `end` ends on
 // that day (inclusive).
 //
@@ -86,6 +86,27 @@ export const tasks: Task[] = [
     parentId: 'launch',
     start: '2026-03-26',
     end: '2026-03-27',
+    followParent: true,
+  },
+
+  // ---- Rollout: collapsed when the chart opens ----
+  { id: 'rollout', name: 'Rollout', start: '2026-03-30', end: '2026-04-03' },
+  {
+    id: 'training',
+    name: 'Training',
+    parentId: 'rollout',
+    start: '2026-03-30',
+    end: '2026-04-01',
+    parentAnchor: 'SS',
+    followParent: true,
+  },
+  {
+    id: 'handover',
+    name: 'Handover',
+    parentId: 'rollout',
+    start: '2026-04-01',
+    end: '2026-04-03',
+    parentAnchor: 'FF',
     followParent: true,
   },
 ];

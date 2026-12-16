@@ -9,8 +9,8 @@ order: 260
 
 Not every row of a plan is a bar. A **milestone** (`type: 'milestone'`) is a point in time with no
 length, drawn as a diamond. A **placeholder** (`type: 'placeholder'`) is a row with no bar at all: a
-heading for the rows under it, or work that nobody has scheduled yet. The plan here chains five
-milestones and four tasks with links, and keeps three placeholder rows.
+heading for the rows under it, or work that nobody has scheduled yet. The plan here chains four
+milestones and five tasks with links, and keeps four placeholder rows.
 
 ```sh
 pnpm add @ganttlane/dom                     # vanilla
@@ -33,7 +33,7 @@ pnpm add @ganttlane/react react react-dom   # React
 | `task.parentId`                        | `'launch'`, `'backlog'`     | A placeholder can be the group of the rows under it                                                                   |
 | `link`                                 | `{ source, target, lag }`   | A milestone is the source or the target of a link, like a task                                                        |
 | `calendar.weekends`                    | `[]`                        | Every day is a working day, so a milestone on a Saturday is no conflict                                               |
-| `layout.rowHeight`, `layout.barHeight` | `34`, `22`                  | Compact rows, so that all twelve show                                                                                 |
+| `layout.rowHeight`, `layout.barHeight` | `33`, `22`                  | Compact rows, so that all thirteen show                                                                               |
 | `viewMode`                             | `'week'`                    | One column a week: the whole plan fits                                                                                |
 | `scroll.initial`                       | `'first-task'`              | Opens on the plan; the default, `'today'`, is far from these dates                                                    |
 | `scroll.align`                         | `0.04`                      | Where the first task lands, as a fraction of the width: a little in from the edge, so that the first diamond is whole |
@@ -43,7 +43,7 @@ pnpm add @ganttlane/react react react-dom   # React
 ## What to try
 
 - **Drag _Kick-off_** a day or two to the right. Every link after it moves its target: _Design_, then
-  _Design sign-off_, _Build_, _Beta_, _Marketing_, _Docs_ and _Release_. The status line lists them.
+  _Design sign-off_, _Build_, _Beta_, _Marketing_, _Docs_, _Release_ and _Follow-up_. The status line lists them.
 - **Take a diamond by its side.** There is nothing to resize: a milestone has no edges to drag, so
   it moves, and that is all it does.
 - **Click _Beta_**, and then _Build_. The status line reads the record: `type`, the date, and the
@@ -52,7 +52,7 @@ pnpm add @ganttlane/react react react-dom   # React
   follows it by its lag: a milestone is moved by links like any bar.
 - **Press _Schedule Hiring_.** _Hiring_ was a placeholder, a row under _Backlog_ with no bar;
   now it is a task with a start and a duration, and it has a bar. Press it again and the bar goes,
-  and the row stays. The other placeholders, _Launch_ and _Support rota_, have no bar either, and
+  and the row stays. The other placeholders, _Launch_, _Backlog_ and _Support rota_, have no bar either, and
   nothing to drag.
 
 ## Notes

@@ -43,8 +43,8 @@ export default function Example() {
       <div className="issues-demo__body">
         <Gantt
           ref={chart}
-          // The chart fills its container and scrolls inside it, so the container needs a height.
-          style={{ height: 420 }}
+          // The chart fills its container and scrolls inside it, so the container needs a height: it
+          // is stretched to the row of the grid it is in (see `styles.css`).
           // The chart owns the data (uncontrolled): these are where it starts.
           defaultTasks={tasks}
           defaultLinks={links}

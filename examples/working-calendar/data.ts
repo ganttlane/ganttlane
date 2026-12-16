@@ -29,6 +29,11 @@ export const tasks: Task[] = [
   },
   // One working day, and it is the worked Saturday: a task may sit on it, and is not in conflict.
   { id: 'hotfix', name: 'Hotfix', start: '2026-06-13', duration: 1 },
+  // No day off inside these three, so both modes give them the same days: Mon 15 to Thu 18,
+  // Mon 22 to Wed 24, and Tue 23 to Thu 25.
+  { id: 'docs', name: 'Docs', start: '2026-06-15', duration: 4, progress: 25 },
+  { id: 'training', name: 'Training', start: '2026-06-22', duration: 3 },
+  { id: 'rollout', name: 'Rollout', start: '2026-06-23', duration: 3 },
 ];
 
 export const links: Link[] = [];

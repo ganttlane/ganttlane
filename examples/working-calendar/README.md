@@ -19,7 +19,7 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): six tasks, with the dates worked out in comments.
+- [`data.ts`](data.ts): nine tasks, with the dates worked out in comments.
 - [`options.ts`](options.ts): `calendar` and `scheduling`.
 - [`helpers.ts`](helpers.ts): `describe`, which reads a task's computed record.
 - [`vanilla.ts`](vanilla.ts) and [`react.tsx`](react.tsx): the chart, a select and three boxes.

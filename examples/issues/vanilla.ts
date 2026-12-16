@@ -32,9 +32,9 @@ export function mount(container: HTMLElement): () => void {
   toolbar.setAttribute('role', 'toolbar');
   const body = document.createElement('div');
   body.className = 'issues-demo__body';
-  // The chart fills its container and scrolls inside it, so the container needs a height.
+  // The chart fills its container and scrolls inside it, so the container needs a height: it is
+  // stretched to the row of the grid it is in (see `styles.css`).
   const chart = document.createElement('div');
-  chart.style.height = '420px';
   const panel = document.createElement('aside');
   panel.className = 'issues-demo__panel';
   panel.setAttribute('aria-label', 'Issues');
