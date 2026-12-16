@@ -10,6 +10,7 @@ import { defaultClientConditions, defaultServerConditions, searchForWorkspaceRoo
 import { readExamples } from '../../examples/discover.ts';
 import { groupByCategory } from '../../examples/meta.ts';
 import { exampleAliases } from '../../examples/resolve.ts';
+import { devRoot } from './integrations/dev-root.ts';
 import { exampleStyles } from './integrations/example-styles.ts';
 import { migrationPage } from './integrations/migration-page.ts';
 import { groupSlug } from './src/lib/example-groups.ts';
@@ -125,6 +126,8 @@ export default defineConfig({
     migrationPage(),
     // Keeps each example's stylesheets (the library's included) off the pages that do not show it.
     exampleStyles(),
+    // The root of the dev server leads to the base.
+    devRoot(),
     starlight({
       title: 'ganttlane',
       description:
