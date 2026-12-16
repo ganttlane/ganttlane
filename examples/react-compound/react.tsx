@@ -15,6 +15,7 @@ import { links, tasks } from './data';
 import { options } from './options';
 
 const VIEW_MODES = ['day', 'week', 'month'];
+const ITEMS = ['today', 'viewMode', 'zoomToFit'] as const;
 const day = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short' });
 
 /**
@@ -24,7 +25,7 @@ const day = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short' });
  */
 function Toolbar() {
   const gantt = useGanttContext();
-  const toolbar = useGanttToolbar({ viewModes: VIEW_MODES });
+  const toolbar = useGanttToolbar({ items: ITEMS, viewModes: VIEW_MODES });
   // History is read from the instance; it changes together with the snapshot.
   const canUndo = useGanttState(() => gantt.canUndo);
   const canRedo = useGanttState(() => gantt.canRedo);

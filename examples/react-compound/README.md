@@ -45,7 +45,7 @@ pnpm add @ganttlane/react react react-dom
   turns dashed while `isDragging` is true.
 - **Scroll the chart.** The panel stays under the bar, and is hidden while the bar is out of view
   or under the header.
-- **Zoom, change the view mode, or drag a bar and undo.** The toolbar is a component with no
+- **Fit the plan, change the view mode, or drag a bar and undo.** The toolbar is a component with no
   props, and every control in it is the example's own.
 
 ## Notes
