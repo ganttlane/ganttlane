@@ -1,0 +1,20 @@
+/*
+ * The accent of the site: the blue of the logo (`src/assets/brand/`), which is also the blue of the
+ * bars of a chart, in place of Starlight's indigo. Starlight draws links, the current page of the
+ * sidebar, tabs, search and focus from these, and so do the stylesheets beside this one.
+ */
+:root {
+  /* Notes and tips of that colour are of the same blue. */
+  --sl-hue-blue: 220;
+  --sl-color-accent-low: #1a2747;
+  --sl-color-accent: #4170d3;
+  --sl-color-accent-high: #9dbaf2;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #dfe8fa;
+  --sl-color-accent: #3f6fd1;
+  --sl-color-accent-high: #1f3f83;
+  /* Text is a step darker than the logo: on the greys of the page that blue is under 4.5 to 1. */
+  --sl-color-text-accent: #2f5bb7;
+}

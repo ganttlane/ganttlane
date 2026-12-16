@@ -145,6 +145,7 @@ export default defineConfig({
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/ganttlane/ganttlane' }],
       editLink: { baseUrl: 'https://github.com/ganttlane/ganttlane/edit/dev/apps/site/' },
       customCss: [
+        './src/styles/accent.css',
         './src/styles/site.css',
         './src/styles/sidebar.css',
         './src/styles/toc.css',

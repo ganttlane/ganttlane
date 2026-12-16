@@ -2,16 +2,13 @@
  * The home page (`src/components/home/`). Every rule is under `.home`, which only that page has,
  * and the charts are not styled here: their stylesheet is added by `src/lib/home/stage.ts`.
  *
- * The page is in the colours of Starlight; the one it adds is the blue of the logo, which is also
- * the blue of the bars.
+ * The page is in the colours of the site (`accent.css`).
  */
 :root:has(.home) {
   --sl-content-width: 72rem;
 }
 
 .home {
-  --home-blue: #3f6fd1;
-  --home-blue-text: #2f5bb7;
   --home-line: var(--sl-color-gray-5);
   --home-tint: #edf2fc;
   --home-quiet: var(--sl-color-gray-3);
@@ -21,7 +18,6 @@
 }
 
 :root[data-theme='dark'] .home {
-  --home-blue-text: #9dbaf2;
   --home-tint: #1b2740;
   --home-quiet: #a3a7b1;
 }
@@ -44,12 +40,12 @@
 }
 
 .home ::selection {
-  background: var(--home-blue);
+  background: var(--sl-color-accent);
   color: #fff;
 }
 
 .home :is(a, button, input):focus-visible {
-  outline: 2px solid var(--home-blue-text);
+  outline: 2px solid var(--sl-color-text-accent);
   outline-offset: 2px;
 }
 
@@ -61,7 +57,7 @@
 
 .home-more {
   width: fit-content;
-  color: var(--home-blue-text);
+  color: var(--sl-color-text-accent);
   text-underline-offset: 0.2em;
   text-decoration-thickness: 1px;
 }
@@ -90,7 +86,7 @@
 }
 
 .home-button:hover:not(:disabled) {
-  border-color: var(--home-blue);
+  border-color: var(--sl-color-accent);
   background: var(--home-tint);
 }
 
@@ -100,8 +96,8 @@
 }
 
 .home-button--main {
-  border-color: var(--home-blue);
-  background: var(--home-blue);
+  border-color: var(--sl-color-accent);
+  background: var(--sl-color-accent);
   color: #fff;
 }
 
@@ -121,7 +117,7 @@
   inline-size: 1rem;
   block-size: 1rem;
   margin: 0;
-  accent-color: var(--home-blue);
+  accent-color: var(--sl-color-accent);
   cursor: inherit;
 }
 
@@ -161,8 +157,8 @@
 }
 
 .home-top__actions .sl-link-button.primary {
-  border-color: var(--home-blue);
-  background: var(--home-blue);
+  border-color: var(--sl-color-accent);
+  background: var(--sl-color-accent);
   color: #fff;
 }
 
@@ -247,7 +243,7 @@
 }
 
 .home-changes__source code {
-  color: var(--home-blue-text);
+  color: var(--sl-color-text-accent);
   font-family: var(--__sl-font-mono);
   font-size: 0.8125rem;
 }
@@ -311,7 +307,7 @@
 }
 
 .home-change__after {
-  color: var(--home-blue-text);
+  color: var(--sl-color-text-accent);
   font-weight: 600;
   text-decoration: none;
 }
@@ -483,12 +479,12 @@
 }
 
 .home-choice__row:has(:focus-visible) {
-  outline: 2px solid var(--home-blue-text);
+  outline: 2px solid var(--sl-color-text-accent);
 }
 
 .home-choice__row input {
   margin: 0;
-  accent-color: var(--home-blue);
+  accent-color: var(--sl-color-accent);
 }
 
 .home-choice__row input:focus-visible {
@@ -556,7 +552,7 @@
 
 .home-packages a {
   width: fit-content;
-  color: var(--home-blue-text);
+  color: var(--sl-color-text-accent);
   font-family: var(--__sl-font-mono);
   font-size: 0.9375rem;
   text-underline-offset: 0.2em;
@@ -616,7 +612,7 @@
 }
 
 .home-guides li a:hover {
-  color: var(--home-blue-text);
+  color: var(--sl-color-text-accent);
   text-decoration-color: currentcolor;
 }
 

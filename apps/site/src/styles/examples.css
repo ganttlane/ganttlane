@@ -1,8 +1,14 @@
 /*
- * The pages of the examples: a group of examples on one page (`src/components/ExampleGroup.astro`),
+ * The pages of the examples: the gallery (`src/pages/examples/index.astro`), a group of examples on one page (`src/components/ExampleGroup.astro`),
  * and the long files of an example folded to a fixed height (`src/components/Demo.astro`,
  * `src/lib/fold-client.ts`).
  */
+
+/* ---- The gallery: code in the grey text of a card stands on a box, and needs a lighter grey ---- */
+
+.sl-link-card .description code {
+  color: var(--sl-color-gray-2);
+}
 
 /* ---- One example of a group page: a rule and room above its title ---- */
 
