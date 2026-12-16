@@ -1156,7 +1156,7 @@ Limits you should know about today:
 
 - **There is no React Aria integration yet.** What exists is `<Gantt>`, `<GanttRoot>` with
   `<GanttChart>`, `<TaskList>`, `<Toolbar>`, `<GanttBarOverlay>`, the hooks, the `ref` handle and the
-  four slots.
+  slots.
   The layers of the chart (header, grid, bars, links) are not components: the vanilla renderer draws
   them as one skeleton.
 - A hidden `<Activity>` takes the chart away and brings a new one back: uncontrolled data, view mode,
