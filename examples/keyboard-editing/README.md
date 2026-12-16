@@ -29,7 +29,7 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): six tasks and four links; Review is locked.
+- [`data.ts`](data.ts): fifteen tasks and five links; Room audit is locked.
 - [`options.ts`](options.ts): the keyboard, the snap step, the weekend and the layout.
 - [`vanilla.ts`](vanilla.ts) and [`react.tsx`](react.tsx): the handler that lists the changes.
 
@@ -51,15 +51,17 @@ pnpm add @ganttlane/react react react-dom   # React
   it. Press Left on a Monday: the bar goes to the Friday before, skipping the weekend.
 - Hold Shift and press Right: only the end moves. Hold Alt and Shift and press Left: only the start
   moves. A task never gets shorter than one step.
-- Focus Review and press Right: it is locked, so the key is left to the chart and the chart scrolls.
+- Focus Room audit and press Right: it is locked, so the key is left to the chart and the chart
+  scrolls.
 - Up, Down, Home and End walk the bars, and Enter selects.
-- Press `F2` on Build. Right moves its start a day. Tab twice to the progress and press `End`: 100%,
-  and `onTasksChange` hears `progress`.
+- Press `F2` on Lesson plans. Right moves its start a day. Tab twice to the progress and press
+  `End`: 100%, and `onTasksChange` hears `progress`.
 - Tab to "New link from the finish" and press Enter. Down walks the tasks, Left and Right choose
   which end of the target, Enter creates the link and Escape gives it up.
 - Tab on to a link: Enter opens its menu, Delete removes it.
-- Turn on a screen reader and move Design a day later: it says `Design, Mar 6, 2026 – Mar 12, 2026,
-80% done · 5 working days; 3 other tasks changed` (Build, QA and Launch follow it).
+- Turn on a screen reader and move Timetable a day later: it says `Timetable, Mar 6, 2026 – Mar 12,
+2026, 80% done · 5 working days; 3 other tasks changed` (Lesson plans, Induction and Term starts
+  follow it).
 
 ## Notes
 

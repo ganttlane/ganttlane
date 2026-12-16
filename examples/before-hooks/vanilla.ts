@@ -15,13 +15,17 @@ export function mount(container: HTMLElement): () => void {
   const root = document.createElement('div');
   const toolbar = document.createElement('div');
   toolbar.setAttribute('role', 'toolbar');
+  // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+  // takes what the controls, the question and the status line leave of the page's box, and never
+  // less than 370px.
+  root.style.cssText = 'display: flex; flex-direction: column; height: 100%';
   const chart = document.createElement('div');
-  chart.style.height = '370px';
+  chart.style.cssText = 'flex: 1 0 370px; min-height: 0'; // scrolls, not grows to every row
   const status = document.createElement('p');
   status.textContent =
-    'Drag a bar, or its progress handle, and watch what the hook does. Link Docs or QA to Release.';
+    'Drag a bar, or its progress handle, and watch what the hook does. Link Posters to Premiere.';
 
-  // The rule of the task hook, and whether the link hook refuses links into Release.
+  // The rule of the task hook, and whether the link hook refuses links into Premiere.
   const rule = document.createElement('select');
   rule.setAttribute('aria-label', 'What onBeforeTaskChange does');
   for (const { id, label } of RULES) {
@@ -36,7 +40,7 @@ export function mount(container: HTMLElement): () => void {
   refuse.type = 'checkbox';
   refuse.checked = true;
   const refuseLabel = document.createElement('label');
-  refuseLabel.append(refuse, ' onBeforeLinkCreate refuses links into Release');
+  refuseLabel.append(refuse, ' onBeforeLinkCreate refuses links into Premiere');
   // Whether the chart is busy: a hook has not answered yet.
   const busy = document.createElement('span');
   busy.className = 'hooks-busy';

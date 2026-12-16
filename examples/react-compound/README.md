@@ -21,7 +21,7 @@ pnpm add @ganttlane/react react react-dom
 
 ## Files
 
-- [`data.ts`](data.ts): seven tasks and the links between them.
+- [`data.ts`](data.ts): twelve tasks and the links between them.
 - [`options.ts`](options.ts): the view mode, `history`, selection by click and the first scroll.
 - [`react.tsx`](react.tsx): `Example` (the root), `Toolbar` and `TaskPanel`.
 - [`styles.css`](styles.css): the layout of the pieces, and the panel.

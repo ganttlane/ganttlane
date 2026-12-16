@@ -14,7 +14,7 @@ change set (a drag, or a call of `updateTask`) and `onBeforeLinkCreate` each new
 the chart is `busy` until the answer comes, and refuses new gestures meanwhile.
 
 The select picks what the task hook does, and the box whether the link hook refuses links into the
-frozen Release group. The line under the chart tells what the hook did and what the chart reported.
+frozen Premiere group. The line under the chart tells what the hook did and what the chart reported.
 
 ```sh
 pnpm add @ganttlane/dom                     # vanilla
@@ -23,7 +23,8 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): eight tasks (Design is finished, Release and its children are frozen) and four links.
+- [`data.ts`](data.ts): nine tasks (Script is finished, Premiere and its children are frozen) and
+  four links.
 - [`options.ts`](options.ts): the view mode, the first scroll and the layout.
 - [`hooks.ts`](hooks.ts): **the hooks**: veto, rewrite, ask first, and the link rule.
 - [`styles.css`](styles.css): your own styles for the busy flag and the strip with the question.
@@ -44,17 +45,18 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## What to try
 
-- **Veto.** Pick _Veto changes to finished work_ and drag Design (100%): the bar snaps back and
-  nothing is reported but the hook's own line. Drag API, which is not finished: it goes through,
-  and QA follows.
-- **Rewrite.** Pick _Rewrite_ and drag the progress handle of API (the little square at the foot of
-  its bar) to the right end: the chart commits 80%, the hook's value, not yours.
+- **Veto.** Pick _Veto changes to finished work_ and drag Script (100%): the bar snaps back and
+  nothing is reported but the hook's own line. Drag Set build, which is not finished: it goes
+  through, and Rehearsal follows.
+- **Rewrite.** Pick _Rewrite_ and drag the progress handle of Set build (the little square at the
+  foot of its bar) to the right end: the chart commits 80%, the hook's value, not yours.
 - **Ask first.** Pick it and drag any bar. On release the bar waits where you dropped it, the flag
   says `busy: yes`, and the question has its two buttons. Try to drag another bar: `Refused (busy)`.
   Approve and the change is committed, Reject and it is cancelled.
-- **Links.** With the box ticked, draw a link from QA onto Release (or Package, or Publish): the hook
-  cancels it, and the chart reports no event, since nothing was refused by the chart itself. A link
-  from Docs to QA is created. Untick the box, and Release can be linked. In _Ask first_ both hooks ask.
+- **Links.** With the box ticked, draw a link from Rehearsal onto Premiere (or Previews, or Opening
+  run): the hook cancels it, and the chart reports no event, since nothing was refused by the chart
+  itself. A link from Posters to Rehearsal is created. Untick the box, and Premiere can be linked.
+  In _Ask first_ both hooks ask.
 
 ## Notes
 

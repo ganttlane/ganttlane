@@ -21,7 +21,7 @@ pnpm add @ganttlane/react react react-dom
 
 ## Files
 
-- [`data.ts`](data.ts): seven tasks and the links between them.
+- [`data.ts`](data.ts): eleven tasks and the links between them.
 - [`options.ts`](options.ts): the view mode, `history` and the first scroll.
 - [`react.tsx`](react.tsx): `Example` (the chart, with `useGantt`), `Toolbar` and `Readout` (the
   state, with `useGanttState`).
@@ -50,7 +50,7 @@ pnpm add @ganttlane/react react react-dom
   the data, so it does that by itself).
 - **Selected.** The line under the chart also lists the selected tasks, from
   `snapshot.selection.tasks`. Nothing in this chart selects a task by itself (a click on a bar
-  does not), but `select(['qa'])` on the instance would show up there.
+  does not), but `select(['setup'])` on the instance would show up there.
 
 ## Notes
 

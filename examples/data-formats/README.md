@@ -22,7 +22,7 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): fourteen tasks in four groups, the `links` array, and `Meta`, the type of
+- [`data.ts`](data.ts): fifteen tasks in four groups, the `links` array, and `Meta`, the type of
   `task.data`.
 - [`options.ts`](options.ts): the granularity, `dates`, the size of the rows, and a tooltip that
   reads the typed `data`.
@@ -38,7 +38,7 @@ pnpm add @ganttlane/react react react-dom   # React
 | `dates.endInclusive`                   | `true`         | Whether a date-only `end` is the last day (the default) or the day after it; the checkbox     |
 | `viewMode`                             | `'day'`        | The scale; the select adds `'half-day'` and `'quarter-day'` (React: state, a controlled prop) |
 | `scroll.initial`                       | `'first-task'` | Opens on the plan                                                                             |
-| `layout.rowHeight`, `layout.barHeight` | `28`, `18`     | Smaller rows, so that all fourteen fit                                                        |
+| `layout.rowHeight`, `layout.barHeight` | `28`, `18`     | Smaller rows, so that all fifteen fit                                                         |
 | `display.barLabel`                     | `'outside'`    | The name goes beside the bar, whatever its length                                             |
 | `tooltip.render`                       | a function     | Shows how the chart read the task, and the `note` of its typed `data`                         |
 | `onTaskClick`                          | a function     | Writes the task's input and its record in the line under the chart                            |
@@ -65,7 +65,7 @@ pnpm add @ganttlane/react react react-dom   # React
 - **Flip `dates.endInclusive`.** Every bar with a date-only `end` (the first three, _precision
   'day'_ and the four link rows) loses its last day: with `false` the end is where the task stops,
   not its last day. The timed tasks, the durations and _precision 'time'_ do not move.
-- **Look at the times.** _ISO date-time_ and _duration '6h'_ are timed tasks: they begin and end
+- **Look at the times.** _ISO date-time_, _Date with a time_ and _duration '6h'_ are timed tasks: they begin and end
   inside a day. Choose _quarter-day_ in the select to read them.
 - **Compare the two precisions.** Both tasks are written `'2026-03-23'` to `'2026-03-25'`. One is read
   as three whole days, the other as two days that end at midnight.

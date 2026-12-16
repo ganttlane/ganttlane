@@ -77,6 +77,56 @@ export const tasks: Task<Meta>[] = [
     data: { owner: 'Cy', status: 'late' },
   },
 
+  // ---- Work beside the build ----
+  {
+    id: 'pricing',
+    name: 'Pricing page',
+    start: '2026-03-16',
+    end: '2026-03-20',
+    progress: 80,
+    className: 'is-active',
+    data: { owner: 'Cy', status: 'active' },
+  },
+  {
+    id: 'docs',
+    name: 'Documentation',
+    start: '2026-03-16',
+    end: '2026-04-02',
+    progress: 30,
+    className: 'is-active',
+    data: { owner: 'Ann', status: 'active' },
+  },
+  {
+    id: 'website',
+    name: 'Website',
+    start: '2026-03-18',
+    end: '2026-03-31',
+    progress: 10,
+    className: 'is-late',
+    data: { owner: 'Cy', status: 'late' },
+  },
+  {
+    id: 'security',
+    name: 'Security review',
+    start: '2026-03-23',
+    end: '2026-03-27',
+    data: { owner: 'Bo', status: 'active' },
+  },
+  {
+    id: 'beta',
+    name: 'Beta programme',
+    start: '2026-03-25',
+    end: '2026-04-02',
+    data: { owner: 'Bo', status: 'active' },
+  },
+  {
+    id: 'support',
+    name: 'Help centre',
+    start: '2026-03-30',
+    end: '2026-04-02',
+    data: { owner: 'Ann', status: 'active' },
+  },
+
   // ---- QA and the release ----
   {
     id: 'qa',

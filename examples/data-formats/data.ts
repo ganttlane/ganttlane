@@ -17,7 +17,7 @@ export interface Meta {
 // - A value with a time of day (`'2026-03-23T09:00'`) makes a timed task. It must be a multiple
 //   of `scheduling.granularity`, so `options.ts` sets it to one hour.
 export const tasks: Task<Meta>[] = [
-  // ---- start and end: the same five days, written four ways, and a timed task ----
+  // ---- start and end: the same five days, written four ways, and a timed task, written two ----
   {
     id: 'date',
     name: 'Date',
@@ -56,6 +56,16 @@ export const tasks: Task<Meta>[] = [
     data: {
       group: 'Start and end',
       note: 'A time of day makes a timed task: its end is an exact moment.',
+    },
+  },
+  {
+    id: 'date-time',
+    name: 'Date with a time',
+    start: new Date(2026, 2, 23, 9, 0),
+    end: new Date(2026, 2, 24, 17, 0),
+    data: {
+      group: 'Start and end',
+      note: 'A Date with a time of day is a timed task too.',
     },
   },
 

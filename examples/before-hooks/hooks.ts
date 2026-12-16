@@ -20,7 +20,7 @@ const CAP = 80;
 export interface HookEnv {
   /** The rule of the select. */
   readonly rule: Rule;
-  /** Whether the link hook refuses links into the frozen Release group (the checkbox). */
+  /** Whether the link hook refuses links into the frozen Premiere group (the checkbox). */
   readonly refuseLinks: boolean;
   /** The name of a task from its id. */
   nameOf(id: TaskId): string;

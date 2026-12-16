@@ -138,11 +138,14 @@ export default function Example() {
   const { setContainer, slots } = gantt;
 
   return (
-    <>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+    // takes what the toolbar and the line under the chart leave of the page's box, and never less
+    // than 400px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <Toolbar gantt={gantt} />
-      <div ref={setContainer} style={{ height: 400 }} />
+      <div ref={setContainer} style={{ flex: '1 0 400px', minHeight: 0 }} />
       {slots}
       <Readout gantt={gantt} />
-    </>
+    </div>
   );
 }

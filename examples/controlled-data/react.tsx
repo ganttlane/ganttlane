@@ -18,7 +18,10 @@ export default function Example() {
   );
 
   return (
-    <>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+    // takes what the checkbox and the status line leave of the page's box, and never less than
+    // 380px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         <label>
           <input type="checkbox" checked={refuse} onChange={(e) => setRefuse(e.target.checked)} />{' '}
@@ -27,7 +30,7 @@ export default function Example() {
       </div>
       <Gantt
         ref={chart}
-        style={{ height: 380 }}
+        style={{ flex: '1 0 380px', minHeight: 0 }}
         {...options}
         tasks={tasks}
         links={links}
@@ -54,6 +57,6 @@ export default function Example() {
         onLinksChange={setLinks}
       />
       <p>{status}</p>
-    </>
+    </div>
   );
 }

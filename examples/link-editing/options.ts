@@ -9,6 +9,6 @@ export const options = {
   scheduling: { defaultLinkType: 'FS' },
   viewMode: 'week',
   scroll: { initial: 'first-task' },
-  // Smaller rows, so that all eight tasks are in view at once.
+  // Smaller rows, so that the whole plan is in view.
   layout: { rowHeight: 36, barHeight: 24 },
 } satisfies Partial<GanttOptions>;
