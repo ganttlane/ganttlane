@@ -415,21 +415,64 @@
   gap: 1rem 3rem;
 }
 
-.home-large strong {
+.home-large__frame {
+  border: 1px solid var(--home-line);
+  border-radius: 0.625rem;
+  overflow: hidden;
+}
+
+.home-large__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 2rem;
+  padding: 0.75rem 1rem;
+  border-block-end: 1px solid var(--home-line);
+}
+
+.home-large__count {
+  font-size: var(--sl-text-sm);
+}
+
+.home-large__count strong {
+  display: inline-block;
   color: var(--sl-color-white);
+  font-size: 1.5rem;
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+/* Room for two digits: the text after the number stays where it is. */
+.home-large__count [data-part='drawn'] {
+  min-inline-size: 2ch;
+  color: var(--sl-color-text-accent);
+  text-align: end;
 }
 
 .home-large__jumps {
   display: flex;
-  flex-wrap: wrap;
   gap: 0.5rem;
-  margin-block-start: 0.875rem;
+  margin-inline-start: auto;
+}
+
+.home-large__body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+/* Less than the window, so that there is a place beside it to scroll the page from. */
+.home-large__chart {
+  height: min(26rem, 60vh);
 }
 
 @media (min-width: 60rem) {
   .home-large__head {
     grid-template-columns: 5fr 7fr;
+  }
+
+  .home-large__chart {
+    height: min(40rem, 75vh);
   }
 }
 

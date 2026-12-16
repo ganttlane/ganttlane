@@ -80,29 +80,47 @@ export const mountLinks: Mount = async (host) => {
 const LARGE = 10_000;
 const number = new Intl.NumberFormat('en');
 
+/** The width from which the task list is beside the chart. */
+const WIDE = 620;
+
 /**
- * Ten thousand tasks, and the number of bars that are in the document right now. The wheel scrolls
- * the page until the visitor presses the chart or comes to it with the keyboard: a chart this long
- * would otherwise hold everyone who scrolls past it.
+ * Ten thousand tasks, and the number of bars that are in the document right now. The list has the
+ * number of each row, so that the visitor sees how far down the plan they are.
  */
 export const mountLarge: Mount = async (host) => {
   await addLibraryCss();
-  const removeCss = addScopedCss(
-    '.gantt__scroller { overflow-y: hidden; } :scope[data-active] .gantt__scroller { overflow-y: auto; }',
-    '[data-home-chart="large"]',
-  );
   const controller = new AbortController();
   const { signal } = controller;
   const chartHost = part(host, 'chart', HTMLElement);
   const drawn = part(host, 'drawn', HTMLElement);
+  const wide = host.clientWidth >= WIDE;
   const gantt = createGantt(chartHost, {
     ...largePlan(LARGE),
     now: () => NOW,
     theme: siteTheme(),
     viewMode: 'week',
-    layout: { rowHeight: 28, barHeight: 18, headerRowHeight: [28, 26] },
+    // The eleven weeks of the plan are in view beside the list.
+    viewModes: { week: { pxPerDay: 11 } },
+    layout: { rowHeight: 30, barHeight: 18, headerRowHeight: [30, 28] },
+    // Beside the list the bars need no names.
+    display: { today: false, barLabel: wide ? 'none' : 'auto' },
     scroll: { initial: 'first-task' },
   });
+  const list = wide
+    ? createTaskList(part(host, 'names', HTMLElement), gantt, {
+        columns: [
+          {
+            id: 'row',
+            header: 'Row',
+            width: 68,
+            align: 'end',
+            value: ({ index }) => number.format(index + 1),
+          },
+          { id: 'name', header: 'Task', tree: true },
+        ],
+        width: 270,
+      })
+    : undefined;
 
   let frame = 0;
   const count = (): void => {
@@ -115,27 +133,14 @@ export const mountLarge: Mount = async (host) => {
   bars.observe(chartHost, { childList: true, subtree: true });
   count();
 
-  const active = (on: boolean): void => {
-    host.toggleAttribute('data-active', on);
-  };
-  chartHost.addEventListener('pointerdown', () => active(true), { signal });
-  chartHost.addEventListener('focusin', () => active(true), { signal });
-  document.addEventListener(
-    'pointerdown',
-    (event) => event.target instanceof Node && !chartHost.contains(event.target) && active(false),
-    { signal },
-  );
-  host.addEventListener('pointerleave', (event) => event.pointerType === 'mouse' && active(false), {
-    signal,
-  });
   for (const button of host.querySelectorAll<HTMLButtonElement>('[data-task]')) {
     button.addEventListener(
       'click',
       () =>
         gantt.scrollToTask(button.dataset.task ?? '', {
-          align: 'start',
+          align: 'nearest',
           alignY: 'start',
-          // At once: an animation over 140,000 px shows nothing but rows that fly by.
+          // At once: an animation over 300,000 px shows nothing but rows that fly by.
           behavior: 'instant',
         }),
       { signal },
@@ -147,8 +152,8 @@ export const mountLarge: Mount = async (host) => {
     cancelAnimationFrame(frame);
     bars.disconnect();
     stopTheme();
+    list?.destroy();
     gantt.destroy();
-    removeCss();
   };
 };
 

@@ -125,11 +125,16 @@ const GUIDES = [
   <section class="home-large" data-home-chart="large" aria-labelledby="home-large">
     <div class="home-large__head">
       <h2 id="home-large">Ten thousand tasks, drawn as you scroll</h2>
-      <div>
-        <p class="home-text">
-          The chart draws only what is in view. This plan has 10,000 tasks, and the page holds{' '}
-          <strong><span data-part="drawn">a few</span> bars</strong> of it now. Click the chart to
-          scroll it.
+      <p class="home-text">
+        The chart keeps on the page only the bars that are in view. Scroll down or jump to the end:
+        the plan is long, the page stays light.
+      </p>
+    </div>
+    <div class="home-large__frame">
+      <div class="home-large__bar">
+        <p class="home-large__count"><strong>10,000</strong> tasks in the plan</p>
+        <p class="home-large__count">
+          <strong data-part="drawn">0</strong> bars on the page right now
         </p>
         <div class="home-large__jumps">
           <button type="button" class="home-button" data-task="t1">Start</button>
@@ -137,8 +142,11 @@ const GUIDES = [
           <button type="button" class="home-button" data-task="t9996">End</button>
         </div>
       </div>
+      <div class="home-large__body">
+        <div data-part="names"></div>
+        <div data-part="chart" class="home-large__chart"></div>
+      </div>
     </div>
-    <div class="home-frame" data-part="chart" style="height: 340px"></div>
     <a class="home-more" href={`${base}guides/performance/`}>How it stays fast</a>
   </section>
 

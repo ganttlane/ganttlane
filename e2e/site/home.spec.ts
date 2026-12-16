@@ -3,7 +3,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 /**
  * The home page of the built site (`apps/site/src/components/home/`): its live charts, what their
- * controls do, the way they hold the scroll of the page, its links, and what axe finds on it.
+ * controls do, its links, and what axe finds on it.
  */
 
 /** A block of the page, scrolled to and with its chart drawn. */
@@ -152,32 +152,62 @@ test('NFR-DX-1: a drag of Write takes the tasks of all four link types with it',
   await expect.poll(lefts).toEqual(before.map((left) => left + 64));
 });
 
-test('NFR-DX-1: the large chart draws a few bars, and lets the wheel through until it is pressed', async ({
+test('NFR-DX-1: the large chart scrolls down with the wheel, and draws a few bars', async ({
   page,
 }) => {
   await page.goto('');
   const large = await block(page, 'large');
   const chart = part(large, 'chart');
-  const scroller = large.locator('.gantt__scroller');
+  const scroller = chart.locator('.gantt__scroller');
   const inside = (): Promise<number> => scroller.evaluate((element) => element.scrollTop);
-  await expect(part(large, 'drawn')).toHaveText(/^\d{1,2}$/);
+  /** The numbers of the rows in view, from the top. */
+  const rows = (): Promise<string[]> =>
+    part(large, 'names').evaluate((names) => {
+      const body = names.closest('.home-large__body')!.getBoundingClientRect();
+      return [...names.querySelectorAll('[data-column="row"]')]
+        .filter((cell) => {
+          const { top, bottom } = cell.getBoundingClientRect();
+          return /\d/.test(cell.textContent) && bottom > body.top + 60 && top < body.bottom;
+        })
+        .map((cell) => cell.textContent);
+    });
+  await expect(part(large, 'drawn')).toHaveText(/^\d{2}$/);
+  expect(await rows()).toContain('1');
 
   await chart.evaluate((element) => {
     element.scrollIntoView({ block: 'center', behavior: 'instant' });
   });
   await chart.hover();
-  const pageTop = await page.evaluate(() => scrollY);
-  await page.mouse.wheel(0, 120);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(pageTop);
-  expect(await inside()).toBe(0);
+  // With no press before it.
+  await page.mouse.wheel(0, 600);
+  await expect.poll(inside).toBeGreaterThan(300);
+  await expect.poll(rows).not.toContain('1');
 
-  await chart.click({ position: { x: 600, y: 300 } });
-  await page.mouse.wheel(0, 120);
-  await expect.poll(inside).toBeGreaterThan(0);
+  // Wherever the visitor is, the rows have their bars in view, with no scroll sideways.
+  for (const [name, row] of [
+    ['Middle', '5,001'],
+    ['End', '10,000'],
+    ['Start', '1'],
+  ] as const) {
+    await large.getByRole('button', { name }).click();
+    await expect.poll(rows).toContain(row);
+    const { inView, all } = await chart.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      const tracks = [...element.querySelectorAll('.gantt__bar-track')].map((track) =>
+        track.getBoundingClientRect(),
+      );
+      const shown = tracks.filter(({ left, right }) => left >= box.left && right <= box.right);
+      return { inView: shown.length, all: tracks.length };
+    });
+    expect(all).toBeGreaterThan(9);
+    expect(inView).toBe(all);
+  }
 
   // At once, with no animation over the rows between: two frames after the press it is there.
   const left = await large.getByRole('button', { name: 'End' }).evaluate(async (button) => {
-    const element = button.closest('section')?.querySelector('.gantt__scroller');
+    const element = button
+      .closest('section')
+      ?.querySelector('[data-part="chart"] .gantt__scroller');
     if (!(button instanceof HTMLElement) || !element) return Number.NaN;
     button.click();
     for (let frame = 0; frame < 2; frame++) await new Promise(requestAnimationFrame);
@@ -185,7 +215,7 @@ test('NFR-DX-1: the large chart draws a few bars, and lets the wheel through unt
   });
   expect(left).toBeLessThan(2);
   await expect(bar(large, 't10000')).toBeVisible();
-  await expect(part(large, 'drawn')).toHaveText(/^\d{1,2}$/);
+  await expect(part(large, 'drawn')).toHaveText(/^\d{2}$/);
 });
 
 test('NFR-DX-1: the themes change the look of the last chart, and the charts follow the site', async ({

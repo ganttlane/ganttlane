@@ -127,7 +127,8 @@ function workingDay(n: number): string {
 }
 
 /**
- * A plan of `count` tasks, the same every time: chains of five linked steps, a few days apart.
+ * A plan of `count` tasks, the same every time: chains of five linked steps. Each chain takes five
+ * weeks and starts in one of the first six, so that every row has its bar in the same eleven weeks.
  *
  * @param count - How many tasks.
  * @returns The tasks (`t1` … `t<count>`) and their links.
@@ -139,7 +140,7 @@ export function largePlan(count: number): { tasks: Task[]; links: Link[] } {
   for (let index = 0; index < count; index++) {
     const chain = Math.floor(index / STEPS.length);
     const step = index % STEPS.length;
-    if (step === 0) day = (chain * 3) % 60;
+    if (step === 0) day = (chain * 7) % 30;
     const length = 3 + ((chain * 7 + step * 3) % 5);
     tasks.push({
       id: `t${String(index + 1)}`,
