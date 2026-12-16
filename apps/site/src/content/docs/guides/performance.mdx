@@ -117,8 +117,8 @@ an entry is over its **budget**:
 | `@ganttlane/dom`, on top of the core                                  | 38.74 kB  | 39.5 kB |
 | `@ganttlane/dom/task-list`, on top of the core and dom                | 5.75 kB   | 6 kB    |
 | `@ganttlane/dom/toolbar`, on top of the core and dom                  | 2.47 kB   | 2.6 kB  |
-| `@ganttlane/react`, on top of the core and dom, without React         | 10.33 kB  | 11 kB   |
-| `@ganttlane/react`, `<Gantt>` only                                    | 7.18 kB   | 7.5 kB  |
+| `@ganttlane/react`, on top of the core and dom, without React         | 11.93 kB  | 12 kB   |
+| `@ganttlane/react`, `<Gantt>` only                                    | 7.23 kB   | 7.5 kB  |
 | `@ganttlane/dom/styles.css` (`@ganttlane/react/styles.css` is a copy) | 14.00 kB  | 15 kB   |
 | `@ganttlane/dom/dist/styles.min.css`                                  | 6.33 kB   | 6.6 kB  |
 | `@ganttlane/dom/dist/ganttlane.global.prod.js`, for a `<script>` tag  | 110.75 kB | 112 kB  |
@@ -128,7 +128,7 @@ at that release.
 
 What an app ships is the sum of what it imports. A vanilla chart is `@ganttlane/dom` on top of the
 core: about 62 kB (the part `createGantt` uses) plus 39 kB plus the stylesheet, so about 114 kB
-including CSS. A React chart adds about 7 kB for `<Gantt>` alone and 10 kB with the compound
+including CSS. A React chart adds about 7 kB for `<Gantt>` alone and 12 kB with the compound
 components, React itself excluded. The stylesheet is shipped as written, not minified: 64 kB,
 14 kB gzipped. A build that minifies your CSS brings it to about 39 kB, 6 kB gzipped.
 

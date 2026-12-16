@@ -40,6 +40,7 @@ const reuseExistingServer = !isCI && process.env.GANTTLANE_E2E_NO_REUSE !== '1';
  * | `react-ssr` | the server-rendered page, all three builds | hydration |
  * | `task-list` | `createTaskList` and `<TaskList>`, production build; a smoke test on React's other two builds | the list beside the chart: one spec on two renderers |
  * | `toolbar` | `createToolbar` and `<Toolbar>`, production build; a smoke test on React's other two builds | the toolbar and the markers: one spec on two renderers |
+ * | `bar-overlay` | `<GanttBarOverlay>` and `useGanttLink` (`/react-overlay/`), production build; a smoke test on React's other two builds | scroll, drag, the wheel and right to left are a browser's |
  * | `bar-focus` | `createGantt` and `useGantt` with and without a list, production build | the keyboard focus of the bars and Ctrl or Cmd selection: one spec on two renderers |
  * | `bar-parts` | the parts of a bar (F2) on `createGantt` and `useGantt` with `<TaskList>`, production build | sliders, new links, links, the focus tooltip, axe: one spec on two renderers |
  * | `custom-bars` | vanilla renderer and `<Gantt>`, production build | whole bars and header cells of the application: one spec on two renderers |

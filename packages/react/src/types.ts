@@ -251,8 +251,11 @@ export interface GanttInstance<TData = unknown>
   readonly setContainer: (element: HTMLElement | null) => void;
   /**
    * The portals of the slots (`renderTooltip`, `renderLinkMenu`, `renderContextMenu`, `renderBarLabel`,
-   * `renderBar`, `renderHeaderCell`, see {@link GanttSlotProps}): render it in the component that calls `useGantt`, anywhere below the
-   * providers the slot content should see; `<Gantt>` does it for you. It is the same element for
+   * `renderBar`, `renderHeaderCell`, see {@link GanttSlotProps}): render it in the component that
+   * calls `useGantt`, anywhere below the
+   * providers the slot content should see; `<Gantt>` does it for you. It brings the chart along,
+   * so `useGanttContext`, `useGanttState(selector)` and `useGanttBar` in the content see this
+   * chart wherever `slots` is rendered. It is the same element for
    * the life of the component and draws again by itself, and it draws nothing while no slot is
    * showing and on a server.
    */

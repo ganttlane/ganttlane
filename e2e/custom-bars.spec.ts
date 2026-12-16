@@ -29,6 +29,7 @@ interface PageWindow {
   __ganttReact?: Core | null;
   __blank?: string[];
   __frames?: number;
+  __own?: number;
 }
 
 /** The vanilla functions, which draw what the React page (`?bars=1`) does. */
@@ -36,12 +37,12 @@ async function setVanilla(page: Page): Promise<void> {
   await page.evaluate(() => {
     const renderBar = (context: {
       name: string;
-      task: { type?: string };
+      id: string;
       progress: number;
       selected: boolean;
       dragging: boolean;
     }): Node | null => {
-      if (context.task.type === 'milestone') return null;
+      if (context.id.startsWith('checkpoint')) return null;
       const bar = document.createElement('div');
       bar.className = 'custom-bar';
       bar.dataset.state = context.dragging ? 'dragging' : context.selected ? 'selected' : 'still';
@@ -276,6 +277,7 @@ test('React bars: no frame shows an empty bar, at the start or while the chart s
     const view = window as unknown as PageWindow;
     view.__blank = [];
     view.__frames = 0;
+    view.__own = 0;
     const look = (): void => {
       const bars = document.querySelectorAll<SVGGElement>('.gantt__bar');
       if (bars.length > 0) view.__frames!++;
@@ -283,7 +285,10 @@ test('React bars: no frame shows an empty bar, at the start or while the chart s
         const own = bar.querySelector('.gantt__bar-track, .gantt__bar-milestone') !== null;
         const custom = bar.querySelector('.custom-bar') !== null;
         if (own === custom) view.__blank!.push(`${bar.dataset.taskId ?? ''} ${String(own)}`);
-        if (own && bar.dataset.type !== 'milestone') view.__blank!.push(bar.dataset.taskId ?? '');
+        const id = bar.dataset.taskId ?? '';
+        // A checkpoint is `null`: the chart's own bar, and every other one is React.
+        if (own !== id.startsWith('checkpoint')) view.__blank!.push(`${id} kind`);
+        if (own) view.__own!++;
       }
       for (const cell of document.querySelectorAll('.gantt__header-label')) {
         if (cell.textContent === '') view.__blank!.push('header');
@@ -303,10 +308,11 @@ test('React bars: no frame shows an empty bar, at the start or while the chart s
   });
   await settled(page);
   const seen = await page.evaluate(() => {
-    const { __blank, __frames } = window as unknown as PageWindow;
-    return { blank: __blank!, frames: __frames! };
+    const { __blank, __frames, __own } = window as unknown as PageWindow;
+    return { blank: __blank!, frames: __frames!, own: __own! };
   });
   expect(seen.frames).toBeGreaterThan(50);
+  expect(seen.own).toBeGreaterThan(0);
   expect(seen.blank).toEqual([]);
   expect(problems.list).toEqual([]);
 });

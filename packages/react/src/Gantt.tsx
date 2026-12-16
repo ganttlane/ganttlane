@@ -69,9 +69,12 @@ function GanttImpl(props: GanttProps, ref: ForwardedRef<GanttHandle>): ReactElem
  * and uncontrolled by their `default…` prop, see {@link GanttControlledProps}.
  *
  * **Slots.** `renderTooltip`, `renderLinkMenu`, `renderContextMenu`, `renderBarLabel`, `renderBar` and
- * `renderHeaderCell` return a `ReactNode` that is drawn inside the tooltip, the menus, the bar labels,
- * the bars and the header cells of the chart through portals: see {@link GanttSlotProps}. The portals are siblings of the container, so the
- * content sees the providers above `<Gantt>`.
+ * `renderHeaderCell` return a `ReactNode` that is drawn inside the tooltip, the menus, the bar
+ * labels, the bars and the header cells of the chart through portals: see {@link GanttSlotProps}.
+ * The portals are siblings of the container, so the
+ * content sees the providers above `<Gantt>`, and `useGanttContext`, `useGanttState(selector)`,
+ * `useGanttBar` and `useGanttLink` in it see this chart (`<Gantt>` takes no `children`: for
+ * components of your own beside the chart use {@link GanttRoot}).
  *
  * **Ref.** `ref` is the {@link GanttHandle} of the chart: the same object for the life
  * of the component, with the methods of the chart (`scrollToTask`, `updateTask`,

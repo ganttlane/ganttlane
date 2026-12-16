@@ -38,7 +38,8 @@ const next = (count: number): number => count + 1;
  *   and `renderHeaderCell` give the chart's tooltip, menus, bar labels, bars and header cells as
  *   `ReactNode`s, see {@link GanttSlotProps}. React draws
  *   them through portals that `instance.slots` holds, so render `instance.slots` next to the
- *   container, below the providers the content should see (`<Gantt>` does).
+ *   container, below the providers the content should see (`<Gantt>` does). The content gets the
+ *   chart too: the hooks without an instance (`useGanttBar(id)`, …) work in it.
  *
  * @typeParam TData - Type of `task.data`.
  * @param options - The options of the chart, which are the props of {@link Gantt}.

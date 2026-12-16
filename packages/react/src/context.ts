@@ -3,8 +3,9 @@ import { type Context, createContext, useContext } from 'react';
 import type { GanttInstance } from './types';
 
 /**
- * The chart that {@link GanttRoot} shares with the components below it. `null` outside a root.
- * Holds an instance of any `TData`: the hooks type it again, since a context cannot know it.
+ * The chart that {@link GanttRoot} shares with the components below it, and that every chart
+ * (`<Gantt>` too) shares with what its slots draw. `null` elsewhere. Holds an instance of any
+ * `TData`: the hooks type it again, since a context cannot know it.
  */
 export const GanttContext: Context<GanttInstance | null> =
   /* @__PURE__ */ createContext<GanttInstance | null>(null);
@@ -34,7 +35,9 @@ export function useChartOr<TChart>(own: TChart | undefined, name: string, canPas
 }
 
 /**
- * The chart of the nearest {@link GanttRoot}: the same object for the life of the root, with the
+ * The chart of the nearest {@link GanttRoot}, or, in what a slot draws (`renderTooltip`,
+ * `renderBarLabel`, `renderBar`, …), the chart of that slot, also of a
+ * `<Gantt>` below a root: the same object for the life of the chart, with the
  * methods of the vanilla `Gantt` (`scrollToTask`, `updateTask`, `select`, `undo`, `edit.begin`, …),
  * `getSnapshot` and `subscribe`. Reading it subscribes to nothing: use `useGanttState` or
  * `useGanttBar` for what changes.
@@ -42,8 +45,8 @@ export function useChartOr<TChart>(own: TChart | undefined, name: string, canPas
  * A context cannot know the type of `task.data`: name it, `useGanttContext<MyData>()`.
  *
  * @typeParam TData - Type of `task.data`.
- * @returns The chart of the root.
- * @throws Outside a `GanttRoot`.
+ * @returns The chart of the root or of the slot.
+ * @throws Outside a `GanttRoot` and a slot.
  *
  * @example
  * ```tsx

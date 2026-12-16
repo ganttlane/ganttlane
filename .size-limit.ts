@@ -20,8 +20,8 @@ import type { SizeLimitConfig } from 'size-limit';
  * below them are marked external via `ignore` (core for dom; core, dom with all its subpaths
  * (`/facade`, `/dom-utils`) and React for react), so the number is what the package adds to an app
  * that already ships those. dom is 38.74 kB of 39.5; its subpath `task-list` is 5.75 kB of 6
- * (ADR-031, raised for the cell navigation of 7.11); react is 10.33 kB of 11 (an app that imports
- * only `<Gantt>` ships 7.18 of it, see the entry below); the stylesheet is 14 kB of 15. The
+ * (ADR-031, raised for the cell navigation of 7.11); react is 11.93 kB of 12 (an app that imports
+ * only `<Gantt>` ships 7.23 of it, see the entry below); the stylesheet is 14 kB of 15. The
  * subpath `toolbar` has an entry of its own below.
  * `pnpm size:report --package dom` breaks the dom number down by layer, shared helper and file
  * (plan step 4.5); `pnpm bench` prints every entry next to its limit with the performance numbers
@@ -37,7 +37,8 @@ import type { SizeLimitConfig } from 'size-limit';
  * step 7.19 (classes for every part), and the script file and
  * stylesheet ones for the looks of the handles and of the example themes. Plan step 7.10b (right-to-left
  * charts, ADR-052) raised the dom, `<Gantt>`, stylesheet and script file limits by what the mirrored
- * rules and the direction code cost.
+ * rules and the direction code cost. Plan step 7.20a (`GanttBarOverlay`, `useGanttLink`,
+ * `useGanttToolbar`) raised the React one.
  */
 const REACT_EXTERNALS = ['react', 'react-dom'];
 
@@ -151,12 +152,12 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/react (on top of core and dom, without React)',
     path: 'packages/react/dist/index.js',
     ignore: ['@ganttlane/core', '@ganttlane/dom', ...REACT_EXTERNALS],
-    limit: '11 kB',
+    limit: '12 kB',
     gzip: true,
   },
   {
     // What an app that imports only `<Gantt>` pays: the compound components, `useGanttBar` and the
-    // context must not reach it. 7.18 kB measured; the limit is this entry's own.
+    // context must not reach it. 7.23 kB measured; the limit is this entry's own.
     name: '@ganttlane/react: Gantt only (on top of core and dom, without React)',
     path: 'packages/react/dist/index.js',
     import: '{ Gantt }',

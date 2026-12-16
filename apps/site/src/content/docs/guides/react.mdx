@@ -628,6 +628,10 @@ has such a menu.
 
 ### What the slots guarantee
 
+- **The chart, without a prop.** In what a slot draws, `useGanttContext()`,
+  `useGanttState(selector)`, `useGanttBar(id)` and `useGanttLink(id)` see the chart the slot belongs
+  to, in `<Gantt>` as below a `GanttRoot`: see
+  [composing a chart](../react-compound/#in-the-slots-of-gantt).
 - **Your tree, your context.** The portals are rendered next to the container, so what is in them
   sees the providers above `<Gantt>` (theme, i18n, a store), reads your state and can use hooks. Each
   tooltip, menu or label is the body of a component of its own, drawn once for each the chart shows.
@@ -896,7 +900,8 @@ are yours.
 
 ## Related
 
-- [Composing a chart](../react-compound/): `GanttRoot`, `GanttChart` and `useGanttBar`.
+- [Composing a chart](../react-compound/): `GanttRoot`, `GanttChart`, `GanttBarOverlay` and the
+  hooks.
 - Examples: [React slots](../../examples/react/#react-slots), [hooks](../../examples/react/#react-hooks),
   [ref handle](../../examples/react/#react-ref-handle),
   [controlled state](../../examples/react/#react-controlled-state),

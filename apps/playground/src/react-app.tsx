@@ -18,7 +18,7 @@
  *   tooltip has an input that renames the task in the page's own (controlled) tasks, so that every
  *   keystroke makes the tooltip again: the input keeps the focus (the phase 5 review).
  * - **React bars.** With `?bars=1` the bars are React (`renderBar`), with a button that counts, and so
- *   are the cells of the top row of the header (`renderHeaderCell`). A milestone is the chart's own
+ *   are the cells of the top row of the header (`renderHeaderCell`). A checkpoint is the chart's own
  *   (`null`).
  * - **Event log.** What the chart reported, the newest on top.
  *
@@ -546,7 +546,7 @@ function FixtureView({ entry, settings, onSettings }: FixtureViewProps): ReactEl
           {...(bars && {
             selection: { onClick: true },
             renderBar: (context: BarContext) =>
-              context.task.type === 'milestone' ? null : <Bar context={context} />,
+              String(context.id).startsWith('checkpoint') ? null : <Bar context={context} />,
             renderHeaderCell: ({ row, label }: HeaderCellContext) =>
               row === 0 ? <b className="custom-cell">{label}</b> : null,
           })}
