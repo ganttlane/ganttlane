@@ -10,6 +10,8 @@
     "typecheck": "astro sync && tsc --noEmit"
   },
   "dependencies": {
+    "@ganttlane/core": "workspace:*",
+    "@ganttlane/dom": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

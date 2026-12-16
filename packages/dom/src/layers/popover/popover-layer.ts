@@ -254,7 +254,7 @@ function createInstance(ctx: LayerContext<LayerSlots['popover']>): Instance {
    */
   let scrollerLeft: number | undefined;
   /** One pending show per source: tasks (0) and days (1). */
-  const timers: (number | undefined)[] = [];
+  const timers: (ReturnType<typeof setTimeout> | undefined)[] = [];
 
   /** Runs `fn` after `ms` (at once for 0) in a slot, replacing its pending run; no `fn` cancels. */
   const after = (slot: 0 | 1, fn?: () => void, ms = 0): void => {

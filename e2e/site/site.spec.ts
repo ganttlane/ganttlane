@@ -57,7 +57,7 @@ function watchErrors(page: Page): string[] {
   return errors;
 }
 
-test('NFR-DX-1: the home page has the title, the call to action and the groups of the sidebar', async ({
+test('NFR-DX-1: the home page leads to the first guide, with the groups of the sidebar', async ({
   page,
 }) => {
   const errors = watchErrors(page);
@@ -65,7 +65,7 @@ test('NFR-DX-1: the home page has the title, the call to action and the groups o
   await page.goto('');
 
   await expect(page).toHaveTitle(/ganttlane/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('ganttlane');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Gantt chart/);
   await page.getByRole('link', { name: 'Get started' }).click();
   await expect(page).toHaveURL(/\/ganttlane\/getting-started\/introduction\/$/);
   const sidebar = page.getByRole('navigation', { name: 'Main' });

@@ -1,0 +1,233 @@
+---
+/**
+ * The home page under its first screen: what the library does, shown by charts that run
+ * (`src/lib/home/blocks.ts`), the code of a first chart, the packages and the way into the guides.
+ */
+import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
+
+import { themes } from '../../../../../examples/theming/options';
+
+const base = import.meta.env.BASE_URL;
+
+const vanilla = `import '@ganttlane/dom/styles.css';
+import { createGantt } from '@ganttlane/dom';
+
+createGantt(document.querySelector('#chart'), {
+  tasks,
+  links,
+  onTasksChange: (changeSet) => save(changeSet),
+});`;
+
+const react = `import '@ganttlane/react/styles.css';
+import { Gantt } from '@ganttlane/react';
+
+<Gantt
+  style={{ height: 420 }}
+  defaultTasks={tasks}
+  defaultLinks={links}
+  onTasksChange={(changeSet) => save(changeSet)}
+/>;`;
+
+const core = `import { createGanttCore } from '@ganttlane/core';
+
+const core = createGanttCore({ tasks, links });
+
+// Takes the path of a drag: moves what is linked, runs your hooks.
+const result = await core.updateTask('design', { start: '2026-03-03' });
+console.log(result.status); // 'committed'`;
+
+const PACKAGES = [
+  {
+    name: '@ganttlane/dom',
+    text: 'The chart for any page, with its stylesheet, task list and toolbar.',
+    link: 'getting-started/quick-start/',
+  },
+  {
+    name: '@ganttlane/react',
+    text: 'Components and hooks over the same chart, for React 18.3 and 19.',
+    link: 'guides/react/#a-first-chart',
+  },
+  {
+    name: '@ganttlane/core',
+    text: 'Dates, calendar and scheduling without a DOM. Runs in Node.js.',
+    link: 'getting-started/installation/#packages',
+  },
+];
+
+const GUIDES = [
+  {
+    title: 'Editing',
+    items: [
+      ['Save and Cancel for a whole edit', 'guides/concepts/edit-sessions-and-history/'],
+      ['Undo and redo', 'guides/options/#history'],
+      ['Refuse or rewrite a change', 'guides/concepts/change-sets-and-hooks/'],
+      ['Editing with the keyboard', 'guides/accessibility/#editing-with-the-keyboard'],
+    ],
+  },
+  {
+    title: 'Time',
+    items: [
+      ['Hours, minutes and snapping', 'guides/concepts/granularity-and-alignment/'],
+      ['View modes from hour to year', 'guides/options/#view-modes'],
+      ['Zoom and fit', 'guides/options/#zoom'],
+      ['A timeline without an end', 'guides/options/#timeline'],
+    ],
+  },
+  {
+    title: 'The plan',
+    items: [
+      ['Groups, milestones, empty rows', 'guides/concepts/hierarchy/'],
+      ['A task list beside the chart', 'guides/task-list/'],
+      ['Markers for deadlines', 'guides/options/#markers'],
+      ['Languages and right to left', 'guides/options/#right-to-left'],
+    ],
+  },
+  {
+    title: 'Your own parts',
+    items: [
+      ['React in bars and tooltips', 'guides/react/#slots'],
+      ['Classes on every part', 'guides/options/#classes'],
+      ['A chart drawn your way', 'guides/custom-renderers/'],
+      ['Coming from frappe-gantt', 'guides/migration/'],
+    ],
+  },
+] as const;
+---
+
+<div class="home not-content">
+  <div class="home-pair">
+    <section data-home-chart="calendar" aria-labelledby="home-calendar">
+      <h2 id="home-calendar">The plan knows your days off</h2>
+      <p class="home-text">
+        Give a task five working days and it takes five, however many weekends are in the way. Change
+        the calendar and see.
+      </p>
+      <fieldset class="home-checks">
+        <legend class="sr-only">Days off</legend>
+        <label class="home-check"><input type="checkbox" data-part="weekends" checked /> Weekends</label>
+        <label class="home-check"><input type="checkbox" data-part="holiday" /> Holiday on June 10</label>
+        <label class="home-check"><input type="checkbox" data-part="fridays" /> Fridays</label>
+      </fieldset>
+      <div class="home-frame" data-part="chart" style="height: 220px"></div>
+      <a class="home-more" href={`${base}guides/concepts/work-calendar/`}>Work calendar</a>
+    </section>
+    <section data-home-chart="links" aria-labelledby="home-links">
+      <h2 id="home-links">Links of every type</h2>
+      <p class="home-text">
+        Drag Write. Plan ends as it starts, Illustrate starts with it, Edit ends with it, Print waits
+        for it.
+      </p>
+      <div class="home-frame" data-part="chart" style="height: 260px"></div>
+      <a class="home-more" href={`${base}guides/concepts/links-and-types/`}>Links, lags and leads</a>
+    </section>
+  </div>
+
+  <section class="home-large" data-home-chart="large" aria-labelledby="home-large">
+    <div class="home-large__head">
+      <h2 id="home-large">Ten thousand tasks, drawn as you scroll</h2>
+      <div>
+        <p class="home-text">
+          The chart draws only what is in view. This plan has 10,000 tasks, and the page holds{' '}
+          <strong><span data-part="drawn">a few</span> bars</strong> of it now. Click the chart to
+          scroll it.
+        </p>
+        <div class="home-large__jumps">
+          <button type="button" class="home-button" data-task="t1">Start</button>
+          <button type="button" class="home-button" data-task="t5001">Middle</button>
+          <button type="button" class="home-button" data-task="t9996">End</button>
+        </div>
+      </div>
+    </div>
+    <div class="home-frame" data-part="chart" style="height: 340px"></div>
+    <a class="home-more" href={`${base}guides/performance/`}>How it stays fast</a>
+  </section>
+
+  <section class="home-themes" data-home-chart="themes" aria-labelledby="home-themes">
+    <div>
+      <h2 id="home-themes">It can look like your product</h2>
+      <p class="home-text">
+        Colours, lines, corners and type are CSS custom properties. Default is what you start with,
+        the other three are files to copy.
+      </p>
+      <fieldset class="home-choice">
+        <legend class="sr-only">Theme of the chart</legend>
+        {
+          themes.map(({ id, label, note }) => (
+            <label class="home-choice__row">
+              <input type="radio" name="home-theme" value={id} checked={id === 'native'} />
+              <span class="home-choice__name">{label}</span>
+              <span class="home-choice__note">{note}</span>
+            </label>
+          ))
+        }
+      </fieldset>
+      <a class="home-more" href={`${base}guides/theming/`}>Theming</a>
+    </div>
+    <div class="home-themes__stage">
+      <div data-part="plan" class="plan">
+        <div data-part="names"></div>
+        <div data-part="chart" class="plan__chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-code" aria-labelledby="home-code">
+    <div class="home-code__text">
+      <h2 id="home-code">One chart for every stack</h2>
+      <p class="home-text">
+        The React components draw with the same renderer as the plain JavaScript chart, and the rules
+        of the plan run without a browser.
+      </p>
+      <ul class="home-packages">
+        {
+          PACKAGES.map(({ name, text, link }) => (
+            <li>
+              <a href={`${base}${link}`}>{name}</a>
+              <span>{text}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="home-code__tabs">
+      <Tabs syncKey="package">
+        <TabItem label="Vanilla">
+          <Code code="pnpm add @ganttlane/dom" lang="sh" frame="none" />
+          <Code code={vanilla} lang="ts" />
+        </TabItem>
+        <TabItem label="React">
+          <Code code="pnpm add @ganttlane/react react react-dom" lang="sh" frame="none" />
+          <Code code={react} lang="tsx" />
+        </TabItem>
+        <TabItem label="Core only">
+          <Code code="pnpm add @ganttlane/core" lang="sh" frame="none" />
+          <Code code={core} lang="ts" />
+        </TabItem>
+      </Tabs>
+    </div>
+  </section>
+
+  <section class="home-guides" aria-labelledby="home-guides">
+    <h2 id="home-guides">And the rest is in the guides</h2>
+    <div class="home-guides__lists">
+      {
+        GUIDES.map(({ title, items }) => (
+          <div>
+            <h3>{title}</h3>
+            <ul>
+              {items.map(([text, link]) => (
+                <li>
+                  <a href={`${base}${link}`}>{text}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+    <p class="home-status">
+      ganttlane is at <code>0.x</code>: the API may still change between minor versions until{' '}
+      <code>1.0</code>. MIT licence.
+    </p>
+  </section>
+</div>

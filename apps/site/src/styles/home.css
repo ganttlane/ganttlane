@@ -1,0 +1,585 @@
+/*
+ * The home page (`src/components/home/`). Every rule is under `.home`, which only that page has,
+ * and the charts are not styled here: their stylesheet is added by `src/lib/home/stage.ts`.
+ *
+ * The page is in the colours of Starlight; the one it adds is the blue of the logo, which is also
+ * the blue of the bars.
+ */
+:root:has(.home) {
+  --sl-content-width: 72rem;
+}
+
+.home {
+  --home-blue: #3f6fd1;
+  --home-blue-text: #2f5bb7;
+  --home-line: var(--sl-color-gray-5);
+  --home-tint: #edf2fc;
+  --home-quiet: var(--sl-color-gray-3);
+  --home-gap: clamp(4rem, 9vw, 7rem);
+
+  color: var(--sl-color-gray-2);
+}
+
+:root[data-theme='dark'] .home {
+  --home-blue-text: #9dbaf2;
+  --home-tint: #1b2740;
+  --home-quiet: #a3a7b1;
+}
+
+.home :is(h1, h2, h3) {
+  margin: 0;
+  color: var(--sl-color-white);
+  text-wrap: balance;
+}
+
+.home h2 {
+  font-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.125rem);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.home p {
+  margin: 0;
+}
+
+.home ::selection {
+  background: var(--home-blue);
+  color: #fff;
+}
+
+.home :is(a, button, input):focus-visible {
+  outline: 2px solid var(--home-blue-text);
+  outline-offset: 2px;
+}
+
+.home-text {
+  max-width: 58ch;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.home-more {
+  width: fit-content;
+  color: var(--home-blue-text);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+.home-more:hover {
+  text-decoration-thickness: 2px;
+}
+
+.home-frame {
+  border: 1px solid var(--home-line);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+/* ---- Buttons and boxes ---- */
+
+.home-button {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--sl-color-gray-4);
+  border-radius: 0.375rem;
+  background: var(--sl-color-bg);
+  color: var(--sl-color-white);
+  font: inherit;
+  font-size: var(--sl-text-sm);
+  cursor: pointer;
+}
+
+.home-button:hover:not(:disabled) {
+  border-color: var(--home-blue);
+  background: var(--home-tint);
+}
+
+.home-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.home-button--main {
+  border-color: var(--home-blue);
+  background: var(--home-blue);
+  color: #fff;
+}
+
+.home-button--main:hover:not(:disabled) {
+  background: #345fb8;
+}
+
+.home-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--sl-text-sm);
+  cursor: pointer;
+}
+
+.home-check input {
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: 0;
+  accent-color: var(--home-blue);
+  cursor: inherit;
+}
+
+/* ---- The first screen ---- */
+
+.home-top {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: clamp(1.5rem, 4vw, 3rem) clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.home-top__title {
+  max-width: 17ch;
+  font-size: clamp(2.125rem, 1.3rem + 3.4vw, 3.75rem);
+  font-weight: 680;
+  line-height: 1.05;
+  letter-spacing: -0.022em;
+}
+
+.home-top__lead {
+  max-width: 52ch;
+  font-size: clamp(1rem, 0.94rem + 0.3vw, 1.1875rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.home-top__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block-start: 1.25rem;
+}
+
+/* Lower than Starlight's: wider than they are high, as the other buttons of the page. */
+.home-top__actions .sl-link-button {
+  padding: 0.5rem 1.25rem;
+}
+
+.home-top__actions .sl-link-button.primary {
+  border-color: var(--home-blue);
+  background: var(--home-blue);
+  color: #fff;
+}
+
+.home-top__actions .sl-link-button.primary:hover {
+  background: #345fb8;
+}
+
+@media (min-width: 60rem) {
+  .home-top {
+    grid-template-columns: 7fr 5fr;
+    gap: 3rem;
+  }
+}
+
+/* ---- The live plan and its changes ---- */
+
+.home-plan {
+  --home-plan-height: 421px;
+
+  border: 1px solid var(--home-line);
+  border-radius: 0.625rem;
+  background: var(--sl-color-bg);
+  box-shadow: 0 1.5rem 3rem -1.5rem rgb(23 37 74 / 22%);
+  overflow: hidden;
+}
+
+:root[data-theme='dark'] .home-plan {
+  box-shadow: none;
+}
+
+.home-plan__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  border-block-end: 1px solid var(--home-line);
+}
+
+.home-plan__toolbar {
+  min-height: 2rem;
+}
+
+.home-plan__body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.home-plan__chart {
+  height: var(--home-plan-height);
+}
+
+.home-changes {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 16rem;
+  border-block-start: 1px solid var(--home-line);
+  background: var(--sl-color-gray-7, var(--sl-color-gray-6));
+  font-size: var(--sl-text-sm);
+  line-height: 1.5;
+}
+
+.home-changes > * {
+  padding-inline: 1rem;
+}
+
+.home-changes__source {
+  padding-block: 0.75rem;
+}
+
+.home-changes__source code {
+  color: var(--home-blue-text);
+  font-family: var(--__sl-font-mono);
+  font-size: 0.8125rem;
+}
+
+.home-changes__empty {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.875rem;
+}
+
+.home-changes__set {
+  overflow-y: auto;
+}
+
+/* Takes the focus from a button that goes away; it is nothing to press. */
+.home-changes__title:focus {
+  outline: none;
+}
+
+.home-changes__title {
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+
+.home-changes__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-change {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 0.75rem;
+  padding-block: 0.25rem;
+  border-block-end: 1px solid var(--home-line);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-change:last-child {
+  border-block-end: 0;
+}
+
+.home-change__name {
+  color: var(--sl-color-white);
+}
+
+.home-change__cause {
+  grid-area: 1 / 2;
+  color: var(--home-quiet);
+}
+
+.home-change__dates {
+  grid-column: 1 / -1;
+}
+
+.home-change__before {
+  color: var(--home-quiet);
+}
+
+.home-change__after {
+  color: var(--home-blue-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.home-changes__actions {
+  display: flex;
+  gap: 0.5rem;
+  padding-block: 0.75rem;
+}
+
+/* What each state shows. */
+.home-changes[data-state='idle'] :is(.home-changes__set, .home-changes__actions),
+.home-changes:not([data-state='idle']) .home-changes__empty,
+.home-changes:not([data-state='pending']) :is([data-part='accept'], [data-part='refuse']),
+.home-changes[data-state='pending'] [data-part='undo'] {
+  display: none;
+}
+
+.home-changes[data-state='refused'] .home-change__after {
+  color: var(--home-quiet);
+  font-weight: 400;
+  text-decoration: line-through;
+}
+
+.home-changes[data-state='refused'] .home-change__before {
+  color: var(--sl-color-white);
+  text-decoration: none;
+}
+
+@media (min-width: 60rem) {
+  .home-plan__body {
+    grid-template-columns: auto minmax(0, 1fr) 17.5rem;
+  }
+
+  .home-changes {
+    grid-column: auto;
+    height: var(--home-plan-height);
+    min-height: 0;
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--home-line);
+  }
+}
+
+/* ---- The calendar and the links, side by side ---- */
+
+.home-pair {
+  display: grid;
+  gap: var(--home-gap) clamp(2rem, 4vw, 3.5rem);
+  padding-block-start: var(--home-gap);
+}
+
+.home-pair > section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1rem;
+}
+
+.home-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+@media (min-width: 60rem) {
+  .home-pair {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+/* ---- The large plan ---- */
+
+.home-large {
+  display: grid;
+  gap: 1.25rem;
+  padding-block-start: var(--home-gap);
+}
+
+.home-large__head {
+  display: grid;
+  gap: 1rem 3rem;
+}
+
+.home-large strong {
+  color: var(--sl-color-white);
+  font-variant-numeric: tabular-nums;
+}
+
+.home-large__jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.875rem;
+}
+
+@media (min-width: 60rem) {
+  .home-large__head {
+    grid-template-columns: 5fr 7fr;
+  }
+}
+
+/* ---- The themes ---- */
+
+.home-themes {
+  display: grid;
+  gap: 1.5rem clamp(2rem, 4vw, 3.5rem);
+  padding-block-start: var(--home-gap);
+}
+
+.home-themes > div:first-child {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+.home-themes__stage {
+  min-width: 0;
+  min-height: 440px;
+}
+
+.home-choice {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.home-choice__row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 0.625rem;
+  align-items: center;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.home-choice__row:hover {
+  background: var(--sl-color-gray-6);
+}
+
+.home-choice__row:has(:checked) {
+  background: var(--home-tint);
+}
+
+.home-choice__row:has(:focus-visible) {
+  outline: 2px solid var(--home-blue-text);
+}
+
+.home-choice__row input {
+  margin: 0;
+  accent-color: var(--home-blue);
+}
+
+.home-choice__row input:focus-visible {
+  outline: none;
+}
+
+.home-choice__name {
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+
+.home-choice__note {
+  grid-column: 2;
+  font-size: var(--sl-text-sm);
+  line-height: 1.45;
+}
+
+@media (min-width: 60rem) {
+  .home-themes {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+}
+
+/* ---- The code and the packages ---- */
+
+.home-code {
+  display: grid;
+  gap: 1.5rem clamp(2rem, 4vw, 3.5rem);
+  padding-block-start: var(--home-gap);
+}
+
+.home-code > * {
+  min-width: 0;
+}
+
+.home-code__text {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+.home-packages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-packages li {
+  display: grid;
+  gap: 0.125rem;
+  padding-block: 0.75rem;
+  border-block-start: 1px solid var(--home-line);
+  line-height: 1.5;
+}
+
+.home-packages a {
+  width: fit-content;
+  color: var(--home-blue-text);
+  font-family: var(--__sl-font-mono);
+  font-size: 0.9375rem;
+  text-underline-offset: 0.2em;
+}
+
+.home-code__tabs [role='tabpanel'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-block-start: 1rem;
+}
+
+.home-code__tabs [role='tabpanel'][hidden] {
+  display: none;
+}
+
+@media (min-width: 60rem) {
+  .home-code {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+/* ---- The way into the guides ---- */
+
+.home-guides {
+  display: grid;
+  gap: 1.75rem;
+  padding-block-start: var(--home-gap);
+}
+
+.home-guides__lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1.75rem 2rem;
+}
+
+.home-guides h3 {
+  margin-block-end: 0.5rem;
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+
+.home-guides ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-guides li {
+  padding-block: 0.25rem;
+}
+
+.home-guides li a {
+  color: var(--sl-color-gray-2);
+  text-decoration-color: var(--home-line);
+  text-underline-offset: 0.25em;
+}
+
+.home-guides li a:hover {
+  color: var(--home-blue-text);
+  text-decoration-color: currentcolor;
+}
+
+.home-status {
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--home-line);
+  font-size: var(--sl-text-sm);
+}

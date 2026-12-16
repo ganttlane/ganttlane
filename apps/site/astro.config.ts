@@ -149,8 +149,11 @@ export default defineConfig({
         './src/styles/sidebar.css',
         './src/styles/toc.css',
         './src/styles/examples.css',
+        './src/styles/home.css',
       ],
       components: {
+        // Only the home page has a hero.
+        Hero: './src/components/home/HomeHero.astro',
         Sidebar: './src/components/Sidebar.astro',
         // The links of "On this page" replace the history entry instead of adding one.
         PageSidebar: './src/components/PageSidebar.astro',

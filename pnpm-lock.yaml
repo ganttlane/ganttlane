@@ -299,6 +299,12 @@ importers:
 
   apps/site:
     dependencies:
+      '@ganttlane/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@ganttlane/dom':
+        specifier: workspace:*
+        version: link:../../packages/dom
       react:
         specifier: 'catalog:'
         version: 19.3.1

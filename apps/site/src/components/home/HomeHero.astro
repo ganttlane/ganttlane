@@ -1,0 +1,70 @@
+---
+/**
+ * The first screen of the home page, in place of Starlight's hero (only the home page has a
+ * `hero`, so only it draws this component): what the library is, the two ways in, and a live plan
+ * (`src/lib/home/office.ts`) with the change set of each edit beside it.
+ *
+ * The title, the lead and the actions come from the `hero` of `src/content/docs/index.mdx`.
+ */
+import { LinkButton } from '@astrojs/starlight/components';
+
+const { data } = Astro.locals.starlightRoute.entry;
+const { title = data.title, tagline, actions = [] } = data.hero ?? {};
+---
+
+<div class="home not-content">
+  <div class="home-top">
+    <h1 id="_top" data-page-title class="home-top__title" set:html={title} />
+    <div class="home-top__side">
+      {tagline && <p class="home-top__lead" set:html={tagline} />}
+      <div class="home-top__actions">
+        {
+          actions.map(({ link, text, variant, icon, attrs = {} }) => (
+            <LinkButton href={link} variant={variant} icon={icon?.name} {...attrs}>
+              {text}
+            </LinkButton>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <section class="home-plan" data-home-chart="office" aria-labelledby="home-plan-title">
+    <h2 id="home-plan-title" class="sr-only">A live chart</h2>
+    <div class="home-plan__bar">
+      <div data-part="toolbar" class="home-plan__toolbar"></div>
+      <label class="home-check">
+        <input type="checkbox" data-part="ask" />
+        Ask me before each change
+      </label>
+    </div>
+    <div class="home-plan__body">
+      <div data-part="names" class="home-plan__names"></div>
+      <div data-part="chart" class="home-plan__chart"></div>
+      <div class="home-changes" data-part="changes" data-state="idle">
+        <p class="home-changes__source">
+          Your app gets <code data-part="source">onTasksChange</code>
+        </p>
+        <div class="home-changes__empty">
+          <p>Drag Walls to a later week. Everything linked after it moves too, up to the opening.</p>
+          <button type="button" class="home-button" data-part="nudge">Delay Walls by a week</button>
+        </div>
+        <div class="home-changes__set" role="status">
+          <p class="home-changes__title" data-part="title" tabindex="-1"></p>
+          <ol class="home-changes__list" data-part="list"></ol>
+        </div>
+        <div class="home-changes__actions">
+          <button type="button" class="home-button home-button--main" data-part="accept">
+            Accept
+          </button>
+          <button type="button" class="home-button" data-part="refuse">Refuse</button>
+          <button type="button" class="home-button" data-part="undo">Undo</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  import '../../lib/home/client';
+</script>
