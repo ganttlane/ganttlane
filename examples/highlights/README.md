@@ -21,7 +21,7 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): eight tasks in March, and their links.
+- [`data.ts`](data.ts): thirteen tasks that install solar panels in March, and their links.
 - [`options.ts`](options.ts): the highlights, the calendar's holiday, `display` and `highlightTooltip`.
 - [`styles.css`](styles.css): one class, for the Fridays: your own stylesheet.
 - [`helpers.ts`](helpers.ts): `describe`, which writes the status line from the settings.
@@ -44,14 +44,14 @@ pnpm add @ganttlane/react react react-dom   # React
 | `calendar.holidays`             | `[{ date: '2026-03-20', name: 'Public holiday' }]` | A named day off: a non-working day, drawn like a weekend, whose name joins the label  |
 | `viewMode`                      | `'week'`                                           | The scale of the timeline (React: `defaultViewMode`, as nothing here changes it)      |
 | `scroll.initial`                | `'first-task'`                                     | Opens on the plan                                                                     |
-| `layout.rowHeight`, `barHeight` | `32`, `20`                                         | Compact rows, so that every task fits                                                 |
+| `layout.rowHeight`, `barHeight` | `32`, `20`                                         | Compact rows: more of the plan in view                                                |
 
 Any mix of `dates`, `range` and `match` makes the days of one highlight. A `range` of years costs
 only the days that are on the screen.
 
 ## What to try
 
-Hover the blue days (_Team offsite_), the green ones (_Demo day_) and the red ones (_Code freeze_).
+Hover the blue days (_Team offsite_), the green ones (_Demo day_) and the red ones (_Order freeze_).
 Friday the 20th is a Friday **and** the public holiday, so its label joins the two: _Retro, 20/3 ·
 Public holiday_. Switch **Non-working days** to `'stripes'`, and the weekends and the holiday are
 hatched; to `false`, and they are not drawn at all (the calendar still treats them as days off).

@@ -10,10 +10,10 @@ export const options = {
     // default, '1d', every preset below the day would snap to a whole day.
     granularity: '15min',
   },
-  // Open on launch day, with 11:00 (the middle of its run sheet) in the middle of the chart.
+  // Open on concert day, with 11:00 (the middle of its run sheet) in the middle of the chart.
   // Switching the view mode keeps the moment in the middle where it is
   // (`setViewMode(id, { keepScroll: false })` scrolls like at mount instead).
   scroll: { initial: '2026-04-14T11:00', align: 'center' },
-  // Compact rows, so that every task fits without scrolling down.
+  // Compact rows: more of the plan in view.
   layout: { rowHeight: 32, barHeight: 20 },
 } satisfies Partial<GanttOptions>;

@@ -12,7 +12,9 @@ export default function Example() {
   const { viewMode, ...rest } = options;
 
   return (
-    <>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here
+    // it takes what the toolbar leaves, and never less than 300px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         {/* A stretch with nothing planned in it: the button appears there. */}
         <button type="button" onClick={() => chart.current?.scrollToDate('2026-06-15')}>
@@ -31,8 +33,7 @@ export default function Example() {
       </div>
       <Gantt
         ref={chart}
-        // The chart fills its container and scrolls inside it, so the container needs a height.
-        style={{ height: 300 }}
+        style={{ flex: '1 0 300px', minHeight: 0 }}
         // The chart owns the data (uncontrolled): these are where it starts.
         defaultTasks={tasks}
         defaultLinks={links}
@@ -40,6 +41,6 @@ export default function Example() {
         {...rest}
         display={{ backToTasks: shown }}
       />
-    </>
+    </div>
   );
 }

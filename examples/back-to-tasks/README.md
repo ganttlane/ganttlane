@@ -19,7 +19,7 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): two stretches of work, in March and in September.
+- [`data.ts`](data.ts): a sailing regatta, in two stretches of work: spring and September.
 - [`options.ts`](options.ts): the week view, the first scroll.
 - [`vanilla.ts`](vanilla.ts): `scrollToDate`, and `display.backToTasks` through `setOptions`.
 - [`react.tsx`](react.tsx): the same with the `ref` handle and the `display` prop.

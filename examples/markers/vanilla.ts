@@ -10,9 +10,11 @@ export function mount(container: HTMLElement): () => void {
   const toolbar = document.createElement('div');
   toolbar.setAttribute('role', 'toolbar');
   toolbar.setAttribute('aria-label', 'Markers');
-  // The chart fills its container and scrolls inside it, so the container needs a height.
+  // The chart fills its container and scrolls inside it, so the container needs a height. Here it
+  // takes what the checkbox leaves of the page's box, and never less than 340px.
+  root.style.cssText = 'display: flex; flex-direction: column; height: 100%';
   const chart = document.createElement('div');
-  chart.style.height = '340px';
+  chart.style.cssText = 'flex: 1 0 340px; min-height: 0'; // scrolls, not grows to every row
   root.append(toolbar, chart);
   container.append(root);
 

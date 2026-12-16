@@ -55,7 +55,9 @@ export default function Example() {
   const { viewMode, ...rest } = options;
 
   return (
-    <>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here
+    // it takes what the toolbars and the status line leave, and never less than 400px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         <Select name="Opens at" values={INITIALS} value={initial} onChange={setInitial} />
         <Select name="Align" values={ALIGNS} value={align} onChange={setAlign} />
@@ -80,18 +82,17 @@ export default function Example() {
           1 June
         </button>
         <button type="button" onClick={() => chart.current?.scrollToTask('review')}>
-          Review
+          Route review
         </button>
         <button type="button" onClick={() => chart.current?.scrollToTask('retro')}>
-          Retrospective
+          Debrief
         </button>
       </div>
       <Gantt
         // `scroll.initial` is read when a chart is created, so a new `key` makes a new chart.
         key={initial}
         ref={chart}
-        // The chart fills its container and scrolls inside it, so the container needs a height.
-        style={{ height: 400 }}
+        style={{ flex: '1 0 400px', minHeight: 0 }}
         // The chart owns the data (uncontrolled): these are where it starts.
         defaultTasks={tasks}
         defaultLinks={links}
@@ -105,6 +106,6 @@ export default function Example() {
         }}
       />
       <p>{status}</p>
-    </>
+    </div>
   );
 }

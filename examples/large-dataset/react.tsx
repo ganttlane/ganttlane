@@ -27,7 +27,9 @@ export default function Example() {
   }, [asked]);
 
   return (
-    <>
+    // The chart fills its container and scrolls inside it, so the container needs a height. Here
+    // it takes what the toolbar and the status line leave, and never less than 400px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         <label>
           Tasks{' '}
@@ -60,13 +62,16 @@ export default function Example() {
           Last task
         </button>
       </div>
-      <div ref={host}>
+      {/* The box that is watched for the first bars passes the height on to the chart. */}
+      <div
+        ref={host}
+        style={{ display: 'flex', flexDirection: 'column', flex: '1 0 400px', minHeight: 0 }}
+      >
         <Gantt
           // A new plan is a new chart: the `key` makes React take the old one away.
           key={size}
           ref={chart}
-          // The chart fills its container and scrolls inside it, so the container needs a height.
-          style={{ height: 400 }}
+          style={{ flex: '1 0 400px', minHeight: 0 }}
           // The chart owns the data (uncontrolled): these are where it starts.
           defaultTasks={plan.tasks}
           defaultLinks={plan.links}
@@ -75,6 +80,6 @@ export default function Example() {
         />
       </div>
       <p>{describe(plan.tasks.length, plan.links.length, milliseconds)}</p>
-    </>
+    </div>
   );
 }

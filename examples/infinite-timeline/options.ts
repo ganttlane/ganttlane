@@ -37,6 +37,6 @@ export const options = {
   },
   // Open on the plan, with the empty timeline before it in reach.
   scroll: { initial: 'first-task' },
-  // Compact rows, so that every task fits without scrolling down.
+  // Compact rows: more of the plan in view.
   layout: { rowHeight: 32, barHeight: 20 },
 } satisfies Partial<GanttOptions>;

@@ -9,9 +9,9 @@ order: 100
 
 A **view mode** is a zoom level of the timeline: the unit of its columns, how wide a day is, the
 header rows above the columns, the grid lines and the step a drag snaps to. There are seven
-built-in ones, and one plan can be read at any of them. This plan has days of work and a launch
-day planned hour by hour, so the launch-day tasks are slivers in the week view and real bars in
-the hour view. The select calls `setViewMode`, the buttons call `zoomTo`, and the line under the
+built-in ones, and one plan can be read at any of them. This plan, an orchestra's concert season, has days of
+work and a concert day planned hour by hour, so the concert-day tasks are slivers in the week view
+and real bars in the hour view. The select calls `setViewMode`, the buttons call `zoomTo`, and the line under the
 chart is written by `onViewModeChange`.
 
 ```sh
@@ -21,7 +21,7 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): twelve tasks, five of them timed to the hour, and their links.
+- [`data.ts`](data.ts): thirteen tasks, five of them timed to the hour, and their links.
 - [`options.ts`](options.ts): the view mode, the granularity, the first scroll and compact rows.
 - [`helpers.ts`](helpers.ts): the ids of the presets, `describe` (the status line) and `zoomed`.
 - [`vanilla.ts`](vanilla.ts): `setViewMode`, `zoomTo` and `onViewModeChange` on a `Gantt`.
@@ -54,17 +54,17 @@ they are at least 6 px apart: in `half-day`, at 72 px a day, they are too close.
 | ------------------------ | --------------------------- | ------------------------------------------------------------------------------------------ |
 | `viewMode`               | `'week'`                    | The preset in use; `setViewMode(id)` changes it later (React: a controlled prop)           |
 | `scheduling.granularity` | `'15min'`                   | The data step. A snap step is never finer than it, so the hour presets need it             |
-| `scroll.initial`         | `'2026-04-14T11:00'`        | Opens on launch day (a moment, not `'today'`, which is far from this plan)                 |
+| `scroll.initial`         | `'2026-04-14T11:00'`        | Opens on concert day (a moment, not `'today'`, which is far from this plan)                |
 | `scroll.align`           | `'center'`                  | The moment lands in the middle of the chart (`setViewMode` then keeps the middle in place) |
-| `layout.rowHeight`       | `32`                        | Compact rows, so that all twelve tasks fit                                                 |
+| `layout.rowHeight`       | `32`                        | Compact rows: more of the plan in view                                                     |
 | `layout.barHeight`       | `20`                        | The height of a bar inside its row                                                         |
 | `onViewModeChange`       | a function (in the example) | Called with the `ViewMode` that is now in use: its `label`, `pxPerDay` and `snap`          |
 
 ## What to try
 
-Pick **hour**: launch day fills the chart, with a column per hour and a faint line every 15 minutes.
-Drag _Deploy_ and it moves a quarter of an hour at a time; the tasks linked after it move along.
-Pick **week** and drag _QA_: it moves a day at a time, which is the snap of that mode. Pick **year**
+Pick **hour**: concert day fills the chart, with a column per hour and a faint line every 15 minutes.
+Drag _Sound check_ and it moves a quarter of an hour at a time; the tasks linked after it move along.
+Pick **week** and drag _Tutti_: it moves a day at a time, which is the snap of that mode. Pick **year**
 and the whole plan is a few pixels wide, in the middle of two years of padding. **Zoom in** and
 **Zoom out** change the pixels per day of the mode you are in (the line under the chart says so);
 picking another mode starts from that mode's own preset again.
@@ -72,7 +72,7 @@ picking another mode starts from that mode's own preset again.
 ## Notes
 
 - **The moment in the middle stays.** `setViewMode(id)` keeps the date at the centre of the chart
-  where it is, so zooming in on launch day lands on launch day. With `{ keepScroll: false }` as its
+  where it is, so zooming in on concert day lands on concert day. With `{ keepScroll: false }` as its
   second argument it scrolls like at mount instead (`scroll.initial`).
 - **`zoomTo(pxPerDay, { anchor })`** keeps the date under `anchor` (an x in the viewport, default the
   middle) in place. The zoom belongs to the view mode in use and is dropped when the mode changes.
