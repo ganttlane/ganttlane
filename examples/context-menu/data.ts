@@ -23,6 +23,16 @@ export const tasks: Task[] = [
     locked: true,
   },
   { id: 'launch', name: 'Launch', type: 'milestone', parentId: 'release', start: '2026-03-24' },
+  { id: 'marketing', name: 'Marketing', start: '2026-03-09', end: '2026-04-03' },
+  { id: 'site', name: 'Website', parentId: 'marketing', start: '2026-03-09', end: '2026-03-17' },
+  {
+    id: 'video',
+    name: 'Demo video',
+    parentId: 'marketing',
+    start: '2026-03-18',
+    end: '2026-03-25',
+  },
+  { id: 'press', name: 'Press kit', parentId: 'marketing', start: '2026-03-23', end: '2026-04-03' },
 ];
 
 export const links: Link[] = [
@@ -30,4 +40,5 @@ export const links: Link[] = [
   { source: 'build', target: 'docs', type: 'SS' },
   { source: 'build', target: 'qa' },
   { source: 'qa', target: 'launch' },
+  { source: 'site', target: 'video' },
 ];

@@ -23,7 +23,7 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): seven tasks and six links.
+- [`data.ts`](data.ts): twelve tasks and six links.
 - [`options.ts`](options.ts): `history` with its limit, `keyboard` (bars take the focus, the undo keys), the view mode, the first scroll and the layout.
 - [`helpers.ts`](helpers.ts): `undoAll`, and the lines of the status.
 - [`vanilla.ts`](vanilla.ts) and [`react.tsx`](react.tsx): the buttons, the select for the limit and the events.

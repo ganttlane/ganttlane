@@ -47,7 +47,9 @@ export default function Example() {
   );
 
   return (
-    <div>
+    // The chart takes what the buttons and the status line leave of the page's box, and never less
+    // than 340px.
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div role="toolbar">
         <button
           type="button"
@@ -91,7 +93,7 @@ export default function Example() {
       </div>
       <Gantt
         ref={chart}
-        style={{ height: 340 }}
+        style={{ flex: '1 0 340px', minHeight: 0 }}
         // `tasks` and `links` are controlled props in React: these are where the chart starts.
         defaultTasks={tasks}
         defaultLinks={links}

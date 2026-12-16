@@ -81,6 +81,16 @@
   overflow: auto;
 }
 
+/*
+ * An example may give its chart the height that is left (`height: 100%` on its own box), so the box
+ * it is mounted in is as high as the window, and higher when the example is.
+ */
+.demo__pane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100%;
+}
+
 .demo__pane[hidden] {
   display: none;
 }

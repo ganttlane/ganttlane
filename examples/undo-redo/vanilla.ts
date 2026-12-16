@@ -12,8 +12,11 @@ export function mount(container: HTMLElement): () => void {
   const root = document.createElement('div');
   const toolbar = document.createElement('div');
   toolbar.setAttribute('role', 'toolbar');
+  // The chart takes what the buttons and the status line leave of the page's box, and never less
+  // than 340px.
+  root.style.cssText = 'display: flex; flex-direction: column; height: 100%';
   const chart = document.createElement('div');
-  chart.style.height = '340px';
+  chart.style.cssText = 'flex: 1 0 340px; min-height: 0'; // scrolls, not grows to every row
   const status = document.createElement('p');
   root.append(toolbar, chart, status);
   container.append(root);

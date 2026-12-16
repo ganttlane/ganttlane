@@ -25,7 +25,7 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Files
 
-- [`data.ts`](data.ts): a group of five tasks and their links. QA is `locked`.
+- [`data.ts`](data.ts): two groups, a release and its marketing, and their links. QA is `locked`.
 - [`options.ts`](options.ts): no weekends, the keyboard focus on bars, the first scroll.
 - [`helpers.ts`](helpers.ts): the items (`actionsFor`), shared by both flavours.
 - [`vanilla.ts`](vanilla.ts): `contextMenu.render` returning actions.
