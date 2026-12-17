@@ -1,5 +1,13 @@
 # @ganttlane/react
 
+## 1.0.1
+
+### Patch Changes
+
+- Updated dependencies [686988e]
+  - @ganttlane/dom@1.0.1
+  - @ganttlane/core@1.0.1
+
 ## 1.0.0
 
 ### Major Changes
