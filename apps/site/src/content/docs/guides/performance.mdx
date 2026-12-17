@@ -6,7 +6,7 @@ description: How the chart stays smooth with thousands of tasks, what each packa
 import { Aside } from '@astrojs/starlight/components';
 
 A chart that draws only what is on screen stays smooth whether the plan has a hundred tasks or ten
-thousand, and a library that ships in about 114 kB (minified and gzipped, its dependencies and
+thousand, and a library that ships in about 115 kB (minified and gzipped, its dependencies and
 stylesheet included) does not weigh on a page. This guide explains how the renderer keeps its work proportional to what the
 viewer sees, what each package costs, the budgets the repository checks on every change, and how
 to take the same measurements yourself.
@@ -119,15 +119,15 @@ an entry is over its **budget**:
 | `@ganttlane/dom/toolbar`, on top of the core and dom                  | 2.47 kB   | 2.55 kB |
 | `@ganttlane/react`, on top of the core and dom, without React         | 11.93 kB  | 12 kB   |
 | `@ganttlane/react`, `<Gantt>` only                                    | 7.23 kB   | 7.4 kB  |
-| `@ganttlane/dom/styles.css` (`@ganttlane/react/styles.css` is a copy) | 14.00 kB  | 14.4 kB |
-| `@ganttlane/dom/dist/styles.min.css`                                  | 6.33 kB   | 6.5 kB  |
+| `@ganttlane/dom/styles.css` (`@ganttlane/react/styles.css` is a copy) | 14.08 kB  | 14.4 kB |
+| `@ganttlane/dom/dist/styles.min.css`                                  | 6.35 kB   | 6.5 kB  |
 | `@ganttlane/dom/dist/ganttlane.global.prod.js`, for a `<script>` tag  | 110.78 kB | 112 kB  |
 
 A budget is the measured size plus a small margin, so that a change that costs more than that is
 a decision and not an accident.
 
 What an app ships is the sum of what it imports. A vanilla chart is `@ganttlane/dom` on top of the
-core: about 62 kB (the part `createGantt` uses) plus 39 kB plus the stylesheet, so about 114 kB
+core: about 62 kB (the part `createGantt` uses) plus 39 kB plus the stylesheet, so about 115 kB
 including CSS. A React chart adds about 7 kB for `<Gantt>` alone and 12 kB with the compound
 components, React itself excluded. The stylesheet is shipped as written, not minified: 64 kB,
 14 kB gzipped. A build that minifies your CSS brings it to about 39 kB, 6 kB gzipped.

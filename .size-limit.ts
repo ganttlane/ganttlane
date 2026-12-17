@@ -20,7 +20,7 @@ import type { SizeLimitConfig } from 'size-limit';
  * (`/facade`, `/dom-utils`) and React for react), so the number is what the package adds to an app
  * that already ships those. dom is 38.78 kB of 39.5; its subpath `task-list` is 5.75 kB of 5.9
  * (ADR-031); react is 11.93 kB of 12 (an app that imports only `<Gantt>` ships 7.23 of it, see the
- * entry below); the stylesheet is 14.00 kB of 14.4. The subpath `toolbar` has an entry of its own
+ * entry below); the stylesheet is 14.08 kB of 14.4. The subpath `toolbar` has an entry of its own
  * below. `pnpm size:report --package dom` breaks the dom number down by layer, shared helper and
  * file (plan step 4.5); `pnpm bench` prints every entry next to its limit with the performance
  * numbers (`docs/perf.md`).

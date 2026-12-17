@@ -114,7 +114,7 @@ change.
   give no file.
 - **`dist/ganttlane.global.js`** is the readable build, with the full issue messages and the hints
   for old option names. Use it while you write the page or move from frappe-gantt.
-- **`dist/styles.min.css`** is `styles.css` minified (6.3 kB gzipped).
+- **`dist/styles.min.css`** is `styles.css` minified (6.4 kB gzipped).
 - **`dist/toolbar.min.css`** is `toolbar.css`, the optional look of the [toolbar](#toolbar), minified.
 - **`dist/THIRD-PARTY-LICENSES.txt`** holds the licences of the code inside the scripts.
 - The files are not in `exports`: a bundler never picks them up, and `import '@ganttlane/dom'` is
@@ -2027,7 +2027,7 @@ and nothing listens for the keys.
   the permissions of a drag; `onTasksChange` hears it with the reason `move`, `resize-start` or
   `resize-end`. A task that cannot be edited that way does not take the key, and the chart scrolls
   as it did. Off by default.
-- **Parts of a bar.** `F2` or `E` on a focused bar enters its parts, a `role="group"` that `Tab`
+- **Parts of a bar.** `F2` or `E` on a focused bar (it says so with `aria-keyshortcuts`) enters its parts, a `role="group"` that `Tab`
   walks: a `role="slider"` for the start, the end and the progress (the arrows step them, Home and
   End take the progress to 0 and 100), a button for a new link at each end (Enter, then Up and Down
   choose the target and Left and Right its start or finish, Enter creates, Escape cancels) and the
@@ -2446,7 +2446,7 @@ Minified and gzipped, the JavaScript of this package is about 39 kB on top of
 [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#size), which is about 62 kB for the part `createGantt` uses.
 The [task list](#task-list), a subpath of its own, adds about 5.8 kB when you import it. The [toolbar](#toolbar) is a subpath of its own too.
 The stylesheet (`@ganttlane/dom/styles.css`) is shipped as written, not minified: 64 kB, which is
-14 kB gzipped. A build that minifies your CSS brings it to about 39 kB, 6.3 kB gzipped. The optional
+14 kB gzipped. A build that minifies your CSS brings it to about 39 kB, 6.4 kB gzipped. The optional
 `toolbar.css` is a small file beside it.
 `pnpm size` in the repository checks the budgets, `pnpm size:report --package dom` breaks the
 package down by layer, and `pnpm bench` measures the performance numbers.
