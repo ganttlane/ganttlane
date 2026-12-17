@@ -1,5 +1,7 @@
 import type { LinkType, RefusalReason } from '@ganttlane/core';
 
+import { formatNumberIn } from './shared/intl';
+
 /**
  * Every piece of text the renderer writes on its own, so that it can be translated or reworded.
  * The defaults are English; override any subset with the `strings` renderer option
@@ -142,7 +144,7 @@ export type GanttStringsInput = {
  * (`Intl` would use the runtime's own locale for a tag it does not know, such as `'xx'`).
  */
 const count = (value: number, locale: string, options?: Intl.NumberFormatOptions): string =>
-  value.toLocaleString([locale, 'en'], options);
+  formatNumberIn(value, locale, options);
 
 const TYPE_NAMES: Readonly<Record<LinkType, string>> = {
   FS: 'finish to start',

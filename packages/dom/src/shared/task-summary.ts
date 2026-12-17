@@ -6,6 +6,8 @@ import {
   toDate,
 } from '@ganttlane/core';
 
+import { formatDateIn } from './intl';
+
 const DAY = 86_400_000;
 const DATE: Intl.DateTimeFormatOptions = { dateStyle: 'medium' };
 const DATE_TIME: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' };
@@ -60,8 +62,7 @@ export function previewOf(snap: GanttSnapshot, task: TaskRecord, patch: TaskPatc
 
 /** A date of a task in the chart's locale, with the time of day where the task has one. */
 export function formatDate(date: Date, precision: 'day' | 'time', locale: string): string {
-  // English where the runtime does not have the locale: `Intl` would use its own for 'xx'.
-  return date.toLocaleString([locale, 'en'], precision === 'time' ? DATE_TIME : DATE);
+  return formatDateIn(date, locale, precision === 'time' ? DATE_TIME : DATE);
 }
 
 /** The three lines a task is described with. */
