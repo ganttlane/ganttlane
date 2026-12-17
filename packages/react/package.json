@@ -1,6 +1,6 @@
 {
   "name": "@ganttlane/react",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "React components and hooks for interactive gantt charts built on @ganttlane/core.",
   "license": "MIT",
   "keywords": [
