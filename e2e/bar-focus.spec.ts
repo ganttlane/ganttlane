@@ -112,6 +112,18 @@ for (const renderer of RENDERERS) {
       expect(errors).toEqual([]);
     });
 
+    test(`FR-SEL-3: a press focuses a bar with no ring, the one of the browser included (${renderer.name})`, async ({
+      page,
+    }) => {
+      await open(page, renderer, { list: '0', barFocus: '1' });
+      await track(page, 't1').click();
+      await expect(bar(page, 't1')).toBeFocused();
+      // Chromium has a ring for every focused element of an SVG, `:focus-visible` or not.
+      for (const part of [bar(page, 't1'), track(page, 't1')]) {
+        await expect(part).toHaveCSS('outline-style', 'none');
+      }
+    });
+
     test(`FR-SEL-3: one tab stop, with a name and a ring from the keyboard, and Tab goes on past the bars (${renderer.name})`, async ({
       page,
     }) => {
@@ -131,15 +143,6 @@ for (const renderer of RENDERERS) {
       expect(await focusedTask(page)).toBe('t0');
       const ring = await track(page, 't0').evaluate((node) => getComputedStyle(node).outlineStyle);
       expect(ring).toBe('solid');
-
-      // A press focuses a bar with no ring, the browser's own included: Chromium has one for every
-      // focused element of an SVG.
-      await track(page, 't1').click();
-      await expect(bar(page, 't1')).toBeFocused();
-      for (const part of [bar(page, 't1'), track(page, 't1')]) {
-        await expect(part).toHaveCSS('outline-style', 'none');
-      }
-      await bar(page, 't0').focus();
 
       // Past the last bar is the next thing on the page; a page with nothing there keeps the focus
       // in Firefox, which has no browser window to give it to here.

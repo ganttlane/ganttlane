@@ -690,7 +690,7 @@ describe('styles.css: the unstyled contract', () => {
   it('P1: focus-visible rings exist for the scroller, bars, links and handles', () => {
     const focusable = [
       '.gantt__scroller:focus-visible',
-      '.gantt__bar:focus-visible',
+      '.gantt__bar:focus-visible > :is(.gantt__bar-track, .gantt__bar-milestone, .gantt__bar-hit)',
       '.gantt__link:focus-visible',
       '.gantt__handle:focus-visible',
       '.gantt__link-handle:focus-visible',
@@ -699,6 +699,12 @@ describe('styles.css: the unstyled contract', () => {
       expect(allSelectors, selector).toContain(selector);
     }
     expect(valueOf('.gantt__scroller:focus-visible', 'outline')).toBe(FOCUS_RING);
+  });
+
+  it('FR-SEL-3: the ring Chromium has for a focused element of an SVG is off', () => {
+    for (const selector of ['.gantt__bar:focus', '.gantt__part:focus:not(:focus-visible)']) {
+      expect(valueOf(selector, 'outline'), selector).toBe('none');
+    }
   });
 });
 
