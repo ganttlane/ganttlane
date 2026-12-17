@@ -1148,10 +1148,15 @@
     outline-offset: calc(var(--gantt-focus-ring-width) * -1);
   }
 
-  .gantt__bar:focus-visible,
-  .gantt__link:focus-visible,
-  .gantt__handle:focus-visible,
-  .gantt__link-handle:focus-visible {
+  /*
+   * `:focus` and not `:focus-visible`: Chromium draws a ring of its own round any focused element of
+   * an SVG, so round a bar that a press focused too.
+   */
+  .gantt__bar:focus,
+  .gantt__link:focus,
+  .gantt__handle:focus,
+  .gantt__link-handle:focus,
+  .gantt__part:focus:not(:focus-visible) {
     outline: none;
   }
 

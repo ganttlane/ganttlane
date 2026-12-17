@@ -566,6 +566,11 @@
   stroke-width: 2;
 }
 
+/* A press focuses a bar, and Chromium rings any focused element of an SVG: only the keyboard shows it. */
+.plain :is(.gantt__bar, .gantt__part):focus:not(:focus-visible) {
+  outline: none;
+}
+
 /* REQUIRED: the focusable copy of a link's path is seen only while it has the focus. */
 .plain .gantt__part[data-part='link'] {
   fill: none;

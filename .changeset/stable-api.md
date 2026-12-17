@@ -19,3 +19,4 @@ to class names, `data-*` attributes and tokens, is in
 - **Breaking: Node 22 or newer** (it was 20) for `@ganttlane/core` on a server. TypeScript 5.2 is the oldest
   one the declarations are checked with.
 - A small scroll no longer rewrites `aria-keyshortcuts` on the bars it leaves in view.
+- A press on a bar that takes the focus no longer draws the ring Chromium has for elements of an SVG.
