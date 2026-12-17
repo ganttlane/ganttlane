@@ -1,0 +1,27 @@
+---
+/**
+ * A drawing of how something flows through the library: lanes of steps side by side, each a column
+ * of boxes joined by a rail, stacked when the column is narrow. The words stay text, so search and
+ * a screen reader find them.
+ *
+ * ```mdx
+ * <Flow>
+ *   <FlowLane title="Reading">
+ *     <FlowStep title="Your data" via="Checked at the boundary">`tasks`, `links`, options</FlowStep>
+ *     <FlowStep title="Model">A `TaskRecord` per task</FlowStep>
+ *   </FlowLane>
+ * </Flow>
+ * ```
+ */
+---
+
+<div class="flow not-content"><slot /></div>
+
+<style>
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 2rem 2.5rem;
+    margin-block: 1.5rem 2rem;
+  }
+</style>

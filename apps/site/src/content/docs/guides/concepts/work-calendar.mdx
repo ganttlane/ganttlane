@@ -3,6 +3,9 @@ title: The work calendar
 description: Which days are working days, how a duration is counted in working time, and what the calendar can and cannot do.
 ---
 
+import Timeline from '../../../../components/diagrams/Timeline.astro';
+import Timelines from '../../../../components/diagrams/Timelines.astro';
+
 The **work calendar** answers one question for every day: does it work? Weekends, named holidays,
 worked weekends and your own rule are all inputs. The answer drives working-time durations, the
 working-day counts on a record, the conflicts for a bar that lands on a day off, and where a drag is
@@ -109,6 +112,24 @@ With the week Monday to Friday, a holiday on Wednesday March 4 and a worked Satu
 | `start: '2026-03-02', duration: 5`                          | Mar 2 to Mar 6              | 5             | 4            |
 | `start: '2026-03-02', duration: 5, durationMode: 'working'` | Mar 2 to Mar 7: skips Mar 4 | 6             | 5            |
 | `start: '2026-03-14', duration: 2, durationMode: 'working'` | Mar 14 to Mar 17            | 4             | 2            |
+
+<Timelines>
+  <Timeline
+    days={7}
+    dayLabels={['Mon 2', 'Tue 3', 'Wed 4', 'Thu 5', 'Fri 6', 'Sat 7', 'Sun 8']}
+    off={[2, 6]}
+    rows={[
+      { label: 'calendar', from: 0, to: 5, text: '5 days' },
+      { label: 'working', from: 0, to: 6, text: '5 working days' },
+    ]}
+    marks={[
+      { x: 2, to: 3, label: 'holiday' },
+      { x: 5, to: 6, label: 'worked' },
+    ]}
+    code="start: '2026-03-02', duration: 5"
+    caption="A working duration counts only working days, so it skips the holiday and takes the worked Saturday."
+  />
+</Timelines>
 
 The last task starts on a Saturday. A day off counts nothing, so the count begins on Monday March
 16 and stops on Tuesday March 17. The task is valid; its start is reported as a conflict (next

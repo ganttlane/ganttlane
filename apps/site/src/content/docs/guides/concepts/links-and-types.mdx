@@ -4,6 +4,8 @@ description: 'How tasks depend on each other: the four link types, lags and lead
 ---
 
 import { Aside } from '@astrojs/starlight/components';
+import Timeline from '../../../../components/diagrams/Timeline.astro';
+import Timelines from '../../../../components/diagrams/Timelines.astro';
 
 A [`Link`](../../../api/ganttlane/core/interfaces/link/) ties an edge of one task to an edge of
 another. It is drawn as an arrow, it moves the successor when you edit the predecessor (as
@@ -55,19 +57,48 @@ The four types differ in which edge of the predecessor is tied to which edge of 
 | `FF` | end              | end            | They finish together                               |
 | `SF` | start            | end            | The successor finishes when the predecessor starts |
 
-```text
-FS   A  [=======]
-     B           [====]            B.start = A.end + lag
-
-SS   A  [=======]
-     B  [====]                     B.start = A.start + lag
-
-FF   A  [=======]
-     B      [===]                  B.end = A.end + lag
-
-SF   A      [=======]
-     B  [===]                      B.end = A.start + lag
-```
+<Timelines>
+  <Timeline
+    title="FS"
+    days={9}
+    rows={[
+      { label: 'A', from: 1, to: 5 },
+      { label: 'B', from: 5, to: 8 },
+    ]}
+    ties={[{ from: [0, 5], to: [1, 5] }]}
+    code="B.start = A.end + lag"
+  />
+  <Timeline
+    title="SS"
+    days={9}
+    rows={[
+      { label: 'A', from: 1, to: 6 },
+      { label: 'B', from: 1, to: 4 },
+    ]}
+    ties={[{ from: [0, 1], to: [1, 1] }]}
+    code="B.start = A.start + lag"
+  />
+  <Timeline
+    title="FF"
+    days={9}
+    rows={[
+      { label: 'A', from: 1, to: 6 },
+      { label: 'B', from: 3, to: 6 },
+    ]}
+    ties={[{ from: [0, 6], to: [1, 6] }]}
+    code="B.end = A.end + lag"
+  />
+  <Timeline
+    title="SF"
+    days={9}
+    rows={[
+      { label: 'A', from: 4, to: 8 },
+      { label: 'B', from: 1, to: 4 },
+    ]}
+    ties={[{ from: [0, 4], to: [1, 4] }]}
+    code="B.end = A.start + lag"
+  />
+</Timelines>
 
 `FS` is the common case and the default. Change the default for every link that names no type with
 `scheduling.defaultLinkType`.
@@ -85,6 +116,36 @@ The [link types example](../../../examples/scheduling/#link-types) draws all fou
 
 The **lag** is the gap between the linked edges, measured from the predecessor's edge to the
 successor's edge. A positive lag is a gap; a negative lag is a **lead**, an overlap.
+
+<Timelines min="11rem">
+  <Timeline
+    title="lag: 2"
+    days={9}
+    rows={[
+      { label: 'A', from: 1, to: 5 },
+      { label: 'B', from: 7, to: 9 },
+    ]}
+    ties={[{ from: [0, 5], to: [1, 7], label: '2 days' }]}
+  />
+  <Timeline
+    title="lag: 0"
+    days={9}
+    rows={[
+      { label: 'A', from: 1, to: 5 },
+      { label: 'B', from: 5, to: 7 },
+    ]}
+    ties={[{ from: [0, 5], to: [1, 5] }]}
+  />
+  <Timeline
+    title="lag: -1"
+    days={9}
+    rows={[
+      { label: 'A', from: 1, to: 5 },
+      { label: 'B', from: 4, to: 6 },
+    ]}
+    ties={[{ from: [0, 5], to: [1, 4], label: '−1 day' }]}
+  />
+</Timelines>
 
 | `lag`         | An `FS` link means                                                        |
 | ------------- | ------------------------------------------------------------------------- |

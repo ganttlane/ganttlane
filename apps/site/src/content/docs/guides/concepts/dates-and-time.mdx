@@ -4,6 +4,8 @@ description: Floating wall-clock time, how dates, durations and the end of a tas
 ---
 
 import { Aside } from '@astrojs/starlight/components';
+import Timeline from '../../../../components/diagrams/Timeline.astro';
+import Timelines from '../../../../components/diagrams/Timelines.astro';
 
 Every date in ganttlane is a **wall-clock** date with no time zone. `'2026-03-02T09:30'` is 09:30
 for every viewer, in every zone, in every season. This page lists what a date can be, how the end
@@ -91,6 +93,20 @@ A bar covers the half-open interval from `start` to `endExclusive`. How you writ
   ranges.
 - **An `end` with a time is the exact moment** the task ends, exclusive.
   `end: '2026-03-02T11:00'` stops at 11:00.
+
+<Timelines>
+  <Timeline
+    days={7}
+    dayLabels={['Mon 2', 'Tue 3', 'Wed 4', 'Thu 5', 'Fri 6', 'Sat 7', 'Sun 8']}
+    rows={[{ label: 'task', from: 0, to: 5, text: '5 days' }]}
+    marks={[
+      { x: 4, to: 5, label: 'end' },
+      { x: 5, label: 'endExclusive', side: 'end' },
+    ]}
+    code="start: '2026-03-02', end: '2026-03-06'"
+    caption="The end names the last day. The bar stops at the start of the next one."
+  />
+</Timelines>
 
 `dates.endInclusive` (default `true`) switches the first rule: with `false` a date-only `end` is
 the first day **after** the task, like an exclusive end.

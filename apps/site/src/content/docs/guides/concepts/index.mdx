@@ -5,6 +5,10 @@ description: 'How data flows through the library, and a map of the concepts: tas
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
+import Flow from '../../../../components/diagrams/Flow.astro';
+import FlowLane from '../../../../components/diagrams/FlowLane.astro';
+import FlowStep from '../../../../components/diagrams/FlowStep.astro';
+
 ganttlane has a small number of ideas, and they repeat in every package. A **Task** you pass in
 becomes a **TaskRecord** you read back. A drag or an API call becomes one **ChangeSet**. Bad input
 becomes an **issue**. This page shows how the pieces fit, which setting applies where, and which
@@ -14,36 +18,41 @@ page explains what. Read it once, then use the glossary at the end as an index.
 
 There are two paths through the library, one for reading and one for writing.
 
-```text
-READ: your data to the screen
-
-  tasks, links, options
-        |   checked at the boundary: bad input is an issue, never a throw
-        v
-  model: a TaskRecord per task, a LinkRecord per link, rows, issues
-        |   work calendar, granularity, hierarchy
-        v
-  layout: rows, bars and arrows on the TimeScale of the ViewMode
-        |
-        v
-  renderer: draws the visible window and the draft of a drag
-
-
-WRITE: an edit to your data
-
-  a drag, updateTask(), addLink() ...
-        |   propagation along links and to children
-        v
-  ChangeSet --> before-hook --> cancelled: nothing changes
-                    |
-                    |  allowed, or rewritten by the hook
-                    v
-  uncontrolled: the chart applies it to its own copy of the tasks
-  controlled:   a draft until you hand back new tasks (patchTasks + setTasks)
-                    |
-                    v
-  events: one tasksChange with every touched task, then taskDatesChange, ...
-```
+<Flow>
+  <FlowLane title="Reading: your data to the screen">
+    <FlowStep
+      title="Your data"
+      via="Checked at the boundary: bad input becomes an issue, never a throw"
+    >
+      `tasks`, `links`, options
+    </FlowStep>
+    <FlowStep title="Model" via="Work calendar, granularity, hierarchy">
+      A `TaskRecord` per task, a `LinkRecord` per link, rows, issues
+    </FlowStep>
+    <FlowStep title="Layout">Rows, bars and arrows on the `TimeScale` of the `ViewMode`</FlowStep>
+    <FlowStep title="Renderer">Draws the visible window, and the draft of a drag</FlowStep>
+  </FlowLane>
+  <FlowLane title="Writing: an edit to your data">
+    <FlowStep title="An edit" via="Propagation along links and to children">
+      A drag, `updateTask()`, `addLink()` …
+    </FlowStep>
+    <FlowStep title="ChangeSet">Every task the edit touched, before and after</FlowStep>
+    <FlowStep
+      title="Before-hook"
+      via="Allowed, or rewritten by the hook"
+      branch="Cancelled: nothing changes"
+    >
+      `onBeforeTaskChange`
+    </FlowStep>
+    <FlowStep title="Commit">
+      Uncontrolled: the chart applies it to its own copy. Controlled: a draft until you hand back
+      new tasks (`patchTasks`, then `setTasks`).
+    </FlowStep>
+    <FlowStep title="Events">
+      One `tasksChange` with every touched task, then `taskDatesChange` …
+    </FlowStep>
+  </FlowLane>
+</Flow>
 
 ### Reading
 

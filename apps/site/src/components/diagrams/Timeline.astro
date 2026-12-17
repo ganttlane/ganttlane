@@ -1,0 +1,498 @@
+---
+/**
+ * A small still Gantt chart for the concept pages: a few rows of bars on a grid of days, days off,
+ * the edges that a rule ties together, and marks on the time axis. Positions are in days from the
+ * left edge of the grid, and an end is exclusive, as in the library.
+ *
+ * ```mdx
+ * <Timeline
+ *   title="FS"
+ *   days={9}
+ *   rows={[
+ *     { label: 'A', from: 1, to: 5 },
+ *     { label: 'B', from: 5, to: 8 },
+ *   ]}
+ *   ties={[{ from: [0, 5], to: [1, 5] }]}
+ *   code="B.start = A.end + lag"
+ * />
+ * ```
+ *
+ * A tie joins an edge of one row to an edge of the next: one dashed line when the edges meet, or two
+ * extension lines and a dimension line between the rows, labelled, when they do not. A mark is a
+ * line across the rows at `x`, or a bracket over the days from `x` to `to`, labelled above.
+ */
+interface Row {
+  label: string;
+  from: number;
+  to: number;
+  /** Text inside the bar. */
+  text?: string;
+  /** Drawn as an outline: where a bar was, or a row the rule does not place. */
+  ghost?: boolean;
+}
+
+interface Tie {
+  /** `[row, x]` of the edge it hangs on. */
+  from: [number, number];
+  /** `[row, x]` of the edge it places; the row below `from`. */
+  to: [number, number];
+  label?: string;
+}
+
+interface Mark {
+  x: number;
+  to?: number;
+  label: string;
+  /** The line of labels it sits on, counted up from the chart; marks that would overlap differ. */
+  level?: number;
+  /** Which side of a line mark its label is on: `'end'` reads into the days after it. */
+  side?: 'start' | 'end';
+}
+
+interface Props {
+  title?: string;
+  /** A rule under the chart, set as code. */
+  code?: string;
+  /** A line under the chart, as text. */
+  caption?: string;
+  days: number;
+  /** One label per day, shown as a header row. */
+  dayLabels?: string[];
+  /** Days drawn as days off. */
+  off?: number[];
+  rows: Row[];
+  ties?: Tie[];
+  marks?: Mark[];
+}
+
+const { title, code, caption, days, dayLabels, off = [], rows, ties = [], marks = [] } = Astro.props;
+
+const style = (vars: Record<string, number>): string =>
+  Object.entries(vars)
+    .map(([name, value]) => `--${name}:${value}`)
+    .join(';');
+
+const day = (x: number): string => `day ${x + 1}`;
+const described = rows
+  .map((row) =>
+    row.from === row.to
+      ? `${row.label}: a point at ${day(row.from)}`
+      : `${row.label}: from the start of ${day(row.from)} to the start of ${day(row.to)}`,
+  )
+  .join('. ');
+// The column of row labels fits the longest one, in the mono face they are set in.
+const labelWidth = Math.max(...rows.map(({ label }) => label.length)) * 0.48 + 0.875;
+const levels = Math.max(0, ...marks.map(({ level = 0 }) => level)) + 1;
+const lines = [
+  described,
+  ...ties.map(({ from, to, label }) => {
+    const a = rows[from[0]]?.label ?? '';
+    const b = rows[to[0]]?.label ?? '';
+    return `An edge of ${b} is tied to an edge of ${a}${label ? `, ${label}` : ''}`;
+  }),
+  ...marks.map(({ label }) => label),
+];
+---
+
+<figure
+  class="timeline not-content"
+  style={`${style({ days, rows: rows.length, levels: marks.length > 0 ? levels : 0 })};--label-w:${labelWidth}rem`}
+>
+  {title && <p class="title">{title}</p>}
+  <p class="sr-only">{lines.join('. ')}.</p>
+  <div class="chart" aria-hidden="true">
+    {
+      marks.map(({ x, to, level = 0 }) =>
+        to === undefined ? <span class="mark" style={style({ x, level })} /> : null,
+      )
+    }
+    {
+      marks.length > 0 && (
+        <div class="marks">
+          {marks.map(({ x, to, label, level = 0, side = 'start' }) => (
+            <span
+              class:list={['mark-label', { 'is-span': to !== undefined, 'is-after': side === 'end' }]}
+              style={style({ x, to: to ?? x, level })}
+            >
+              {label}
+            </span>
+          ))}
+        </div>
+      )
+    }
+    {
+      dayLabels && (
+        <div class="head">
+          {dayLabels.map((label) => (
+            <span class="day">
+              {label.split(' ').map((word) => (
+                <span>{word}</span>
+              ))}
+            </span>
+          ))}
+        </div>
+      )
+    }
+    <div class="grid">
+      <div class="labels">
+        {
+          rows.map(({ label }, row) => (
+            <span class="label" style={style({ row })}>
+              {label}
+            </span>
+          ))
+        }
+      </div>
+      <div class="track">
+        {off.map((x) => <span class="off" style={style({ x })} />)}
+        {
+          rows.map(({ from, to, text, ghost }, row) =>
+            from === to ? (
+              <span class="point" style={style({ row, x: from })} />
+            ) : (
+              <span class:list={['bar', { 'is-ghost': ghost }]} style={style({ row, from, to })}>
+                {text && <span class="bar-text">{text}</span>}
+              </span>
+            ),
+          )
+        }
+        {
+          ties.map(({ from: [rowA, xa], to: [rowB, xb], label }) =>
+            xa === xb ? (
+              <span class="tie" style={style({ x: xa, row: rowA, rows: rowB - rowA + 1 })} />
+            ) : (
+              <>
+                <span class="ext is-a" style={style({ x: xa, row: rowA })} />
+                <span class="ext is-b" style={style({ x: xb, row: rowB })} />
+                <span class="dim" style={style({ x: Math.min(xa, xb), to: Math.max(xa, xb), row: rowA })}>
+                  {label && <span class="dim-label">{label}</span>}
+                </span>
+              </>
+            ),
+          )
+        }
+        {
+          ties.flatMap(({ from, to }) => [from, to]).map(([row, x]) => (
+            <span class="knot" style={style({ row, x })} />
+          ))
+        }
+      </div>
+    </div>
+  </div>
+  {
+    (code || caption) && (
+      <figcaption class="caption">
+        {code && <code>{code}</code>}
+        {caption && <span>{caption}</span>}
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  .timeline {
+    --row-h: 1.375rem;
+    --row-gap: 1.25rem;
+    --line: var(--sl-color-hairline-light);
+    --tie: var(--sl-color-text-accent);
+    --bar: var(--sl-color-accent);
+
+    min-width: 0;
+    margin: 0;
+    container-type: inline-size;
+  }
+
+  .title {
+    margin-block-end: 0.5rem;
+    color: var(--sl-color-white);
+    font-family: var(--__sl-font-mono);
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+  }
+
+  .marks,
+  .head {
+    position: relative;
+    margin-inline-start: var(--label-w);
+  }
+
+  /* Labels of marks, in lines counted up from the chart. */
+  .marks {
+    height: calc(var(--levels) * 1.5rem);
+  }
+
+  .mark-label {
+    position: absolute;
+    inset-block-end: calc(var(--level) * 1.5rem + 0.25rem);
+    inset-inline-start: calc(var(--x) / var(--days) * 100%);
+    color: var(--tie);
+    font-size: var(--sl-text-xs);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  /* A label before its line, unless it reads into the days after it. */
+  .mark-label:not(.is-span, .is-after) {
+    translate: calc(-100% - 0.375rem) 0;
+  }
+
+  .mark-label.is-after {
+    translate: 0.375rem 0;
+  }
+
+  .chart {
+    position: relative;
+  }
+
+  /* A bracket over the days it names: a line with a tick down at each end, its label above. */
+  .mark-label.is-span {
+    display: flex;
+    justify-content: center;
+    width: calc((var(--to) - var(--x)) / var(--days) * 100%);
+    padding-block-end: 0.1875rem;
+    border-block-end: 1.5px solid var(--tie);
+    translate: none;
+  }
+
+  .mark-label.is-span::before,
+  .mark-label.is-span::after {
+    position: absolute;
+    inset-block-end: -0.3125rem;
+    height: 0.3125rem;
+    border-inline-start: 1.5px solid var(--tie);
+    content: '';
+  }
+
+  .mark-label.is-span::before {
+    inset-inline-start: 0;
+  }
+
+  .mark-label.is-span::after {
+    inset-inline-end: 0;
+  }
+
+  .head {
+    display: grid;
+    grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+    margin-block-end: 0.25rem;
+  }
+
+  .day {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: center;
+    gap: 0 0.25em;
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-xs);
+    line-height: 1.25;
+  }
+
+  /* On a narrow chart every day label takes two lines, the weekday above the date. */
+  @container (max-width: 28rem) {
+    .day {
+      flex-direction: column;
+      align-items: center;
+    }
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: var(--label-w) minmax(0, 1fr);
+  }
+
+  .labels,
+  .track {
+    position: relative;
+    height: calc(var(--rows) * var(--row-h) + (var(--rows) - 1) * var(--row-gap) + 1rem);
+  }
+
+  .label {
+    position: absolute;
+    inset-block-start: calc(0.5rem + var(--row) * (var(--row-h) + var(--row-gap)));
+    inset-inline: 0 0.625rem;
+    overflow: hidden;
+    color: var(--sl-color-gray-2);
+    font-family: var(--__sl-font-mono);
+    font-size: var(--sl-text-xs);
+    line-height: var(--row-h);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* A line at the start of every day, and one at the end of the last. */
+  .track {
+    border-inline-end: 1px solid var(--line);
+    background-image: linear-gradient(to right, var(--line) 1px, transparent 1px);
+    background-size: calc(100% / var(--days)) 100%;
+  }
+
+  .off,
+  .mark,
+  .bar,
+  .point,
+  .tie,
+  .ext,
+  .dim,
+  .knot {
+    position: absolute;
+  }
+
+  .off {
+    inset-block: 0;
+    inset-inline-start: calc(var(--x) / var(--days) * 100%);
+    width: calc(100% / var(--days));
+    background: repeating-linear-gradient(
+      135deg,
+      transparent 0 4px,
+      color-mix(in srgb, var(--sl-color-gray-4) 40%, transparent) 4px 5px
+    );
+  }
+
+  /* A line mark runs from its label down through the rows. */
+  .mark {
+    inset-block: calc((var(--levels) - var(--level)) * 1.5rem - 1.15rem) 0;
+    inset-inline-start: calc(var(--label-w) + var(--x) / var(--days) * (100% - var(--label-w)));
+    z-index: 1;
+    border-inline-start: 1.5px solid var(--tie);
+    translate: -0.75px 0;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    inset-block-start: calc(0.5rem + var(--row) * (var(--row-h) + var(--row-gap)));
+    inset-inline-start: calc(var(--from) / var(--days) * 100% + 1px);
+    width: calc((var(--to) - var(--from)) / var(--days) * 100% - 1px);
+    height: var(--row-h);
+    border-radius: 3px;
+    background: var(--bar);
+  }
+
+  .bar.is-ghost {
+    border: 1.5px dashed var(--sl-color-gray-3);
+    background: transparent;
+  }
+
+  .bar-text {
+    overflow: hidden;
+    padding-inline: 0.4375rem;
+    color: #fff;
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    line-height: 1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bar.is-ghost .bar-text {
+    color: var(--sl-color-gray-2);
+  }
+
+  .point {
+    inset-block-start: calc(0.5rem + var(--row) * (var(--row-h) + var(--row-gap)) + var(--row-h) / 2);
+    inset-inline-start: calc(var(--x) / var(--days) * 100%);
+    width: 0.75rem;
+    height: 0.75rem;
+    background: var(--bar);
+    rotate: 45deg;
+    translate: -50% -50%;
+  }
+
+  /* Edges that meet: one dashed line through both rows. */
+  .tie {
+    inset-block-start: calc(0.125rem + var(--row) * (var(--row-h) + var(--row-gap)));
+    inset-inline-start: calc(var(--x) / var(--days) * 100%);
+    height: calc(var(--rows) * var(--row-h) + (var(--rows) - 1) * var(--row-gap) + 0.75rem);
+    border-inline-start: 1.5px dashed var(--tie);
+    translate: -0.75px 0;
+  }
+
+  /* Edges apart: an extension line from each edge to the gap between the rows. */
+  .ext {
+    inset-inline-start: calc(var(--x) / var(--days) * 100%);
+    height: calc(var(--row-h) + var(--row-gap) / 2 + 0.375rem);
+    border-inline-start: 1.5px dashed var(--tie);
+    translate: -0.75px 0;
+  }
+
+  .ext.is-a {
+    inset-block-start: calc(0.125rem + var(--row) * (var(--row-h) + var(--row-gap)));
+  }
+
+  .ext.is-b {
+    inset-block-start: calc(
+      0.5rem + var(--row) * (var(--row-h) + var(--row-gap)) - var(--row-gap) / 2
+    );
+  }
+
+  /* The dimension line between them, with a tick at each end and its value beside it. */
+  .dim {
+    inset-block-start: calc(
+      0.5rem + var(--row) * (var(--row-h) + var(--row-gap)) + var(--row-h) + var(--row-gap) / 2
+    );
+    inset-inline-start: calc(var(--x) / var(--days) * 100%);
+    width: calc((var(--to) - var(--x)) / var(--days) * 100%);
+    border-block-start: 1.5px solid var(--tie);
+    translate: 0 -0.75px;
+  }
+
+  .dim::before,
+  .dim::after {
+    position: absolute;
+    inset-block-start: calc(-0.3125rem - 0.75px);
+    height: 0.625rem;
+    border-inline-start: 1.5px solid var(--tie);
+    content: '';
+  }
+
+  .dim::before {
+    inset-inline-start: -0.75px;
+  }
+
+  .dim::after {
+    inset-inline-end: -0.75px;
+  }
+
+  .dim-label {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: calc(100% + 0.4375rem);
+    color: var(--tie);
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    translate: 0 calc(-50% - 0.75px);
+  }
+
+  /* A tied edge. */
+  .knot {
+    inset-block-start: calc(
+      0.5rem + var(--row) * (var(--row-h) + var(--row-gap)) + var(--row-h) / 2
+    );
+    inset-inline-start: calc(var(--x) / var(--days) * 100%);
+    width: 0.5625rem;
+    height: 0.5625rem;
+    border: 1.5px solid var(--tie);
+    border-radius: 50%;
+    background: var(--sl-color-bg);
+    translate: -50% -50%;
+  }
+
+  .caption {
+    display: grid;
+    gap: 0.125rem;
+    margin: 0.5rem 0 0 var(--label-w);
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-xs);
+    line-height: 1.5;
+  }
+
+  .caption code {
+    padding: 0;
+    background: none;
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-xs);
+  }
+</style>

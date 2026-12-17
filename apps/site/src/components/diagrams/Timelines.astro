@@ -1,0 +1,24 @@
+---
+/** A set of `<Timeline>`s side by side, as many as fit the column; `min` is the narrowest one. */
+interface Props {
+  min?: string;
+}
+
+const { min = '16rem' } = Astro.props;
+---
+
+<div class="timelines not-content" style={`--min:${min}`}><slot /></div>
+
+<style>
+  .timelines {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min)), 1fr));
+    gap: 1.75rem 2.5rem;
+    margin-block: 1.5rem 2rem;
+  }
+
+  /* One alone spans the column. */
+  .timelines:has(> :only-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+</style>
