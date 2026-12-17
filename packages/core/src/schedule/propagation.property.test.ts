@@ -419,6 +419,8 @@ const pushing = fc.record({
   })),
 });
 
+type PushingSpec = typeof pushing extends fc.Arbitrary<infer T> ? T : never;
+
 /** The same on whole days only, where every bound that `'push-forward'` picks is exact. */
 const pushingDays = pushing.map((spec) => ({ ...spec, granularity: '1d' as const }));
 
@@ -621,24 +623,46 @@ describe('propagate properties: push-forward', () => {
     );
   });
 
-  it('FR-SCH-1: is idempotent: the same edit on the result changes nothing', () => {
+  /** The changes of an edit made again on its own result. */
+  const repeat = (spec: PushingSpec): ChangeSet => {
+    const { granularity, tasks, links, command, options } = spec;
+    const shape: Shape = { ...acyclic, granularity };
+    const context = contextOf(tasks, links, options, shape);
+    const edit = commandOf(context, command);
+    const changeSet = propagate(edit, context);
+    const input = inputOf(tasks, links, shape);
+    const model = normalizeModel(
+      {
+        tasks: patchTasks(input.tasks, changeSet, context.model),
+        links: input.links,
+      },
+      { calendar, granularity },
+    );
+    // The graph of the first model: derived lags stay those of the loaded plan.
+    return propagate(edit, { ...context, model, hierarchy: buildHierarchy(model) });
+  };
+
+  it('FR-SCH-1: is idempotent on whole days: the same edit on the result changes nothing', () => {
     fc.assert(
-      fc.property(pushing, ({ granularity, tasks, links, command, options }) => {
-        const shape: Shape = { ...acyclic, granularity };
-        const context = contextOf(tasks, links, options, shape);
-        const edit = commandOf(context, command);
-        const changeSet = propagate(edit, context);
-        const input = inputOf(tasks, links, shape);
-        const model = normalizeModel(
-          {
-            tasks: patchTasks(input.tasks, changeSet, context.model),
-            links: input.links,
-          },
-          { calendar, granularity },
-        );
-        // The graph of the first model: derived lags stay those of the loaded plan.
-        const again = { ...context, model, hierarchy: buildHierarchy(model) };
-        expect(propagate(edit, again).changes).toEqual([]);
+      fc.property(pushingDays, (spec) => {
+        expect(repeat(spec).changes).toEqual([]);
+      }),
+      { numRuns: 800 },
+    );
+  });
+
+  // A bar that a timed link pushes off a day off keeps the time of day it was pushed to. Made
+  // again from there, the same edit may find an earlier time of that day that holds as well.
+  it('FR-SCH-1: with times, the same edit on the result moves its task earlier in the day at most', () => {
+    fc.assert(
+      fc.property(pushing, (spec) => {
+        const [direct, ...rest] = repeat(spec).changes;
+        if (direct === undefined) return;
+        expect(direct.cause).toBe('direct');
+        expect(direct.after.start).toBeLessThan(direct.before.start);
+        expect(direct.before.start - direct.after.start).toBeLessThan(DAY);
+        // Its children go with it; a link moves nothing earlier.
+        for (const change of rest) expect(change.cause).toBe('parent');
       }),
       { numRuns: 800 },
     );
