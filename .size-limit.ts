@@ -2,43 +2,32 @@ import type { SizeLimitConfig } from 'size-limit';
 
 /**
  * NFR-SIZE-1 budgets, min + gzip, measured on the built `dist` (run `pnpm build` first). The
- * numbers below are those after plan steps 7.9, 7.10a, 7.18, 7.12, 7.11b, 7.19, the handles of a bar and 7.10b (right-to-left charts); the budgets are the limits in the entries.
+ * budgets are the limits in the entries.
  *
- * Core budgets (plan step 3.9, ADR-019) were set at the size measured then plus about 10 %, rounded
- * up to a whole kB: the production entry with every export (65.24 kB now; `@internationalized/date`
- * and valibot included), what an app importing only `createGanttCore` ships (61.68 kB), and,
- * loosely, the development build with the full issue messages and the hints for unknown options
- * (70.62 kB). `pnpm size:report` breaks a build down by core module and dependency.
+ * Core budgets (plan step 3.9, ADR-019): the production entry with every export (65.24 kB now;
+ * `@internationalized/date` and valibot included), what an app importing only `createGanttCore`
+ * ships (61.68 kB), and, loosely, the development build with the full issue messages and the hints
+ * for unknown options (70.62 kB). `pnpm size:report` breaks a build down by core module and
+ * dependency.
  *
- * The single-utility entries (plan step 6.2) are set the same way, but rounded up to 0.1 kB: a
- * whole kB would leave `createTimeScale` (0.43 kB) a margin of 130 %, and the point of these entries
- * is to notice module-level work that a bundler cannot drop (see the comment above them). Before
- * step 6.2 any single import cost at least 4.9 kB, `VERSION` included.
+ * The point of the single-utility entries (plan step 6.2) is to notice module-level work that a
+ * bundler cannot drop (see the comment above them). Before step 6.2 any single import cost at least
+ * 4.9 kB, `VERSION` included.
  *
  * Each JS entry is bundled and minified by Rolldown (`@size-limit/preset-small-lib`). Budgets for
  * `@ganttlane/dom` and `@ganttlane/react` are "on top of what they are built on": the packages
  * below them are marked external via `ignore` (core for dom; core, dom with all its subpaths
  * (`/facade`, `/dom-utils`) and React for react), so the number is what the package adds to an app
- * that already ships those. dom is 38.74 kB of 39.5; its subpath `task-list` is 5.75 kB of 6
- * (ADR-031, raised for the cell navigation of 7.11); react is 11.93 kB of 12 (an app that imports
- * only `<Gantt>` ships 7.23 of it, see the entry below); the stylesheet is 14.00 kB of 15. The
- * subpath `toolbar` has an entry of its own below.
- * `pnpm size:report --package dom` breaks the dom number down by layer, shared helper and file
- * (plan step 4.5); `pnpm bench` prints every entry next to its limit with the performance numbers
- * (`docs/perf.md`).
+ * that already ships those. dom is 38.78 kB of 39.5; its subpath `task-list` is 5.75 kB of 5.9
+ * (ADR-031); react is 11.93 kB of 12 (an app that imports only `<Gantt>` ships 7.23 of it, see the
+ * entry below); the stylesheet is 14.00 kB of 14.4. The subpath `toolbar` has an entry of its own
+ * below. `pnpm size:report --package dom` breaks the dom number down by layer, shared helper and
+ * file (plan step 4.5); `pnpm bench` prints every entry next to its limit with the performance
+ * numbers (`docs/perf.md`).
  *
- * The limits of the core, dom, the `<Gantt>` entry, the stylesheets and the script-tag file leave
- * room for the steps left before 1.0 (ADR-038). Until then they only stop a runaway: each step has
- * a ceiling of its own in the plan and stops at it. Plan step 7.15 brings them down to the sizes
- * measured then plus a small margin. The three core limits went up once more for the zoom model of
- * plan step 7.1 (ADR-039), by the owner's decision, and for plan steps 7.9 (the zoom steps,
- * ADR-046) and 7.10a (the library's week and weekend tables, ADR-048). The dom and script file limits went
- * up again for plan step 7.11b (the parts of a bar from the keyboard), the dom and toolbar ones for plan
- * step 7.19 (classes for every part), and the script file and
- * stylesheet ones for the looks of the handles and of the example themes. Plan step 7.10b (right-to-left
- * charts, ADR-052) raised the dom, `<Gantt>`, stylesheet and script file limits by what the mirrored
- * rules and the direction code cost. Plan step 7.20a (`GanttBarOverlay`, `useGanttLink`,
- * `useGanttToolbar`) raised the React one.
+ * Since 1.0 (plan step 7.15, ADR-038) a limit is the measured size plus a small margin.
+ * A change that does not fit raises the limit of its entry in the same commit, so that the cost is
+ * a decision one can read in the history.
  */
 const REACT_EXTERNALS = ['react', 'react-dom'];
 
@@ -72,14 +61,14 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/core: parseDuration only',
     path: 'packages/core/dist/index.js',
     import: '{ parseDuration }',
-    limit: '1.4 kB',
+    limit: '1.3 kB',
     gzip: true,
   },
   {
     name: '@ganttlane/core: createWorkCalendar only',
     path: 'packages/core/dist/index.js',
     import: '{ createWorkCalendar }',
-    limit: '7.8 kB',
+    limit: '7.3 kB',
     gzip: true,
   },
   {
@@ -93,14 +82,14 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/core: normalizeModel only',
     path: 'packages/core/dist/index.js',
     import: '{ normalizeModel }',
-    limit: '12 kB',
+    limit: '11.2 kB',
     gzip: true,
   },
   {
     name: '@ganttlane/core: patchTasks only',
     path: 'packages/core/dist/index.js',
     import: '{ patchTasks }',
-    limit: '7.8 kB',
+    limit: '7.3 kB',
     gzip: true,
   },
   {
@@ -116,7 +105,7 @@ const config: SizeLimitConfig = [
   {
     name: '@ganttlane/core/schema (TaskSchema, LinkSchema)',
     path: 'packages/core/dist/schema.js',
-    limit: '2.5 kB',
+    limit: '2.1 kB',
     gzip: true,
   },
   {
@@ -137,7 +126,7 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/dom/task-list (on top of core and dom)',
     path: 'packages/dom/dist/task-list.js',
     ignore: ['@ganttlane/core'],
-    limit: '6 kB',
+    limit: '5.9 kB',
     gzip: true,
   },
   {
@@ -145,7 +134,7 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/dom/toolbar (on top of core and dom)',
     path: 'packages/dom/dist/toolbar.js',
     ignore: ['@ganttlane/core'],
-    limit: '2.6 kB',
+    limit: '2.55 kB',
     gzip: true,
   },
   {
@@ -162,7 +151,7 @@ const config: SizeLimitConfig = [
     path: 'packages/react/dist/index.js',
     import: '{ Gantt }',
     ignore: ['@ganttlane/core', '@ganttlane/dom', ...REACT_EXTERNALS],
-    limit: '7.5 kB',
+    limit: '7.4 kB',
     gzip: true,
   },
   {
@@ -170,7 +159,7 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/dom/styles.css',
     path: 'packages/dom/dist/styles.css',
     rolldown: false,
-    limit: '15 kB',
+    limit: '14.4 kB',
     gzip: true,
   },
   {
@@ -178,7 +167,7 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/dom/dist/styles.min.css',
     path: 'packages/dom/dist/styles.min.css',
     rolldown: false,
-    limit: '6.6 kB',
+    limit: '6.5 kB',
     gzip: true,
   },
   {
@@ -187,7 +176,7 @@ const config: SizeLimitConfig = [
     name: 'toolbar.css of @ganttlane/dom (optional)',
     path: 'packages/dom/dist/toolbar.css',
     rolldown: false,
-    limit: '1.2 kB',
+    limit: '1 kB',
     gzip: true,
   },
   {
@@ -206,7 +195,7 @@ const config: SizeLimitConfig = [
     name: '@ganttlane/react/styles.css (a copy of the one above)',
     path: 'packages/react/dist/styles.css',
     rolldown: false,
-    limit: '15 kB',
+    limit: '14.4 kB',
     gzip: true,
   },
 ];

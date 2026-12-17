@@ -10,8 +10,7 @@ maps what you have today to what exists now, and says where the behaviour is dif
   extra options such as dependencies with anchors, parent and child movement, ignored days, an
   infinite timeline and readonly flags.
 
-> **Status:** `0.x`: the API may still change between minor versions until `1.0`. Options of
-> frappe-gantt can be converted by code ([`fromFrappeGanttOptions`](#convert-an-options-object-with-code));
+> Options of frappe-gantt can be converted by code ([`fromFrappeGanttOptions`](#convert-an-options-object-with-code));
 > tasks and event handlers you move yourself: see
 > [What is not available yet](#what-is-not-available-yet).
 
@@ -794,6 +793,8 @@ prefixed per chart (`renderer.idPrefix`) and are not part of the contract: do no
    that would close a cycle is refused, and a cycle in your data is reported (`cycle`) and takes no
    part in scheduling.
 7. **A tooltip opens on hover** (`tooltip.trigger: 'hover'`), where upstream's popup opened on click.
+   A click selects the task (`selection: { onClick: false }` if it should not), and bars take the
+   keyboard focus (`keyboard: { barFocus: false }` if they should not).
 8. **The container is an element, it needs a height, and it should be empty.** The chart does not
    accept a selector: `createGantt` throws a `TypeError` for anything that is not an element. With
    `layout.height: 'auto'` no ancestor between the chart and what scrolls it may clip
@@ -1424,8 +1425,7 @@ it your own.
 
 ## What is not available yet
 
-Planned for a later release (most of it for 1.0), so the old feature has no replacement today (the
-complete lists are in "Limits and roadmap" in the READMEs of
+The old feature has no replacement today (the complete lists are in "Limits and roadmap" in the READMEs of
 [`@ganttlane/core`](packages/core/README.md#limits-and-roadmap),
 [`@ganttlane/dom`](packages/dom/README.md#limits-and-roadmap) and
 [`@ganttlane/react`](packages/react/README.md#limits-and-roadmap)):

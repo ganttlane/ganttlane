@@ -1494,7 +1494,7 @@ export function createGanttCore<TData = unknown>(
       current.selection?.multiple === true &&
       (modifiers?.ctrl === true || modifiers?.meta === true);
     if (target.kind === 'task') {
-      if (type === 'click' && current.selection?.onClick === true) {
+      if (type === 'click' && current.selection?.onClick !== false) {
         const { id } = target;
         const { tasks } = selection;
         select(
@@ -1505,8 +1505,8 @@ export function createGanttCore<TData = unknown>(
       queue(type === 'click' ? 'taskClick' : 'taskDoubleClick', { id: target.id, event });
     } else if (type === 'click' && !toggling) {
       // Where a click selects, a click on nothing clears, unless it is told not to.
-      const { onClick, clearOnEmptyClick = onClick } = current.selection ?? {};
-      if (clearOnEmptyClick === true) select([], undefined);
+      const { onClick = true, clearOnEmptyClick = onClick } = current.selection ?? {};
+      if (clearOnEmptyClick) select([], undefined);
     }
   };
 

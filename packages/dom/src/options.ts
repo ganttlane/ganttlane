@@ -36,8 +36,8 @@ export type GanttDisplayOptions<TData = unknown> = Pick<DisplayOptions<TData>, P
 export interface KeyboardOptions {
   /**
    * Bars take the keyboard focus, one tab stop for all of them. Up, Down, Home, End, Page Up and
-   * Page Down walk the bars, and Enter and Space on a bar are a click of it. Default `false`, and
-   * then bars cannot be focused. `F2` or `E` on a focused bar enters its parts (the links of the
+   * Page Down walk the bars, and Enter and Space on a bar are a click of it. Default `true`; with
+   * `false` bars cannot be focused. `F2` or `E` on a focused bar enters its parts (the links of the
    * task, and with `edit` sliders and new links), and the bar with the keyboard focus opens its
    * tooltip.
    */
@@ -497,7 +497,7 @@ const GROUPS: Readonly<Record<string, Readonly<Record<string, Rule>>>> = {
   display: DISPLAY_RULES,
   strings: STRING_RULES,
   classNames: CLASS_RULES,
-  keyboard: { barFocus: flag(false), edit: flag(false), announce: flag(false), undo: flag(false) },
+  keyboard: { barFocus: flag(true), edit: flag(false), announce: flag(false), undo: flag(false) },
   ...GROUP_RULES,
 };
 

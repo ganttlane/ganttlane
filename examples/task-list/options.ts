@@ -5,8 +5,6 @@ export const options = {
   viewMode: 'week',
   // Every day is a working day, so a bar dropped on a weekend is no conflict to explain.
   calendar: { weekends: [] },
-  // A click on a bar selects it, and a click on empty space clears the selection: the list shows it.
-  selection: { onClick: true },
   layout: { rowHeight: 36, barHeight: 22, headerRowHeight: 28 },
   // Zebra stripes for each group with its children; the list draws the same.
   display: { rowStripes: 'group' },

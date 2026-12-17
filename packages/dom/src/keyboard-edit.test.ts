@@ -261,7 +261,7 @@ describe('keyboard.announce: the live region (FR-A11Y-2)', () => {
     await settle(edit);
     expect(edit.live()).toMatch(/^Alpha, Mar 3, 2026/);
     // Nothing to speak of without a focusable bar: no region.
-    const blind = create({ keyboard: { edit: true } });
+    const blind = create({ keyboard: { barFocus: false, edit: true } });
     expect(blind.chart.querySelector('.gantt__live')).toBeNull();
   });
 

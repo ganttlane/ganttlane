@@ -7,8 +7,8 @@ order: 425
 
 # Keyboard editing
 
-A chart can be edited without a pointer. With `keyboard.barFocus` the bars take the keyboard focus
-(one tab stop for all of them), and with `keyboard.edit` the arrow keys edit the bar that has it:
+A chart can be edited without a pointer. The bars take the keyboard focus (one tab stop for all of
+them, `keyboard.barFocus`, on by default), and with `keyboard.edit` the arrow keys edit the bar that has it:
 Left and Right move the task one snap step earlier and later, Shift with them moves its end, and
 Alt and Shift its start. Each press is a whole change, with the permissions, the propagation to
 successors and children and the before-hooks of the same drag, and `onTasksChange` hears it with the
@@ -35,15 +35,13 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Options
 
-| Option              | Value                    | What it does                                                                                              |
-| ------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------- |
-| `keyboard.barFocus` | `true`                   | The bars take the keyboard focus and are named with their dates                                           |
-| `keyboard.edit`     | `true`                   | Arrows edit the focused bar; `F2` gives sliders and new links                                             |
-| `keyboard.announce` | `true`                   | Selection changes are said too (editing always says its result)                                           |
-| `selection.onClick` | `true`                   | Enter, Space and a click select the bar, and it says it is pressed; a click on an empty place clears that |
-| `calendar.weekends` | `[0, 6]`                 | Saturday and Sunday are skipped by a move, as they are by a drag                                          |
-| `scheduling.snap`   | `'1d'` (the view mode's) | One press is one day                                                                                      |
-| `onTasksChange`     | a function               | Every press arrives here, with `changeSet.reason`                                                         |
+| Option              | Value                    | What it does                                                     |
+| ------------------- | ------------------------ | ---------------------------------------------------------------- |
+| `keyboard.edit`     | `true`                   | Arrows edit the focused bar; `F2` gives sliders and new links    |
+| `keyboard.announce` | `true`                   | Selection changes are said too (editing always says its result)  |
+| `calendar.weekends` | `[0, 6]`                 | Saturday and Sunday are skipped by a move, as they are by a drag |
+| `scheduling.snap`   | `'1d'` (the view mode's) | One press is one day                                             |
+| `onTasksChange`     | a function               | Every press arrives here, with `changeSet.reason`                |
 
 ## What to try
 

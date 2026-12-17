@@ -220,11 +220,11 @@ function BarLabel({ context }: { context: BarLabelContext }): ReactElement {
 /** A whole bar (`?bars=1`): the name, and a button with a state that the chart must not lose. */
 function Bar({ context }: { context: BarContext }): ReactElement {
   const [clicks, setClicks] = useState(0);
-  const { name, progress, selected, dragging } = context;
+  const { name, progress, isSelected, isDragging } = context;
   return (
     <div
       className="custom-bar"
-      data-state={dragging ? 'dragging' : selected ? 'selected' : 'still'}
+      data-state={isDragging ? 'dragging' : isSelected ? 'selected' : 'still'}
       style={{ background: `linear-gradient(to right, #9db2d0 ${String(progress)}%, #dbe3ee 0)` }}
     >
       <button

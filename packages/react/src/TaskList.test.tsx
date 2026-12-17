@@ -232,11 +232,17 @@ describe('<TaskList>: beside bars that take the focus, and selection.multiple', 
   it('FR-SEL-3: keyboard.barFocus follows its prop', async () => {
     const { view } = await plan({ options: withBars });
     expect(bar('a').getAttribute('tabindex')).toBe('0');
-    await view.render(<Plan options={{}} />);
+    await view.render(<Plan options={{ keyboard: { barFocus: false } }} />);
     await run(() => {
       frames.step();
     });
     expect(bar('a').hasAttribute('tabindex')).toBe(false);
+    // Left out, it goes back to its default.
+    await view.render(<Plan options={{}} />);
+    await run(() => {
+      frames.step();
+    });
+    expect(bar('a').getAttribute('tabindex')).toBe('0');
   });
 });
 

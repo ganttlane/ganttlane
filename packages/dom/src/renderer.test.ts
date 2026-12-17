@@ -811,6 +811,8 @@ describe('mountRenderer: layers', () => {
     const mounted = mountRenderer(createContainer(), fake, {
       frames: createManualFrames(),
       layers: record.layers,
+      // Bars that take the focus listen to the core themselves.
+      display: { barFocus: false },
     });
     const context = record.contexts.get('popover')!;
     const clicks: unknown[] = [];

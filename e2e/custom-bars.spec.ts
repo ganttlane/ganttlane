@@ -39,13 +39,17 @@ async function setVanilla(page: Page): Promise<void> {
       name: string;
       id: string;
       progress: number;
-      selected: boolean;
-      dragging: boolean;
+      isSelected: boolean;
+      isDragging: boolean;
     }): Node | null => {
       if (context.id.startsWith('checkpoint')) return null;
       const bar = document.createElement('div');
       bar.className = 'custom-bar';
-      bar.dataset.state = context.dragging ? 'dragging' : context.selected ? 'selected' : 'still';
+      bar.dataset.state = context.isDragging
+        ? 'dragging'
+        : context.isSelected
+          ? 'selected'
+          : 'still';
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = '0';

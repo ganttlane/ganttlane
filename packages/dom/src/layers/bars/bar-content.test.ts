@@ -130,8 +130,8 @@ describe('display.renderBar (FR-BAR-5)', () => {
       progress: 40,
       width,
       height,
-      selected: false,
-      dragging: false,
+      isSelected: false,
+      isDragging: false,
     });
   });
 
@@ -187,7 +187,7 @@ describe('when display.renderBar is asked again (FR-BAR-5)', () => {
     drag(core, 'narrow', 'resize-end', 60);
     chart.draw();
     // Once: the bar is being dragged now.
-    expect(renderBar.mock.calls.map(([{ id, dragging }]) => [id, dragging])).toEqual([
+    expect(renderBar.mock.calls.map(([{ id, isDragging }]) => [id, isDragging])).toEqual([
       ['narrow', true],
     ]);
     const held = boxOf(chart.bar('narrow'))!.firstChild;
@@ -205,7 +205,7 @@ describe('when display.renderBar is asked again (FR-BAR-5)', () => {
   });
 
   it('FR-BAR-5, FR-INT-1: the selection asks again for the bars it changes', () => {
-    const renderBar = vi.fn<BarRenderer>(({ selected }) => element(selected ? 'on' : 'off'));
+    const renderBar = vi.fn<BarRenderer>(({ isSelected }) => element(isSelected ? 'on' : 'off'));
     const chart = chartOf({ renderBar });
     renderBar.mockClear();
     chart.core.select(['wide']);

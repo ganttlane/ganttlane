@@ -10,7 +10,7 @@ order: 535
 A label is drawn on a bar; here the bar itself is yours, and so are the cells of the header:
 
 - **`display.renderBar`** is called with the bar (`id`, `name`, `task`, `progress`, `width`, `height`,
-  `selected`, `dragging`) and returns a DOM node that fills its box, a `{ node, dispose }`, or nothing,
+  `isSelected`, `isDragging`) and returns a DOM node that fills its box, a `{ node, dispose }`, or nothing,
   which is the chart's own bar.
 - **`display.renderHeaderCell`** is called with the cell (`row`, `unit`, `start`, `end`, `label`) and
   returns a string, a node, a `{ node, dispose }`, or nothing, which is the chart's own label.
@@ -55,7 +55,7 @@ the function returns `null`, so it is the chart's diamond. Turn each of the two 
 
 ## Notes
 
-- **Size it with CSS.** The function is called again when the task, its progress, `selected` or `dragging`
+- **Size it with CSS.** The function is called again when the task, its progress, `isSelected` or `isDragging`
   changes, not when the bar gets another size. `width` and `height` in the context are those of the
   moment it was called.
 - **States.** What is not in the context is on the bar's group:

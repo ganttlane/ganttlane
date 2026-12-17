@@ -148,6 +148,8 @@ function canonical(node: Node): string {
   if (node.nodeType === 3) return node.textContent ?? '';
   if (!(node instanceof Element)) return '';
   const attributes = [...node.attributes]
+    // Which bar is the tab stop depends on the history on purpose: see `expectOneTabStop`.
+    .filter(({ name }) => name !== 'tabindex' || !node.classList.contains('gantt__bar'))
     .map(({ name, value }) =>
       name === 'style'
         ? `style=${value
@@ -161,6 +163,16 @@ function canonical(node: Node): string {
     .sort();
   const children = [...node.childNodes].map(canonical).join('');
   return `<${node.localName} ${attributes.join(' ')}>${children}</${node.localName}>`;
+}
+
+/**
+ * A long-lived layer keeps the tab stop it had while that bar is drawn, and a fresh one takes the
+ * first bar, so the two may differ in which bar it is. Never in that there is exactly one.
+ */
+function expectOneTabStop(root: ParentNode, hint: string): void {
+  const bars = root.querySelectorAll('.gantt__bar').length;
+  const stops = root.querySelectorAll('.gantt__bar[tabindex="0"]').length;
+  expect(stops, hint).toBe(bars === 0 ? 0 : 1);
 }
 
 /** What the fresh layer draws for a snapshot: the oracle. */
@@ -223,6 +235,7 @@ function replay(ops: readonly Op[]): void {
       layer.update(snapshot, previous);
       previous = snapshot;
       expect(canonical(persistent.root), JSON.stringify(step)).toBe(drawFresh(snapshot, display));
+      expectOneTabStop(persistent.root, JSON.stringify(step));
       // The nodes alive are the nodes shown: a label that is hidden, replaced, or whose bar left
       // the window has been disposed. As sets: bars that enter above the window are made later
       // than the ones below them but come first in the DOM.

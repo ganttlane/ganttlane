@@ -119,8 +119,11 @@ describe('renderBar (FR-REACT-4, FR-BAR-5)', () => {
     const handle: Handle = createRef();
     const bar =
       (word: string): GanttProps['renderBar'] =>
-      ({ dragging, selected }) => (
-        <Probe label="bar" text={`${word} ${dragging ? 'drag' : 'still'} ${String(selected)}`} />
+      ({ isDragging, isSelected }) => (
+        <Probe
+          label="bar"
+          text={`${word} ${isDragging ? 'drag' : 'still'} ${String(isSelected)}`}
+        />
       );
     const view = await renderInto(chart({ renderBar: bar('one') }, handle));
     await click(probe('bar')!);
@@ -160,7 +163,7 @@ describe('renderBar (FR-REACT-4, FR-BAR-5)', () => {
   it('FR-REACT-4: a bar goes from the chart’s to yours and back as the function decides, its state kept by hooks in it', async () => {
     const handle: Handle = createRef();
     const view = await renderInto(
-      chart({ renderBar: ({ selected }) => (selected ? <Probe label="on" /> : null) }, handle),
+      chart({ renderBar: ({ isSelected }) => (isSelected ? <Probe label="on" /> : null) }, handle),
     );
     expect(builtIn('a')).toBe(true);
     await frame(() => {

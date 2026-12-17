@@ -6,8 +6,8 @@ export const options = {
   // that the limit is easy to reach. The example changes it with `setOptions({ history })`.
   history: { limit: 5 },
   // The keys: Ctrl or Cmd + Z undoes and Ctrl or Cmd + Shift + Z (or Ctrl + Y) redoes, while the
-  // focus is on a bar (`barFocus` lets the bars take it) or on the chart. Off by default too.
-  keyboard: { barFocus: true, undo: true },
+  // focus is on a bar or on the chart. Off by default too.
+  keyboard: { undo: true },
   viewMode: 'week',
   scroll: { initial: 'first-task' },
   // Smaller rows, so that the whole plan is in view at once.

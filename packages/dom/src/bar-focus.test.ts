@@ -92,9 +92,17 @@ const focused = (fixture: Fixture): unknown => fixture.gantt.core.getSnapshot().
 const active = (): string | null | undefined =>
   document.activeElement?.getAttribute('data-task-id');
 
-describe('keyboard.barFocus: off by default', () => {
-  it('FR-SEL-3: bars have no tab stop, no role and no name, and nothing listens for the keys', () => {
+describe('keyboard.barFocus: on by default, and turned off', () => {
+  it('FR-SEL-3: a chart without the option has bars that take the focus', () => {
     const fixture = create({});
+    expect(fixture.stops()).toEqual(['a']);
+    expect(fixture.bar('a')?.getAttribute('role')).toBe('button');
+    fixture.bar('a')?.focus();
+    expect(focused(fixture)).toBe('a');
+  });
+
+  it('FR-SEL-3: bars have no tab stop, no role and no name, and nothing listens for the keys', () => {
+    const fixture = create({ keyboard: { barFocus: false } });
     const bar = fixture.bar('a');
     for (const name of ['tabindex', 'role', 'aria-label', 'aria-pressed']) {
       expect(bar?.hasAttribute(name), name).toBe(false);
@@ -107,7 +115,7 @@ describe('keyboard.barFocus: off by default', () => {
   });
 
   it('FR-SEL-3: focusBar does nothing, and a focusTask does not redraw the bars', () => {
-    const fixture = create({});
+    const fixture = create({ keyboard: { barFocus: false } });
     fixture.gantt.focusBar('a');
     expect(focused(fixture)).toBeUndefined();
     expect(active()).toBeFalsy();
@@ -117,9 +125,9 @@ describe('keyboard.barFocus: off by default', () => {
     expect(fixture.bars()).toEqual(before);
   });
 
-  it('FR-SEL-3: only keyboard.barFocus turns it on, not a display option of that name', () => {
-    const fixture = create({ display: { barFocus: true } as never });
-    expect(fixture.bar('a')?.hasAttribute('tabindex')).toBe(false);
+  it('FR-SEL-3: only keyboard.barFocus turns it off, not a display option of that name', () => {
+    const fixture = create({ display: { barFocus: false } as never });
+    expect(fixture.bar('a')?.hasAttribute('tabindex')).toBe(true);
   });
 });
 
@@ -144,7 +152,7 @@ describe('keyboard.barFocus: the roving tabindex', () => {
   });
 
   it('FR-SEL-3: a bar says aria-pressed only where a click selects it', () => {
-    const fixture = create();
+    const fixture = create({ keyboard: { barFocus: true }, selection: { onClick: false } });
     const bar = fixture.bar('a');
     expect(bar?.hasAttribute('aria-pressed')).toBe(false);
     fixture.gantt.select(['a']);
@@ -678,7 +686,7 @@ describe('keyboard.barFocus: focus from elsewhere and focus that is lost', () =>
 
 describe('keyboard.barFocus: the option', () => {
   it('FR-SEL-3: turned on and off at runtime, and off lets go of the focused task', () => {
-    const fixture = create({});
+    const fixture = create({ keyboard: { barFocus: false } });
     fixture.gantt.setOptions({ keyboard: { barFocus: true } });
     fixture.frames.step();
     expect(fixture.stops()).toEqual(['a']);
@@ -692,13 +700,13 @@ describe('keyboard.barFocus: the option', () => {
   });
 
   it('FR-SEL-3: the group is merged, and undefined puts its default back', () => {
-    const fixture = create();
+    const fixture = create({ keyboard: { barFocus: false } });
     fixture.gantt.setOptions({ keyboard: {} });
     fixture.frames.step();
-    expect(fixture.stops()).toEqual(['a']);
+    expect(fixture.stops()).toEqual([]);
     fixture.gantt.setOptions({ keyboard: undefined });
     fixture.frames.step();
-    expect(fixture.stops()).toEqual([]);
+    expect(fixture.stops()).toEqual(['a']);
   });
 
   it('FR-DATA-4: a value of the wrong kind is an issue with its path, and the default is used', () => {
@@ -706,7 +714,7 @@ describe('keyboard.barFocus: the option', () => {
     expect(fixture.gantt.getIssues().options).toContainEqual(
       expect.objectContaining({ code: 'invalid-option', path: 'keyboard.barFocus', value: 'yes' }),
     );
-    expect(fixture.bar('a')?.hasAttribute('tabindex')).toBe(false);
+    expect(fixture.bar('a')?.hasAttribute('tabindex')).toBe(true);
   });
 
   it('FR-SEL-2: getAppearance says whether a list should add with Ctrl or Cmd', () => {

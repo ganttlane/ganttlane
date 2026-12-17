@@ -440,7 +440,16 @@ function askContent(view: BarView, env: BarEnv, item: BarItem): void {
     try {
       const { width, height } = bar;
       const { id, name, task } = model;
-      answer = renderer({ id, name, task, progress, width, height, selected, dragging });
+      answer = renderer({
+        id,
+        name,
+        task,
+        progress,
+        width,
+        height,
+        isSelected: selected,
+        isDragging: dragging,
+      });
     } catch (error) {
       env.errors.push(error);
     }

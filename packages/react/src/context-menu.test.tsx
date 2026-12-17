@@ -105,7 +105,7 @@ describe('renderContextMenu (FR-REACT-4, FR-TIP-7)', () => {
 
     expect(menu()?.getAttribute('role')).toBe('menu');
     expect(menu()?.querySelector('strong')?.textContent).toBe('B');
-    expect(items().map((item) => item.textContent)).toEqual(['Open', 'Selected: ']);
+    expect(items().map((item) => item.textContent)).toEqual(['Open', 'Selected: b']);
     expect(document.activeElement).toBe(items()[0]);
     await key('ArrowDown');
     expect(document.activeElement).toBe(items()[1]);

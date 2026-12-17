@@ -505,14 +505,16 @@ export function mountBarParts(options: BarPartsOptions): BarParts {
 
   const sync = (): void => {
     const enabled = options.enabled();
-    // The bar that can be tabbed to says which key enters its parts.
+    // The bar that can be tabbed to says which key enters its parts. Written only where it changes:
+    // this runs on every draw, and a scroll that moves no bar writes nothing.
+    const stop = enabled ? scroller.querySelector('.gantt__bar[tabindex="0"]') : null;
+    const task = taskId(stop?.getAttribute('data-task-id') ?? '');
+    const named = task !== undefined && has(task) ? stop : null;
     for (const bar of scroller.querySelectorAll('.gantt__bar[aria-keyshortcuts]')) {
-      bar.removeAttribute('aria-keyshortcuts');
+      if (bar !== named) bar.removeAttribute('aria-keyshortcuts');
     }
-    if (enabled) {
-      const stop = scroller.querySelector('.gantt__bar[tabindex="0"]');
-      const task = taskId(stop?.getAttribute('data-task-id') ?? '');
-      if (task !== undefined && has(task)) stop?.setAttribute('aria-keyshortcuts', 'F2 E');
+    if (named?.hasAttribute('aria-keyshortcuts') === false) {
+      named.setAttribute('aria-keyshortcuts', 'F2 E');
     }
     if (group === undefined || id === undefined) return;
     const { focusedTask, layout } = core.getSnapshot();

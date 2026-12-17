@@ -112,19 +112,19 @@ an entry is over its **budget**:
 | `@ganttlane/core`, the whole entry                                    | 65.24 kB  | 66 kB   |
 | `@ganttlane/core`, `createGanttCore` only                             | 61.68 kB  | 62 kB   |
 | `@ganttlane/core`, development build (`development` condition)        | 70.62 kB  | 71 kB   |
-| `@ganttlane/core/schema`                                              | 2.02 kB   | 2.5 kB  |
+| `@ganttlane/core/schema`                                              | 2.02 kB   | 2.1 kB  |
 | `@ganttlane/core/migrate`                                             | 3.24 kB   | 3.3 kB  |
-| `@ganttlane/dom`, on top of the core                                  | 38.74 kB  | 39.5 kB |
-| `@ganttlane/dom/task-list`, on top of the core and dom                | 5.75 kB   | 6 kB    |
-| `@ganttlane/dom/toolbar`, on top of the core and dom                  | 2.47 kB   | 2.6 kB  |
+| `@ganttlane/dom`, on top of the core                                  | 38.78 kB  | 39.5 kB |
+| `@ganttlane/dom/task-list`, on top of the core and dom                | 5.75 kB   | 5.9 kB  |
+| `@ganttlane/dom/toolbar`, on top of the core and dom                  | 2.47 kB   | 2.55 kB |
 | `@ganttlane/react`, on top of the core and dom, without React         | 11.93 kB  | 12 kB   |
-| `@ganttlane/react`, `<Gantt>` only                                    | 7.23 kB   | 7.5 kB  |
-| `@ganttlane/dom/styles.css` (`@ganttlane/react/styles.css` is a copy) | 14.00 kB  | 15 kB   |
-| `@ganttlane/dom/dist/styles.min.css`                                  | 6.34 kB   | 6.6 kB  |
-| `@ganttlane/dom/dist/ganttlane.global.prod.js`, for a `<script>` tag  | 110.75 kB | 112 kB  |
+| `@ganttlane/react`, `<Gantt>` only                                    | 7.23 kB   | 7.4 kB  |
+| `@ganttlane/dom/styles.css` (`@ganttlane/react/styles.css` is a copy) | 14.00 kB  | 14.4 kB |
+| `@ganttlane/dom/dist/styles.min.css`                                  | 6.33 kB   | 6.5 kB  |
+| `@ganttlane/dom/dist/ganttlane.global.prod.js`, for a `<script>` tag  | 110.78 kB | 112 kB  |
 
-The budgets leave room for the features still planned for 1.0, and come down to the measured sizes
-at that release.
+A budget is the measured size plus a small margin, so that a change that costs more than that is
+a decision and not an accident.
 
 What an app ships is the sum of what it imports. A vanilla chart is `@ganttlane/dom` on top of the
 core: about 62 kB (the part `createGantt` uses) plus 39 kB plus the stylesheet, so about 114 kB
@@ -138,13 +138,13 @@ The core is built so that importing one function pulls in only what it needs. A 
 rest, because every call that would run at import time is marked as pure (a test reads the sources
 and fails on any that is not):
 
-| Import               | Size (gzip) | Budget |
-| -------------------- | ----------- | ------ |
-| `createTimeScale`    | 0.43 kB     | 0.5 kB |
-| `parseDuration`      | 1.20 kB     | 1.4 kB |
-| `createWorkCalendar` | 7.06 kB     | 7.8 kB |
-| `patchTasks`         | 7.08 kB     | 7.8 kB |
-| `normalizeModel`     | 10.91 kB    | 12 kB  |
+| Import               | Size (gzip) | Budget  |
+| -------------------- | ----------- | ------- |
+| `createTimeScale`    | 0.43 kB     | 0.5 kB  |
+| `parseDuration`      | 1.20 kB     | 1.3 kB  |
+| `createWorkCalendar` | 7.06 kB     | 7.3 kB  |
+| `patchTasks`         | 7.08 kB     | 7.3 kB  |
+| `normalizeModel`     | 10.91 kB    | 11.2 kB |
 
 Functions that need the date library (about 3.4 kB of the 7) cost about 7 kB. This is what a server
 pays that imports only `patchTasks` to apply a `ChangeSet`. See [Custom renderers](../custom-renderers/)

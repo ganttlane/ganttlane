@@ -46,7 +46,7 @@ describe('<Gantt keyboard>: editing and announcements (FR-A11Y-1, FR-A11Y-2, FR-
     await view.unmount();
   });
 
-  it('FR-A11Y-2: the live region follows the keyboard prop, and a field left out goes back to off', async () => {
+  it('FR-A11Y-2: the live region follows the keyboard prop, and a field left out goes back to its default', async () => {
     const props = { defaultTasks: TASKS, now: NOW, renderer: { frames } };
     const view = await renderInto(<Gantt {...props} keyboard={{ barFocus: true, edit: true }} />);
     expect(view.container.querySelectorAll('.gantt__live')).toHaveLength(1);
@@ -63,7 +63,7 @@ describe('<Gantt keyboard>: editing and announcements (FR-A11Y-1, FR-A11Y-2, FR-
     await view.render(<Gantt {...props} />);
     frames.step();
     expect(view.container.querySelector('.gantt__live')).toBeNull();
-    expect(view.container.querySelector('.gantt__bar')?.hasAttribute('tabindex')).toBe(false);
+    expect(view.container.querySelector('.gantt__bar')?.hasAttribute('tabindex')).toBe(true);
     await view.unmount();
   });
 

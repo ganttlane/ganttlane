@@ -482,7 +482,7 @@ describe('createGanttCore: events and handlers', () => {
   });
 
   it('FR-SEL-1, FR-SEL-2: selection of tasks and of a link, pruned when the data loses them', () => {
-    const gantt = chart();
+    const gantt = chart({ selection: { onClick: false } });
     const events = log(gantt, ['selectionChange']);
     gantt.select(['build', 'ghost', 'design', 'build']);
     gantt.select(['build', 'design']);

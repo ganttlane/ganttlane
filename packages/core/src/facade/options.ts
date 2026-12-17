@@ -240,7 +240,7 @@ const FIELDS: Readonly<Record<string, Readonly<Record<string, readonly unknown[]
   hierarchy: { moveChildren: ['all', 'following', 'none'] },
   editing: { move: ON, resize: ON, progress: ON, links: ON },
   // `clearOnEmptyClick` follows `onClick` while it is not given.
-  selection: { onClick: OFF, clearOnEmptyClick: ON, multiple: OFF },
+  selection: { onClick: ON, clearOnEmptyClick: ON, multiple: OFF },
   zoom: { strict: OFF, wheel: OFF, pinch: OFF },
 };
 

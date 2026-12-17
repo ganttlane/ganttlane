@@ -274,8 +274,17 @@ describe('createGanttCore: the focused task', () => {
 });
 
 describe('createGanttCore: selection by clicks', () => {
-  it('FR-SEL-2: by default a click selects nothing and clears nothing', () => {
+  it('FR-SEL-2: by default a click selects the bar, and a click on an empty part clears', () => {
     const gantt = chart();
+    gantt.select(['design']);
+    click(gantt, barMiddle(gantt, 'phase'));
+    expect(gantt.getSnapshot().selection.tasks).toEqual(['phase']);
+    click(gantt, { x: 390, y: 1 });
+    expect(gantt.getSnapshot().selection.tasks).toEqual([]);
+  });
+
+  it('FR-SEL-2: with onClick off a click selects nothing and clears nothing', () => {
+    const gantt = chart({ selection: { onClick: false } });
     gantt.select(['design']);
     click(gantt, barMiddle(gantt, 'phase'));
     expect(gantt.getSnapshot().selection.tasks).toEqual(['design']);
@@ -307,15 +316,15 @@ describe('createGanttCore: selection by clicks', () => {
     expect(gantt.getSnapshot().selection.tasks).toEqual(['phase']);
   });
 
-  it('FR-SEL-2: with no selection option a click on an empty part leaves what your code selected', () => {
-    const gantt = chart({});
+  it('FR-SEL-2: with onClick off a click on an empty part leaves what your code selected', () => {
+    const gantt = chart({ selection: { onClick: false } });
     gantt.select(['phase']);
     click(gantt, { x: 390, y: 1 });
     expect(gantt.getSnapshot().selection.tasks).toEqual(['phase']);
   });
 
   it('FR-SEL-2: selection.clearOnEmptyClick clears the selected tasks; setOptions merges the group', () => {
-    const gantt = chart({ selection: { multiple: true } });
+    const gantt = chart({ selection: { onClick: false, multiple: true } });
     gantt.setOptions({ selection: { clearOnEmptyClick: true } });
     gantt.select(['phase']);
     click(gantt, { x: 390, y: 1 });
@@ -368,8 +377,8 @@ describe('createGanttCore: selection by clicks', () => {
       expect(gantt.getSnapshot().selection.tasks).toEqual(['design']);
     });
 
-    it('FR-SEL-2: without onClick a click selects nothing, with or without the modifier', () => {
-      const gantt = chart({ selection: { multiple: true } });
+    it('FR-SEL-2: with onClick off a click selects nothing, with or without the modifier', () => {
+      const gantt = chart({ selection: { onClick: false, multiple: true } });
       clickWith(gantt, barMiddle(gantt, 'design'), { ctrl: true });
       click(gantt, barMiddle(gantt, 'phase'));
       expect(gantt.getSnapshot().selection.tasks).toEqual([]);
@@ -512,9 +521,9 @@ describe('createGanttCore: selection by clicks', () => {
   it('FR-DATA-4: a selection option of the wrong kind is an issue, and its default is used', () => {
     const gantt = chart({ selection: { onClick: 'yes' as unknown as boolean } });
     const found = gantt.getIssues().options.find((item) => item.path === 'selection.onClick');
-    expect(found).toMatchObject({ code: 'invalid-option', value: 'yes', suggested: false });
+    expect(found).toMatchObject({ code: 'invalid-option', value: 'yes', suggested: true });
     click(gantt, barMiddle(gantt, 'phase'));
-    expect(gantt.getSnapshot().selection.tasks).toEqual([]);
+    expect(gantt.getSnapshot().selection.tasks).toEqual(['phase']);
   });
 });
 

@@ -76,8 +76,8 @@ export type BarLabelRenderer<TData = unknown> = (
 /**
  * What {@link BarRenderer} is told about the bar it draws.
  *
- * **What asks again.** The renderer is asked again for a bar when `task`, `progress`, `selected` or
- * `dragging` changes (and for every bar when the function is another one). `width` and `height` are
+ * **What asks again.** The renderer is asked again for a bar when `task`, `progress`, `isSelected` or
+ * `isDragging` changes (and for every bar when the function is another one). `width` and `height` are
  * the size of the bar when it was asked: a resize and a zoom ask nothing, they change the box the
  * content is in. Size the content with CSS (`width: 100%`, flex, container queries).
  *
@@ -105,9 +105,9 @@ export interface BarContext<TData = unknown> {
   /** The height of the bar in px when the renderer was asked, see {@link BarContext.width}. */
   readonly height: number;
   /** Whether the task is selected. */
-  readonly selected: boolean;
+  readonly isSelected: boolean;
   /** Whether the bar is being moved or resized, or its progress dragged. */
-  readonly dragging: boolean;
+  readonly isDragging: boolean;
 }
 
 /**
@@ -173,7 +173,7 @@ export interface DisplayOptions<TData = unknown> {
    */
   readonly rowHover?: boolean | undefined;
   /**
-   * Whether bars take the keyboard focus (a roving tabindex). Default `false`. `createGantt` takes
+   * Whether bars take the keyboard focus (a roving tabindex). Default `true`. `createGantt` takes
    * it as `keyboard.barFocus`.
    */
   readonly barFocus?: boolean | undefined;
@@ -194,7 +194,7 @@ export interface DisplayOptions<TData = unknown> {
   readonly keyUndo?: boolean | undefined;
   /**
    * Whether a click on a bar selects it, so that a bar can say it is pressed and the context menu
-   * selects its task. Default `false`.
+   * selects its task. Default `true`, like the core's.
    * `createGantt` takes it from `selection.onClick`.
    */
   readonly clickSelects?: boolean | undefined;
@@ -379,11 +379,11 @@ export const DISPLAY_DEFAULTS: ResolvedDisplay = Object.freeze({
   markers: Object.freeze([]),
   rowStripes: false,
   rowHover: false,
-  barFocus: false,
+  barFocus: true,
   keyEdit: false,
   announce: false,
   keyUndo: false,
-  clickSelects: false,
+  clickSelects: true,
   multiSelect: false,
   zoomWheel: false,
   zoomPinch: false,

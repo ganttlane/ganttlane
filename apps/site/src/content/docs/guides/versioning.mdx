@@ -1,0 +1,70 @@
+---
+title: Versioning and stability
+description: What semantic versioning covers in ganttlane, from options and types to class names, tokens and messages, and what may change in a minor version.
+---
+
+The packages follow [semantic versioning](https://semver.org): a patch fixes, a minor version adds, and
+only a major version breaks. `@ganttlane/core`, `@ganttlane/dom` and `@ganttlane/react` are released
+together with one version, and each depends on exactly its own version of the others. If you install
+more than one of them, update them together.
+
+## What changes only in a major version
+
+- **The API of the guides and the READMEs:** functions, options with their defaults, props, hooks,
+  events and methods, with their types. The parts for [renderers and bindings](#for-renderers-and-bindings) are the exception.
+- **The shape of your data:** what a task and a link accept, and what a `ChangeSet` says.
+- **The [unstyled contract](../theming/#the-unstyled-contract):** the class names, the `data-*` attributes and
+  the DOM structure it lists, and the parts of `classNames`.
+- **The `--gantt-*` custom properties:** their names and what each one is for.
+- **Issues:** the meaning of `code`, `path`, `value` and `suggested`.
+- **What you import or link to:** `@ganttlane/core` with `/schema` and `/migrate`, `@ganttlane/dom` with
+  `/task-list` and `/toolbar`, `@ganttlane/react` with `/core`, and the stylesheets. For a page without
+  a bundler, the files `ganttlane.global.js`, `ganttlane.global.prod.js`, `styles.min.css` and
+  `toolbar.min.css` and the global `Ganttlane`.
+- **From a snapshot** (`getSnapshot()`): its own fields, and of its `state` only `tasks`, `links`, `session`
+  (whether there is one), `derived.model` as the argument of `patchTasks`, and the ids in
+  `derived.rows` and `derived.model.tasks`.
+- **What it runs on:** the lowest versions of React and Node.
+
+## What a minor version may add or change
+
+Write your code so that these do not surprise it:
+
+- **New values in a union.** Reasons, issue codes, conflict types, parts of a bar, toolbar items and
+  view modes may grow. Keep a `default` in a `switch` over them.
+- **New fields** in what the chart hands you (records, contexts, snapshots), new optional options, and
+  new keys in `strings`, with an English default.
+- **New elements, classes and `data-*` attributes** beside those of the contract.
+- **The look.** The value of a token and the default theme may be tuned. Set a token yourself where
+  the exact value matters to you.
+- **The words.** Messages of issues and errors, the default texts and the warnings of the development
+  build are for people. Never parse them.
+- **The types of `TaskSchema` and `LinkSchema`** follow valibot `1.x`. What the schemas accept is covered.
+- **The lowest TypeScript version**, and the browsers, which are always the last two versions of each
+  (and iOS Safari 16.4 or newer).
+
+## What is not covered
+
+- **Anything marked `@internal`,** custom properties that start with `--_gantt-`, and files of `dist`
+  that are not listed above.
+- **Attributes of SVG geometry,** generated ids and the order of siblings inside a group.
+
+## For renderers and bindings
+
+To draw the chart yourself or to bind it to another framework, you build on the parts that the packages
+of ganttlane use between themselves. They may change in a minor version, and the changelog says so, so
+pin the exact version if you use them:
+
+- the entries `@ganttlane/dom/facade` and `@ganttlane/dom/dom-utils`;
+- what the [Custom renderers](../custom-renderers/) guide describes, with `mountRenderer` and the layers;
+- what only the [API reference](../../api/) lists, and the rest of `getSnapshot().state`.
+
+Where a function takes a core or a chart (`RendererCore`, `TaskListHost`, `ToolbarHost`), pass a real one:
+these interfaces may gain members in a minor version.
+
+## How a change is announced
+
+Every release has its notes in the `CHANGELOG.md` of each package and on the
+[releases page](https://github.com/ganttlane/ganttlane/releases). What breaks is marked **Breaking**
+there, with what to write instead. The documentation of the last release of each major version stays
+online.

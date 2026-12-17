@@ -189,7 +189,7 @@ describe('keyboard.barFocus: the parts of a bar (FR-A11Y-1)', () => {
   });
 
   it('FR-A11Y-1: a chart without barFocus has no parts and no key shortcut', () => {
-    const fixture = create({ keyboard: { announce: true } });
+    const fixture = create({ keyboard: { barFocus: false, announce: true } });
     fixture.bar('a').dispatchEvent(new KeyboardEvent('keydown', { key: 'F2', bubbles: true }));
     fixture.frames.step();
     expect(fixture.chart.querySelector('.gantt__parts, [aria-keyshortcuts]')).toBeNull();
@@ -701,7 +701,7 @@ describe('the tooltip of the keyboard focus (FR-TIP-8)', () => {
 
   it('FR-TIP-8: nothing in a chart without barFocus, whatever takes the focus', () => {
     keyboardFocus();
-    const fixture = create({ keyboard: {}, tooltip: { trigger: 'focus' } });
+    const fixture = create({ keyboard: { barFocus: false }, tooltip: { trigger: 'focus' } });
     fixture.bar('a').setAttribute('tabindex', '0');
     fixture.bar('a').focus();
     fixture.frames.step();

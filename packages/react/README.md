@@ -13,7 +13,8 @@ the context menu and the bar label, a `ref` handle, StrictMode and server render
 > [API reference](https://ganttlane.github.io/ganttlane/api/) of every export. This README is the
 > reference of the package.
 
-> **Status:** `0.x`: the API may still change between minor versions until `1.0`.
+> **Versions:** the packages follow [semantic versioning](https://semver.org). What that covers, down
+> to class names and tokens, is in [Versioning and stability](https://ganttlane.github.io/ganttlane/guides/versioning/).
 
 Coming from frappe-gantt, or from a modified fork of it? See the [migration guide](https://github.com/ganttlane/ganttlane/blob/main/MIGRATION.md).
 
@@ -55,7 +56,7 @@ bun add @ganttlane/react react react-dom
 ```
 
 - React 18.3 or 19 (`react` and `react-dom` are peer dependencies, `^18.3.0 || ^19.0.0`).
-  ESM only, with TypeScript declarations; TypeScript must resolve package `exports`
+  ESM only, with TypeScript declarations; TypeScript (5.2 or newer) must resolve package `exports`
   (`moduleResolution` of `bundler`, `node16` or `nodenext`).
 - `@ganttlane/react` depends on [`@ganttlane/dom`](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md) and
   [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md), so this one install is enough. **Strict pnpm** lets you
@@ -559,14 +560,14 @@ export function Plan() {
 }
 ```
 
-| Prop                | Called with                                                                | Same as in `createGantt`   |
-| ------------------- | -------------------------------------------------------------------------- | -------------------------- |
-| `renderTooltip`     | `TaskTooltipContext` (`api.hide()`)                                        | `tooltip.render`           |
-| `renderLinkMenu`    | `LinkMenuContext` (`remove()`)                                             | `linkMenu.render`          |
-| `renderContextMenu` | `ContextMenuContext` (`api.hide()`)                                        | `contextMenu.render`       |
-| `renderBarLabel`    | `BarLabelContext` (id, name, progress)                                     | `display.renderBarLabel`   |
-| `renderBar`         | `BarContext` (id, name, task, progress, width, height, selected, dragging) | `display.renderBar`        |
-| `renderHeaderCell`  | `HeaderCellContext` (row, unit, start, end, label)                         | `display.renderHeaderCell` |
+| Prop                | Called with                                                                    | Same as in `createGantt`   |
+| ------------------- | ------------------------------------------------------------------------------ | -------------------------- |
+| `renderTooltip`     | `TaskTooltipContext` (`api.hide()`)                                            | `tooltip.render`           |
+| `renderLinkMenu`    | `LinkMenuContext` (`remove()`)                                                 | `linkMenu.render`          |
+| `renderContextMenu` | `ContextMenuContext` (`api.hide()`)                                            | `contextMenu.render`       |
+| `renderBarLabel`    | `BarLabelContext` (id, name, progress)                                         | `display.renderBarLabel`   |
+| `renderBar`         | `BarContext` (id, name, task, progress, width, height, isSelected, isDragging) | `display.renderBar`        |
+| `renderHeaderCell`  | `HeaderCellContext` (row, unit, start, end, label)                             | `display.renderHeaderCell` |
 
 - **Your tree, your context.** The portals are rendered next to the container, so what is in them
   sees the providers above `<Gantt>` (theme, i18n, a store), reads your state and can use hooks:
@@ -912,7 +913,6 @@ function Plan() {
   const gantt = useGantt({
     defaultTasks: tasks,
     layout: { height: 500 },
-    selection: { onClick: true },
   });
   const { setContainer, slots } = gantt;
   return (
@@ -942,8 +942,8 @@ focus, the vertical position, the theme, the stripes and the sizes. With `layout
 in one box that scrolls both, the two cannot differ; with a fixed or filling height each has its own
 scroller, and the list can be **a frame behind during a fast fling**. A list turns on the chart's
 `display.rowHover`: a chart without one lights no row. With `selection={{ multiple: true }}` on the
-chart, Ctrl or Cmd + click adds a row to the selected ones, and with `keyboard={{ barFocus: true }}`
-the bars and the rows share one focused task. The markup is the one of the vanilla list:
+chart, Ctrl or Cmd + click adds a row to the selected ones, and the bars and the rows share one
+focused task (`keyboard.barFocus`, on by default). The markup is the one of the vanilla list:
 see [its section](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#task-list)
 in the README of `@ganttlane/dom`, which also has the keyboard.
 
@@ -1098,12 +1098,12 @@ and is not in `viewportWidth`: add its width, as `box.left` does, or use `inset-
 The chart is the vanilla chart, so its accessibility is that of
 [`@ganttlane/dom`](https://github.com/ganttlane/ganttlane/blob/main/packages/dom/README.md#accessibility): a named, focusable scroller region (its label is
 the `strings.chartLabel` prop), tooltips with `role="tooltip"` and `aria-describedby`, link menus with
-`role="menu"`, focus rings and `prefers-reduced-motion`. Bars take the keyboard focus with the
-`keyboard={{ barFocus: true }}` prop, named with their dates, progress and working days;
-`keyboard={{ barFocus: true, edit: true }}` lets the arrow keys move and resize the focused bar one
+`role="menu"`, focus rings and `prefers-reduced-motion`. Bars take the keyboard focus,
+named with their dates, progress and working days (`keyboard={{ barFocus: false }}` turns that off);
+`keyboard={{ edit: true }}` lets the arrow keys move and resize the focused bar one
 snap step, and says the result in a hidden live region (`keyboard.announce` adds the selection to
 what is said), and `keyboard={{ undo: true }}` with `history` makes Ctrl or Cmd + Z undo and Ctrl or
-Cmd + Shift + Z or Ctrl + Y redo. They are props like the others, off by default. With `barFocus` the
+Cmd + Shift + Z or Ctrl + Y redo. These two and `announce` are off by default. The
 bar of a group has `aria-expanded` and opens and shuts with `+`, `-`, Right and Left (in a chart that runs right to left
 Left opens it and Right shuts it, as the chevron points; the
 `display.groupToggle` chevron, on by default). `F2` or `E` on a focused bar enters its parts: sliders

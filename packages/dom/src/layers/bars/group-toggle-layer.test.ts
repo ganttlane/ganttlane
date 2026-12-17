@@ -164,7 +164,7 @@ describe('bars layer: the toggle of a group (FR-ROW-8)', () => {
   });
 
   it('FR-ROW-8: with keyboard.barFocus the bar of a group says aria-expanded, and only then', () => {
-    const plain = setup();
+    const plain = setup({ barFocus: false });
     expect(plain.bar('wide').hasAttribute('aria-expanded')).toBe(false);
     const focusable = setup({ barFocus: true });
     expect(focusable.bar('wide').getAttribute('aria-expanded')).toBe('true');

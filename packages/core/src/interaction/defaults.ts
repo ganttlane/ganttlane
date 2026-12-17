@@ -8,8 +8,8 @@
  *   before it becomes a drag; shorter presses are clicks;
  * - `doubleClickTime` 500 ms and `doubleClickDistance` 6 px: the second click of a double click
  *   (the common desktop default); clicks are never delayed or blocked;
- * - `handles`: resize zones 10 px wide beside the edges (outside the bar), a progress handle of
- *   ±7 px, link handles of radius 6 px centred 16 px outside the edges, and marks 3 px wide, 3 px
+ * - `handles`: resize zones 12 px wide beside the edges (outside the bar), a progress handle of
+ *   ±7 px, link handles of radius 6 px centred 18 px outside the edges, and marks 3 px wide, 4 px
  *   from the edges, as tall as the bar (`resizeHeight` 0) for the resize handles and 14 px tall
  *   for the progress handle (`barHandles`). `labelHeight` 0: the progress handle is not moved off
  *   a label.

@@ -603,9 +603,9 @@ clearSelection(): void
   tasks are kept.
 - `clearSelection` clears both.
 
-Each fires `selectionChange` when the selection changes. By default the chart never selects a task
-by itself: a click on a bar only fires `taskClick`. With
-[`selection.onClick`](../options/#selection) it selects that task. A click on a link selects it.
+Each fires `selectionChange` when the selection changes. A click on a bar selects its task too,
+and a click on a link the link. With [`selection.onClick: false`](../options/#selection) the chart
+never selects a task by itself: a click on a bar only fires `taskClick`.
 
 ### Hover and focus of a row
 

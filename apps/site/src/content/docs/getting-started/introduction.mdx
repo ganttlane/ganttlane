@@ -3,16 +3,12 @@ title: Introduction
 description: What ganttlane is, what is in it, and where to go next.
 ---
 
-import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 ganttlane is an interactive Gantt chart library for the web: a framework-agnostic TypeScript core, a
 vanilla DOM renderer with a themable stylesheet, and React bindings. Plans with thousands of tasks
 stay smooth (only what is on screen is drawn), the schedule follows your work calendar, and a drag
 is one `ChangeSet` you can veto, confirm, save or cancel.
-
-<Aside type="caution" title="Early release">
-  The packages are `0.x`: the API may still change between minor versions until `1.0`.
-</Aside>
 
 ## What is in it
 
@@ -71,5 +67,5 @@ a server, or to test rules without a browser. All three are released together, o
 
 ## Browser and runtime support
 
-The last two versions of Chrome, Edge, Firefox and Safari, and iOS Safari 16.4 or newer. Node 20 or
-newer for `@ganttlane/core`. React 18.3 and 19. ESM only.
+The last two versions of Chrome, Edge, Firefox and Safari, and iOS Safari 16.4 or newer. Node 22 or
+newer for `@ganttlane/core`. React 18.3 and 19. TypeScript 5.2 or newer. ESM only.

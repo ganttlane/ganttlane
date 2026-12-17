@@ -22,7 +22,8 @@ For a chart in a page, install [`@ganttlane/dom`](https://github.com/ganttlane/g
 > [API reference](https://ganttlane.github.io/ganttlane/api/) of every export. This README is the
 > reference of the package.
 
-> **Status:** `0.x`: the API may still change between minor versions until `1.0`.
+> **Versions:** the packages follow [semantic versioning](https://semver.org). What that covers, down
+> to class names and tokens, is in [Versioning and stability](https://ganttlane.github.io/ganttlane/guides/versioning/).
 
 Coming from frappe-gantt, or from a modified fork of it? See the [migration guide](https://github.com/ganttlane/ganttlane/blob/main/MIGRATION.md).
 
@@ -66,9 +67,9 @@ yarn add @ganttlane/core
 bun add @ganttlane/core
 ```
 
-- ESM only, with TypeScript declarations. Node 20 or newer; `require()` works only where Node
-  can `require` an ES module (20.19+ and 22.12+).
-- TypeScript must resolve package `exports`: `moduleResolution` of `bundler`, `node16` or
+- ESM only, with TypeScript declarations. Node 22 or newer; `require()` works where Node
+  can `require` an ES module (22.12+).
+- TypeScript 5.2 or newer, which must resolve package `exports`: `moduleResolution` of `bundler`, `node16` or
   `nodenext` (not `node10`).
 - It depends on [`@internationalized/date`](https://react-spectrum.adobe.com/internationalized/date/)
   (calendar arithmetic) and [`valibot`](https://valibot.dev) (checks the shape of your tasks and
@@ -623,7 +624,7 @@ and linked, and `nudge` changes its edges. With `strict` the scale stops before 
 | `hierarchy.expandedKeys`        | `'all'` \| `TaskId[]`                                               | `'all'`                                         | The expanded parents                                                                                                                          |
 | `hierarchy.childAnchor`         | link type or list                                                   | `'SS'`                                          | Default `task.parentAnchor`                                                                                                                   |
 | `hierarchy.moveChildren`        | `'all'` \| `'following'` \| `'none'`                                | `'all'`                                         | Which children move with a moved parent                                                                                                       |
-| `selection.onClick`             | `boolean`: a click on a bar selects that task                       | `false`                                         |                                                                                                                                               |
+| `selection.onClick`             | `boolean`: a click on a bar selects that task                       | `true`                                          |                                                                                                                                               |
 | `selection.multiple`            | `boolean`: with `onClick`, Ctrl or Cmd + click adds or takes out    | `false`                                         |
 | `selection.clearOnEmptyClick`   | `boolean`: a click on an empty part clears the selected tasks       | what `onClick` is                               |                                                                                                                                               |
 | `editing`                       | `boolean` \| `{ move, resize, progress, links }`                    | `true`                                          | What the UI may do (`false`: nothing; `updateTask`, `addLink` and `removeLink` from code still commit); `task.editable` overrides it per task |
@@ -649,7 +650,7 @@ and linked, and `nudge` changes its edges. With `strict` the scale stops before 
 | `interaction.touchDragThreshold`  | `number`                                                                                                                          | `8`                                         | The same for touch                                                                                                                                                                                                                                                            |
 | `interaction.doubleClickTime`     | `number` (ms)                                                                                                                     | `500`                                       | Longest gap between the two clicks of a double click                                                                                                                                                                                                                          |
 | `interaction.doubleClickDistance` | `number` (px)                                                                                                                     | `6`                                         | Farthest distance between them                                                                                                                                                                                                                                                |
-| `interaction.handles`             | `{ resize, progress, link, linkOffset, gripWidth, gripGap, gripLine, resizeHeight, progressHeight, progressOffset, labelHeight }` | `{ 10, 7, 6, 16, 3, 3, 2, 0, 14, auto, 0 }` | Sizes of the handles, which the hit test and the renderer share: the zones the pointer finds (`resize`, `progress`, `link`, `linkOffset`) and the marks drawn in them (`gripWidth`, `gripGap`, `gripLine`, `resizeHeight`, `progressHeight`, `progressOffset`, `labelHeight`) |
+| `interaction.handles`             | `{ resize, progress, link, linkOffset, gripWidth, gripGap, gripLine, resizeHeight, progressHeight, progressOffset, labelHeight }` | `{ 12, 7, 6, 18, 3, 4, 2, 0, 14, auto, 0 }` | Sizes of the handles, which the hit test and the renderer share: the zones the pointer finds (`resize`, `progress`, `link`, `linkOffset`) and the marks drawn in them (`gripWidth`, `gripGap`, `gripLine`, `resizeHeight`, `progressHeight`, `progressOffset`, `labelHeight`) |
 
 `scroll.initial` is `'today'` by default. A plan that lies in the past or the future then opens at
 the nearest end of its range, not at its first task; use `'first-task'` or `'start'` for a fixed plan.
@@ -1045,7 +1046,7 @@ propagation of the same drag and the reason `'move'`, `'resize-start'`, `'resize
 ## Browser and runtime support
 
 The core uses only standard ECMAScript and `Intl`. It targets the last two versions of Chrome, Edge,
-Firefox and Safari, iOS Safari 16.4 and Node 20 or newer. It never touches `window` or `document`,
+Firefox and Safari, iOS Safari 16.4 and Node 22 or newer. It never touches `window` or `document`,
 starts no timers, and reads the system clock only for `now` (replace it with the `now` option),
 so it runs in a worker as it is.
 

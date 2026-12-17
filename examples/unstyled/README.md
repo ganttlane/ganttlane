@@ -31,16 +31,15 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Options
 
-| Option                                       | Value                            | What it does                                                                                           |
-| -------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `display.barLabel`                           | `'outside'`                      | The names stand beside the bars, which are too thin to hold them                                       |
-| `display.gridLines`                          | `'vertical'`                     | Only the lines of time                                                                                 |
-| `display.linkCurveRadius`                    | `0`                              | Square turns: the path of a link is the renderer's                                                     |
-| `layout.rowHeight`, `barHeight`, `barRadius` | `36`, `12`, `0`                  | Sizes are options: the renderer writes them into the SVG, the sheet does not                           |
-| `now`                                        | `() => '2026-03-18'`             | A fixed today, so the today line is on the plan. Leave it out in an app                                |
-| `viewMode`                                   | `'week'` (the buttons change it) | The scale of the timeline (React: a controlled prop)                                                   |
-| `scroll.initial`                             | `'first-task'`                   | Opens on the plan                                                                                      |
-| `selection`                                  | `{ onClick: true }`              | Selects the clicked bar, so `[data-selected]` has something to draw; a click beside the bars clears it |
+| Option                                       | Value                            | What it does                                                                 |
+| -------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------- |
+| `display.barLabel`                           | `'outside'`                      | The names stand beside the bars, which are too thin to hold them             |
+| `display.gridLines`                          | `'vertical'`                     | Only the lines of time                                                       |
+| `display.linkCurveRadius`                    | `0`                              | Square turns: the path of a link is the renderer's                           |
+| `layout.rowHeight`, `barHeight`, `barRadius` | `36`, `12`, `0`                  | Sizes are options: the renderer writes them into the SVG, the sheet does not |
+| `now`                                        | `() => '2026-03-18'`             | A fixed today, so the today line is on the plan. Leave it out in an app      |
+| `viewMode`                                   | `'week'` (the buttons change it) | The scale of the timeline (React: a controlled prop)                         |
+| `scroll.initial`                             | `'first-task'`                   | Opens on the plan                                                            |
 
 ## What to try
 

@@ -25,8 +25,6 @@ import { createTaskList } from '@ganttlane/dom/task-list';
 const gantt = createGantt(chart, {
   tasks,
   layout: { height: 500 },
-  // A click on a bar selects its row in the list.
-  selection: { onClick: true },
 });
 
 const list = createTaskList(side, gantt, {
@@ -69,7 +67,6 @@ function Plan() {
   const gantt = useGantt({
     defaultTasks: tasks,
     layout: { height: 500 },
-    selection: { onClick: true },
   });
   const { setContainer, slots } = gantt;
   return (
@@ -266,7 +263,7 @@ Keys typed into something drawn in a cell, such as an input, stay its own.
 
 ### Bars that take the focus
 
-With [`keyboard.barFocus`](../options/#keyboard) on the chart, the bars and the rows share one
+Bars take the keyboard focus too ([`keyboard.barFocus`](../options/#keyboard), on by default). The bars and the rows share one
 focused task, and the surface that holds the browser's focus keeps it:
 
 - A bar with the focus stays focused, and the list moves its tab stop to that task's row. A row with

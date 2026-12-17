@@ -12,7 +12,8 @@ screen, so plans of thousands of tasks stay smooth.
 > [API reference](https://ganttlane.github.io/ganttlane/api/) of every export. This README is the
 > reference of the package.
 
-> **Status:** `0.x`: the API may still change between minor versions until `1.0`.
+> **Versions:** the packages follow [semantic versioning](https://semver.org). What that covers, down
+> to class names and tokens, is in [Versioning and stability](https://ganttlane.github.io/ganttlane/guides/versioning/).
 
 Coming from frappe-gantt, or from a modified fork of it? See the [migration guide](https://github.com/ganttlane/ganttlane/blob/main/MIGRATION.md).
 
@@ -65,7 +66,7 @@ bun add @ganttlane/dom
 ```
 
 - `@ganttlane/dom` depends on [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md), so this one install is enough to
-  draw a chart. ESM only, with TypeScript declarations; TypeScript must resolve package `exports`
+  draw a chart. ESM only, with TypeScript declarations; TypeScript (5.2 or newer) must resolve package `exports`
   (`moduleResolution` of `bundler`, `node16` or `nodenext`).
 - **Strict pnpm** lets you import only what your own `package.json` lists. The **types** of the
   core that a signature of this package names, however deep (`Task`, `Link`, `TaskRecord`,
@@ -91,8 +92,8 @@ bun add @ganttlane/dom
 ## Without a bundler
 
 A page with no build step can load the package from a CDN. `VERSION` below is the version you
-tested: a range such as `0.4` (a minor version, while the packages are `0.x`) or `1` (a major one,
-from 1.0) takes fixes and never a breaking change.
+tested, or a range: `1` takes every fix and addition of that major version and never a breaking
+change.
 
 ```html
 <link
@@ -288,14 +289,14 @@ drag, resize, progress change or link drawing) or by kind (`{ move, resize, prog
 `removeLink` still commit (`setTasks` is no change of the chart's, see [Methods](#methods)).
 `history` is off until you set `history: true` (or
 `{ limit }`, default 100): it records one entry per action for `undo()` and `redo()`.
-`selection` is what a click does to the selected tasks: `onClick` selects the bar that is clicked,
-`clearOnEmptyClick` clears them on a click on an empty part of the chart (on with `onClick`, unless you
-set it to `false`), and `multiple` makes Ctrl or Cmd + click add the task or take it out. All are off
-by default.
-`keyboard.barFocus` lets bars take the keyboard focus, `keyboard.edit` lets the arrow keys move and
+`selection` is what a click does to the selected tasks: `onClick` (on by default) selects the bar that
+is clicked, `clearOnEmptyClick` clears them on a click on an empty part of the chart (on with
+`onClick`, unless you set it to `false`), and `multiple` (off by default) makes Ctrl or Cmd + click add
+the task or take it out.
+`keyboard.barFocus` (on by default) lets bars take the keyboard focus, `keyboard.edit` lets the arrow keys move and
 resize the bar that has it, `keyboard.announce` says selection changes in a live region, and
 `keyboard.undo` makes Ctrl or Cmd + Z undo and Ctrl or Cmd + Shift + Z or Ctrl + Y redo (see
-[Keyboard focus](#keyboard-focus-on-the-bars)); all four are off by default too.
+[Keyboard focus](#keyboard-focus-on-the-bars)); these three are off by default.
 
 Defaults: `locale` is `'en'`, not the browser's, so that a server and a browser draw the same text;
 `theme` is `'auto'`; `scroll.initial` is `'today'`; `timeline.infinite` is off. Keys nobody knows are
@@ -550,10 +551,11 @@ behind.
   has no default (the chart then shows no tasks; pass `tasks: []` to empty it on purpose). It
   returns the issues of the options now in use.
 - **`select(ids)`** selects tasks (ids that are not in the data are left out) and `selectLink(id)` an
-  arrow; clicking an arrow selects it too. Clicking a bar emits `taskClick` and selects no task
-  unless `selection.onClick` is on (with `selection.multiple`, Ctrl or Cmd adds the task or takes it
-  out); like a click on an empty place of the chart, it **clears the selected link** (the selected
-  tasks go too with `selection.onClick`, unless `selection.clearOnEmptyClick` is `false`).
+  arrow; clicking an arrow selects it too. Clicking a bar emits `taskClick` and selects its task
+  (with `selection.multiple`, Ctrl or Cmd adds the task or takes it out; with `selection.onClick: false`
+  it selects nothing); like a click on an empty place of the chart, it **clears the selected link**. A
+  click on an empty place clears the selected tasks too, unless `selection.clearOnEmptyClick` or
+  `selection.onClick` is `false`.
 - **Events** are the same whether you give an `on<Event>` option or call `gantt.on`: the payloads
   of [Events](#events), which the facade does not change.
 
@@ -765,8 +767,8 @@ element: it is stretched to the box.
   and every gesture. Style the states from the group: `.gantt__bar[data-hovered] .my-bar { … }`.
 - **The pointer** goes through the content to the bar. A control in it (a `button`, a link, an `input`,
   … the list is in [Pointer input](#pointer-input)) keeps its own press.
-- **The context** is `{ id, name, task, progress, width, height, selected, dragging }`. The function is
-  asked again when the task, its progress, `selected` or `dragging` changes, and for every bar when it is
+- **The context** is `{ id, name, task, progress, width, height, isSelected, isDragging }`. The function is
+  asked again when the task, its progress, `isSelected` or `isDragging` changes, and for every bar when it is
   another function. It is **not** asked for a new size: `width` and `height` are those of the moment it
   was asked, and a resize or a zoom only changes the box. Lay the content out in CSS (`width: 100%`, a
   grid, container queries). While an edge of a task with progress is dragged its progress changes with
@@ -806,7 +808,7 @@ import '@ganttlane/dom/styles.css';
 import { createGantt } from '@ganttlane/dom';
 import { createTaskList } from '@ganttlane/dom/task-list';
 
-const gantt = createGantt(chart, { tasks, selection: { onClick: true }, layout: { height: 500 } });
+const gantt = createGantt(chart, { tasks, layout: { height: 500 } });
 const list = createTaskList(side, gantt, {
   columns: [
     { id: 'name', header: 'Task' },
@@ -830,9 +832,9 @@ const list = createTaskList(side, gantt, {
 pointer or with the keyboard focus, the vertical position, the theme, the row stripes and the sizes.
 It draws the rows the chart draws, plus the one with the tab stop, so it stays fast with thousands
 of tasks. A click on a row selects the task and scrolls to it, moving nothing that is already in
-view; the toggle opens and shuts the group. Set `selection: { onClick: true }` on the chart for a
-click on a bar to select its row, and `multiple: true` for Ctrl or Cmd + click to add to the selected
-ones, on a bar and on a row.
+view; the toggle opens and shuts the group. A click on a bar selects its row (unless
+`selection.onClick` is `false`); set `selection: { multiple: true }` on the chart for Ctrl or Cmd +
+click to add to the selected ones, on a bar and on a row.
 
 **Scrolling.** How the two scroll depends on the chart's `layout.height`:
 
@@ -1611,7 +1613,8 @@ all four.
 You can skip `styles.css` and style the chart yourself, or use it and add to it; the same goes for
 `toolbar.css` and the toolbar. The
 DOM structure, the class names and the `data-*` attributes below are part of the public API: they
-change only in a major version. Everything else (the order of siblings inside a group, SVG
+change only in a major version (new ones may be added in a minor one, see
+[Versioning and stability](https://ganttlane.github.io/ganttlane/guides/versioning/)). Everything else (the order of siblings inside a group, SVG
 geometry attributes such as `x`, `width` or `d`, ids) is an implementation detail.
 
 ```
@@ -1955,7 +1958,6 @@ the option, or when `render` returns `null` or empty content, the browser's own 
 ```ts
 const gantt = createGantt(container, {
   tasks,
-  keyboard: { barFocus: true }, // so that the keyboard reaches the menu
   contextMenu: {
     render: ({ task, permissions }) => ({
       title: task.name,
@@ -1977,9 +1979,9 @@ const gantt = createGantt(container, {
   of half a second by touch, and the ContextMenu key or Shift + F10 on a focused bar
   (`keyboard.barFocus`). A long press takes the press over: the bar is not dragged, and the release
   is no click. A finger that moves first scrolls or drags as before.
-- **The selection follows `selection.onClick`.** With it the menu selects its task before it shows,
-  as a file manager does: a selection that already holds the task stays as it is, another one is
-  replaced by it, with `onSelectionChange`. Without it the menu leaves the selection alone, so
+- **The selection follows `selection.onClick`.** The menu selects its task before it shows, as a file
+  manager does: a selection that already holds the task stays as it is, another one is replaced by
+  it, with `onSelectionChange`. With `selection.onClick: false` the menu leaves the selection alone, so
   `context.selection` may not hold the task. A menu that does not open (no content) changes nothing.
 - **The bar is marked while the menu is open,** either way: it has `data-menu-open`, which the sheet
   outlines with `--gantt-bar-menu-color` and `--gantt-bar-menu-width`. A selected bar keeps the
@@ -2003,21 +2005,21 @@ const gantt = createGantt(container, {
 
 ### Keyboard focus on the bars
 
-`keyboard: { barFocus: true }` gives the bars a roving tabindex: one tab stop for all of them (the
+The bars have a roving tabindex (`keyboard.barFocus`, on by default): one tab stop for all of them (the
 focused bar, else the one that last was if it is still drawn, else the first drawn). A bar then has
 `role="button"`, a name that describes the task in one line (its name, its dates, its progress and
 its working days, as the tooltip does, in the chart's `locale` and `strings`; its id, if it has no
 name) and, where `selection.onClick` makes a click select it, `aria-pressed`. `.gantt__bar:focus-visible`
 draws the ring as an outline on the track, from the keyboard only, so the stroke of a selected,
-invalid or conflicting bar stays visible. Off by default, and then a bar has none of these and
-nothing listens for the keys.
+invalid or conflicting bar stays visible. With `keyboard: { barFocus: false }` a bar has none of these
+and nothing listens for the keys.
 
 - **Keys,** on the bar and only while no gesture runs: Up and Down go to the bar of the row above and
   below (a row without one is skipped), Home and End to the first and last, Page Up and Page Down a
   page of rows. Enter and Space are a click: `taskClick` and `selection.onClick` follow, and Ctrl or
   Cmd toggles with `selection.multiple`. Left and Right stay the scroller's, unless `keyboard.edit` is on,
   and on the bar of a group they open and shut it (see [Group toggle](#group-toggle), with `+` and `-`).
-- **Editing.** With `keyboard: { barFocus: true, edit: true }` Left and Right move the task one snap
+- **Editing.** With `keyboard: { edit: true }` Left and Right move the task one snap
   step earlier and later, Shift with them moves its end, and Alt and Shift its start (Ctrl, Cmd and
   Alt alone belong to the browser and the system). Each press is a whole change, what `nudge` does:
   the snap step of the gesture (`scheduling.snap`, else the view mode's, else the data step), skipped
@@ -2419,7 +2421,7 @@ What the chart does today:
 The [toolbar](#toolbar) is a `role="toolbar"` with one tab stop that the arrow keys walk. The
 [task list](#task-list) is a `role="treegrid"` that the keyboard walks, with a focusable
 splitter, and it is the way to give keyboard users the plan as a table. Beside the chart, switch on
-`keyboard.barFocus`, `keyboard.edit` and `keyboard.announce`, and the bars are a second way in: each
+`keyboard.edit` and `keyboard.announce`, and the bars are a second way in: each
 is a button named with its dates and progress (the expected one too, when on), the arrow keys move and resize it, `F2` enters
 its parts, and a live region says what happened. The chart has no grid roles of its own: the list is the grid.
 
@@ -2451,7 +2453,7 @@ package down by layer, and `pnpm bench` measures the performance numbers.
 
 ## Limits and roadmap
 
-Limits you should know about today (what is planned for 1.0 is listed at the end):
+Limits you should know about today:
 
 - The container is an **element**, not a selector (`createGantt` throws a `TypeError` for anything
   else), and it should be empty. A chart in an open shadow root works (adopt the stylesheet into the
@@ -2469,10 +2471,6 @@ Limits you should know about today (what is planned for 1.0 is listed at the end
 - The core's limits apply: floating time without time zones, a working day is 24 hours, `granularity`
   divides a day, a task spans at most 10 years (see
   [`@ganttlane/core`](https://github.com/ganttlane/ganttlane/blob/main/packages/core/README.md#limits-and-roadmap)).
-
-The generated [API reference](https://ganttlane.github.io/ganttlane/api/) is not on that list: it
-exists, on the [documentation site](https://ganttlane.github.io/ganttlane/), next to the guides and
-the live examples.
 
 ## Examples
 

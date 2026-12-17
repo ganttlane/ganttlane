@@ -194,7 +194,7 @@ describe('the context menu of a bar: opening it', () => {
       parent: { id: 'g' },
       predecessors: [],
       successors: [{ target: 'b' }],
-      selection: [],
+      selection: ['a'],
       locale: 'en',
     });
     expect(contexts.at(-1)?.permissions.move).toBe(true);
@@ -311,7 +311,7 @@ describe('the context menu of a bar: a selection that moves under it', () => {
 
 describe('the context menu of a bar: the selection, where a click does not select', () => {
   it('FR-TIP-7, FR-SEL-2: opening it leaves the selection as it is and says so', () => {
-    const { gantt, frames, track, menu, contexts } = create();
+    const { gantt, frames, track, menu, contexts } = create({ selection: { onClick: false } });
     gantt.select(['a', 'c']);
     const selected = vi.fn();
     gantt.on('selectionChange', selected);
@@ -325,7 +325,7 @@ describe('the context menu of a bar: the selection, where a click does not selec
   });
 
   it('FR-TIP-7: a selection of other tasks makes it again and does not close it', () => {
-    const { gantt, frames, track, menu, contexts } = create();
+    const { gantt, frames, track, menu, contexts } = create({ selection: { onClick: false } });
     rightClick(track('b'));
     frames.step();
     gantt.select(['a']);
@@ -336,7 +336,7 @@ describe('the context menu of a bar: the selection, where a click does not selec
   });
 
   it('FR-TIP-7: it closes when its task is taken out of the selection', () => {
-    const { gantt, frames, track, menu } = create();
+    const { gantt, frames, track, menu } = create({ selection: { onClick: false } });
     gantt.select(['b']);
     frames.step();
     rightClick(track('b'));

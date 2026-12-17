@@ -41,7 +41,7 @@ For a renderer of your own, scheduling on a server, or testing rules without a b
 
 ## Requirements
 
-- **ESM only**, with TypeScript declarations. TypeScript must resolve package `exports`:
+- **ESM only**, with TypeScript declarations, for TypeScript 5.2 or newer. It must resolve package `exports`:
   `moduleResolution` of `bundler`, `node16` or `nodenext`.
 - **Browsers.** The last two versions of Chrome, Edge, Firefox and Safari, and iOS Safari 16.4 or
   newer.
@@ -142,9 +142,9 @@ createGantt(document.getElementById('chart'), { tasks: [] });
 
 ### Pin a version
 
-The URLs above name a range of versions (a minor version while the packages are `0.x`, a major one from `1.0`): you get fixes without editing the page, and a
-breaking change (a new minor version while the packages are `0.x`, a new major one after) never
-reaches it. For a page that must not change at all, use the exact version, and add
+The URLs above name a range of versions, the current major one: you get fixes and additions without
+editing the page, and a breaking change, which is a new major version, never reaches it (see
+[Versioning and stability](../../guides/versioning/)). For a page that must not change at all, use the exact version, and add
 [Subresource Integrity](https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity)
 so that the browser refuses a file that differs from the one you tested. SRI works only with an exact
 version, because a range serves different bytes over time:

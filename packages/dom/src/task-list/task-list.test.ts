@@ -245,7 +245,7 @@ describe('createTaskList: a bar with something focusable in its label', () => {
     chart.querySelector<HTMLElement>(`.gantt__bar[data-task-id="${id}"] button`)!;
 
   it('FR-SEL-3: with the options off, a button in a bar takes the focus from a row like anything else', () => {
-    const fixture = withButton();
+    const fixture = withButton({ keyboard: { barFocus: false } });
     const heard: unknown[] = [];
     fixture.gantt.on('focusChange', (record) => heard.push(record?.id ?? null));
     fixture.row('a')?.focus();
@@ -256,7 +256,7 @@ describe('createTaskList: a bar with something focusable in its label', () => {
   });
 
   it('FR-SEL-3: with the options off, the list does not take the focus back from what has it next', () => {
-    const fixture = withButton();
+    const fixture = withButton({ keyboard: { barFocus: false } });
     fixture.row('a')?.focus();
     fixture.flush();
     buttonOf(fixture, 'g').focus();

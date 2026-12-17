@@ -115,6 +115,7 @@ const guidesSidebar = {
       'custom-renderers',
       'performance',
       'accessibility',
+      'versioning',
       'migration',
       'faq',
     ].map((page) => ({ slug: `guides/${page}` })),

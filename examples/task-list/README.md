@@ -22,7 +22,7 @@ pnpm add @ganttlane/react react react-dom   # React
 ## Files
 
 - [`data.ts`](data.ts): thirty tasks in four groups, nested two levels deep, with a few links.
-- [`options.ts`](options.ts): the sizes, the stripes, the view, and `selection` so that a click on a
+- [`options.ts`](options.ts): the sizes, the stripes and the view; a click on a
   bar selects it.
 - [`helpers.ts`](helpers.ts): the columns, and the text of the Dates column.
 - [`styles.css`](styles.css): the two side by side, and the box of `layout.height: 'auto'`.
@@ -31,14 +31,13 @@ pnpm add @ganttlane/react react react-dom   # React
 
 ## Options
 
-| Option                                | Value                                            | What it does                                                                                  |
-| ------------------------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| `columns`                             | `[{ id: 'name', … }, { id: 'dates', … }]`        | The columns of the list; the first is the tree column, with the indent and the toggle         |
-| `selection.onClick`                   | `true`                                           | A click on a bar selects its task, and the list shows it; a click on an empty place clears it |
-| `layout.height`                       | left out, or `'auto'` with the **Height** select | Who scrolls the rows: the chart, filling the row beside the list, or the box around both      |
-| `layout.rowHeight`, `headerRowHeight` | `36`, `28`                                       | The sizes the list reads back, so that its rows line up                                       |
-| `display.rowStripes`                  | `'group'`                                        | Zebra stripes for each group, the same in the list                                            |
-| `theme`                               | `'auto'`                                         | The **Theme** select; the list follows the chart                                              |
+| Option                                | Value                                            | What it does                                                                             |
+| ------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `columns`                             | `[{ id: 'name', … }, { id: 'dates', … }]`        | The columns of the list; the first is the tree column, with the indent and the toggle    |
+| `layout.height`                       | left out, or `'auto'` with the **Height** select | Who scrolls the rows: the chart, filling the row beside the list, or the box around both |
+| `layout.rowHeight`, `headerRowHeight` | `36`, `28`                                       | The sizes the list reads back, so that its rows line up                                  |
+| `display.rowStripes`                  | `'group'`                                        | Zebra stripes for each group, the same in the list                                       |
+| `theme`                               | `'auto'`                                         | The **Theme** select; the list follows the chart                                         |
 
 ## What to try
 

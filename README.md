@@ -18,7 +18,8 @@ renderer with a themable stylesheet, and React bindings. Plans with thousands of
 > Getting started, guides, live examples that run next to their code (vanilla and React), and the
 > generated [API reference](https://ganttlane.github.io/ganttlane/api/).
 
-> **Status:** `0.x`: the API may still change between minor versions until `1.0`.
+> **Versions:** the packages follow [semantic versioning](https://semver.org). What that covers, down
+> to class names and tokens, is in [Versioning and stability](https://ganttlane.github.io/ganttlane/guides/versioning/).
 
 ## Packages
 
@@ -157,8 +158,8 @@ page: `/vanilla/`, `/edit/`, `/scroll/`, `/bench/`, `/task-list/`, `/toolbar/`, 
 
 ## Browser and runtime support
 
-The last two versions of Chrome, Edge, Firefox and Safari, and iOS Safari 16.4 or newer. Node 20 or
-newer for `@ganttlane/core`. React 18.3 and 19. ESM only. The sizes (minified and gzipped) are about
+The last two versions of Chrome, Edge, Firefox and Safari, and iOS Safari 16.4 or newer. Node 22 or
+newer for `@ganttlane/core`. React 18.3 and 19. TypeScript 5.2 or newer. ESM only. The sizes (minified and gzipped) are about
 62 kB for the core, 39 kB on top of it for the renderer and 12 kB more for the React bindings; the
 task list adds about 5.8 kB where it is used. The stylesheet is shipped as written, 64 kB or 14 kB
 gzipped; a build that minifies CSS brings it to about 39 kB, 6.3 kB gzipped. `pnpm size` has the

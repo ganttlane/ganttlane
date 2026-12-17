@@ -42,7 +42,7 @@ library supports, and how that support is tested.
 
 ### Focus on the bars
 
-With [`keyboard.barFocus`](../options/#keyboard), which is off by default, bars take the keyboard
+With [`keyboard.barFocus`](../options/#keyboard), which is on by default, bars take the keyboard
 focus with one tab stop for all of them: the focused bar, else the one that last was if it is still
 drawn, else the first drawn. So tabbing back in never jumps far away. A bar then has `role="button"`
 and a name that describes the task in one line, as its tooltip does: its name, its dates, its
@@ -52,15 +52,15 @@ named by its id. Where [`selection.onClick`](../options/#selection) makes a clic
 also has `aria-pressed`. The ring shows from the keyboard only (`:focus-visible`), and it is an
 outline, so a selected, invalid or conflicting bar shows its own state beside it.
 
-| Key                 | What it does                                                                                  |
-| ------------------- | --------------------------------------------------------------------------------------------- |
-| Up, Down            | The bar of the row above or below; a row without one is skipped                               |
-| Home, End           | The first or the last bar                                                                     |
-| Page Up, Page Down  | A page of rows                                                                                |
-| Enter, Space        | A click: `taskClick`, and the selection if [`selection.onClick`](../options/#selection) is on |
-| Ctrl or Cmd + Enter | With `selection.multiple`, adds the task or takes it out; Cmd + Space belongs to macOS        |
-| Left, Right         | Scroll the chart sideways, as on the scroller (or edit, see below)                            |
-| +, =, -             | On the bar of a group: open it, shut it; Right and Left too, see below                        |
+| Key                 | What it does                                                                                        |
+| ------------------- | --------------------------------------------------------------------------------------------------- |
+| Up, Down            | The bar of the row above or below; a row without one is skipped                                     |
+| Home, End           | The first or the last bar                                                                           |
+| Page Up, Page Down  | A page of rows                                                                                      |
+| Enter, Space        | A click: `taskClick`, and the selection, unless [`selection.onClick`](../options/#selection) is off |
+| Ctrl or Cmd + Enter | With `selection.multiple`, adds the task or takes it out; Cmd + Space belongs to macOS              |
+| Left, Right         | Scroll the chart sideways, as on the scroller (or edit, see below)                                  |
+| +, =, -             | On the bar of a group: open it, shut it; Right and Left too, see below                              |
 
 On the bar of a group (a task with children), `+` and `=` (and the numeric keypad's) open the group
 and `-` shuts it, and Right and Left do the same while `keyboard.edit` is off, when they would scroll
@@ -84,7 +84,7 @@ task, and the surface that holds the browser's focus keeps it.
 
 ### Editing with the keyboard
 
-With [`keyboard.edit`](../options/#keyboard) (also off by default, and it needs `barFocus`) the arrow
+With [`keyboard.edit`](../options/#keyboard) (off by default, and it needs `barFocus`) the arrow
 keys edit the bar that has the focus:
 
 | Key                       | What it does                                  |
@@ -269,7 +269,7 @@ The chart is the vanilla chart, so its accessibility is the same. What React add
 ### Testing your own use
 
 Tab to the chart and check that the focus ring shows and that the name is announced; with
-`keyboard.barFocus`, `edit` and `announce` on, Tab to a bar, move it with the arrow keys, press `F2`
+`keyboard.edit` and `announce` on, Tab to a bar, move it with the arrow keys, press `F2`
 and walk its parts, and listen to what is said, with the screen readers your users have (VoiceOver, NVDA, JAWS); switch the
 OS to a high-contrast or dark colour scheme and check each theme you ship; turn on
 `prefers-reduced-motion` and check that nothing animates; open the tooltip and the link menu with
@@ -310,14 +310,14 @@ tested automatically. The React bindings are run in a production build, in a dev
 
 ## Runtimes and tools
 
-| Piece             | Support                                                                                                                                                                                          |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `@ganttlane/core` | Node 20 or newer; the same browsers as above. Standard ECMAScript and `Intl` only. No DOM, no timers, no window or document. It runs in a worker as it is                                        |
-| `@ganttlane/dom`  | A browser with a DOM                                                                                                                                                                             |
-| React             | `@ganttlane/react` for React 18.3 and 19 (`react` and `react-dom` are peer dependencies, `^18.3.0 \|\| ^19.0.0`). The whole unit-test suite runs against both                                    |
-| Module format     | ESM only, with TypeScript declarations. TypeScript must resolve package `exports`: `moduleResolution` of `bundler`, `node16` or `nodenext`                                                       |
-| Bundlers          | Anything that understands ESM, package `exports` and CSS imports. The packages mark CSS as a side effect (`sideEffects: ["**/*.css"]`)                                                           |
-| TypeScript        | Typed throughout; TypeScript 6 works. The stylesheet subpath ships a declaration file, so `import '@ganttlane/dom/styles.css'` type-checks (see the [FAQ](../faq/#typescript-6-and-css-imports)) |
+| Piece             | Support                                                                                                                                                                                                   |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@ganttlane/core` | Node 22 or newer; the same browsers as above. Standard ECMAScript and `Intl` only. No DOM, no timers, no window or document. It runs in a worker as it is                                                 |
+| `@ganttlane/dom`  | A browser with a DOM                                                                                                                                                                                      |
+| React             | `@ganttlane/react` for React 18.3 and 19 (`react` and `react-dom` are peer dependencies, `^18.3.0 \|\| ^19.0.0`). The whole unit-test suite runs against both                                             |
+| Module format     | ESM only, with TypeScript declarations. TypeScript must resolve package `exports`: `moduleResolution` of `bundler`, `node16` or `nodenext`                                                                |
+| Bundlers          | Anything that understands ESM, package `exports` and CSS imports. The packages mark CSS as a side effect (`sideEffects: ["**/*.css"]`)                                                                    |
+| TypeScript        | Typed throughout, for TypeScript 5.2 or newer. The stylesheet subpath ships a declaration file, so `import '@ganttlane/dom/styles.css'` type-checks (see the [FAQ](../faq/#typescript-6-and-css-imports)) |
 
 The core reads the system clock only for "now" (replace it with the [`now` option](../options/#clock-and-direction)),
 so it is deterministic in tests, and it starts no timers of its own.

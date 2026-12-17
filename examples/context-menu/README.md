@@ -14,9 +14,10 @@ its own: **`contextMenu.render(context)`** returns them, usually as
 With `@ganttlane/react` the `renderContextMenu` prop returns a `ReactNode` instead. Without either,
 the browser's own menu opens, as before.
 
-The bar is **outlined while its menu is open**, so it is clear whose menu it is. Nothing is selected:
-here a click does not select either. With `selection: { onClick: true }` both do, as in a file
-manager, and a selection that already holds the task stays as it is.
+The bar is **outlined while its menu is open**, so it is clear whose menu it is. Nothing is selected,
+because the example turns `selection.onClick` off. By default a click selects the task of a bar and so
+does opening its menu, as in a file manager, and a selection that already holds the task stays as it
+is.
 
 ```sh
 pnpm add @ganttlane/dom                     # vanilla
@@ -27,7 +28,7 @@ pnpm add @ganttlane/react react react-dom   # React
 
 - [`data.ts`](data.ts): two groups, a pottery course and its promotion, and their links. Kiln firing
   is `locked`.
-- [`options.ts`](options.ts): no weekends, the keyboard focus on bars, the first scroll.
+- [`options.ts`](options.ts): no weekends, no selection by a click, the first scroll.
 - [`helpers.ts`](helpers.ts): the items (`actionsFor`), shared by both flavours.
 - [`vanilla.ts`](vanilla.ts): `contextMenu.render` returning actions.
 - [`react.tsx`](react.tsx): `renderContextMenu` returning a `<Menu>` component.
@@ -38,7 +39,7 @@ pnpm add @ganttlane/react react react-dom   # React
 | -------------------- | ----------------------- | ------------------------------------------------------------------------- |
 | `contextMenu.render` | a function              | The content of the menu (vanilla); `null` leaves the browser's menu       |
 | `renderContextMenu`  | a function (React)      | The same, returning a `ReactNode`; replaces `contextMenu.render`          |
-| `keyboard.barFocus`  | `true`                  | Bars take the focus, so the ContextMenu key and Shift + F10 reach them    |
+| `selection.onClick`  | `false`                 | Neither a click nor opening the menu selects the task                     |
 | `task.locked`        | `true` on _Kiln firing_ | A task the user cannot change: every flag of `context.permissions` is off |
 | `calendar.weekends`  | `[]`                    | No days off, so that a task moved by a week lands where it is put         |
 | `scroll.initial`     | `'first-task'`          | Opens on the plan                                                         |
@@ -59,7 +60,7 @@ selection, locale, api }`. `permissions` says what the chart would let the user 
   (`move`, `resize`, `progress`, `link`): disable or leave out what it refuses, as
   [`helpers.ts`](helpers.ts) does. The menu opens on a read-only chart too.
 - **Several tasks.** When `context.selection` holds the task the menu opened on, act on all of them if
-  your items mean that. Without `selection.onClick` the menu leaves the selection alone, so it may
+  your items mean that. With `selection.onClick: false` the menu leaves the selection alone, so it may
   hold other tasks only.
 - **It is rebuilt while open** when the task, its links, the selection or what may be edited
   change, and keeps the focused item. It closes on Escape, a press outside, a scroll of the chart, when

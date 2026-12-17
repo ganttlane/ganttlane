@@ -23,7 +23,7 @@ pnpm add @ganttlane/react react react-dom
 ## Files
 
 - [`data.ts`](data.ts): twelve tasks and the links between them.
-- [`options.ts`](options.ts): the view mode, `history`, selection by click and the first scroll.
+- [`options.ts`](options.ts): the view mode, `history` and the first scroll.
 - [`react.tsx`](react.tsx): `Example` (the root), `Toolbar` and `TaskPanel`.
 - [`styles.css`](styles.css): the layout of the pieces, and the panel.
 
@@ -33,7 +33,6 @@ pnpm add @ganttlane/react react react-dom
 | ------------------------------ | ------------------- | -------------------------------------------------------------------------- |
 | `defaultViewMode`              | `'week'`            | The scale of the timeline; the chart owns it, so the toolbar can change it |
 | `history`                      | `true`              | Records every change, so that Undo and Redo have something to say          |
-| `selection`                    | `{ onClick: true }` | A click on a bar selects the task, which is what the panel follows         |
 | `scroll.initial`               | `'first-task'`      | Opens on the plan; the default, `'today'`, is far from these dates         |
 | `defaultTasks`, `defaultLinks` | the tasks and links | Where the chart starts with its data; it owns it from then on              |
 

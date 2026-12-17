@@ -37,8 +37,8 @@ export function mount(container: HTMLElement): () => void {
   root.append(toolbar, chart);
   container.append(root);
 
-  // Called for a bar that enters the window, and again when its task, its progress, `selected` or
-  // `dragging` changes. Not while it is resized: the size is the stylesheet's business.
+  // Called for a bar that enters the window, and again when its task, its progress, `isSelected` or
+  // `isDragging` changes. Not while it is resized: the size is the stylesheet's business.
   const renderBar: BarRenderer<Meta> = ({ id, name, task, progress }) => {
     if (task.data === undefined) return null; // the milestone: the chart's own diamond
     const { trade } = task.data;

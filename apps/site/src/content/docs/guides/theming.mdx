@@ -763,6 +763,9 @@ div.gantt[data-theme][data-height]
           span.gantt__header-label[data-sticky]
       div.gantt__header-range
       div.gantt__today-marker
+      div.gantt__marker-flags                     (with labelled markers)
+        div.gantt__marker-flag[data-marker][data-lane][data-side][data-clipped]
+          span.gantt__marker-label
     svg.gantt__body
       g.gantt__grid
         g.gantt__rows
@@ -774,6 +777,8 @@ div.gantt[data-theme][data-height]
           rect.gantt__highlight[data-highlight][data-day]
         g.gantt__gridlines
           line.gantt__gridline[data-orientation][data-major][data-minor]
+        g.gantt__markers
+          line.gantt__marker[data-marker]
         line.gantt__today
       g.gantt__links
         g.gantt__link[data-link-id][data-type][data-selected][data-conflict][data-cycle]
@@ -796,19 +801,19 @@ div.gantt[data-theme][data-height]
           text.gantt__bar-label[data-placement][data-stuck][data-clipped]
           foreignObject.gantt__bar-label[data-placement][data-stuck][data-clipped]    (custom label: instead of the text)
             div.gantt__bar-label-content
-          g.gantt__toggle[data-open][data-placement][aria-hidden]       (the bar of a group, with display.groupToggle)
+          g.gantt__toggle[data-open][data-placement][aria-hidden]    (a group's bar, with display.groupToggle)
             foreignObject › div › svg                 (what holds it at the edge of the view: no classes, nothing to style)
               rect.gantt__toggle-hit
               path.gantt__toggle-icon
-          rect.gantt__handle[data-handle]               (the zone the pointer finds: transparent)
-          rect.gantt__grip[data-grip][data-active]                   (its mark: narrow, takes no pointer)
-          rect.gantt__link-handle[data-side]
+          rect.gantt__handle[data-handle]             (the zone the pointer finds: transparent, wider than its mark)
+          rect.gantt__grip[data-grip][data-active]    (its mark: narrow, takes no pointer)
+          rect.gantt__link-handle[data-side][data-active]
       g.gantt__parts[role=group][data-task-id]        (only after F2, with keyboard.barFocus)
         rect|path.gantt__part[data-part][data-key][role=slider|button]
       g.gantt__overlay
         path.gantt__link-preview[data-valid]
         rect.gantt__link-target[data-refused]         (a new link made from the keyboard)
-  div.gantt__live[role=status]                        (only with keyboard.announce or keyboard.edit)
+  div.gantt__live[role=status]                    (only with keyboard.announce or keyboard.edit)
   div.gantt__layer
     div.gantt__popover[data-kind][data-placement][data-interactive][role=tooltip|menu]
       div.gantt__popover-title
@@ -817,9 +822,15 @@ div.gantt[data-theme][data-height]
       div.gantt__popover-actions
         button.gantt__popover-action[data-action][role=menuitem][data-destructive][aria-disabled]
         div.gantt__popover-separator[role=separator]    (a menu, between two groups)
-    div.gantt__popover.gantt__link-label                (the words of a new link made from the keyboard)
-  button.gantt__back[data-side]                         (only with display.backToTasks)
+    div.gantt__popover.gantt__link-label          (the words of a new link made from the keyboard)
+  button.gantt__back[data-side]                   (only with display.backToTasks)
     span.gantt__back-arrow[aria-hidden]
+
+div.gantt-toolbar.gantt-scope[data-theme][role=toolbar]    (createToolbar, a subpath of its own)
+  button.gantt-toolbar__button[data-item=today|zoomToFit]
+  select.gantt-toolbar__select[data-item=viewMode]
+  div.gantt-toolbar__group                                  (the zoom buttons, side by side)
+    button.gantt-toolbar__button[data-item=zoomOut|zoomIn]
 ```
 
 Attributes marked optional appear only while they are true. The values of the others:

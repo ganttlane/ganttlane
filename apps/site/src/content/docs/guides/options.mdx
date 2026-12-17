@@ -910,12 +910,13 @@ Example: [undo and redo](../../examples/editing/#undo-redo).
 
 ## Selection
 
-What a click does to the selected tasks. All are off by default, and then only your own calls
-change them: `gantt.select(ids)`, `gantt.selectLink(id)` and `gantt.clearSelection()`.
+What a click does to the selected tasks. By default a click on a bar selects its task and a click on
+an empty part of the chart clears the selection. With `selection: { onClick: false }` only your own
+calls change it: `gantt.select(ids)`, `gantt.selectLink(id)` and `gantt.clearSelection()`.
 
 | Option                        | Type      | Default           | What it does                                                                                                                                            |
 | ----------------------------- | --------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `selection.onClick`           | `boolean` | `false`           | A click on a bar selects that task, in place of what was selected                                                                                       |
+| `selection.onClick`           | `boolean` | `true`            | A click on a bar selects that task, in place of what was selected                                                                                       |
 | `selection.clearOnEmptyClick` | `boolean` | what `onClick` is | A click on an empty part of the chart clears the selected tasks. `false` keeps them, for example while a panel beside the chart shows the selected task |
 | `selection.multiple`          | `boolean` | `false`           | With `onClick`, Ctrl or Cmd + click adds the task or takes it out, and an empty part clears nothing with them                                           |
 
@@ -931,13 +932,12 @@ React the selected tasks are the props `selectedKeys` and `defaultSelectedKeys`.
 
 | Option              | Type      | Default | What it does                                                                                                                                                                                                                                                                                     |
 | ------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `keyboard.barFocus` | `boolean` | `false` | Bars take the keyboard focus, with one tab stop for all of them, and are named with their dates, progress and length. The bar of a group opens and shuts with `+`, `-`, Left and Right; `F2` enters a bar's [parts](../accessibility/#the-parts-of-a-bar), and the focused bar opens its tooltip |
+| `keyboard.barFocus` | `boolean` | `true`  | Bars take the keyboard focus, with one tab stop for all of them, and are named with their dates, progress and length. The bar of a group opens and shuts with `+`, `-`, Left and Right; `F2` enters a bar's [parts](../accessibility/#the-parts-of-a-bar), and the focused bar opens its tooltip |
 | `keyboard.edit`     | `boolean` | `false` | Needs `barFocus`. Left and Right move the focused task one snap step, Shift moves its end, Alt and Shift its start; the parts of a bar get sliders for its edges and progress and buttons for a new link                                                                                         |
 | `keyboard.announce` | `boolean` | `false` | A live region says when the selection changes other than by a press on a bar. `edit` always adds the region and says what it changed                                                                                                                                                             |
 | `keyboard.undo`     | `boolean` | `false` | Needs `history`. Ctrl or Cmd + Z undoes, Ctrl or Cmd + Shift + Z and Ctrl + Y redo, with the focus on a bar or the chart. The result is said when the chart announces                                                                                                                            |
 
-Off, a bar cannot be focused and nothing listens for the keys, so existing charts behave as they
-did. See [Accessibility](../accessibility/#focus-on-the-bars) for the keys, the
+With `barFocus: false` a bar cannot be focused and nothing listens for the keys. See [Accessibility](../accessibility/#focus-on-the-bars) for the keys, the
 [announcements](../accessibility/#announcements), and
 [`focusBar(id)`](../methods/#hover-and-focus-of-a-row) to move the focus from code. The same step as
 `edit` is the method [`nudge`](../methods/#nudge), and a new link is [`connect`](../methods/#canconnect-and-connect).
@@ -978,10 +978,10 @@ default. The popovers (`tooltip`, `linkMenu`, `contextMenu`, `highlightTooltip`)
   text and a `DisposableNode` as nothing. `'inside'` reads nothing. In React use the
   prop `renderBarLabel`: a string or a number it returns is text, a node is read after React has
   rendered it.
-- `renderBar` receives `{ id, name, task, progress, width, height, selected, dragging }` and fills the box
+- `renderBar` receives `{ id, name, task, progress, width, height, isSelected, isDragging }` and fills the box
   of the bar, in place of the track, the progress and the expected progress. The chart keeps the outline
   of a state, the handles, the chevron of a group, the links, the tooltip, the focus and every gesture. It
-  is asked again when the task, its progress, `selected` or `dragging` changes, and not for a new size, so
+  is asked again when the task, its progress, `isSelected` or `isDragging` changes, and not for a new size, so
   a resize and a zoom keep the node: lay it out in CSS. Every kind of bar is asked for, milestones
   (`task.type`) and groups too. A label that `barLabel` puts inside the bar gives way to the content, one
   beside the bar is drawn. A press goes through the content to the bar, except on a control in it.
@@ -1126,9 +1126,9 @@ click opens the browser's menu.
 | `contextMenu.render` | `(context) => TooltipContent \| null` | none    | The menu's content. `null` or empty content leaves the browser's menu. |
 
 It opens on a right click, on a long press by touch and, on a focused bar
-([`keyboard.barFocus`](#keyboard)), on the ContextMenu key and Shift + F10. With
-[`selection.onClick`](#selection) opening it also selects the task, unless the selection already
-holds it; without it the selection stays as it is. Either way the bar is outlined while its menu is
+([`keyboard.barFocus`](#keyboard)), on the ContextMenu key and Shift + F10. Opening it also selects
+the task, unless the selection already holds it; with [`selection.onClick: false`](#selection) the
+selection stays as it is. Either way the bar is outlined while its menu is
 open. The context has `task`, `parent`, `predecessors`,
 `successors`, `permissions` (`move`, `resize`, `progress`, `link`), `selection`, `locale` and `api`.
 The usual content is `{ title, actions }`, each action

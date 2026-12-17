@@ -641,12 +641,12 @@ export interface ScrollToPosition {
 }
 
 /**
- * The `selection` option: what a click on the chart does to the selected tasks. All are off by
- * default, and then only `select` and `clearSelection` change them. `onClick` turns
- * `clearOnEmptyClick` on with it.
+ * The `selection` option: what a click on the chart does to the selected tasks. By default a
+ * click on a bar selects its task and a click on an empty part clears the selection. With
+ * `onClick: false` neither does, and only `select` and `clearSelection` change it.
  */
 export interface SelectionOptions {
-  /** A click on a bar selects that task, in place of what was selected. */
+  /** A click on a bar selects that task, in place of what was selected. Default `true`. */
   readonly onClick?: boolean | undefined;
   /**
    * A click on an empty part of the chart clears the selected tasks. Default: what `onClick` is.
@@ -656,6 +656,7 @@ export interface SelectionOptions {
   /**
    * With `onClick`, Ctrl or Cmd + click adds the task to the selected ones or takes it out, and
    * does not clear them on an empty part of the chart. A plain click still selects one task.
+   * Default `false`.
    */
   readonly multiple?: boolean | undefined;
 }

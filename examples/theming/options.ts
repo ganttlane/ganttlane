@@ -11,8 +11,6 @@ export const options = {
   // leaves `now` out: the chart then uses the clock.
   now: () => '2026-03-18',
   viewMode: 'week',
-  // A click on a bar selects it, and a click on empty space clears the selection.
-  selection: { onClick: true },
   scroll: { initial: 'first-task' },
 } satisfies Partial<GanttOptions>;
 

@@ -97,7 +97,7 @@ async function inView(page: Page, id: string): Promise<boolean> {
 
 for (const renderer of RENDERERS) {
   test.describe(`the focus of the bars (${renderer.name})`, () => {
-    test(`FR-SEL-3: off by default the bars are no tab stop, and a press does not focus one (${renderer.name})`, async ({
+    test(`FR-SEL-3: with barFocus off the bars are no tab stop, and a press does not focus one (${renderer.name})`, async ({
       page,
     }) => {
       const errors = watchErrors(page);

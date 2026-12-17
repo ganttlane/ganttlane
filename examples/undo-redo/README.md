@@ -24,22 +24,22 @@ pnpm add @ganttlane/react react react-dom   # React
 ## Files
 
 - [`data.ts`](data.ts): a board game in the making, twelve tasks and six links.
-- [`options.ts`](options.ts): `history` with its limit, `keyboard` (bars take the focus, the undo keys), the view mode, the first scroll and the layout.
+- [`options.ts`](options.ts): `history` with its limit, `keyboard` (the undo keys), the view mode, the first scroll and the layout.
 - [`helpers.ts`](helpers.ts): `undoAll`, and the lines of the status.
 - [`vanilla.ts`](vanilla.ts) and [`react.tsx`](react.tsx): the buttons, the select for the limit and the events.
 
 ## Options
 
-| Option                           | Value                       | What it does                                                                           |
-| -------------------------------- | --------------------------- | -------------------------------------------------------------------------------------- |
-| `history`                        | `{ limit: 5 }`              | Undo and redo on, and the last five actions kept; `true` is on with the default 100    |
-| `keyboard`                       | `{ barFocus, undo: true }`  | Bars take the focus; Ctrl or Cmd + Z undoes, Ctrl or Cmd + Shift + Z and Ctrl + Y redo |
-| `onHistoryChange`                | a function (in the example) | `({ canUndo, canRedo })`, only when one of them changes: the buttons follow it         |
-| `onTasksChange`                  | a function (in the example) | A change set, also for an undo or a redo (`reason: 'undo'` or `'redo'`)                |
-| `onLinkCreate`, `onLinkDelete`   | functions (in the example)  | A link drawn or removed, also by an undo or a redo                                     |
-| `viewMode`                       | `'week'`                    | The scale of the timeline (React: `defaultViewMode`)                                   |
-| `scroll.initial`                 | `'first-task'`              | Opens on the plan                                                                      |
-| `layout.rowHeight`, `.barHeight` | `36`, `24`                  | Smaller rows, so that every task is in view                                            |
+| Option                           | Value                       | What it does                                                                        |
+| -------------------------------- | --------------------------- | ----------------------------------------------------------------------------------- |
+| `history`                        | `{ limit: 5 }`              | Undo and redo on, and the last five actions kept; `true` is on with the default 100 |
+| `keyboard`                       | `{ undo: true }`            | Ctrl or Cmd + Z undoes, Ctrl or Cmd + Shift + Z and Ctrl + Y redo                   |
+| `onHistoryChange`                | a function (in the example) | `({ canUndo, canRedo })`, only when one of them changes: the buttons follow it      |
+| `onTasksChange`                  | a function (in the example) | A change set, also for an undo or a redo (`reason: 'undo'` or `'redo'`)             |
+| `onLinkCreate`, `onLinkDelete`   | functions (in the example)  | A link drawn or removed, also by an undo or a redo                                  |
+| `viewMode`                       | `'week'`                    | The scale of the timeline (React: `defaultViewMode`)                                |
+| `scroll.initial`                 | `'first-task'`              | Opens on the plan                                                                   |
+| `layout.rowHeight`, `.barHeight` | `36`, `24`                  | Smaller rows, so that every task is in view                                         |
 
 ## Methods
 
